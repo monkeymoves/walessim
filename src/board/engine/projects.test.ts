@@ -7,7 +7,7 @@ import { keystoneLastStep, stepsOf } from "./time";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const REAL = join(__dirname, "..", "..", "..", "public", "board-model.json");
+const REAL = join(__dirname, "..", "..", "..", "public", "board-model.southeast.json");
 import type { BoardModel, BoardState, ProjectState } from "./types";
 
 const { merthyr, rct, cardiff } = FIXTURE_COUNCILS;

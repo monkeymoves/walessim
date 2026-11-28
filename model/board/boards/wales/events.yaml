@@ -1,0 +1,201 @@
+# All Wales's own events (docs/design/v3-wales.md section 3), added to the 24 shared events in
+# model/board/events.yaml. Owner: content (package 17). All grow from the board: each needs a real
+# feature of the council (its flags in model/authorities.yaml), so it lands only where it could
+# happen: the island, the ferry ports, the seaside, the farms and market towns, the places where
+# most people speak Welsh. A region that wants one of these should move it to the shared file
+# rather than copy it.
+#
+# Honesty: severities, effect sizes, thresholds and response costs are GAME RULES (tune). `sources`
+# name the evidence that this kind of thing happens in Wales, not its size. No figure from them is
+# shown. Welsh is a draft (cy_review: true). Slots: {council} the target.
+note: "Severities, sizes, thresholds and response costs are game rules (tune)."
+events:
+  - id: second-homes
+    name: { en: "Second homes take the village", cy: "Ail gartrefi'n llyncu'r pentref", cy_review: true }
+    origin: grown
+    good: false
+    severity: 0
+    trigger:
+      - { kind: flag, flag: coast }
+      - { kind: flag, flag: rural }
+      - { kind: track, track: prices, at_least: 0.5 }
+      - { kind: project, tag: homes, where: here, not: true }
+    target: { pick: any }
+    warning: { en: "Holiday homes are buying up whole streets in {council}. Young locals are looking elsewhere.", cy: "Mae tai haf yn prynu strydoedd cyfan yn {council}. Mae pobl ifanc leol yn edrych yn rhywle arall.", cy_review: true }
+    landed: { en: "More homes in {council} stood empty all winter. Young families moved away.", cy: "Roedd mwy o gartrefi yn {council} yn wag drwy'r gaeaf. Symudodd teuluoedd ifanc i ffwrdd.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: -0.4 }
+      - { kind: young_adults, points: -0.2 }
+      - { kind: measure, measure: welsh, points: -0.1 }
+    size: []
+    prepared_by: [social-homes]
+    visit: bethesda
+    responses:
+      - { id: accept, name: { en: "Let the market run", cy: "Gadael i'r farchnad redeg", cy_review: true }, what: { en: "Holiday homes bring visitors and some trade.", cy: "Mae tai haf yn dod ag ymwelwyr a pheth masnach.", cy_review: true }, cost: 0, effects: [], handled_well: false }
+      - { id: homes-for-locals, name: { en: "Local homes first", cy: "Cartrefi lleol yn gyntaf", cy_review: true }, what: { en: "Buy empty homes and rent them to people who live and work here.", cy: "Prynu cartrefi gwag a'u rhentu i bobl sy'n byw ac yn gweithio yma.", cy_review: true }, cost: 2, effects: [{ kind: measure, measure: homes, points: 0.3 }, { kind: young_adults, points: 0.1 }], handled_well: true }
+    sources: [statswales_ct1, language-housing]
+
+  - id: ferry-trade
+    name: { en: "The ferry trade falls", cy: "Masnach y fferi'n gostwng", cy_review: true }
+    origin: grown
+    good: false
+    severity: 0
+    trigger:
+      - { kind: flag, flag: port }
+      - { kind: flag, flag: rural }
+      - { kind: flag, flag: coast }
+      - { kind: track, track: economy, at_least: 0.6 }
+    target: { pick: any }
+    warning: { en: "Fewer ferries and lorries are passing through the port in {council}.", cy: "Mae llai o fferïau a lorïau'n pasio drwy'r porthladd yn {council}.", cy_review: true }
+    landed: { en: "The ferry port in {council} cut sailings. Jobs on the quay went.", cy: "Torrodd y porthladd fferi yn {council} ei hwyliau. Collwyd swyddi ar y cei.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: -0.6, jobs: true }
+      - { kind: backing, points: -0.2 }
+    size: []
+    prepared_by: [back-local-firms, skills-college]
+    responses:
+      - { id: accept, name: { en: "Ride it out", cy: "Dal ati", cy_review: true }, what: { en: "Wait for the sailings to come back.", cy: "Aros i'r hwyliau ddod yn ôl.", cy_review: true }, cost: 0, effects: [], handled_well: false }
+      - { id: new-port-work, name: { en: "Find the port new work", cy: "Dod o hyd i waith newydd i'r porthladd", cy_review: true }, what: { en: "Help firms use the quay and the land behind it.", cy: "Helpu cwmnïau i ddefnyddio'r cei a'r tir y tu ôl iddo.", cy_review: true }, cost: 2, effects: [{ kind: measure, measure: work, points: 0.3, jobs: true }, { kind: risk, risk: employer, steps: -1 }], handled_well: true }
+    sources: [wg_sea_transport, plant-closure]
+
+  - id: farm-incomes
+    name: { en: "Farm incomes squeezed", cy: "Gwasgu incwm ffermydd", cy_review: true }
+    origin: grown
+    good: false
+    severity: 0
+    trigger:
+      - { kind: flag, flag: rural }
+      - { kind: track, track: prices, at_least: 0.6 }
+      - { kind: measure, measure: work, op: below, value: 5 }
+    target: { pick: lowest_measure, measure: work }
+    warning: { en: "Feed and fuel cost more, but prices at market have not kept up. Farms in {council} are struggling.", cy: "Mae bwyd anifeiliaid a thanwydd yn costio mwy, ond dydy prisiau'r farchnad ddim wedi dal i fyny. Mae ffermydd yn {council} yn ei chael hi'n anodd.", cy_review: true }
+    landed: { en: "Some farms in {council} sold up. Young farmers left the land.", cy: "Gwerthodd rhai ffermydd yn {council}. Gadawodd ffermwyr ifanc y tir.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: -0.4 }
+      - { kind: young_adults, points: -0.1 }
+      - { kind: measure, measure: welsh, points: -0.1 }
+    size: []
+    prepared_by: [back-local-firms]
+    responses:
+      - { id: accept, name: { en: "Ride it out", cy: "Dal ati", cy_review: true }, what: { en: "Wait for prices at market to recover.", cy: "Aros i brisiau'r farchnad wella.", cy_review: true }, cost: 0, effects: [], handled_well: false }
+      - { id: pay-for-nature, name: { en: "Pay farms for nature and water", cy: "Talu ffermydd am natur a dŵr", cy_review: true }, what: { en: "Pay farms to plant hedges and woods and hold water on their land.", cy: "Talu ffermydd i blannu gwrychoedd a choed a dal dŵr ar eu tir.", cy_review: true }, cost: 2, effects: [{ kind: measure, measure: work, points: 0.2 }, { kind: measure, measure: nature, points: 0.3 }], handled_well: true }
+    sources: [wg-farm-incomes, nfm-evidence]
+
+  - id: last-bank
+    name: { en: "The last bank leaves town", cy: "Y banc olaf yn gadael y dref", cy_review: true }
+    origin: grown
+    good: false
+    severity: 0
+    once: true
+    trigger:
+      - { kind: flag, flag: rural }
+      - { kind: project, tag: services, where: here, not: true }
+      - { kind: year, from: 2028 }
+    target: { pick: any }
+    warning: { en: "The last bank in a market town in {council} plans to close.", cy: "Mae'r banc olaf mewn tref farchnad yn {council} yn bwriadu cau.", cy_review: true }
+    landed: { en: "The last bank in a market town in {council} closed. The next one is a long bus ride away.", cy: "Caeodd y banc olaf mewn tref farchnad yn {council}. Mae'r un nesaf yn daith hir ar y bws.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: -0.2 }
+      - { kind: backing, points: -0.4, group: older }
+    size: []
+    prepared_by: [buses-meet-trains]
+    responses:
+      - { id: accept, name: { en: "Let it close", cy: "Gadael iddo gau", cy_review: true }, what: { en: "People bank online or travel to the next town.", cy: "Mae pobl yn bancio ar-lein neu'n teithio i'r dref nesaf.", cy_review: true }, cost: 0, effects: [], handled_well: false }
+      - { id: shared-counter, name: { en: "A shared bank counter", cy: "Cownter banc a rennir", cy_review: true }, what: { en: "Open a counter in the library that every bank's customers can use.", cy: "Agor cownter yn y llyfrgell y gall cwsmeriaid pob banc ei ddefnyddio.", cy_review: true }, cost: 1, effects: [{ kind: backing, points: 0.3, group: older }], handled_well: true }
+    sources: [wac-high-street-banking]
+
+  - id: bridge-closes
+    name: { en: "The bridge to the island closes", cy: "Y bont i'r ynys yn cau", cy_review: true }
+    origin: grown
+    good: false
+    severity: 0
+    once: true
+    # The port and the Welsh speaking flags together hold only for the Isle of Anglesey.
+    trigger:
+      - { kind: flag, flag: port }
+      - { kind: flag, flag: heartland }
+      - { kind: track, track: weather, at_least: 0.6 }
+    target: { pick: any }
+    warning: { en: "Engineers are worried about the old bridge onto the island. {council} could be cut off at busy times.", cy: "Mae peirianwyr yn poeni am yr hen bont i'r ynys. Gallai {council} gael ei thorri i ffwrdd ar adegau prysur.", cy_review: true }
+    landed: { en: "The old bridge to {council} closed for repairs. Every trip on and off the island took longer.", cy: "Caeodd yr hen bont i {council} ar gyfer gwaith trwsio. Roedd pob taith i'r ynys ac oddi arni'n cymryd yn hirach.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: -0.4 }
+      - { kind: measure, measure: health, points: -0.1 }
+      - { kind: backing, points: -0.3 }
+    size: []
+    prepared_by: [buses-meet-trains]
+    responses:
+      - { id: accept, name: { en: "Queue it out", cy: "Ciwio", cy_review: true }, what: { en: "Everyone uses the other bridge until the repairs are done.", cy: "Mae pawb yn defnyddio'r bont arall nes bod y gwaith trwsio wedi'i orffen.", cy_review: true }, cost: 0, effects: [], handled_well: false }
+      - { id: shuttle-buses, name: { en: "Shuttle buses over the other bridge", cy: "Bysiau gwennol dros y bont arall", cy_review: true }, what: { en: "Run free buses to work, college and hospital over the other bridge.", cy: "Rhedeg bysiau am ddim i'r gwaith, y coleg a'r ysbyty dros y bont arall.", cy_review: true }, cost: 1, effects: [{ kind: measure, measure: work, points: 0.2 }, { kind: backing, points: 0.2 }], handled_well: true }
+    sources: [wg-menai-bridge]
+
+  - id: seaside-season
+    name: { en: "The seaside season stretches the town", cy: "Tymor glan y môr yn ymestyn y dref", cy_review: true }
+    origin: grown
+    good: false
+    severity: 0
+    trigger:
+      - { kind: flag, flag: coast }
+      - { kind: flag, flag: city, not: true }
+      - { kind: track, track: weather, at_least: 0.5 }
+      - { kind: measure, measure: health, op: below, value: 5 }
+    target: { pick: lowest_measure, measure: health }
+    warning: { en: "A hot summer is coming. Visitors will fill the seaside towns of {council}.", cy: "Mae haf poeth ar y ffordd. Bydd ymwelwyr yn llenwi trefi glan môr {council}.", cy_review: true }
+    landed: { en: "Visitors filled {council}. Surgeries, roads and rented rooms were stretched.", cy: "Llenwodd ymwelwyr {council}. Roedd meddygfeydd, ffyrdd ac ystafelloedd ar rent dan bwysau.", cy_review: true }
+    effects:
+      - { kind: measure, measure: health, points: -0.2 }
+      - { kind: measure, measure: homes, points: -0.2 }
+      - { kind: measure, measure: work, points: 0.1 }
+    size: []
+    prepared_by: [health-hub]
+    responses:
+      - { id: accept, name: { en: "Enjoy the trade", cy: "Mwynhau'r fasnach", cy_review: true }, what: { en: "The visitors spend, and the town copes as best it can.", cy: "Mae'r ymwelwyr yn gwario, ac mae'r dref yn ymdopi orau y gall hi.", cy_review: true }, cost: 0, effects: [], handled_well: false }
+      - { id: visitors-pay, name: { en: "Visitors pay towards services", cy: "Ymwelwyr yn talu at wasanaethau", cy_review: true }, what: { en: "Charge visitors a little each night, for surgeries and bins in the busy months.", cy: "Codi ychydig ar ymwelwyr bob nos, at feddygfeydd a biniau yn y misoedd prysur.", cy_review: true }, cost: 1, effects: [{ kind: measure, measure: health, points: 0.2 }], handled_well: true }
+    sources: [wg-visitor-economy]
+
+  # Good news
+  - id: port-new-trade
+    name: { en: "A new trade for the port", cy: "Masnach newydd i'r porthladd", cy_review: true }
+    origin: grown
+    good: true
+    severity: 0
+    once: true
+    trigger:
+      - { kind: flag, flag: port }
+      - { kind: flag, flag: coast }
+      - { kind: project, tag: jobs, where: here }
+      - { kind: measure, measure: work, op: rising }
+    target: { pick: any }
+    warning: { en: "Firms that build wind turbines for the sea are looking at the port in {council}.", cy: "Mae cwmnïau sy'n adeiladu tyrbinau gwynt i'r môr yn edrych ar y porthladd yn {council}.", cy_review: true }
+    landed: { en: "A firm took space at the port in {council}. Skilled jobs came with it.", cy: "Cymerodd cwmni le yn y porthladd yn {council}. Daeth swyddi medrus gydag ef.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.2, jobs: true }
+    size: []
+    prepared_by: []
+    responses:
+      - { id: accept, name: { en: "Wish them well", cy: "Dymuno'n dda iddyn nhw", cy_review: true }, what: { en: "The firm sets up at its own pace.", cy: "Mae'r cwmni'n sefydlu ar ei gyflymder ei hun.", cy_review: true }, cost: 0, effects: [], handled_well: false }
+      - { id: ready-quay, name: { en: "Get the quay ready", cy: "Paratoi'r cei", cy_review: true }, what: { en: "Clear the land behind the quay and train people for the work.", cy: "Clirio'r tir y tu ôl i'r cei a hyfforddi pobl ar gyfer y gwaith.", cy_review: true }, cost: 1, effects: [{ kind: measure, measure: work, points: 0.3, jobs: true }, { kind: risk, risk: employer, steps: -1 }], handled_well: true }
+    sources: [wg_sea_transport, inward-investment]
+
+  - id: young-come-home
+    name: { en: "Young people come home", cy: "Pobl ifanc yn dod adref", cy_review: true }
+    origin: grown
+    good: true
+    severity: 0
+    once: true
+    trigger:
+      - { kind: flag, flag: heartland }
+      - { kind: project, tag: homes, where: here }
+      - { kind: measure, measure: work, op: rising }
+    target: { pick: any }
+    warning: { en: "Young people who grew up in {council} are asking about homes and work there.", cy: "Mae pobl ifanc a fagwyd yn {council} yn holi am gartrefi a gwaith yno.", cy_review: true }
+    landed: { en: "Young people came home to {council}. More children start school speaking Welsh.", cy: "Daeth pobl ifanc adref i {council}. Mae mwy o blant yn dechrau'r ysgol yn siarad Cymraeg.", cy_review: true }
+    effects:
+      - { kind: young_adults, points: 0.2 }
+      - { kind: measure, measure: welsh, points: 0.2 }
+    size: []
+    prepared_by: []
+    responses:
+      - { id: accept, name: { en: "Welcome them", cy: "Eu croesawu", cy_review: true }, what: { en: "They find what room they can.", cy: "Maen nhw'n dod o hyd i ba le bynnag y gallan nhw.", cy_review: true }, cost: 0, effects: [], handled_well: false }
+      - { id: homes-to-rent, name: { en: "Homes for them to rent", cy: "Cartrefi iddyn nhw eu rhentu", cy_review: true }, what: { en: "Turn empty flats over shops into homes for young locals.", cy: "Troi fflatiau gwag uwchben siopau'n gartrefi i bobl ifanc leol.", cy_review: true }, cost: 1, effects: [{ kind: young_adults, points: 0.1 }, { kind: measure, measure: homes, points: 0.1 }], handled_well: true }
+    sources: [ons-internal-migration, welsh-medium-transmission]

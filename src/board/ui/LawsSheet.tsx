@@ -3,6 +3,9 @@
  * backing somewhere, never coins, and the sheet says where, council by council, and how many
  * councils would back you after, before you choose (playtest 9, must-fix 2). The figures come from
  * the engine applying the change to a copy of the board (lawCost.ts).
+ *
+ * On a board in groups (All Wales) the count before and after is given by group, and each group
+ * opens to its councils (v3-wales.md section 2).
  */
 import { createMemo, For, Show, type JSX } from "solid-js";
 import { lang, Pair, t } from "./lang";
@@ -10,7 +13,8 @@ import { CloseButton, TabButton } from "../../ui/parts";
 import { blockerWords } from "./blockers";
 import * as eng from "./engine";
 import { useGame } from "./game";
-import { lawCost } from "./lawCost";
+import { groupsOf } from "./groups";
+import { lawCost, type LawCost } from "./lawCost";
 import { councilName, listOf, num, tx } from "./words";
 
 export function LawsSheet(): JSX.Element {
@@ -22,6 +26,7 @@ export function LawsSheet(): JSX.Element {
     try { return eng.options(model, s).filter((o) => o.action.kind === "law"); } catch { return []; }
   });
   const inForce = (id: string) => game.state()?.laws.includes(id) ?? false;
+  const groups = groupsOf(model);
   return (
     <div class="bw-laws sheet-held" role="dialog" aria-labelledby="bw-laws-title" data-needs-close="laws">
       <header class="bw-tree-head">
@@ -39,8 +44,22 @@ export function LawsSheet(): JSX.Element {
             });
             const named = (list: { council: string; delta: number }[]) =>
               listOf(list.map((c) => t("boardui.laws.councilBy", { council: councilName(model, c.council), n: num(Math.abs(c.delta)) })));
-            const falls = () => (cost()?.changes ?? []).filter((c) => c.delta < 0);
-            const rises = () => (cost()?.changes ?? []).filter((c) => c.delta > 0);
+            const falls = (only?: string[]) => (cost()?.changes ?? []).filter((c) => c.delta < 0 && (!only || only.includes(c.council)));
+            const rises = (only?: string[]) => (cost()?.changes ?? []).filter((c) => c.delta > 0 && (!only || only.includes(c.council)));
+            /** Where backing moves, and who stops or starts backing you, in some councils (all of them without `only`). */
+            const moves = (c: LawCost, only?: string[]) => {
+              const lost = c.lost.filter((x) => !only || only.includes(x)), won = c.won.filter((x) => !only || only.includes(x));
+              return (
+                <>
+                  <Show when={falls(only).length || rises(only).length} fallback={<p>{t("boardui.laws.noBacking")}</p>}>
+                    <Show when={falls(only).length}><p class="bw-law-fall">{t("boardui.laws.falls", { list: named(falls(only)) })}</p></Show>
+                    <Show when={rises(only).length}><p>{t("boardui.laws.rises", { list: named(rises(only)) })}</p></Show>
+                  </Show>
+                  <Show when={lost.length}><p class="bw-law-fall"><b>{t("boardui.laws.stops", { list: listOf(lost.map((x) => councilName(model, x))) })}</b></p></Show>
+                  <Show when={won.length}><p><b>{t("boardui.laws.starts", { list: listOf(won.map((x) => councilName(model, x))) })}</b></p></Show>
+                </>
+              );
+            };
             return (
               <li class="bw-law">
                 <Pair single={lang() === "cy"} text={law.name} class="t-3" />
@@ -51,12 +70,25 @@ export function LawsSheet(): JSX.Element {
                   {(c) => (
                     <div class="bw-law-cost small" data-testid="bw-law-cost">
                       <p class="label">{t(inForce(law.id) ? "boardui.laws.ifRepeal" : "boardui.laws.ifPass")}</p>
-                      <Show when={c().changes.length} fallback={<p>{t("boardui.laws.noBacking")}</p>}>
-                        <Show when={falls().length}><p class="bw-law-fall">{t("boardui.laws.falls", { list: named(falls()) })}</p></Show>
-                        <Show when={rises().length}><p>{t("boardui.laws.rises", { list: named(rises()) })}</p></Show>
+                      <Show when={groups.length} fallback={moves(c())}>
+                        <p>{t("boardui.laws.byGroup")}</p>
+                        <ul class="bw-bygroup" data-testid="bw-law-groups">
+                          <For each={groups}>
+                            {(g) => {
+                              const now = () => c().nowBackers.filter((x) => g.councils.includes(x)).length;
+                              const after = () => c().afterBackers.filter((x) => g.councils.includes(x)).length;
+                              return (
+                                <li>
+                                  <details>
+                                    <summary classList={{ "bw-law-fall": after() < now() }}>{t("boardui.laws.group", { part: tx(g.name), now: now(), after: after() })}</summary>
+                                    <div class="bw-bygroup-in">{moves(c(), g.councils)}</div>
+                                  </details>
+                                </li>
+                              );
+                            }}
+                          </For>
+                        </ul>
                       </Show>
-                      <Show when={c().lost.length}><p class="bw-law-fall"><b>{t("boardui.laws.stops", { list: listOf(c().lost.map((x) => councilName(model, x))) })}</b></p></Show>
-                      <Show when={c().won.length}><p><b>{t("boardui.laws.starts", { list: listOf(c().won.map((x) => councilName(model, x))) })}</b></p></Show>
                       <p classList={{ "bw-law-fall": c().backersAfter < c().backersNow }}>
                         <b>{t("boardui.laws.backers", { now: c().backersNow, after: c().backersAfter, of: model.game.councils.length })}</b>
                       </p>

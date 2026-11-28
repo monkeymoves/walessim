@@ -9,22 +9,14 @@
 // - should fix 9: Escape closes one thing at a time.
 import { expect, test, type Page } from "@playwright/test";
 
-import { BOARD_KEY as KEY } from "./board-key";
+import { freshBoard } from "./board-fresh";
 type Box = { x: number; y: number; width: number; height: number };
 const meets = (a: Box | null, b: Box | null) => !!a && !!b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
+/** The South East on the clock with most stops on, the clock lesson to come, started. */
 async function fresh(page: Page, holdWhileReading = true): Promise<void> {
-  await page.goto("/#/bwrdd");
-  await page.evaluate(([key, hold]) => {
-    for (const k of ["run", "prefs", "clocktaught"]) localStorage.removeItem(key + k);
-    localStorage.setItem(key + "guide", "done");
-    localStorage.setItem("etifeddiaeth.v1.lang", "en");
-    const stops = { warning: true, keystone: true, tier_open: true, tipping: true, visit: true, chapter: false, deal_due: true, purse_full: true, finished: false, year: false };
-    localStorage.setItem(key + "prefs", JSON.stringify({ stepByStep: false, holdWhileReading: hold, stops }));
-  }, [KEY, holdWhileReading] as const);
-  await page.reload();
-  await page.getByTestId("bw-go").click();
-  await expect(page.getByTestId("bw-play")).toBeVisible({ timeout: 30_000 });
+  const stops = { warning: true, keystone: true, tier_open: true, tipping: true, visit: true, chapter: false, deal_due: true, purse_full: true, finished: false, year: false };
+  await freshBoard(page, { board: "southeast", forget: ["clocktaught"], prefs: { stepByStep: false, holdWhileReading, stops }, go: "play" });
 }
 
 /** Buttons and links inside `selector` whose words do not stand out from what is behind them. */

@@ -48,7 +48,7 @@ describe("the coin line", () => {
   });
 });
 
-const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.json");
+const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.southeast.json");
 
 // the real model: it has a purse (B1 purse_max), so no phase 1 carry over is folded into the budget
 describe.skipIf(!existsSync(realPath))("the income line gives its reason (cold playtest 9, should fix 8)", () => {

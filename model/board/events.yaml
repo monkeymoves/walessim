@@ -11,6 +11,9 @@
 # size. Fairness rule 3: every outside event lists two tier 1 projects in `prepared_by`, and its
 # `size` halves the effect where one of them stands (first match wins).
 # Slots: {council} the target, {councils} the target then those most at risk, {river} on river events.
+# A `visit` names a place to visit where the event lands; on a board without that place the build
+# leaves it out (Rhyl, Port Talbot and Machynlleth are on All Wales only). A board adds its own
+# events in boards/<id>/events.yaml. `area: edge` and `area: core` are each board's (board.yaml).
 note: "Severities, sizes, thresholds and response costs are game rules (tune)."
 events:
   # ===========================================================================
@@ -46,6 +49,7 @@ events:
       - when: [{ kind: risk, risk: flood, at_least: 3 }]
         factor: 1.5
     prepared_by: [slow-the-water, coal-tips-safe]
+    visit: rhyl
     responses:
       - { id: accept, name: { en: "Clear up", cy: "Clirio", cy_review: true }, what: { en: "Clear the mud and carry on.", cy: "Clirio'r mwd a bwrw ymlaen.", cy_review: true }, cost: 0, effects: [], handled_well: false }
       - { id: help-families, name: { en: "Help families home", cy: "Helpu teuluoedd adref", cy_review: true }, what: { en: "Pay for drying out and repairs, so families get home sooner.", cy: "Talu am sychu a thrwsio, fel bod teuluoedd yn mynd adref yn gynt.", cy_review: true }, cost: 1, effects: [{ kind: measure, measure: homes, points: 0.2 }, { kind: backing, points: 0.3 }], handled_well: true }
@@ -293,6 +297,7 @@ events:
       - { kind: backing, points: -0.4 }
     size: []
     prepared_by: [skills-college, back-local-firms]
+    visit: port-talbot
     responses:
       - { id: accept, name: { en: "Let it go", cy: "Gadael iddo fynd", cy_review: true }, what: { en: "The site stands empty for now.", cy: "Mae'r safle'n wag am y tro.", cy_review: true }, cost: 0, effects: [], handled_well: false }
       - { id: new-use, name: { en: "Find a new use for the site", cy: "Dod o hyd i ddefnydd newydd i'r safle", cy_review: true }, what: { en: "Split the site into units for smaller local firms.", cy: "Rhannu'r safle'n unedau i gwmnïau lleol llai.", cy_review: true }, cost: 3, effects: [{ kind: measure, measure: work, points: 0.4, jobs: true }, { kind: risk, risk: employer, steps: -1 }], handled_well: true }
@@ -305,7 +310,7 @@ events:
     severity: 0
     trigger:
       - { kind: link_quality, at_least: 2 }
-      - { kind: flag, flag: valley }
+      - { kind: area, area: edge }
       - { kind: project, tag: homes, where: here, not: true }
     target: { pick: any }
     warning: { en: "Now the trains are frequent, buyers from the city are looking at {council}.", cy: "Nawr bod y trenau'n aml, mae prynwyr o'r ddinas yn edrych ar {council}.", cy_review: true }
@@ -350,7 +355,7 @@ events:
     good: false
     severity: 0
     trigger:
-      - { kind: flag, flag: valley }
+      - { kind: area, area: edge }
       - { kind: measure, measure: work, op: falling }
       - { kind: project, tag: college, where: within_link, not: true }
     target: { pick: lowest_measure, measure: work }
@@ -361,6 +366,7 @@ events:
       - { kind: measure, measure: welsh, points: -0.1 }
     size: []
     prepared_by: [skills-college]
+    visit: machynlleth
     responses:
       - { id: accept, name: { en: "Wish them well", cy: "Dymuno'n dda iddyn nhw", cy_review: true }, what: { en: "Some will come back one day.", cy: "Bydd rhai'n dod yn ôl ryw ddydd.", cy_review: true }, cost: 0, effects: [], handled_well: false }
       - { id: first-jobs, name: { en: "Fund first jobs", cy: "Ariannu swyddi cyntaf", cy_review: true }, what: { en: "Pay local firms to take on school leavers for their first year.", cy: "Talu cwmnïau lleol i gyflogi pobl sy'n gadael ysgol am eu blwyddyn gyntaf.", cy_review: true }, cost: 2, effects: [{ kind: young_adults, points: 0.2 }, { kind: measure, measure: work, points: 0.1 }], handled_well: true }
@@ -416,7 +422,7 @@ events:
     good: false
     severity: 0
     trigger:
-      - { kind: flag, flag: city }
+      - { kind: area, area: core }
       - { kind: measure, measure: work, op: rising }
       - { kind: project, tag: social_homes, where: here, not: true }
     target: { pick: any }
@@ -459,7 +465,7 @@ events:
     good: false
     severity: 0
     trigger:
-      - { kind: flag, flag: coal_valley }
+      - { kind: area, area: edge }
       - { kind: track, track: weather, at_least: 0.6 }
       - { kind: project, branch: landscape, where: here, not: true }
     target: { pick: any }

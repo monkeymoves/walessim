@@ -47,6 +47,8 @@ export function conditionWords(model: BoardModel, c: Condition, state?: BoardSta
     case "tier_open": return t("boardui.need.tierOpen", { tier: t(`boardui.tierName.${c.tier}`), branch: branchName(model, c.branch) });
     case "feature": return t(c.not ? "boardui.need.noFeature" : "boardui.need.feature", { feature: t(`boardui.feature.${c.feature}`) });
     case "flag": return t(c.not ? "boardui.need.noFeature" : "boardui.need.feature", { feature: t(`boardui.flag.${c.flag}`) });
+    // P16 added the area condition; the words (`boardui.need.area`, `noArea`, `area.*`) are package 18's (src/board/NEEDS.md [P16])
+    case "area": return t(c.not ? "boardui.need.noArea" : "boardui.need.area", { area: model.game.map_groups.find((g) => g.id === c.area) ? tx(model.game.map_groups.find((g) => g.id === c.area)!.name) : t(`boardui.area.${c.area}`) });
     case "link_quality": return t("boardui.need.linkQuality", { quality: t(`boardui.quality.${c.at_least}`) });
     case "year":
       if (c.from !== undefined && c.to !== undefined) return t("boardui.need.year", { from: c.from, to: c.to });

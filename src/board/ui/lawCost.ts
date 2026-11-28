@@ -18,6 +18,9 @@ export interface LawCost {
   changes: { council: CouncilCode; delta: number }[];
   backersNow: number;
   backersAfter: number;
+  /** Who backs you now, and after the change (the lists behind the two counts). */
+  nowBackers: CouncilCode[];
+  afterBackers: CouncilCode[];
   /** Councils that back you now and would not after, and the reverse. */
   lost: CouncilCode[];
   won: CouncilCode[];
@@ -39,6 +42,8 @@ export function lawCost(model: BoardModel, state: BoardState, law: string, pass:
       changes,
       backersNow: now.backers.length,
       backersAfter: then.backers.length,
+      nowBackers: now.backers,
+      afterBackers: then.backers,
       lost: now.backers.filter((c) => !then.backers.includes(c)),
       won: then.backers.filter((c) => !now.backers.includes(c)),
       resultNow: now.result,

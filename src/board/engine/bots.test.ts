@@ -140,7 +140,7 @@ describe("balance measures", () => {
     bot, game, start: "s", future: "f", ending, result, life: result, startScore: 47, keystones: [], keystoneBranches: [], projects: 6,
     vector: [0.5 + shift, 0.5], vector2034: [0.5 + shift / 4, 0.5], measures: [[5 + 10 * shift, 5]], edgeYoung: 18 + 10 * shift,
     youngRatio: { min: 0.9, max: 1.1 }, tips: 2, risen: [], electionsLost: lost, elections: 5, recovered: null, lowestChange: 0, lowestRose: false,
-    chapters: ["holding-on"], ...(coins ? { coins } : {}),
+    chapters: ["holding-on"], strongWins: 0, ...(coins ? { coins } : {}),
   });
   it("distance and percentiles", () => {
     expect(distance([0, 1], [1, 1])).toBe(0.5);

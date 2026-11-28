@@ -6,6 +6,7 @@
 import { countProjects, holds, neighbours, siteCouncils } from "./conditions";
 import { dealBlockers, dealDiscount } from "./deals";
 import { rebuildShare, respondBlockers, responseCost } from "./events";
+import { linkKindsOf, linkSites, onLinkSite } from "./link-sites";
 import { fasterBuild } from "./people";
 import { freshStartDiscount, freshStartMaxTier } from "./roots";
 import { keystoneLastStep, stepsOf, yearOfStep } from "./time";
@@ -21,13 +22,7 @@ export const projectStateId = (project: string, site: Site): string => `${projec
 
 export const projectDef = (model: BoardModel, id: string): ProjectDef | undefined => model.projects.find((p) => p.id === id);
 
-/** Rail links a link project can sit on: both ends in play. */
-export function buildableLinks(model: BoardModel): LinkDef[] {
-  const play = new Set(model.game.councils);
-  return model.links.filter((l) => l.kind === "rail" && play.has(l.from) && play.has(l.to));
-}
-
-/** The councils a site touches (one council, or both ends of a rail link). */
+/** The councils a site touches (one council, or both ends of its link). */
 export const siteOf = (model: BoardModel, site: Site): CouncilCode[] => siteCouncils(model, { site });
 
 /** The `requires` card that opens a tier of a branch. */
@@ -104,7 +99,7 @@ export function costOf(model: BoardModel, state: BoardState, action: Action): nu
 
 function siteValid(model: BoardModel, def: ProjectDef, site: Site): boolean {
   if (def.site === "council") return site.council !== undefined && model.game.councils.includes(site.council);
-  return site.link !== undefined && buildableLinks(model).some((l) => l.id === site.link);
+  return site.link !== undefined && onLinkSite(model, def, site.link);
 }
 
 function buildBlockers(model: BoardModel, state: BoardState, def: ProjectDef, site: Site): Blocker[] {
@@ -173,7 +168,7 @@ function option(model: BoardModel, state: BoardState, action: Action): ActionOpt
 /** Everything that can be done now (in one council, or anywhere), allowed or not, and why not. */
 export function options(model: BoardModel, state: BoardState, council?: CouncilCode): ActionOption[] {
   const councils = council ? [council] : [...model.game.councils];
-  const links = buildableLinks(model).filter((l) => councils.includes(l.from) || councils.includes(l.to));
+  const touches = (l: LinkDef) => councils.includes(l.from) || councils.includes(l.to);
   const out: ActionOption[] = [];
   const buildOrUpgrade = (def: ProjectDef, site: Site) => {
     const standing = state.projects.some((p) => p.id === projectStateId(def.id, site));
@@ -181,7 +176,7 @@ export function options(model: BoardModel, state: BoardState, council?: CouncilC
   };
   for (const def of model.projects) {
     if (def.site === "council") councils.forEach((c) => buildOrUpgrade(def, { council: c }));
-    else links.forEach((l) => buildOrUpgrade(def, { link: l.id }));
+    else linkSites(model, linkKindsOf(def)).filter(touches).forEach((l) => buildOrUpgrade(def, { link: l.id }));
   }
   if (!council) for (const law of model.laws) out.push(option(model, state, { kind: "law", law: law.id, pass: !state.laws.includes(law.id) }));
   for (const p of state.pending) {

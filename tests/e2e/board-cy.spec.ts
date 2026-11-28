@@ -7,7 +7,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { englishOnly, welshFaults } from "../../design/scripts/board-cy-lib.mjs";
 
-import { BOARD_KEY as KEY } from "./board-key";
+import { freshBoard } from "./board-fresh";
 const eng = englishOnly(process.cwd());
 
 async function scan(page: Page, where: string, found: Map<string, string>): Promise<void> {
@@ -42,15 +42,7 @@ test("no Welsh board screen shows English where Welsh exists, or a broken mutati
   test.setTimeout(600_000);
   const found = new Map<string, string>();
   page.setDefaultTimeout(10_000);
-  await page.goto("/#/bwrdd");
-  await page.evaluate((key) => {
-    for (const k of ["run", "endings", "prefs"]) localStorage.removeItem(key + k);
-    localStorage.setItem(key + "guide", "done");
-    localStorage.setItem("etifeddiaeth.v1.lang", "cy");
-    localStorage.setItem(key + "prefs", JSON.stringify({ stepByStep: true, holdWhileReading: true, stops: {} }));
-  }, KEY);
-  await page.reload();
-  await expect(page.getByTestId("bw-go")).toBeVisible({ timeout: 30_000 });
+  await freshBoard(page, { board: "southeast", lang: "cy", forget: ["clocktaught", "endings"], prefs: { stepByStep: true, stops: {} } });
   await scan(page, "start", found);
   await page.getByTestId("bw-go").click();
   await expect(page.getByTestId("bw-clock")).toBeVisible({ timeout: 20_000 });

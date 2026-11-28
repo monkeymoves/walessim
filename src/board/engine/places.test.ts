@@ -65,6 +65,31 @@ describe("T1 places: the Rhondda through v1's gradeRhondda", () => {
     expect(pickVisit(model, s, "rhondda", true)).toHaveLength(board.threads);
   });
 
+  it.skipIf(!existsSync(v1))("grades a T2 place's threads with v1's Bethesda rules, reading its curveballs and cards from the board", () => {
+    const model = boardFixture();
+    const board = (JSON.parse(readFileSync(v1, "utf8")) as { places: (V1PlaceBoard & { id: string })[] }).places.find((p) => p.id === "bethesda")!;
+    const t2: PlaceDef = {
+      ...place(model, "rhondda"), id: "valley-t2", template: "T2", v1_place: "bethesda", board, council: rct,
+      reads: {
+        curveballs: [{ id: "price-of-a-home", when: [{ kind: "track", track: "prices", at_least: 0 }] }],
+        cards: [{ id: "skills-and-apprenticeships", when: [{ kind: "project", project: "skills-college", where: "here" }] }],
+      },
+    };
+    model.places.push(t2);
+    const { s } = setup(model);
+    const rank = ["poorly", "adequately", "well", "very_well"];
+    const best = pickVisit(model, s, "valley-t2", true);
+    expect(best).toHaveLength(board.threads);
+    const grade = (picks: string[], m: BoardModel = model) => visitGrade(m, s, m.places.find((p) => p.id === "valley-t2")!, picks);
+    expect(rank.indexOf(grade(best))).toBeGreaterThanOrEqual(rank.indexOf(grade(pickVisit(model, s, "valley-t2", false))));
+    // the same picks without the curveball read: a trend that weighs on a test can only lower the grade
+    const calm = structuredClone(model);
+    calm.places.find((p) => p.id === "valley-t2")!.reads = { cards: t2.reads!.cards };
+    for (const picks of [best, ...(board.options ?? []).slice(0, 3).map((o) => [o.id])]) expect(rank.indexOf(grade(picks, calm))).toBeGreaterThanOrEqual(rank.indexOf(grade(picks)));
+    // the same game number grades the same picks the same way
+    expect(grade(best)).toBe(grade(best));
+  });
+
   it("a wet time follows the future's weather track", () => {
     const { model, s } = setup();
     s.future = "wet-decades";

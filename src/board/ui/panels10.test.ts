@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { setLang } from "../../i18n";
 import type { BoardModel, BoardState } from "../engine/api";
-import { act, advance, election, newBoard, options, stepOfYear, stepsOf, why } from "../engine/api";
+import { act, advance, election, groupsWinWell, newBoard, options, stepOfYear, stepsOf, why } from "../engine/api";
 import { acceptBoardModel } from "../model";
 import { backingHolds } from "./backingHolds";
 import { whyCauseWords } from "./causes";
@@ -24,7 +24,9 @@ import { boardSource, openWhy, shownReasons } from "./whyWords";
 import { nameIdsFrom } from "./words";
 
 const root = join(__dirname, "..", "..", "..");
-const realPath = join(root, "public", "board-model.json");
+/** The South East and All Wales: each panel rule holds on every board. */
+const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
+const BOARDS = ["southeast", "wales"].filter((b) => existsSync(realPath(b)));
 
 /** A careless player: builds the cheapest thing every third year and takes any deal, so elections are lost. */
 function careless(model: BoardModel, gameNumber: number, every = 3): BoardState[] {
@@ -49,8 +51,8 @@ function careless(model: BoardModel, gameNumber: number, every = 3): BoardState[
 
 const shareOf = (model: BoardModel, s: BoardState) => Object.fromEntries(election(model, s).councils.map((c) => [c.code, c.peopleShare]));
 
-describe.skipIf(!existsSync(realPath))("board panels after playtest 10", () => {
-  const model: BoardModel = acceptBoardModel(JSON.parse(readFileSync(realPath, "utf8")));
+describe.each(BOARDS)("board panels after playtest 10, on %s", (board) => {
+  const model: BoardModel = acceptBoardModel(JSON.parse(readFileSync(realPath(board), "utf8")));
   nameIdsFrom(model);
   const games = [
     ...statesForTest(model, 2026), ...statesForTest(model, 2031, model.starts[1]?.id ?? model.starts[0]!.id),
@@ -90,7 +92,9 @@ describe.skipIf(!existsSync(realPath))("board panels after playtest 10", () => {
           held++;
           expect(now.backers).toContain(c.code);
           const without = now.peopleShare - (shares[c.code] ?? 0);
-          const drop = tg.result === "strong_win" ? without < strongShare - 1e-9 : without <= winShare + 1e-9;
+          // a strong win also needs enough map groups (All Wales), so a backer can hold it by its group alone
+          const groupsHeld = groupsWinWell(model, now.backers.filter((b) => b !== c.code));
+          const drop = tg.result === "strong_win" ? without < strongShare - 1e-9 || !groupsHeld : without <= winShare + 1e-9;
           expect(drop, c.code).toBe(true);
         }
       }
@@ -99,7 +103,7 @@ describe.skipIf(!existsSync(realPath))("board panels after playtest 10", () => {
     expect(lost).toBeGreaterThan(3);
     expect(won).toBeGreaterThan(3);
     expect(held).toBeGreaterThan(0);
-  });
+  }, 60_000);
 
   it("gives the election card and the strip one count from one state", () => {
     expect(atElection.length).toBeGreaterThan(5);
@@ -121,7 +125,7 @@ describe.skipIf(!existsSync(realPath))("board panels after playtest 10", () => {
         if (s.election.records.at(-1)?.step === s.step) expect(electionCounts(model, s, election(model, s)).differs).toBe(false);
       }
     }
-  });
+  }, 60_000);
 
   it("counts a law's backers from live backing, on an election step too", () => {
     let checked = 0;
@@ -138,7 +142,7 @@ describe.skipIf(!existsSync(realPath))("board panels after playtest 10", () => {
       }
     }
     expect(checked).toBeGreaterThan(10);
-  });
+  }, 60_000);
 
   it("never leaves Why? on backing empty when backing moved, and its causes sum to the change", () => {
     const start = model.rules.find((r) => r.id === "P2")?.params["start"]?.default ?? 5;
@@ -155,7 +159,7 @@ describe.skipIf(!existsSync(realPath))("board panels after playtest 10", () => {
       }
     }
     expect(opened).toBeGreaterThan(50);
-  });
+  }, 60_000);
 
   it("never words a backing cause against its change", () => {
     const upWords = [/has got better in the last four years/, /You kept the promise/, /handled well/, /Young people can stay/, /are close by/, /Nothing has fallen much/];
@@ -175,7 +179,7 @@ describe.skipIf(!existsSync(realPath))("board panels after playtest 10", () => {
     }
     expect(falls).toBeGreaterThan(10);
     expect(rises).toBeGreaterThan(10);
-  });
+  }, 60_000);
 
   it("says what holds a council under the line, and what would lift it", () => {
     let under = 0, named = 0, lifted = 0;
@@ -194,7 +198,7 @@ describe.skipIf(!existsSync(realPath))("board panels after playtest 10", () => {
     expect(under).toBeGreaterThan(10);
     expect(named / under).toBeGreaterThan(0.9);
     expect(lifted / under).toBeGreaterThan(0.5);
-  });
+  }, 60_000);
 
   it("says on the deal and on each build whether it counts, as the engine then judges it", () => {
     let keeps = 0, late = 0, old = 0;
@@ -234,5 +238,5 @@ describe.skipIf(!existsSync(realPath))("board panels after playtest 10", () => {
       }
     }
     setLang("en");
-  });
+  }, 60_000);
 });

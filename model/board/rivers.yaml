@@ -1,0 +1,279 @@
+# River links for all Wales (docs/design/v3-wales.md section 3), one hop a row, each river in the
+# order it runs. `from` is the council (or stub) upstream of `to` on the named river. A river link
+# is a direction, not a flow figure. A board takes the rows whose two ends are its councils or its
+# stubs (ADR 0009), so the South East keeps its own rows and none of the rest.
+#
+# Every row was checked on 28 November 2026 against the OS Open Rivers lines (`os_open_rivers`)
+# crossed with the council boundaries, and against the share of each NRW catchment in each council
+# (`nrw_catchments`): docs/research/v3-rivers.md, which gives the towns and kilometres of each hop.
+# The verdicts used here, not the design's first table:
+# - The Dee reaches Flintshire through Chester: Wrexham, then the Cheshire West and Chester stub,
+#   then Flintshire at Saltney. There is no direct Wrexham to Flintshire hop.
+# - The Elwy, not the Clwyd, links Conwy and Denbighshire. The Clwyd is all Denbighshire; only its
+#   mouth faces Kinmel Bay (Conwy), where floods come from the sea.
+# - The Taff and the Usk both rise in Powys, so Powys is upstream of Merthyr Tydfil and of
+#   Monmouthshire.
+# - The Alyn runs Denbighshire, Flintshire, Wrexham.
+# - Weak cases (`to_check: true`): the river is mostly a shared boundary, so "upstream" is thin.
+#   Kept where the research calls them defensible and the board needs the link: the lower Dyfi
+#   (Powys to Ceredigion; Gwynedd shares the lower river too, but a Powys to Gwynedd row would send
+#   the Dyfi back where it came from), the Teifi, the Loughor and the Ogmore.
+# - No row: the Tywi (its head is the Ceredigion and Powys boundary, then all Carmarthenshire),
+#   the Usk's head on the Carmarthenshire boundary, the lower Wye (the Monmouthshire and Forest of
+#   Dean boundary, a shared bank, not a hop), the lower Teifi at Cardigan, the Ceiriog and the
+#   Teme (boundary rivers with England), and rivers inside one council (Conwy, Clwyd, Cleddau,
+#   Afan, Mawddach, Rheidol and others). Anglesey has no river that leaves the island.
+#
+# A row with a stub at one end is `outside`, like a commute link to a stub. Stubs are each board's
+# (model/board/boards/<id>/board.yaml) or shared (model/data/board-commute-wales.json).
+note: River order checked against OS Open Rivers and the NRW catchments; to_check marks the weak cases.
+links:
+  # Dee: Llanuwchllyn, Bala and Llandderfel (Gwynedd), then Llandrillo, Corwen and Carrog.
+  - id: "river:dee:gwynedd-denbighshire"
+    kind: river
+    from: W06000002
+    to: W06000004
+    name: { en: "Dee", cy: "Dyfrdwy", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Dee: Corwen to Llangollen, the border at Trevor and Pontcysyllte, then Cefn Mawr and Newbridge.
+  - id: "river:dee:denbighshire-wrexham"
+    kind: river
+    from: W06000004
+    to: W06000006
+    name: { en: "Dee", cy: "Dyfrdwy", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Dee: Erbistock, Overton and Bangor-on-Dee, the border at Holt and Farndon, then Chester in England.
+  - id: "river:dee:wrexham-cheshire-west"
+    kind: river
+    from: W06000006
+    to: "stub:cheshire-west"
+    name: { en: "Dee", cy: "Dyfrdwy", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+    outside: true
+  # Dee: Chester, then Saltney, Queensferry, Shotton and Connah's Quay to the estuary at Flint.
+  - id: "river:dee:cheshire-west-flintshire"
+    kind: river
+    from: "stub:cheshire-west"
+    to: W06000005
+    name: { en: "Dee", cy: "Dyfrdwy", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+    outside: true
+  # Elwy: Llangernyw and Llanfair Talhaiarn (Conwy), then St Asaph to the Clwyd near Rhuddlan.
+  - id: "river:elwy:conwy-denbighshire"
+    kind: river
+    from: W06000003
+    to: W06000004
+    name: { en: "Elwy", cy: "Elwy", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Alyn: Llanarmon-yn-Iâl and Loggerheads (Denbighshire), then Mold, Caergwrle and Hope.
+  - id: "river:alyn:denbighshire-flintshire"
+    kind: river
+    from: W06000004
+    to: W06000005
+    name: { en: "Alyn", cy: "Alun", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Alyn: Hope, then Rossett (Wrexham) to the Dee on the English border.
+  - id: "river:alyn:flintshire-wrexham"
+    kind: river
+    from: W06000005
+    to: W06000006
+    name: { en: "Alyn", cy: "Alun", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Severn: Llanidloes, Caersws, Newtown and Welshpool (Powys), then Shrewsbury.
+  - id: "river:severn:powys-shropshire"
+    kind: river
+    from: W06000023
+    to: "stub:shropshire"
+    name: { en: "Severn", cy: "Hafren", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+    outside: true
+  # Wye: Llangurig, Rhayader, Builth Wells and Glasbury (Powys), Hay-on-Wye on the border, then Hereford and Ross-on-Wye.
+  - id: "river:wye:powys-herefordshire"
+    kind: river
+    from: W06000023
+    to: "stub:herefordshire"
+    name: { en: "Wye", cy: "Gwy", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+    outside: true
+  # Wye: Ross-on-Wye, then Monmouth, where the Monnow joins.
+  - id: "river:wye:herefordshire-monmouthshire"
+    kind: river
+    from: "stub:herefordshire"
+    to: W06000021
+    name: { en: "Wye", cy: "Gwy", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+    outside: true
+  # Dyfi: Dinas Mawddwy and Mallwyd (Gwynedd), then Cemmaes and Machynlleth (Powys).
+  - id: "river:dyfi:gwynedd-powys"
+    kind: river
+    from: W06000002
+    to: W06000023
+    name: { en: "Dyfi", cy: "Dyfi", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Dyfi: below Machynlleth the Gwynedd and Powys boundary, then Glandyfi and Ynyslas on the Ceredigion bank, Aberdyfi (Gwynedd) opposite.
+  - id: "river:dyfi:powys-ceredigion"
+    kind: river
+    from: W06000023
+    to: W06000008
+    name: { en: "Dyfi", cy: "Dyfi", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+    to_check: true
+  # Teifi: Pontrhydfendigaid, Tregaron and Lampeter (Ceredigion), then the border, Llanybydder and Newcastle Emlyn on the Carmarthenshire bank.
+  - id: "river:teifi:ceredigion-carmarthenshire"
+    kind: river
+    from: W06000008
+    to: W06000010
+    name: { en: "Teifi", cy: "Teifi", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+    to_check: true
+  # Taf: the Preseli hills near Crymych (Pembrokeshire), then Whitland, St Clears and Laugharne.
+  - id: "river:taf:pembrokeshire-carmarthenshire"
+    kind: river
+    from: W06000009
+    to: W06000010
+    name: { en: "Taf", cy: "Taf", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Loughor: Llygad Llwchwr to below Ammanford (Carmarthenshire), then the border, Pontarddulais and Loughor on the Swansea bank.
+  - id: "river:loughor:carmarthenshire-swansea"
+    kind: river
+    from: W06000010
+    to: W06000011
+    name: { en: "Loughor", cy: "Llwchwr", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+    to_check: true
+  # Tawe: Craig-y-nos, Abercraf and Ystradgynlais (Powys), then Ystalyfera and Pontardawe.
+  - id: "river:tawe:powys-neath-port-talbot"
+    kind: river
+    from: W06000023
+    to: W06000012
+    name: { en: "Tawe", cy: "Tawe", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Tawe: Pontardawe, then Clydach, Morriston and Swansea.
+  - id: "river:tawe:neath-port-talbot-swansea"
+    kind: river
+    from: W06000012
+    to: W06000011
+    name: { en: "Tawe", cy: "Tawe", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Neath: Pontneddfechan (Powys), then Glynneath, Resolven, Neath and Briton Ferry.
+  - id: "river:neath:powys-neath-port-talbot"
+    kind: river
+    from: W06000023
+    to: W06000012
+    name: { en: "Neath", cy: "Nedd", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Taff: Taf Fawr and Taf Fechan rise below Pen y Fan (Powys) and meet at Cefn Coed.
+  - id: "river:taff:powys-merthyr-tydfil"
+    kind: river
+    from: W06000023
+    to: W06000024
+    name: { en: "Taff", cy: "Taf", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Taff: Merthyr, Troed-y-rhiw and Aberfan, then Abercynon and Pontypridd.
+  - id: "river:taff:merthyr-tydfil-rhondda-cynon-taf"
+    kind: river
+    from: W06000024
+    to: W06000016
+    name: { en: "Taff", cy: "Taf", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Taff: Pontypridd, Treforest and Taff's Well, then Llandaff to Cardiff Bay.
+  - id: "river:taff:rhondda-cynon-taf-cardiff"
+    kind: river
+    from: W06000016
+    to: W06000015
+    name: { en: "Taff", cy: "Taf", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Rhymney: Rhymney, Bargoed and Ystrad Mynach (Caerphilly), the Newport bank below Machen, then Llanrumney and Rumney.
+  - id: "river:rhymney:caerphilly-cardiff"
+    kind: river
+    from: W06000018
+    to: W06000015
+    name: { en: "Rhymney", cy: "Rhymni", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Ebbw: Ebbw Vale and Abertillery (Blaenau Gwent), then Crumlin, Newbridge and Risca.
+  - id: "river:ebbw:blaenau-gwent-caerphilly"
+    kind: river
+    from: W06000019
+    to: W06000018
+    name: { en: "Ebbw", cy: "Ebwy", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Ebbw: Risca, then Rogerstone and the Usk at Newport.
+  - id: "river:ebbw:caerphilly-newport"
+    kind: river
+    from: W06000018
+    to: W06000022
+    name: { en: "Ebbw", cy: "Ebwy", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Afon Lwyd: Blaenavon, Pontypool and Cwmbran (Torfaen), then the Usk at Caerleon.
+  - id: "river:afon-lwyd:torfaen-newport"
+    kind: river
+    from: W06000020
+    to: W06000022
+    name: { en: "Afon Lwyd", cy: "Afon Lwyd", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Usk: Sennybridge, Brecon and Crickhowell (Powys), then Abergavenny.
+  - id: "river:usk:powys-monmouthshire"
+    kind: river
+    from: W06000023
+    to: W06000021
+    name: { en: "Usk", cy: "Wysg", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Usk: Abergavenny and Usk (Monmouthshire), then Caerleon and Newport.
+  - id: "river:usk:monmouthshire-newport"
+    kind: river
+    from: W06000021
+    to: W06000022
+    name: { en: "Usk", cy: "Wysg", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Ely: Tonyrefail, Llantrisant and Pontyclun (Rhondda Cynon Taf), then Peterston-super-Ely.
+  - id: "river:ely:rhondda-cynon-taf-vale-of-glamorgan"
+    kind: river
+    from: W06000016
+    to: W06000014
+    name: { en: "Ely", cy: "Elái", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Ely: Peterston-super-Ely, then St Fagans and Ely to Cardiff Bay (Penarth on the far bank at the mouth).
+  - id: "river:ely:vale-of-glamorgan-cardiff"
+    kind: river
+    from: W06000014
+    to: W06000015
+    name: { en: "Ely", cy: "Elái", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+  # Ogmore: Ogmore Vale to Bridgend town, its last 2 km the border with the Vale at Ogmore-by-Sea.
+  - id: "river:ogmore:bridgend-vale-of-glamorgan"
+    kind: river
+    from: W06000013
+    to: W06000014
+    name: { en: "Ogmore", cy: "Ogwr", cy_review: true }
+    honesty: real
+    sources: [os_open_rivers, nrw_catchments]
+    to_check: true

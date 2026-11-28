@@ -130,7 +130,7 @@ describe("rule R3, a fresh start", () => {
 
   it("is offered in the lowest councils until something is placed there, and costs a coin less, never below 1", () => {
     const model = fixtureWith("R3");
-    setParam(model, "R3", "lowest_count", 1);
+    setParam(model, "R3", "lowest_share", 0.3);
     const s = newBoard(model, 1, "work-valleys");
     const lowest = model.game.councils.filter((c) => freshStartHere(model, s, c));
     expect(lowest).toHaveLength(1);
@@ -149,7 +149,7 @@ describe("rule R3, a fresh start", () => {
 
   it("counts as company for eight years, so its roots grow at the joined rate (with R1)", () => {
     const model = fixtureWith("R1", "R3");
-    setParam(model, "R3", "lowest_count", 3);
+    setParam(model, "R3", "lowest_share", 1);
     const s = act(model, newBoard(model, 1, "work-valleys"), { kind: "build", project: "back-local-firms", site: { council: merthyr } });
     const id = "back-local-firms@" + merthyr;
     expect(freshlyJoined(model, s, 0).has(id)).toBe(true);
@@ -159,7 +159,7 @@ describe("rule R3, a fresh start", () => {
 
   it("is offered again in a council that starts to slip, until a new project is placed there", () => {
     const model = fixtureWith("R2", "R3");
-    setParam(model, "R3", "lowest_count", 0);
+    setParam(model, "R3", "lowest_share", 0);
     const s = newBoard(model, 1, "work-valleys");
     s.projects.push(working("back-local-firms", rct));
     expect(freshStartHere(model, s, rct)).toBe(false);

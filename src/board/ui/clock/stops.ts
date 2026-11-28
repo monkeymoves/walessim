@@ -49,6 +49,8 @@ export function stopsToShow(model: BoardModel, prefs: Prefs, reports: readonly S
       // an election and the end that fall together are one card: the end's
       if (stop.kind === "election" && r.stops.some((x) => x.kind === "ended")) return;
       if (!pausesOn(model, prefs, stop.kind)) return;
+      // past the board's stop budget for the year (game.stops.warning.per_year): the ticker only
+      if (stop.ticker && !stop.hard) return;
       const term = stop.kind === "election" || stop.kind === "ended" ? r.term : undefined;
       out.push({ id: `${r.step}:${i}:${stop.kind}`, step: r.step, stop, ...(term ? { term } : {}) });
     });

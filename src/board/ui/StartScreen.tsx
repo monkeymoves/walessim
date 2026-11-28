@@ -1,10 +1,12 @@
 /**
- * The start (v2-board.md section 11.4): the South East map, one line of pitch, what you were
- * elected on as three paper cards, and Start. A saved game still running offers Carry on first;
- * one that has ended is a quiet link to its end. Each button's game number is the number it plays
- * (./startOffer.ts, playtest 8 must fix 15).
+ * The start (v2-board.md section 11.4, v3-wales.md section 1): the map of Wales with the boards on
+ * offer as tabs beside it (./BoardPicker.tsx), one line of pitch, what you were elected on as
+ * paper cards, and Start. A saved game still running offers Carry on first, with its board's name
+ * when there is more than one board; one that has ended is a quiet link to its end. Each button's
+ * game number is the number it plays (./startOffer.ts, playtest 8 must fix 15). When the rule book's
+ * dials have changed the board's rules, the start says so before a game takes them.
  */
-import { createSignal, For, Show, type JSX } from "solid-js";
+import { createSignal, For, onMount, Show, type JSX } from "solid-js";
 import { lang, Pair, t } from "./lang";
 import { MapView } from "../../ui/atlas/MapView";
 import "../../ui/atlas/atlas.css";
@@ -12,8 +14,13 @@ import { Icon, LangToggle, StampButton, TabButton } from "../../ui/parts";
 import { geo } from "../../ui/shell/model";
 import { navigate } from "../../ui/shell/router";
 import type { PaperMap } from "../../map";
+import { pruneBoardOverrides } from "../../ui/book/board/overrides";
+import { BoardPicker } from "./BoardPicker";
+import { useBoards } from "./boards";
+import { StartRulesNote } from "./ChangedRules";
 import { useGame } from "./game";
 import { iconFor } from "./icons";
+import { ruleChanges, gameOverrides } from "./ruleChanges";
 import { startOffer } from "./startOffer";
 import { linksFor } from "./mapLinks";
 import { projectName, tx, whenWords } from "./words";
@@ -23,16 +30,27 @@ const freshNumber = () => 1000 + Math.floor(Math.random() * 9000);
 
 export function StartScreen(props: { fixture: boolean }): JSX.Element {
   const game = useGame();
-  const model = game.model;
+  const model = game.baseModel;
+  const boards = useBoards();
+  /** The map shows every board on offer, so picking one lights its part of Wales. */
+  const mapCouncils = () => {
+    const all = new Set(model.game.councils);
+    for (const b of boards?.offered() ?? []) b.councils.forEach((c) => all.add(c));
+    return [...all];
+  };
+  const manyBoards = () => (boards?.offered().length ?? 0) > 1;
+  // stored dials the rules no longer accept are dropped before a game takes them
+  onMount(() => { pruneBoardOverrides(model.rules); });
   const [pick, setPick] = createSignal(model.starts[0]?.id ?? "");
   const [number] = createSignal(freshNumber());
   const saved = game.savedRun;
 
   const ready = (m: PaperMap) => {
-    m.setPadding({ left: Math.min(640, window.innerWidth * 0.46), right: 32, top: 32, bottom: 32 });
+    // the board tabs sit down the right of the map (./BoardPicker.tsx), so Wales fits between them and the sheet
+    m.setPadding({ left: Math.min(640, window.innerWidth * 0.46), right: manyBoards() ? 268 : 32, top: 32, bottom: 32 });
     m.setLayers({ peaks: false, sites: false });
     m.setHighlight(model.game.councils);
-    m.focusLas(model.game.councils);
+    m.focusLas(mapCouncils());
     m.setLinks(linksFor(model, null));
   };
 
@@ -42,13 +60,14 @@ export function StartScreen(props: { fixture: boolean }): JSX.Element {
   return (
     <div class="bw-start">
       <MapView geo={geo()!} ariaLabel={t("boardui.start.mapAria", { region: tx(model.game.region) })} onReady={ready} class="bw-start-map" />
+      <BoardPicker />
       <main class="bw-start-sheet sheet" aria-labelledby="bw-start-title">
         <div class="bw-start-top">
           <a class="inklink small" href="#/">{t("boardui.start.home")}</a>
           <LangToggle />
         </div>
         <h1 class="t-1 bw-start-title" id="bw-start-title"><Pair single={lang() === "cy"} text={model.game.region} /></h1>
-        <p class="bw-start-pitch story">{t("boardui.start.pitch")}</p>
+        <p class="bw-start-pitch story">{t("boardui.start.pitch", { region: tx(model.game.region) })}</p>
         <p class="small bw-start-pitch2">{t("boardui.start.pitch2")}</p>
         <p class="small bw-start-result"><b>{t("boardui.start.result")}</b></p>
         <Show when={props.fixture}>
@@ -58,7 +77,12 @@ export function StartScreen(props: { fixture: boolean }): JSX.Element {
           {(r) => (
             <div class="bw-start-resume">
               <StampButton onClick={() => game.resume()} data-testid="bw-resume">{t("boardui.start.resume")}</StampButton>
-              <span class="small">{t("boardui.start.resumeNote", { n: r().gameNumber, when: whenWords(model, saved()!.step) })}</span>
+              <span class="small">
+                {manyBoards()
+                  ? t("boardui.start.resumeOn", { board: tx(model.game.region), n: r().gameNumber, when: whenWords(model, saved()!.step) })
+                  : t("boardui.start.resumeNote", { n: r().gameNumber, when: whenWords(model, saved()!.step) })}
+                <Show when={ruleChanges(model, gameOverrides(saved())).length}> <b data-testid="bw-resume-rules">{t("boardui.rules.savedNote")}</b></Show>
+              </span>
             </div>
           )}
         </Show>
@@ -86,6 +110,7 @@ export function StartScreen(props: { fixture: boolean }): JSX.Element {
         <Show when={chosen()}>
           <p class="small bw-start-promise">{t("boardui.start.promise", { text: tx(chosen()!.promise.text) })}</p>
         </Show>
+        <StartRulesNote model={model} />
         <div class="bw-start-go">
           <Show
             when={!offer().fresh.main}

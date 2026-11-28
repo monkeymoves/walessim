@@ -11,7 +11,7 @@ import type { BoardModel, BoardState } from "./types";
 import { MEASURE_IDS } from "./types";
 
 const { merthyr, rct, cardiff } = FIXTURE_COUNCILS;
-const REAL = resolve(__dirname, "../../../public/board-model.json");
+const REAL = resolve(__dirname, "../../../public/board-model.southeast.json");
 
 const sum = (s: BoardState, f: (c: BoardState["ledger"][number]) => boolean) => s.ledger.filter(f).reduce((a, c) => a + c.delta, 0);
 

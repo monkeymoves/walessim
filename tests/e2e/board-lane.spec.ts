@@ -3,25 +3,16 @@
 // Space on a focused button works the clock and does not press the button too.
 import { expect, test, type Page } from "@playwright/test";
 
-import { BOARD_KEY as KEY } from "./board-key";
+import { freshBoard } from "./board-fresh";
 type Box = { x: number; y: number; width: number; height: number };
 const meets = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 // a slip is pinned askew (rotated about a degree), so its box may reach a few pixels past its edges
 const inside = (a: Box, b: Box, slack = 6) => a.x >= b.x - slack && a.y >= b.y - slack && a.x + a.width <= b.x + b.width + slack && a.y + a.height <= b.y + b.height + slack;
 
+/** The South East on the clock with most stops on, started. */
 async function fresh(page: Page): Promise<void> {
-  await page.goto("/#/bwrdd");
-  await page.evaluate((key) => {
-    for (const k of ["run", "prefs"]) localStorage.removeItem(key + k);
-    localStorage.setItem(key + "guide", "done");
-    localStorage.setItem(key + "clocktaught", "done");
-    localStorage.setItem("etifeddiaeth.v1.lang", "en");
-    const stops = { warning: true, keystone: true, tier_open: true, tipping: true, chapter: false, deal_due: true, purse_full: true, finished: true, year: false };
-    localStorage.setItem(key + "prefs", JSON.stringify({ stepByStep: false, holdWhileReading: true, stops }));
-  }, KEY);
-  await page.reload();
-  await page.getByTestId("bw-go").click();
-  await expect(page.getByTestId("bw-play")).toBeVisible({ timeout: 30_000 });
+  const stops = { warning: true, keystone: true, tier_open: true, tipping: true, chapter: false, deal_due: true, purse_full: true, finished: true, year: false };
+  await freshBoard(page, { board: "southeast", prefs: { stepByStep: false, stops }, go: "play" });
 }
 
 /** Run the clock until a soft stop card is up, settling events and term reports on the way. */

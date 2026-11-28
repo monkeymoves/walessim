@@ -166,7 +166,10 @@ export function StopCard(props: { item: QueuedStop }): JSX.Element {
           <p class="bw-stop-line" id="bw-stop-line">{fallbackLine(model, stop() as Stop)}</p>
         </>}>
           <h2 class="t-2 bw-stop-title" id="bw-stop-title">{said()}</h2>
-          <span id="bw-stop-line" hidden />
+          {/* a year's warnings gathered on one card (the board's stop budget): a line each */}
+          <Show when={(stop() as Stop).lines?.length} fallback={<span id="bw-stop-line" hidden />}>
+            <ul id="bw-stop-line" class="bw-stop-lines" data-testid="bw-stop-warnings">{((stop() as Stop).lines ?? []).map((l) => <li class="bw-stop-line">{say(l)}</li>)}</ul>
+          </Show>
         </Show>
       }>
         {(w) => <>

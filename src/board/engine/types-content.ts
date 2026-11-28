@@ -1,11 +1,11 @@
 /**
- * The board model, part 2: conditions, effects, projects, the tree, pairs, laws, groups and
- * places. Each `...Def` is exactly the shape of one entry in its model/board YAML file.
+ * The board model, part 2: conditions, effects, projects, the tree, pairs, laws and groups
+ * (places are in types-places.ts). Each `...Def` is exactly the shape of one entry in its model/board YAML file.
  */
-import type { gradeRhondda } from "../../engine/places";
 import type { Momentum } from "./types-clock";
+import type { AreaId } from "./types-board";
 import type {
-  BranchId, CouncilCode, CouncilFeature, CouncilFlag, Confidence, EventId, Grade, GroupId, IndicatorId,
+  BranchId, CouncilFeature, CouncilFlag, GroupId, IndicatorId,
   LawId, Level, LinkKind, LinkQuality, MeasureId, PairId, PlaceId, ProjectId, RiskKind, RiskStep, RuleId,
   SourceId, Text, Tier,
 } from "./types-model";
@@ -23,6 +23,8 @@ export type ProjectStatus = "building" | "working" | "run_down";
 export type Condition = { not?: boolean } & (
   | { kind: "feature"; feature: CouncilFeature }
   | { kind: "flag"; flag: CouncilFlag }
+  /** This council is in that area of the board in play (`core`, `edge`, a map group; ADR 0009). An area the board does not define holds nowhere. */
+  | { kind: "area"; area: AreaId }
   /** board: that tier of that branch is open. */
   | { kind: "tier_open"; branch: BranchId; tier: Tier }
   /**
@@ -75,6 +77,8 @@ export type EffectWhere =
   | "linked"
   /** Every council in play with `flag`. */
   | "flagged"
+  /** Every council in play in `area` (none when the board does not define it). */
+  | "area"
   | "everywhere";
 
 /** Fixed special mechanics, each named by one keystone or project. No free text, no formulas. */
@@ -110,6 +114,8 @@ export type EffectSpecial =
 export interface EffectBase {
   where?: EffectWhere;
   flag?: CouncilFlag;
+  /** With `where: area`: the area of the board in play. */
+  area?: AreaId;
   only_if?: Condition[];
   after_years?: number;
   ramp_years?: number;
@@ -156,8 +162,10 @@ export interface ProjectDef {
   example: Text;
   /** The catch, if any. */
   catch?: Text;
-  /** "council": placed in a council. "link": placed on a rail link between two councils. */
+  /** "council": placed in a council. "link": placed on a link between two councils in play (link-sites.ts). */
   site: "council" | "link";
+  /** A link project's kinds of link: rail by default; "commute" also lets it sit on a commuting link (a fast bus on the trunk road). */
+  link_kinds?: LinkKind[];
   cost: number;
   /** Years to build: 0 opens at once; otherwise it opens at the end of the last step of its build. */
   build_years: number;
@@ -254,42 +262,4 @@ export interface GroupDef {
   base_weight?: number;
   cares: GroupCare[];
   sources: SourceId[];
-}
-
-// ---------------------------------------------------------------------------
-// Places (places/*.yaml)
-
-/** v1's Rhondda place board, as `gradeRhondda` takes it. Copied in at build from public/model.json. */
-export type V1PlaceBoard = Parameters<typeof gradeRhondda>[0];
-
-export interface PlaceOption {
-  id: string;
-  name: Text;
-  gain: Text;
-  loss: Text;
-  branch?: BranchId;
-  effects: Effect[];
-  /** First match wins, judged on the visited council. */
-  grades: { when: Condition[]; grade: Grade }[];
-  default_grade: Grade;
-}
-
-/** model/board/places/<id>.yaml. T1 reuses a v1 board whole; T3 is one hard choice. */
-export interface PlaceDef {
-  id: PlaceId;
-  council: CouncilCode;
-  template: "T1" | "T2" | "T3";
-  name: Text;
-  prompt: Text;
-  why_hard: Text;
-  offered_by: { projects?: ProjectId[]; events?: EventId[] };
-  /** The project here whose effect the grade scales. */
-  scales?: ProjectId;
-  /** T1 and T2: which v1 board, and that board copied in at build. */
-  v1_place?: "rhondda" | "bethesda";
-  board?: V1PlaceBoard;
-  /** T3: two or three options. */
-  options?: PlaceOption[];
-  sources: SourceId[];
-  confidence: Confidence;
 }

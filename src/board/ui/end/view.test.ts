@@ -14,9 +14,11 @@ import {
 import { playForTest } from "../testPlay";
 import { linksOf, markersOf, stitchesOf } from "./lapseMap";
 
-const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.json");
+const realPath = (board: string) => join(__dirname, "..", "..", "..", "..", "public", `board-model.${board}.json`);
 const models: [string, () => BoardModel][] = [["fixture", () => api.boardFixture()]];
-if (existsSync(realPath)) models.push(["real model", () => acceptBoardModel(JSON.parse(readFileSync(realPath, "utf8")))]);
+for (const board of ["southeast", "wales"]) {
+  if (existsSync(realPath(board))) models.push([`real model, ${board}`, () => acceptBoardModel(JSON.parse(readFileSync(realPath(board), "utf8")))]);
+}
 
 describe("time-lapse timing", () => {
   it("plays each year in 0.6 s and holds 1.5 s on a turning point", () => {
@@ -97,6 +99,9 @@ for (const [name, load] of models) {
       expect(rows.length).toBe(model.game.councils.length);
       for (let i = 1; i < rows.length; i++) expect(Math.abs(rows[i - 1]!.delta)).toBeGreaterThanOrEqual(Math.abs(rows[i]!.delta));
       expect(bandKey(ending.scores.band)).toMatch(/^boardend\.band\./);
+      // a board's own sentence when its words have one, else the shared one
+      expect(bandKey(ending.scores.band, "wales")).toBe(`boardend.band.${ending.scores.band}.wales`);
+      expect(bandKey(ending.scores.band, "no-such-board")).toBe(`boardend.band.${ending.scores.band}`);
     });
 
     it("writes the letter with every slot filled, when the model has one", () => {
@@ -113,6 +118,6 @@ for (const [name, load] of models) {
       const back = api.decodeRun(model, code);
       expect(api.encodeRun(back)).toBe(code);
       expect(api.ending(model, back).id).toBe(ending.id);
-    });
+    }, 60_000);
   });
 }

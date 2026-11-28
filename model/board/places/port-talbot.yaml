@@ -1,0 +1,62 @@
+# Port Talbot (Neath Port Talbot): T3 "one hard choice" (docs/design/v2-board.md section 9,
+# v3-wales.md section 3). Owner: content (package 17). Facts and pitfalls: docs/research/v3-places.md
+# section 2: the blast furnaces closed, the works did not; no company, scheme or job count is named.
+# On All Wales only. Offered when a big employer, a cluster or a skills college is built touching
+# Neath Port Talbot, or when the big employer leaves it.
+# Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
+id: port-talbot
+council: W06000012
+template: T3
+scales: big-employer
+name: { en: "Port Talbot", cy: "Port Talbot", cy_review: true }
+prompt: { en: "The blast furnaces are cold, and the new furnace will need fewer hands. What is the rest of the town's work for?", cy: "Mae'r ffwrneisi chwyth yn oer, a bydd angen llai o ddwylo ar y ffwrnais newydd. I beth mae gweddill gwaith y dref?", cy_review: true }
+why_hard: { en: "Each path backs a different kind of job. The big one pays best but may never come. The small ones come sooner and pay less.", cy: "Mae pob llwybr yn cefnogi math gwahanol o swydd. Y mawr sy'n talu orau ond efallai na ddaw byth. Mae'r rhai bach yn dod yn gynt ac yn talu llai.", cy_review: true }
+offered_by:
+  projects: [big-employer, cluster-roots, skills-college]
+  events: [employer-leaves]
+options:
+  - id: yard
+    branch: made_here
+    name: { en: "A yard for the next big trade", cy: "Iard i'r fasnach fawr nesaf", cy_review: true }
+    gain: { en: "Build and ship big parts for wind turbines at sea, using the deep water harbour again. Skilled, well paid work.", cy: "Adeiladu ac allforio darnau mawr i dyrbinau gwynt ar y môr, gan ddefnyddio'r harbwr dŵr dwfn eto. Gwaith medrus, ar gyflog da.", cy_review: true }
+    loss: { en: "It depends on orders decided far away. If they go elsewhere, little is left.", cy: "Mae'n dibynnu ar archebion sy'n cael eu penderfynu ymhell i ffwrdd. Os ân nhw i rywle arall, ychydig sydd ar ôl.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.5, jobs: true }
+      - { kind: risk, risk: employer, steps: 1 }
+    grades:
+      - when: [{ kind: project, project: cluster-roots, where: within_link }]
+        grade: very_well
+      - when: [{ kind: project, tag: college, where: here }]
+        grade: well
+    default_grade: poorly
+  - id: small-firms
+    branch: made_here
+    name: { en: "Plots for many small firms", cy: "Lleiniau i lawer o gwmnïau bach", cy_review: true }
+    gain: { en: "Work comes sooner and in many places, so one closure cannot take it all.", cy: "Mae gwaith yn dod yn gynt ac mewn llawer o lefydd. All un cau ddim mynd â'r cyfan.", cy_review: true }
+    loss: { en: "Lower pay than the works, and slower to fill the gap.", cy: "Cyflog is na'r gwaith dur, ac arafach i lenwi'r bwlch.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.3, jobs: true }
+      - { kind: risk, risk: employer, steps: -1 }
+    grades:
+      - when: [{ kind: project, project: skills-college, where: here }]
+        grade: very_well
+      - when: [{ kind: project, project: back-local-firms, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: town-edge
+    branch: landscape
+    name: { en: "Give the edge back to the town", cy: "Rhoi'r ymyl yn ôl i'r dref", cy_review: true }
+    gain: { en: "Clean the land nearest the houses and the beach, for dunes, a park and homes. Cleaner air for the streets beside the works.", cy: "Glanhau'r tir agosaf at y tai a'r traeth, ar gyfer twyni, parc a chartrefi. Aer glanach i'r strydoedd wrth ymyl y gwaith.", cy_review: true }
+    loss: { en: "Less land for work, for good. Cleaning old works land is slow.", cy: "Llai o dir i waith, am byth. Mae glanhau hen dir diwydiannol yn araf.", cy_review: true }
+    effects:
+      - { kind: measure, measure: health, points: 0.3 }
+      - { kind: measure, measure: nature, points: 0.3 }
+      - { kind: measure, measure: work, points: -0.2 }
+    grades:
+      - when: [{ kind: link_quality, at_least: 2 }, { kind: project, branch: landscape, where: here }]
+        grade: very_well
+      - when: [{ kind: link_quality, at_least: 2 }]
+        grade: well
+    default_grade: adequately
+sources: [ukgov_port_talbot_eaf, wg_sea_transport, plant-closure, inward-investment, wimd_2025]
+confidence: low

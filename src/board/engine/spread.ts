@@ -13,6 +13,8 @@
  * One hop only: what arrives along a link never travels on in the same step. S1 and S2 read the
  * change in the step, so small steps add up to the same as one big one.
  */
+import { isInArea } from "./areas";
+import { qualityBetween } from "./link-sites";
 import { siteCouncils } from "./conditions";
 import { BoardModelError } from "./errors";
 import type { StepCtx } from "./ctx";
@@ -34,15 +36,6 @@ function spec(model: BoardModel, id: RuleId): SpreadSpec {
   return s;
 }
 
-/** The best rail quality between two councils (1 if no rail link joins them). */
-export function railQualityBetween(model: BoardModel, state: BoardState, a: CouncilCode, b: CouncilCode): number {
-  let q = 1;
-  for (const l of model.links) {
-    if (l.kind !== "rail") continue;
-    if ((l.from === a && l.to === b) || (l.from === b && l.to === a)) q = Math.max(q, state.linkQuality[l.id] ?? l.quality ?? 1);
-  }
-  return q;
-}
 
 /** 1 + (quality - 1) * quality_step, from the rule's own `quality_step` or else S1's. */
 export function qualityFactor(model: BoardModel, id: RuleId, quality: number): number {
@@ -75,6 +68,7 @@ export function blockShare(model: BoardModel, state: BoardState, code: CouncilCo
     for (const e of model.laws.find((l) => l.id === lawId)?.effects ?? []) {
       if (e.kind !== "block" || e.spread !== id) continue;
       if (e.where === "flagged" && !(e.flag && flags.includes(e.flag))) continue;
+      if (e.where === "area" && !(e.area !== undefined && isInArea(model, code, e.area))) continue;
       shares.push(e.share);
     }
   }
@@ -141,11 +135,11 @@ export function echoes(model: BoardModel, state: BoardState, id: RuleId, source:
   const reach = receivers(model, s, source);
   if (id === RULE_IDS.jobsTravelHome && hasSpecial(model, state, source, "reverse_commute")) {
     for (const r of receivers(model, { ...s, travel: "to_work" }, source)) {
-      if (railQualityBetween(model, state, source, r.council) >= 2) reach.push(r);
+      if (qualityBetween(model, state, source, r.council) >= 2) reach.push(r);
     }
   }
   return reach.map((r) => {
-    const q = s.quality_multiplies ? qualityFactor(model, id, railQualityBetween(model, state, source, r.council)) : 1;
+    const q = s.quality_multiplies ? qualityFactor(model, id, qualityBetween(model, state, source, r.council)) : 1;
     const open = 1 - blockShare(model, state, r.council, id);
     const amount = delta * linkWeight(model, id, s, r.link) * coef * q * open
       * boostFactor(model, state, r.council, id) * boostFactor(model, state, source, id);

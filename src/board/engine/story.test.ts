@@ -4,7 +4,7 @@ import { boardFixture, FIXTURE_COUNCILS } from "./fixture";
 import { ctxOf, handState, nextYears, standing } from "./hand-state";
 import { seedPeople } from "./people";
 import { nameChapter, noteStep, story } from "./story";
-import { townOf, ynPlace } from "./story-terms";
+import { townOf, ynPlace } from "./story-places";
 import { timeline } from "./timeline";
 import type { BoardModel, BoardState, ChapterDef, Contribution, TermCondition } from "./types";
 

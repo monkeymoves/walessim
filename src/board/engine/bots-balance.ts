@@ -5,11 +5,12 @@
  * Everything here is plain data, so runs can cross a process boundary as JSON.
  */
 import { inArea } from "./areas";
+import { mapGroupOf } from "./map-groups";
 import { keystonesStanding } from "./end-conditions";
 import { pickEnding } from "./endings";
 import { frameAtYear } from "./frame";
 import { councilMean, lowestCouncils, scores } from "./score";
-import type { BoardModel, BoardState, CouncilCode, Frame, MeasureId, StepReport } from "./types";
+import type { AreaId, BoardModel, BoardState, CouncilCode, Frame, MeasureId, StepReport } from "./types";
 import { stepOfYear } from "./time";
 import { MEASURE_IDS } from "./types";
 
@@ -59,6 +60,14 @@ export interface RunResult {
   lowestRose: boolean;
   /** The six chapter ids, in order. */
   chapters: string[];
+  /** Elections won strongly (won well). */
+  strongWins: number;
+  /** The map group of the lowest council in 2050 ("Trouble is shared"); absent on a board without map groups. */
+  lowestGroup?: AreaId;
+  /** Each map group's lowest council in 2026: how far its mean moved by 2050 ("Every group has a lever"). */
+  groupLows?: Record<AreaId, number>;
+  /** Times the clock paused for the player by default (`pausesOf`), when the run watched its steps. */
+  pauses?: number;
   /** The result at the first election less the 2026 board's score (things move early). */
   early?: number;
 }
@@ -86,6 +95,21 @@ export function coinWatch(): { observe: (reports: StepReport[]) => void; coins: 
 }
 
 /**
+ * Times a step pauses the clock for a player on the default settings: a hard stop, or a stop that
+ * is on by default and not sent to the ticker by the board's stop budget. The mark "The player can
+ * keep up" (v3-wales.md section 2) counts these in a Skilled game.
+ */
+export function pausesOf(model: BoardModel, reports: StepReport[]): number {
+  return reports.filter((r) => r.stops.some((s) => s.hard || (!!model.game.stops[s.kind]?.on && !s.ticker))).length;
+}
+
+/** Counts the pauses of a game's own steps: pass `observe` to `playGame` as `onReports` (or call it from there), then read `pauses()`. */
+export function pauseWatch(model: BoardModel): { observe: (reports: StepReport[]) => void; pauses: () => number } {
+  let n = 0;
+  return { observe: (reports) => { n += pausesOf(model, reports); }, pauses: () => n };
+}
+
+/**
  * Watches a game for the headline at the first election: pass `observe` to `playGame`, then read
  * `early()` (the result there less the 2026 board's score; undefined if the game never got there).
  */
@@ -102,8 +126,18 @@ export function earlyWatch(model: BoardModel): { observe: (s: BoardState) => voi
   };
 }
 
+/** Each map group's lowest council in 2026, and how far its mean moved by 2050. Empty without map groups. */
+function groupLowsOf(model: BoardModel, state: BoardState): Record<AreaId, number> | undefined {
+  const first = state.history[0];
+  if (!first || model.game.map_groups.length === 0) return undefined;
+  return Object.fromEntries(model.game.map_groups.map((g) => {
+    const low = lowestCouncils({ ...model, game: { ...model.game, councils: inArea(model, g.id) } }, first.councils, 1)[0];
+    return [g.id, low ? councilMean(state.councils[low]!) - councilMean(first.councils[low]!) : NaN];
+  }));
+}
+
 /** Summarise a finished state for the table. */
-export function runResult(model: BoardModel, bot: string, game: number, state: BoardState, early?: number, coins?: { income: number; lost: number }): RunResult {
+export function runResult(model: BoardModel, bot: string, game: number, state: BoardState, early?: number, coins?: { income: number; lost: number }, pauses?: number): RunResult {
   const sc = scores(model, state);
   const first = state.history[0];
   const frames: Frame[] = [...state.history];
@@ -121,6 +155,8 @@ export function runResult(model: BoardModel, bot: string, game: number, state: B
   const lostAt = records.findIndex((r) => r.result === "lost");
   const lowest = first ? lowestCouncils(model, first.councils, 1)[0] : undefined;
   const edge = inArea(model, "edge").filter((c) => state.councils[c]);
+  const lowestNow = model.game.map_groups.length > 0 ? lowestCouncils(model, state.councils, 1)[0] : undefined;
+  const groupLows = groupLowsOf(model, state);
   return {
     bot, game, start: state.start, future: state.future, ending: pickEnding(model, state).id,
     result: sc.result, life: sc.life, startScore: sc.start,
@@ -141,6 +177,10 @@ export function runResult(model: BoardModel, bot: string, game: number, state: B
     lowestRose: !!lowest && risen.includes(lowest),
     chapters: state.story.chapters.map((c) => c.chapter),
     ...(early !== undefined ? { early } : {}),
+    strongWins: records.filter((r) => r.result === "strong_win").length,
+    ...(lowestNow ? { lowestGroup: mapGroupOf(model, lowestNow) } : {}),
+    ...(groupLows ? { groupLows } : {}),
+    ...(pauses !== undefined ? { pauses } : {}),
   };
 }
 

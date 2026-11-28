@@ -10,7 +10,7 @@ import { acceptBoardModel } from "../model/load";
 import { autopilot, playGame } from "./bots";
 import type { BoardModel } from "./types";
 
-const REAL = resolve(__dirname, "../../../public/board-model.json");
+const REAL = resolve(__dirname, "../../../public/board-model.southeast.json");
 
 describe.skipIf(!existsSync(REAL))("events differ between game numbers on the real board", () => {
   const model: BoardModel = acceptBoardModel(JSON.parse(readFileSync(REAL, "utf8")));

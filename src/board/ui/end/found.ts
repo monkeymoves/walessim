@@ -2,16 +2,19 @@
  * Endings this browser has found, for "Endings found: 3 of 12", and the letters it has read, so a
  * second game with the same ending shows a different letter. Per-viewer conveniences kept
  * under the board's own key prefix (`game.save_key` + "endings"), set singly, never cleared
- * wholesale. Storage may be blocked or empty: every read and write is guarded.
+ * wholesale. Storage may be blocked or empty: every read and write is guarded. Endings found on
+ * changed rules (the rule book's dials) are a tally of their own ("endings.changed"), so a changed
+ * rule set never fills the tally of the normal game.
  */
 import type { BoardModel, EndingId } from "../../engine/api";
 
-const keyOf = (model: BoardModel): string => `${model.game.save_key}endings`;
+/** The key of a tally: the normal rules, or changed rules. */
+export const foundKey = (model: BoardModel, changed = false): string => `${model.game.save_key}endings${changed ? ".changed" : ""}`;
 
-/** Endings found so far, as ids the model still knows. */
-export function foundEndings(model: BoardModel): EndingId[] {
+/** Endings found so far on normal (or changed) rules, as ids the model still knows. */
+export function foundEndings(model: BoardModel, changed = false): EndingId[] {
   try {
-    const raw = localStorage.getItem(keyOf(model));
+    const raw = localStorage.getItem(foundKey(model, changed));
     const ids = raw ? (JSON.parse(raw) as unknown) : [];
     return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string" && model.endings.some((e) => e.id === x)) : [];
   } catch {
@@ -19,11 +22,11 @@ export function foundEndings(model: BoardModel): EndingId[] {
   }
 }
 
-/** Note an ending as found, and return the list with it. */
-export function noteEnding(model: BoardModel, id: EndingId): EndingId[] {
-  const list = foundEndings(model);
+/** Note an ending as found in the tally of its rules, and return that tally with it. */
+export function noteEnding(model: BoardModel, id: EndingId, changed = false): EndingId[] {
+  const list = foundEndings(model, changed);
   if (!list.includes(id)) list.push(id);
-  try { localStorage.setItem(keyOf(model), JSON.stringify(list)); } catch { /* storage blocked: the count shows this game only */ }
+  try { localStorage.setItem(foundKey(model, changed), JSON.stringify(list)); } catch { /* storage blocked: the count shows this game only */ }
   return list;
 }
 

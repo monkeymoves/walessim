@@ -34,7 +34,7 @@ const NEEDED: Record<string, Record<string, string[]>> = {
       "over_years", "rise_at", "slip_at", "settle_band", "pull_points", "roots_bonus", "backing_per_year", "coins_per_year",
       "region_turn_councils", "region_turn_coins_per_year",
     ],
-    R3: ["discount", "min_cost", "joined_years", "lowest_count"],
+    R3: ["discount", "min_cost", "joined_years", "lowest_share"],
     R4: ["base", "per_point", "min_factor", "max_factor"],
   },
 };

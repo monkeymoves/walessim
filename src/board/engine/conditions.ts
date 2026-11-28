@@ -4,6 +4,8 @@
  *
  * Shared by every package (owner: package 7), so needs, gates, triggers and grades never disagree.
  */
+import { isInArea } from "./areas";
+import { bestQualityAt } from "./link-sites";
 import { frameAtYear } from "./frame";
 import { blockOf } from "./time";
 import type {
@@ -79,14 +81,6 @@ export function countProjects(model: BoardModel, state: BoardState, code: Counci
   }).length;
 }
 
-function railTouching(model: BoardModel, state: BoardState, code: CouncilCode): number {
-  let best = 0;
-  for (const l of model.links) {
-    if (l.kind !== "rail" || (l.from !== code && l.to !== code)) continue;
-    best = Math.max(best, state.linkQuality[l.id] ?? l.quality ?? 1);
-  }
-  return best;
-}
 
 function holdsRaw(model: BoardModel, state: BoardState, code: CouncilCode, c: Condition): boolean {
   const council = state.councils[code];
@@ -94,13 +88,14 @@ function holdsRaw(model: BoardModel, state: BoardState, code: CouncilCode, c: Co
   switch (c.kind) {
     case "feature": return !!def?.features.includes(c.feature);
     case "flag": return !!def?.flags.includes(c.flag);
+    case "area": return isInArea(model, code, c.area);
     case "tier_open": {
       if (c.tier === 1) return true;
       const tier = model.branches.find((b) => b.id === c.branch)?.tiers[c.tier - 1];
       return !!tier && tier.opens.every((x) => holds(model, state, code, x));
     }
     case "project": return countProjects(model, state, code, c) >= (c.at_least ?? 1);
-    case "link_quality": return railTouching(model, state, code) >= c.at_least;
+    case "link_quality": return bestQualityAt(model, state, code) >= c.at_least;
     case "risk": return (council?.risks[c.risk] ?? 0) >= c.at_least;
     case "measure": {
       const now = council?.measures[c.measure] ?? 0;

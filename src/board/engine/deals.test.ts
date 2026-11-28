@@ -143,7 +143,7 @@ describe("the honest deal rule (playtest 10 must-fix 1 and should-fix 8)", () =>
     expect(dealProgress(model, s, { ...deal(), measure: offered.measure })).toEqual([]);
   });
 
-  it("offers a council never in a deal before one already in a deal, and a broken one last", () => {
+  it("offers a council never in a deal before one already in a deal, and never one whose deal was broken", () => {
     const s = seeded();
     s.councils[merthyr]!.backing = 1;
     s.councils[rct]!.backing = 2;
@@ -153,5 +153,19 @@ describe("the honest deal rule (playtest 10 must-fix 1 and should-fix 8)", () =>
     expect(dealChoices(model, s).map((c) => c.council)).toEqual([rct, cardiff]);
     s.deals.push(deal({ council: rct, kept: true }));
     expect(dealChoices(model, s).map((c) => c.council)).toEqual([cardiff, rct]);
+    s.deals.push(deal({ council: cardiff, kept: false, brokenStep: 48 }));
+    expect(dealChoices(model, s).map((c) => c.council)).toEqual([rct]);
+  });
+
+  it("on a board with map groups, offers the two deals from two different groups", () => {
+    const grouped: BoardModel = { ...model, game: { ...model.game, areas: { ...model.game.areas, north: [merthyr, rct], south: [cardiff] }, map_groups: [{ id: "north", name: model.game.region }, { id: "south", name: model.game.region }] } };
+    const s = seeded(grouped);
+    s.councils[merthyr]!.backing = 1;
+    s.councils[rct]!.backing = 2;
+    s.councils[cardiff]!.backing = 3;
+    expect(dealChoices(grouped, s).map((c) => c.council)).toEqual([merthyr, cardiff]);
+    // with only one group left to offer, the second comes from the same group
+    s.deals.push(deal({ council: cardiff, kept: false, brokenStep: 48 }));
+    expect(dealChoices(grouped, s).map((c) => c.council)).toEqual([merthyr, rct]);
   });
 });

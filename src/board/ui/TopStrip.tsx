@@ -15,7 +15,8 @@
  * (./clock/coins.ts `incomeParts`, `incomeChange`). The tip lists every part.
  *
  * v3: while the game waits for the player, a chip after the date says what for, in the outline's
- * words, and takes the focus there (./clock/NeedsYou.tsx).
+ * words, and takes the focus there (./clock/NeedsYou.tsx). A game started on rules changed in the
+ * rule book says so after it, with the changes in its tip (./ChangedRules.tsx).
  */
 import { createEffect, createMemo, createSignal, Match, onCleanup, Show, Switch, type JSX } from "solid-js";
 import { formatNum, t, tn } from "./lang";
@@ -30,6 +31,8 @@ import { backersNow, p4 } from "./electionTargets";
 import { ruleParamOf } from "./rules";
 import { capFirst, incomeWords, listOf, projectName } from "./words";
 import { NeedsChip, type Needs } from "./clock/NeedsYou";
+import { RulesMark } from "./ChangedRules";
+import { gameOverrides } from "./ruleChanges";
 
 const INCOME_RULES = { coins: RULE_IDS.coins, careBill: RULE_IDS.careBill, momentum: RULE_IDS.momentum, weak: "B3" };
 
@@ -161,6 +164,7 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
         </span>
       </div>
       <NeedsChip needs={props.needs} />
+      <RulesMark model={game.baseModel} overrides={gameOverrides(s())} />
       <Tooltip heading={t("boardclock.purse.tipTitle")} content={[purse() > 0 ? t("boardclock.purse.tip", { n: purse() }) : t("boardui.strip.coinsNote"), partsWords()].filter(Boolean).join(" ")}>
         <div class="bw-coins" classList={{ soon: note().kind === "soon", full: note().kind === "full" }} tabindex="0" data-testid="bw-coins">
           <CoinRing coins={s().coins} />

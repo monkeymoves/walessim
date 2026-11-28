@@ -2,12 +2,13 @@
  * `EndCondition` tests on the whole board against the 2026 board (types-story.ts): used by the
  * endings (endings.yaml) and by the promise of each start (starts.yaml).
  */
-import { param } from "./rules";
-import { councilMean, fairnessGap, lowestCouncils } from "./score";
+import { linkQuality } from "./link-sites";
+import { councilMean, fairnessGap, lowestCouncils, lowestCount } from "./score";
 import { yearOfStep } from "./time";
 import { inArea } from "./areas";
 import type { BoardModel, BoardState, CouncilCode, EndCondition, MeasureId } from "./types";
-import { RULE_IDS } from "./types";
+import { endKeystone } from "./types";
+
 
 const mean = (xs: number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
@@ -18,9 +19,9 @@ export function keystonesStanding(model: BoardModel, state: BoardState): string[
     .map((p) => p.project);
 }
 
-/** Rail links whose quality is above their 2026 quality. */
+/** Links whose quality is above their 2026 quality (a commuting link counts once a project raised it). */
 export function linksUpgraded(model: BoardModel, state: BoardState): number {
-  return model.links.filter((l) => l.kind === "rail" && (state.linkQuality[l.id] ?? l.quality ?? 1) > (l.quality ?? 1)).length;
+  return model.links.filter((l) => (linkQuality(state, l) ?? 1) > (l.quality ?? 1)).length;
 }
 
 const within = (n: number, c: { at_least?: number; at_most?: number }, defaultAtLeast: number): boolean => {
@@ -36,7 +37,10 @@ export function endHolds(model: BoardModel, state: BoardState, c: EndCondition):
     mean(codes.filter((x) => board?.[x]).map((x) => board![x]!.measures[m]));
   switch (c.kind) {
     case "keystones": return within(keystonesStanding(model, state).length, c, 1);
-    case "keystone": return keystonesStanding(model, state).includes(c.project);
+    case "keystone": {
+      const key = endKeystone(model, c);
+      return key !== undefined && keystonesStanding(model, state).includes(key);
+    }
     case "gap": {
       if (!then) return false;
       const before = fairnessGap(model, then);
@@ -45,7 +49,7 @@ export function endHolds(model: BoardModel, state: BoardState, c: EndCondition):
     }
     case "lowest_three": {
       if (!then) return false;
-      const codes = lowestCouncils(model, then, param(model, RULE_IDS.score, "lowest_count"));
+      const codes = lowestCouncils(model, then, lowestCount(model));
       const before = mean(codes.map((x) => councilMean(then[x]!)));
       const after = mean(codes.map((x) => councilMean(now[x]!)));
       return c.vs_2026 === "higher" ? after > before : after < before;

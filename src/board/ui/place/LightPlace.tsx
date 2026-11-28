@@ -10,6 +10,7 @@ import { StampButton, TabButton } from "../../../ui/parts";
 import { geo } from "../../../ui/shell/model";
 import type { BoardModel, PlaceDef } from "../../engine/api";
 import { branchName, councilName, tx } from "../words";
+import { PlaceFacts } from "./PlaceFacts";
 
 /** The council outline and the towns inside its box, in the km frame, for a close map. */
 export function CouncilClose(props: { model: BoardModel; code: string; children?: JSX.Element; label: string }): JSX.Element {
@@ -73,6 +74,7 @@ export function LightPlace(props: { model: BoardModel; place: PlaceDef; onChoose
           </For>
         </div>
         <p class="small">{t("boardend.place.judged")}</p>
+        <PlaceFacts place={props.place.id} />
         <div class="bp-actions">
           <StampButton onClick={() => picked() && props.onChoose(picked()!)} why={picked() ? null : t("boardend.place.pickFirst")} data-testid="bp-choose">
             {chosen() ? t("boardend.place.choose", { option: tx(chosen()!.name) }) : t("boardend.place.chooseBlank")}

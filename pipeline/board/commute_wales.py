@@ -1,24 +1,31 @@
-"""Census 2021 commuting links for the All Wales board (docs/design/v3-wales.md section 3).
+"""Census 2021 commuting counts for every board (docs/design/v3-wales.md section 3, ADR 0009).
 
-The same source and method as pipeline/board/commute.py, re-cut for all 22 Welsh councils. Reads
-ODWP01EW, "Location of usual residence and place of work", from Nomis (ONS, Open Government
-Licence v3.0), lower tier local authority file, and writes model/data/board-commute-wales.json:
-one commute link for every destination that at least 1 in 100 of a council's resident workers
-travel to, whether another Welsh council or a candidate stub in England.
+Reads ODWP01EW, "Location of usual residence and place of work", from Nomis (ONS, Open Government
+Licence v3.0), lower tier local authority file, and writes model/data/board-commute-wales.json,
+the one home of the board's commuting data:
 
-    python3 -I pipeline/board/commute_wales.py            # fetch if needed, then write the links
+- `residents`: every worker living in each of the 22 Welsh councils, the divisor of a share;
+- `flows`: for each council, the workers whose fixed workplace is another Welsh council or an
+  English authority that a stub folds, with no threshold;
+- `stubs`: the places in England a board may show at its map edge, with the authorities each
+  folds and a centre in the km frame of CLAUDE.md.
+
+    python3 -I pipeline/board/commute_wales.py            # fetch if needed, then write the file
     python3 -I pipeline/board/commute_wales.py --offline  # use the zip already in pipeline/raw/board/
 
-Share definition (as commute.py). `from` is the council where workers live and `to` is where they
-work. share = workers living in `from` whose fixed workplace is in `to`, divided by all workers
-living in `from` (working mainly at or from home, working in the UK at a fixed place, and other,
-including offshore and abroad).
+The board build (scripts/board/commute-cut.ts) makes each board's commute links from it: it folds
+every destination off the board into the board's stubs (a regional board folds its Welsh
+neighbours too), divides by `residents`, and keeps a link where the share is 1 in 100 or more.
+Folding before the 1 in 100 test is why the counts are kept whole here.
 
-English destinations are folded into candidate stubs (STUBS below), and the 1 in 100 test is
-applied after folding, as in commute.py. Each stub is named by the local authorities it folds and
-has a centre in the km frame of CLAUDE.md, worked out from the latitude and longitude of the town
-named. Liverpool is not a stub: under 1 in 100 of every council's workers go there (0.59 in 100
-from Flintshire, the most).
+Share definition. `from` is the council where workers live and `to` is where they work.
+share = workers living in `from` whose fixed workplace is in `to`, divided by all workers living
+in `from` (working mainly at or from home, working in the UK at a fixed place, and other,
+including offshore and abroad). People who work at or from home are in the divisor, so the shares
+are smaller than "of those who commute".
+
+Liverpool is not a stub: under 1 in 100 of every council's workers go there (0.59 in 100 from
+Flintshire, the most). Other English authorities are left out of `flows`.
 
 Caution that goes with the data (ONS): Census day was 21 March 2021, during the pandemic, with
 many people furloughed or at home. ONS says to be very careful using travel to work figures for
@@ -41,39 +48,38 @@ RAW = ROOT / "pipeline" / "raw" / "board"
 ZIP = RAW / "odwp01ew.zip"
 URL = "https://www.nomisweb.co.uk/output/census/2021/odwp01ew.zip"
 OUT = ROOT / "model" / "data" / "board-commute-wales.json"
-SOURCE_ID = "nomis_census_odwp01ew"
 
-# The 22 councils, in the order of model/authorities.yaml, with the slug used in link ids.
-COUNCILS = {
-    "W06000001": "isle-of-anglesey",
-    "W06000002": "gwynedd",
-    "W06000003": "conwy",
-    "W06000004": "denbighshire",
-    "W06000005": "flintshire",
-    "W06000006": "wrexham",
-    "W06000008": "ceredigion",
-    "W06000023": "powys",
-    "W06000009": "pembrokeshire",
-    "W06000010": "carmarthenshire",
-    "W06000011": "swansea",
-    "W06000012": "neath-port-talbot",
-    "W06000013": "bridgend",
-    "W06000014": "vale-of-glamorgan",
-    "W06000015": "cardiff",
-    "W06000016": "rhondda-cynon-taf",
-    "W06000018": "caerphilly",
-    "W06000019": "blaenau-gwent",
-    "W06000020": "torfaen",
-    "W06000021": "monmouthshire",
-    "W06000022": "newport",
-    "W06000024": "merthyr-tydfil",
-}
+# The 22 councils, in the order of model/authorities.yaml.
+COUNCILS = (
+    "W06000001",  # isle-of-anglesey
+    "W06000002",  # gwynedd
+    "W06000003",  # conwy
+    "W06000004",  # denbighshire
+    "W06000005",  # flintshire
+    "W06000006",  # wrexham
+    "W06000008",  # ceredigion
+    "W06000023",  # powys
+    "W06000009",  # pembrokeshire
+    "W06000010",  # carmarthenshire
+    "W06000011",  # swansea
+    "W06000012",  # neath-port-talbot
+    "W06000013",  # bridgend
+    "W06000014",  # vale-of-glamorgan
+    "W06000015",  # cardiff
+    "W06000016",  # rhondda-cynon-taf
+    "W06000018",  # caerphilly
+    "W06000019",  # blaenau-gwent
+    "W06000020",  # torfaen
+    "W06000021",  # monmouthshire
+    "W06000022",  # newport
+    "W06000024",  # merthyr-tydfil
+)
 
 # Candidate stubs in England. `folds` are the local authority codes (2021) whose workplaces count
 # as the stub. The centre is the named town (latitude, longitude, WGS84), turned into the km frame.
-# stub:bristol keeps the id and fold of model/board/links.yaml. The South East board's stub:border
-# folds stub:herefordshire and stub:forest-of-dean together; here they are kept apart because
-# Powys reaches Herefordshire only.
+# A board names one of these by id in its board.yaml `stubs`, or defines its own stub with its own
+# folds (the South East's stub:border folds Herefordshire and the Forest of Dean together; here
+# they are kept apart because Powys reaches Herefordshire only).
 STUBS = {
     "stub:bristol": {
         "name": {"en": "Bristol and South Gloucestershire", "cy": "Bryste a De Swydd Gaerloyw", "cy_review": True},
@@ -113,7 +119,6 @@ STUBS = {
     },
 }
 
-MIN_SHARE = 0.01
 WORKING = {"1", "2", "3"}  # at or from home; other (offshore, abroad); fixed place in the UK
 FIXED = "3"
 
@@ -153,46 +158,20 @@ def read_flows() -> tuple[dict[str, int], dict[str, dict[str, int]]]:
     return totals, flows
 
 
-def build(totals: dict[str, int], flows: dict[str, dict[str, int]]) -> list[dict]:
-    stub_of = {code: stub for stub, s in STUBS.items() for code in s["folds"]}
-    links: list[dict] = []
-    for origin, slug in COUNCILS.items():
-        shares: dict[str, float] = {}
-        for dest, n in flows[origin].items():
-            if dest == origin:
-                continue
-            if dest in COUNCILS:
-                key = dest
-            elif dest in stub_of:
-                key = stub_of[dest]
-            else:
-                continue
-            shares[key] = shares.get(key, 0) + n / totals[origin]
-        for key, share in sorted(shares.items(), key=lambda kv: -kv[1]):
-            if share < MIN_SHARE:
-                continue
-            to_slug = COUNCILS.get(key) or key.removeprefix("stub:")
-            link = {
-                "id": f"commute:{slug}-{to_slug}",
-                "kind": "commute",
-                "from": origin,
-                "to": key,
-                "share": round(share, 4),
-                "honesty": "real",
-                "sources": [SOURCE_ID],
-            }
-            if key.startswith("stub:"):
-                link["outside"] = True
-            links.append(link)
-    return links
+def flows_out(flows: dict[str, dict[str, int]]) -> dict[str, dict[str, int]]:
+    """Every count from a Welsh council to another Welsh council or to an English authority a stub
+    folds, largest first. No threshold here: the board build folds and applies 1 in 100 per board."""
+    keep = set(COUNCILS) | {code for s in STUBS.values() for code in s["folds"]}
+    out: dict[str, dict[str, int]] = {}
+    for origin in COUNCILS:
+        dests = {d: n for d, n in flows[origin].items() if d != origin and d in keep and n > 0}
+        out[origin] = dict(sorted(dests.items(), key=lambda kv: (-kv[1], kv[0])))
+    return out
 
 
-def stubs_out(links: list[dict]) -> list[dict]:
-    used = {link["to"] for link in links if link.get("outside")}
+def stubs_out() -> list[dict]:
     out = []
     for sid, s in STUBS.items():
-        if sid not in used:
-            continue
         lat, lon = s["latlon"]
         out.append({
             "id": sid,
@@ -213,24 +192,24 @@ def main() -> None:
     if not ZIP.exists():
         sys.exit(f"{ZIP} is missing; run without --offline to fetch it")
     totals, flows = read_flows()
-    links = build(totals, flows)
     out = {
         "generated": "2026-11-28",
         "note": (
             "Census 2021 ODWP01EW (ONS, via Nomis, OGL v3.0), lower tier local authority file, all 22 Welsh councils. "
-            "share is workers living in `from` whose fixed workplace is in `to`, divided by all workers living in `from` "
-            "(including those at or from home). Destinations under 1 in 100 are left out. English destinations are folded "
-            "into the candidate stubs listed in `stubs` (the 1 in 100 test is applied after folding); stub centres are the "
-            "named town in the km frame. Census day was in the pandemic: ONS advises caution. "
-            f"Written by pipeline/board/commute_wales.py. Resident workers: {json.dumps(totals)}."
+            "`residents` is every worker living in the council (working mainly at or from home, at a fixed place in the UK, "
+            "or other, including offshore and abroad). `flows` counts those whose fixed workplace is another Welsh council "
+            "or an English authority one of `stubs` folds. The board build (scripts/board/commute-cut.ts) folds each board's "
+            "off-board destinations into its stubs, divides by `residents` and keeps shares of 1 in 100 or more. Stub "
+            "centres are the named town in the km frame. Census day was in the pandemic: ONS advises caution. "
+            "Written by pipeline/board/commute_wales.py."
         ),
-        "links": links,
-        "stubs": stubs_out(links),
+        "residents": totals,
+        "flows": flows_out(flows),
+        "stubs": stubs_out(),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    council_links = sum(1 for link in links if not link.get("outside"))
-    print(f"wrote {OUT.relative_to(ROOT)}: {council_links} council links, {len(links) - council_links} to stubs")
+    print(f"wrote {OUT.relative_to(ROOT)}: {sum(len(d) for d in out['flows'].values())} flows from {len(totals)} councils, {len(STUBS)} stubs")
 
 
 if __name__ == "__main__":

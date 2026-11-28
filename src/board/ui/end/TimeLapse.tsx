@@ -14,7 +14,7 @@ import { geo } from "../../../ui/shell/model";
 import type { BoardModel, BoardState, Frame, Moment } from "../../engine/api";
 import { timeline } from "../../engine/api";
 import { TimelineStrip } from "../Timeline";
-import { councilName, outOf10 } from "../words";
+import { councilName, outOf10, tx } from "../words";
 import { linksOf, markersOf, stitchesOf } from "./lapseMap";
 import { MiniMap } from "./MiniMap";
 import { captionOf, TurningPoint } from "./TurningPoint";
@@ -124,7 +124,7 @@ function Moving(props: TimeLapseProps): JSX.Element {
     <div class="be-lapse-body">
       <div class="be-lapse-stage">
         <Show when={geo()}>
-          <MapView geo={geo()!} ariaLabel={t("boardend.lapse.mapAria", { year: year() })} onReady={onReady} class="be-lapse-map" />
+          <MapView geo={geo()!} ariaLabel={t("boardend.lapse.mapAria", { region: tx(props.model.game.region), year: year() })} onReady={onReady} class="be-lapse-map" />
         </Show>
         <p class="t-year be-lapse-year" aria-hidden="true">{year()}</p>
         <div class="be-lapse-caption sheet" aria-live="polite">

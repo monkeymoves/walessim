@@ -3,9 +3,12 @@ import { boardFixture, FIXTURE_COUNCILS } from "./fixture";
 import { handState, nextStep, standing } from "./hand-state";
 import { endHolds } from "./end-conditions";
 import { councilMean } from "./score";
-import { ending, evidenceLine, ghostFrame, mostChanged, nearestNotBuilt, pickEnding } from "./endings";
+import { ending, mostChanged, pickEnding } from "./endings";
+import { evidenceLine } from "./endings-evidence";
+import { ghostFrame, nearestNotBuilt } from "./endings-not-built";
+import { playGame } from "./test-play";
 import type { BoardModel, BoardState } from "./types";
-import { MEASURE_IDS } from "./types";
+import { endKeystone, MEASURE_IDS } from "./types";
 
 const { merthyr, rct, cardiff } = FIXTURE_COUNCILS;
 const model: BoardModel = boardFixture();
@@ -163,5 +166,22 @@ describe("the ghost map of the Wales you did not build", () => {
     expect(frame?.step).toBe(model.game.steps);
     const plain = model.endings.find((e) => !e.when.some((c) => c.kind === "keystone"))!;
     expect(ghostFrame(model, s, plain)).toBeNull();
+  });
+});
+
+describe("an ending that names the board's own keystone (ADR 0009, a keystone by branch)", () => {
+  it("reads the keystone of the board's first branch, and holds exactly when a named keystone would", () => {
+    const first = model.branches[0]!.id;
+    const key = model.projects.find((p) => p.branch === first && p.keystone && !p.legacy_of)!.id;
+    expect(endKeystone(model, { kind: "keystone", branch: "first" })).toBe(key);
+    expect(endKeystone(model, { kind: "keystone", branch: first })).toBe(key);
+    expect(endKeystone(model, { kind: "keystone", branch: "nothing" })).toBeUndefined();
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      const { state } = playGame(model, n, model.starts[n % model.starts.length]!.id, 3);
+      expect(endHolds(model, state, { kind: "keystone", branch: "first" }), `game ${n}`).toBe(endHolds(model, state, { kind: "keystone", project: key }));
+    }
+    const byBranch = { ...model, endings: model.endings.map((e) => ({ ...e, when: e.when.map((c) => (c.kind === "keystone" && c.project === key ? { kind: "keystone" as const, branch: "first" } : c)) })) };
+    const s = at2050((x) => x.projects.push(standing(key, { council: rct })));
+    expect(pickEnding(byBranch, s).id).toBe(pickEnding(model, s).id);
   });
 });

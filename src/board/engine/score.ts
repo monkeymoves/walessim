@@ -5,6 +5,7 @@
  * Left for 2050 alone (16.3.6): Life in your years is still worked out, picks the letter and
  * shapes the story, but is not the result. Also the Fairness gap of section 4.1.
  */
+import { boardCount } from "./areas";
 import { lastArrival, onTheWay, type OnTheWay } from "./on-the-way";
 import { optParam, param } from "./rules";
 import { ruleParam } from "./rule-defaults";
@@ -32,6 +33,9 @@ export function popWeights(model: BoardModel): Record<CouncilCode, number> {
   return out;
 }
 
+/** How many of the lowest councils the scores and fairness weigh: G1 `lowest_share` of the board, at least one. */
+export const lowestCount = (model: BoardModel): number => boardCount(model, param(model, RULE_IDS.score, "lowest_share"), 1);
+
 /** Councils in play, lowest mean first (ties by code, so it is stable). */
 export function lowestCouncils(model: BoardModel, board: MeasureBoard, count: number): CouncilCode[] {
   return model.game.councils
@@ -42,11 +46,11 @@ export function lowestCouncils(model: BoardModel, board: MeasureBoard, count: nu
 
 /**
  * The board's level, 0 to 10: the people weighted mean of council means, with `fairness_share`
- * of it from the mean of the `lowest_count` lowest councils.
+ * of it from the mean of the `lowestCount` lowest councils.
  */
 export function boardLevel(model: BoardModel, board: MeasureBoard): number {
   const share = param(model, RULE_IDS.score, "fairness_share");
-  const k = param(model, RULE_IDS.score, "lowest_count");
+  const k = lowestCount(model);
   const w = popWeights(model);
   let total = 0;
   let sum = 0;
@@ -67,11 +71,11 @@ export function boardScore(model: BoardModel, board: MeasureBoard): number {
 }
 
 /**
- * Fairness (section 4.1): the middle council's mean less the mean of the three lowest councils,
+ * Fairness (section 4.1): the middle council's mean less the mean of the `lowestCount` lowest councils,
  * across all six measures, in points out of 10. Smaller is fairer.
  */
 export function fairnessGap(model: BoardModel, board: MeasureBoard): number {
-  const k = param(model, RULE_IDS.score, "lowest_count");
+  const k = lowestCount(model);
   const means = model.game.councils.filter((c) => board[c]).map((c) => councilMean(board[c]!)).sort((a, b) => a - b);
   if (means.length === 0) return 0;
   const middle = means.length % 2 ? means[(means.length - 1) / 2]! : (means[means.length / 2 - 1]! + means[means.length / 2]!) / 2;

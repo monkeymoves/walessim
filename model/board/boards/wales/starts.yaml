@@ -1,0 +1,63 @@
+# All Wales's starts: what you were elected on (docs/design/v2-board.md section 7.2, v3-wales.md
+# section 3). Owner: content (package 17). This board's own list, in the order the bots take them
+# (game number modulo four). `area: core` and `area: edge` are board.yaml's: the city councils, and
+# the valley and rural councils; `area: heartland` is the councils where most people speak Welsh.
+# The start is always the real Wales of 2026. A start sets one promise to keep by 2034, one free
+# tier 1 project (placed at any time) and which councils back you first. Backing nudges and the
+# promise year are GAME RULES (tune).
+note: "Backing nudges and the promise year are game rules (tune). The 2026 board is never changed."
+starts:
+  - id: work-close
+    name: { en: "Work close to home", cy: "Gwaith yn agos at adref", cy_review: true }
+    pitch: { en: "You promised work people can reach without leaving home.", cy: "Fe wnaethoch addo gwaith y gall pobl ei gyrraedd heb adael cartref.", cy_review: true }
+    promise:
+      text: { en: "Work and pay goes up in the councils far from the cities by 2034.", cy: "Gwaith a chyflog yn codi yn y cynghorau sy'n bell o'r dinasoedd erbyn 2034.", cy_review: true }
+      by_year: 2034
+      kept_when:
+        - { kind: measure, measure: work, area: edge, vs_2026: up }
+    free_project: skills-college
+    backing:
+      - { area: edge, points: 1 }
+      - { area: core, points: -0.5 }
+
+  - id: warm-homes
+    name: { en: "Warm, safe homes", cy: "Cartrefi cynnes, diogel", cy_review: true }
+    pitch: { en: "You promised warm homes that people can afford.", cy: "Fe wnaethoch addo cartrefi cynnes y gall pobl eu fforddio.", cy_review: true }
+    promise:
+      text: { en: "Homes and community goes up across Wales by 2034.", cy: "Cartrefi a chymuned yn codi ar draws Cymru erbyn 2034.", cy_review: true }
+      by_year: 2034
+      kept_when:
+        - { kind: measure, measure: homes, vs_2026: up }
+    free_project: warm-terraces
+    backing:
+      - { area: core, points: 1 }
+      - { flag: coal_valley, points: 0.5 }
+      - { flag: off_gas, points: 0.5 }
+
+  - id: ready-weather
+    name: { en: "Ready for the weather", cy: "Yn barod am y tywydd", cy_review: true }
+    pitch: { en: "You promised to keep homes safe from floods, storms and slipping tips.", cy: "Fe wnaethoch addo cadw cartrefi'n ddiogel rhag llifogydd, stormydd a thomenni'n llithro.", cy_review: true }
+    promise:
+      text: { en: "Nature and floods goes up across Wales by 2034.", cy: "Natur a llifogydd yn codi ar draws Cymru erbyn 2034.", cy_review: true }
+      by_year: 2034
+      kept_when:
+        - { kind: measure, measure: nature, vs_2026: up }
+    free_project: slow-the-water
+    backing:
+      - { flag: coal_valley, points: 0.5 }
+      - { flag: coast, points: 0.5 }
+      - { area: core, points: -0.5 }
+
+  - id: living-language
+    name: { en: "A living language", cy: "Iaith fyw", cy_review: true }
+    pitch: { en: "You promised that Welsh stays the language of the street where most people speak it.", cy: "Fe wnaethoch addo cadw'r Gymraeg yn iaith y stryd lle mae'r mwyafrif yn ei siarad.", cy_review: true }
+    promise:
+      text: { en: "Welsh and culture goes up where most people speak Welsh, by 2034.", cy: "Y Gymraeg a diwylliant yn codi lle mae'r rhan fwyaf yn siarad Cymraeg, erbyn 2034.", cy_review: true }
+      by_year: 2034
+      kept_when:
+        - { kind: measure, measure: welsh, area: heartland, vs_2026: up }
+    free_project: welsh-school
+    backing:
+      - { area: heartland, points: 1 }
+      - { flag: slate, points: 0.5 }
+      - { area: core, points: -0.5 }

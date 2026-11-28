@@ -3,8 +3,9 @@
  * their 2026 values, flags and features, and all three kinds of link, cut to the board's councils
  * and stubs. Owned by the data package; scripts/board/assemble.ts adds the content.
  */
-import { COUNCIL_FLAGS, type BoardGame, type CouncilDef, type CouncilFlag, type IndicatorDef, type LinkDef, type StubDef } from "../../src/board/engine/types";
+import { COUNCIL_FLAGS, type BoardGame, type BoardStub, type CouncilDef, type CouncilFlag, type IndicatorDef, type LinkDef, type StubDef } from "../../src/board/engine/types";
 import { BoardBuildError } from "./build-error";
+import { boardStubs, COMMUTE_SOURCE, cutCommute, type CommuteCounts } from "./commute-cut";
 import { fallbackCommuteLinks } from "./fallback-commute";
 import { borders, centreOf, outlines, type Geo, type Outline } from "./geo";
 import { deriveRailLinks, type RailData } from "./rail-links";
@@ -14,6 +15,7 @@ type Raw = Record<string, unknown>;
 /** What the data half of the build reads (a part of `BoardInputs`). */
 export interface DataInputs {
   files: Record<string, unknown>;
+  /** model/data/board-commute-wales.json, the Census counts every board's commute links are cut from. */
   commute?: unknown;
   laIndicators: { generated: string; indicators: Record<string, { year: string; values: Record<string, number> }> };
   v1Indicators: { id: string; source: string }[];
@@ -41,7 +43,7 @@ export interface Data {
   toCheck: string[];
 }
 
-export function buildData(inp: DataInputs, game: BoardGame, stubs: StubDef[]): Data {
+export function buildData(inp: DataInputs, game: BoardGame, stubEntries: BoardStub[]): Data {
   const warnings: string[] = [], toCheck: string[] = [];
   const f = inp.files;
   const v1src = new Map(inp.v1Indicators.map((i) => [i.id, i.source]));
@@ -64,17 +66,23 @@ export function buildData(inp: DataInputs, game: BoardGame, stubs: StubDef[]): D
     return { code, a, o, slug: slug(a.name.en), centre: centreOf(inp.geo, o, [a.name.en, a.towns[0]?.en ?? ""]) };
   });
 
+  // Stubs: the board's own, or shared places in England from the commuting file (commute-cut.ts).
+  const counts = inp.commute as CommuteCounts | undefined;
+  const cut = boardStubs(stubEntries, counts?.stubs, game.board);
+  if (cut.missing.length > 0) warnings.push(`stubs ${cut.missing.join(", ")} left out: model/data/board-commute-wales.json, which defines them, is missing`);
+  const stubs: StubDef[] = cut.stubs.map(({ id, name, centre }) => ({ id, name, centre }));
+
   // Rail links (derived), river links (authored, the rows this board holds), commuting links (Census or fallback).
   const rail = deriveRailLinks({ data: inp.rail, outlines: os, councils: base.map((b) => ({ code: b.code, slug: b.slug, centre: b.centre })) });
   const nodes = new Set([...game.councils, ...stubs.map((s) => s.id)]);
-  const rivers = list<LinkDef>(f["links.yaml"], "links")!.filter((l) => nodes.has(l.from) && nodes.has(l.to));
-  if (rivers.some((l) => l.to_check)) toCheck.push(`links: ${rivers.filter((l) => l.to_check).length} river rows still to check against OS Open Rivers and NRW catchment maps`);
+  const rivers = list<LinkDef>(f["rivers.yaml"], "links")!.filter((l) => nodes.has(l.from) && nodes.has(l.to));
+  if (rivers.some((l) => l.to_check)) toCheck.push(`links: ${rivers.filter((l) => l.to_check).length} river rows are weak cases, where the river is mostly a shared boundary (docs/research/v3-rivers.md)`);
 
-  const licence = inp.sources.find((s) => s.id === "nomis_census_odwp01ew")?.licence;
-  const usable = !inp.forceFallback && inp.commute !== undefined && typeof licence === "string" && OGL.test(licence);
+  const licence = inp.sources.find((s) => s.id === COMMUTE_SOURCE)?.licence;
+  const usable = !inp.forceFallback && counts !== undefined && typeof licence === "string" && OGL.test(licence);
   let commute: LinkDef[], mode: Data["commute"];
   if (usable) {
-    commute = (inp.commute as { links: LinkDef[] }).links;
+    commute = cutCommute({ counts: counts!, councils: base.map((b) => ({ code: b.code, slug: b.slug })), stubs: cut.stubs }).links;
     mode = "census";
     toCheck.push("commute: Census 2021 was taken in the pandemic and ONS advises caution on travel to work figures");
   } else {
@@ -88,7 +96,7 @@ export function buildData(inp: DataInputs, game: BoardGame, stubs: StubDef[]): D
     warnings.push(inp.forceFallback ? "commuting links: fallback forced" : "commuting links: Census file missing or licence not confirmed open, using the labelled fallback");
     toCheck.push("commute: fallback links are a game estimate from rail, borders and jobs density, not Census counts");
   }
-  const links = [...commute.filter((l) => game.councils.includes(l.from) && nodes.has(l.to)), ...rail.links, ...rivers];
+  const links = [...commute, ...rail.links, ...rivers];
 
   const inRiver = new Set(rivers.flatMap((l) => [l.from, l.to]));
   const councils: CouncilDef[] = base.map(({ code, a, centre }) => {
@@ -97,7 +105,9 @@ export function buildData(inp: DataInputs, game: BoardGame, stubs: StubDef[]): D
     if ((rail.stations[code] ?? 0) > 0) features.push("rail");
     if (inRiver.has(code)) features.push("river");
     if (flags.includes("coal_valley")) features.push("coal_tips");
-    for (const x of ["coast", "city", "port", "valley"] as const) if (flags.includes(x)) features.push(x);
+    for (const x of ["coast", "city", "valley"] as const) if (flags.includes(x)) features.push(x);
+    // the `port` flag also marks inland manufacturing (Wrexham, Flintshire): a sea port needs the coast too
+    if (flags.includes("port") && flags.includes("coast")) features.push("port");
     const real: Record<string, number> = {};
     for (const id of wanted) {
       const v = inp.laIndicators.indicators[id]?.values[code];

@@ -1,0 +1,84 @@
+# All Wales's own words for shared content (ADR 0009): a rename names a section, an entry id and a
+# text field, and the build fails if the entry or field is not there. Owner: content (package 17).
+# The shared files say "the valleys" where the South East means them; here the same entries speak
+# of all Wales: the first branch's keystone is "Work moves out", the park is a regional park of
+# hills and valleys, and examples name places across Wales. Letters need no rename: they take
+# {town} from the council's towns in model/authorities.yaml. Welsh is a draft (cy_review: true).
+note: "All Wales's names for shared entries. Real places in examples; no real body has agreed to any project."
+projects:
+  frequent-trains:
+    name: { en: "Frequent trains on a line", cy: "Trenau aml ar lein", cy_review: true }
+    example: { en: "The North Wales coast line, the Cambrian line to Machynlleth, the valley lines into Cardiff.", cy: "Lein arfordir y gogledd, lein y Cambrian i Fachynlleth, llinellau'r cymoedd i Gaerdydd.", cy_review: true }
+    catch: { en: "It works both ways. Without homes and work at the far end, young people ride out and stay out.", cy: "Mae'n gweithio'r ddwy ffordd. Heb gartrefi a gwaith ym mhen draw'r lein, mae pobl ifanc yn teithio allan ac yn aros allan.", cy_review: true }
+  buses-meet-trains:
+    what: { en: "Buses timed to the trains, from the towns and villages around to the station.", cy: "Bysiau wedi'u hamseru gyda'r trenau, o'r trefi a'r pentrefi o gwmpas i'r orsaf.", cy_review: true }
+    example: { en: "Bethesda to Bangor. Blaenau Ffestiniog to Llandudno Junction. Maerdy to Porth.", cy: "Bethesda i Fangor. Blaenau Ffestiniog i Gyffordd Llandudno. Y Maerdy i'r Porth.", cy_review: true }
+  station-quarter:
+    example: { en: "Bangor, Llanelli, Pontypridd or Newtown.", cy: "Bangor, Llanelli, Pontypridd neu'r Drenewydd.", cy_review: true }
+  work-up-the-line:
+    name: { en: "Work moves out", cy: "Gwaith yn symud allan", cy_review: true }
+    what: { en: "Public bodies and firms take offices in towns on good lines, away from the cities. The morning trains fill both ways.", cy: "Mae cyrff cyhoeddus a chwmnïau'n agor swyddfeydd mewn trefi ar linellau da, i ffwrdd o'r dinasoedd. Mae trenau'r bore'n llenwi'r ddwy ffordd.", cy_review: true }
+    example: { en: "Offices in Bangor, Aberystwyth, Llanelli and Merthyr Tydfil.", cy: "Swyddfeydd ym Mangor, Aberystwyth, Llanelli a Merthyr Tudful.", cy_review: true }
+  evening-trains:
+    example: { en: "Late trains home to Holyhead, Aberystwyth, Carmarthen and Merthyr Tydfil.", cy: "Trenau hwyr adref i Gaergybi, Aberystwyth, Caerfyrddin a Merthyr Tudful.", cy_review: true }
+  skills-college:
+    example: { en: "Bangor, Wrexham, Carmarthen, Merthyr Tydfil or Newport.", cy: "Bangor, Wrecsam, Caerfyrddin, Merthyr Tudful neu Gasnewydd.", cy_review: true }
+  back-local-firms:
+    example: { en: "Public bodies in Gwynedd, Powys and Torfaen buying from local firms.", cy: "Cyrff cyhoeddus yng Ngwynedd, Powys a Thor-faen yn prynu gan gwmnïau lleol.", cy_review: true }
+  big-employer:
+    example: { en: "A large site by the A55, the A470 or the M4.", cy: "Safle mawr wrth yr A55, yr A470 neu'r M4.", cy_review: true }
+  community-energy:
+    what: { en: "Hill wind and small hydro, owned locally. The income stays nearby.", cy: "Gwynt ar y bryniau a hydro bach, dan berchnogaeth leol. Mae'r incwm yn aros yn lleol.", cy_review: true }
+    example: { en: "Above Bethesda, in the Dyfi valley and above the Cynon.", cy: "Uwchben Bethesda, yn nyffryn Dyfi ac uwchben Cwm Cynon.", cy_review: true }
+  cluster-roots:
+    example: { en: "Aircraft wings and supply firms around Deeside. Steel and its supply firms around Port Talbot and Newport.", cy: "Adenydd awyrennau a chwmnïau cyflenwi o gwmpas Glannau Dyfrdwy. Dur a'i gwmnïau cyflenwi o gwmpas Port Talbot a Chasnewydd.", cy_review: true }
+  slow-the-water:
+    example: { en: "The Conwy, Dyfi, Taff and Ebbw headwaters.", cy: "Blaenau afonydd Conwy, Dyfi, Taf ac Ebwy.", cy_review: true }
+  coast-wetlands:
+    example: { en: "The Gwent Levels, the Dee estuary and the low coast by Rhyl.", cy: "Gwastadeddau Gwent, aber afon Dyfrdwy a'r arfordir isel ger y Rhyl.", cy_review: true }
+  valleys-park:
+    name: { en: "Regional park", cy: "Parc rhanbarthol", cy_review: true }
+    what: { en: "Linked hills, valleys and uplands, with paths from every town. Old quarries, tips and hill farms become places to walk.", cy: "Bryniau, cymoedd ac ucheldiroedd wedi'u cysylltu, gyda llwybrau o bob tref. Mae hen chwareli, tomenni a ffermydd mynydd yn troi'n llefydd i gerdded.", cy_review: true }
+    example: { en: "The valleys from Blaenavon to Maesteg, the Cambrian Mountains, the hills above Bethesda.", cy: "Y cymoedd o Flaenafon i Faesteg, Mynyddoedd Cambria, y bryniau uwchben Bethesda.", cy_review: true }
+  rivers-room:
+    example: { en: "The Taff to Cardiff, the Usk at Newport, the Conwy at Llanrwst.", cy: "Afon Taf i Gaerdydd, afon Wysg yng Nghasnewydd, afon Conwy yn Llanrwst.", cy_review: true }
+  warm-terraces:
+    example: { en: "The terraces of the Rhondda, Blaenau Ffestiniog and Llanelli.", cy: "Tai teras y Rhondda, Blaenau Ffestiniog a Llanelli.", cy_review: true }
+  social-homes:
+    example: { en: "Cardiff, Swansea, Wrexham or Bangor.", cy: "Caerdydd, Abertawe, Wrecsam neu Fangor.", cy_review: true }
+  welsh-school:
+    example: { en: "A new primary in Wrexham, Flintshire or Newport.", cy: "Ysgol gynradd newydd yn Wrecsam, Sir y Fflint neu Gasnewydd.", cy_review: true }
+  health-hub:
+    example: { en: "Hubs in Tredegar, Dolgellau and Llandrindod Wells.", cy: "Canolfannau yn Nhredegar, Dolgellau a Llandrindod.", cy_review: true }
+  heat-and-homes:
+    example: { en: "Heat networks in Cardiff, Swansea and Wrexham. Every cold home treated, from Anglesey to Monmouth.", cy: "Rhwydweithiau gwres yng Nghaerdydd, Abertawe a Wrecsam. Pob cartref oer wedi'i drin, o Ynys Môn i Drefynwy.", cy_review: true }
+  repairs-team:
+    example: { en: "Rented terraces in Rhyl, Merthyr Tydfil and Caerau.", cy: "Tai teras ar rent yn y Rhyl, Merthyr Tudful a Chaerau.", cy_review: true }
+  firms-train-own:
+    example: { en: "Apprentices from colleges in Wrexham and Ebbw Vale join firms around Deeside and Newport.", cy: "Mae prentisiaid o golegau yn Wrecsam a Glynebwy yn ymuno â chwmnïau o gwmpas Glannau Dyfrdwy a Chasnewydd.", cy_review: true }
+  farms-hold-water:
+    example: { en: "Hill farms above the Conwy, the Wye and the Taff.", cy: "Ffermydd mynydd uwchben afonydd Conwy, Gwy a Thaf.", cy_review: true }
+  homes-pay-bills:
+    example: { en: "Solar roofs on terraces in Blaenau Ffestiniog and on schools in Newport.", cy: "Toeau solar ar dai teras ym Mlaenau Ffestiniog ac ar ysgolion yng Nghasnewydd.", cy_review: true }
+events:
+  walkers-come:
+    name: { en: "Walkers find the hills", cy: "Cerddwyr yn darganfod y bryniau", cy_review: true }
+endings:
+  joined-up-valleys:
+    name: { en: "The joined-up country", cy: "Y wlad gysylltiedig", cy_review: true }
+    summary: { en: "Work moved out to towns on good lines. They are busy, and young people stayed.", cy: "Symudodd gwaith allan i drefi ar linellau da. Maen nhw'n brysur, ac arhosodd pobl ifanc.", cy_review: true }
+    route: { en: "Joined-up Wales, with Good homes or with Made here.", cy: "Cymru gysylltiedig, gyda Chartrefi da neu gyda Diwydiant lleol.", cy_review: true }
+    not_built: { en: "Take Joined-up Wales to its keystone, Work moves out. Keep young people in the places far from the cities too.", cy: "Ewch â Chymru gysylltiedig yr holl ffordd at y maen clo, Gwaith yn symud allan. Cadwch bobl ifanc yn y llefydd pell o'r dinasoedd hefyd.", cy_review: true }
+  green-valleys:
+    name: { en: "The green hills", cy: "Y bryniau gwyrdd", cy_review: true }
+  workshop:
+    route: { en: "Made here, with Joined-up Wales.", cy: "Diwydiant lleol, gyda Chymru gysylltiedig.", cy_review: true }
+  city-bedrooms:
+    summary: { en: "The lines got faster. Young people left the towns and hills to live near work in the cities.", cy: "Aeth y llinellau'n gyflymach. Gadawodd pobl ifanc y trefi a'r bryniau i fyw ger gwaith yn y dinasoedd.", cy_review: true }
+    route: { en: "Faster trains, with no homes or work at the far end.", cy: "Trenau cyflymach, heb gartrefi na gwaith ym mhen draw'r lein.", cy_review: true }
+    not_built: { en: "It takes faster lines with nothing at the far end, so young people leave for the cities.", cy: "Mae'n dod o linellau cyflymach heb ddim ym mhen draw'r lein. Mae pobl ifanc yn gadael am y dinasoedd.", cy_review: true }
+chapters:
+  leaving-years:
+    line: { en: "Young people left the towns and hills for work and homes somewhere else.", cy: "Gadawodd pobl ifanc y trefi a'r bryniau am waith a chartrefi yn rhywle arall.", cy_review: true }
+  coming-home:
+    line: { en: "Young people came back to the towns and hills, and some stayed to raise a family.", cy: "Daeth pobl ifanc yn ôl i'r trefi a'r bryniau, ac arhosodd rhai i fagu teulu.", cy_review: true }

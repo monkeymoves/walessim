@@ -5,8 +5,9 @@
  * A lost election takes no coins and no council refuses builds. You "govern with others": a
  * `deal` pending offers P6 `choices` deals, each a council that backs you least and a weak measure
  * there that nothing standing there lifts yet, so no deal is ever met on the day it is offered.
- * Councils already in a deal come last, and a council whose deal you broke comes after them
- * (playtest 10 should-fix 8: one council was offered four times). Taking one makes it due
+ * Councils already in a deal come last, and a council whose deal you broke is never offered again
+ * (playtest 10 should-fix 8: one council was offered four times); on a board with map groups the
+ * choices come from different groups (v3-wales.md section 2). Taking one makes it due
  * `deal_years` later.
  *
  * The rule, in the words the deal says (playtest 10 must-fix 1: a deal judged broken after the
@@ -22,6 +23,7 @@
  */
 import { neighbours, siteCouncils } from "./conditions";
 import type { StepCtx } from "./ctx";
+import { mapGroupOf } from "./map-groups";
 import { shiftMoods } from "./people-moods";
 import { settleStanding } from "./standing";
 import { optParam } from "./rules";
@@ -76,19 +78,24 @@ function dealHistory(state: BoardState, code: CouncilCode): number {
 
 /**
  * The deals a lost election offers: councils that back you least, each with a measure nothing there
- * lifts yet (`dealMeasure`). Councils never in a deal come first, then those in one, then those
- * whose deal you broke (ties by Backing, then code).
+ * lifts yet (`dealMeasure`). Councils never in a deal come first, then those in one (ties by
+ * Backing, then code). A council whose deal you broke is never offered again (playtest 10
+ * should-fix 8). On a board with map groups each choice comes from a different group while
+ * another group has a council to offer, so the deals pull the player apart, not into one corner.
  */
 export function dealChoices(model: BoardModel, state: BoardState): { council: CouncilCode; measure: MeasureId }[] {
   const n = Math.max(1, Math.round(p6(model, "choices") ?? 2));
-  return model.game.councils
-    .filter((c) => state.councils[c])
+  const ranked = model.game.councils
+    .filter((c) => state.councils[c] && dealHistory(state, c) < 2)
     .sort((a, b) => dealHistory(state, a) - dealHistory(state, b) || state.councils[a]!.backing - state.councils[b]!.backing || a.localeCompare(b))
     .flatMap((council) => {
       const measure = dealMeasure(model, state, council);
-      return measure ? [{ council, measure }] : [];
-    })
-    .slice(0, n);
+      return measure ? [{ council, measure, group: mapGroupOf(model, council) }] : [];
+    });
+  const out: typeof ranked = [];
+  for (const c of ranked) if (out.length < n && (c.group === undefined || !out.some((x) => x.group === c.group))) out.push(c);
+  for (const c of ranked) if (out.length < n && !out.includes(c)) out.push(c);
+  return out.map(({ council, measure }) => ({ council, measure }));
 }
 
 /**

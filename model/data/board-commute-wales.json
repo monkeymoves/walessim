@@ -1,1087 +1,645 @@
 {
  "generated": "2026-11-28",
- "note": "Census 2021 ODWP01EW (ONS, via Nomis, OGL v3.0), lower tier local authority file, all 22 Welsh councils. share is workers living in `from` whose fixed workplace is in `to`, divided by all workers living in `from` (including those at or from home). Destinations under 1 in 100 are left out. English destinations are folded into the candidate stubs listed in `stubs` (the 1 in 100 test is applied after folding); stub centres are the named town in the km frame. Census day was in the pandemic: ONS advises caution. Written by pipeline/board/commute_wales.py. Resident workers: {\"W06000001\": 29185, \"W06000002\": 51823, \"W06000003\": 48719, \"W06000004\": 40856, \"W06000005\": 73825, \"W06000006\": 61806, \"W06000008\": 30110, \"W06000023\": 61724, \"W06000009\": 52759, \"W06000010\": 81942, \"W06000011\": 100601, \"W06000012\": 59185, \"W06000013\": 63990, \"W06000014\": 59906, \"W06000015\": 160437, \"W06000016\": 103386, \"W06000018\": 77438, \"W06000019\": 28800, \"W06000020\": 40655, \"W06000021\": 42841, \"W06000022\": 72790, \"W06000024\": 25631}.",
- "links": [
-  {
-   "id": "commute:isle-of-anglesey-gwynedd",
-   "kind": "commute",
-   "from": "W06000001",
-   "to": "W06000002",
-   "share": 0.1574,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:isle-of-anglesey-conwy",
-   "kind": "commute",
-   "from": "W06000001",
-   "to": "W06000003",
-   "share": 0.0193,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:gwynedd-isle-of-anglesey",
-   "kind": "commute",
-   "from": "W06000002",
-   "to": "W06000001",
-   "share": 0.0452,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:gwynedd-conwy",
-   "kind": "commute",
-   "from": "W06000002",
-   "to": "W06000003",
-   "share": 0.0248,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:conwy-denbighshire",
-   "kind": "commute",
-   "from": "W06000003",
-   "to": "W06000004",
-   "share": 0.1093,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:conwy-gwynedd",
-   "kind": "commute",
-   "from": "W06000003",
-   "to": "W06000002",
-   "share": 0.0296,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:conwy-flintshire",
-   "kind": "commute",
-   "from": "W06000003",
-   "to": "W06000005",
-   "share": 0.0209,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:denbighshire-conwy",
-   "kind": "commute",
-   "from": "W06000004",
-   "to": "W06000003",
-   "share": 0.0722,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:denbighshire-flintshire",
-   "kind": "commute",
-   "from": "W06000004",
-   "to": "W06000005",
-   "share": 0.0685,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:denbighshire-wrexham",
-   "kind": "commute",
-   "from": "W06000004",
-   "to": "W06000006",
-   "share": 0.0312,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:denbighshire-cheshire-west",
-   "kind": "commute",
-   "from": "W06000004",
-   "to": "stub:cheshire-west",
-   "share": 0.0169,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:flintshire-cheshire-west",
-   "kind": "commute",
-   "from": "W06000005",
-   "to": "stub:cheshire-west",
-   "share": 0.102,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:flintshire-wrexham",
-   "kind": "commute",
-   "from": "W06000005",
-   "to": "W06000006",
-   "share": 0.0572,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:flintshire-denbighshire",
-   "kind": "commute",
-   "from": "W06000005",
-   "to": "W06000004",
-   "share": 0.0384,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:flintshire-wirral",
-   "kind": "commute",
-   "from": "W06000005",
-   "to": "stub:wirral",
-   "share": 0.0118,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:wrexham-flintshire",
-   "kind": "commute",
-   "from": "W06000006",
-   "to": "W06000005",
-   "share": 0.0594,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:wrexham-cheshire-west",
-   "kind": "commute",
-   "from": "W06000006",
-   "to": "stub:cheshire-west",
-   "share": 0.0462,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:wrexham-shropshire",
-   "kind": "commute",
-   "from": "W06000006",
-   "to": "stub:shropshire",
-   "share": 0.0376,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:wrexham-denbighshire",
-   "kind": "commute",
-   "from": "W06000006",
-   "to": "W06000004",
-   "share": 0.0221,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:ceredigion-carmarthenshire",
-   "kind": "commute",
-   "from": "W06000008",
-   "to": "W06000010",
-   "share": 0.055,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:ceredigion-pembrokeshire",
-   "kind": "commute",
-   "from": "W06000008",
-   "to": "W06000009",
-   "share": 0.0163,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:powys-shropshire",
-   "kind": "commute",
-   "from": "W06000023",
-   "to": "stub:shropshire",
-   "share": 0.0431,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:powys-herefordshire",
-   "kind": "commute",
-   "from": "W06000023",
-   "to": "stub:herefordshire",
-   "share": 0.0176,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:powys-monmouthshire",
-   "kind": "commute",
-   "from": "W06000023",
-   "to": "W06000021",
-   "share": 0.0105,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:powys-neath-port-talbot",
-   "kind": "commute",
-   "from": "W06000023",
-   "to": "W06000012",
-   "share": 0.0102,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:pembrokeshire-carmarthenshire",
-   "kind": "commute",
-   "from": "W06000009",
-   "to": "W06000010",
-   "share": 0.0329,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:pembrokeshire-ceredigion",
-   "kind": "commute",
-   "from": "W06000009",
-   "to": "W06000008",
-   "share": 0.0184,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:carmarthenshire-swansea",
-   "kind": "commute",
-   "from": "W06000010",
-   "to": "W06000011",
-   "share": 0.0821,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:carmarthenshire-neath-port-talbot",
-   "kind": "commute",
-   "from": "W06000010",
-   "to": "W06000012",
-   "share": 0.0219,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:carmarthenshire-ceredigion",
-   "kind": "commute",
-   "from": "W06000010",
-   "to": "W06000008",
-   "share": 0.02,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:carmarthenshire-pembrokeshire",
-   "kind": "commute",
-   "from": "W06000010",
-   "to": "W06000009",
-   "share": 0.0187,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:swansea-neath-port-talbot",
-   "kind": "commute",
-   "from": "W06000011",
-   "to": "W06000012",
-   "share": 0.0712,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:swansea-carmarthenshire",
-   "kind": "commute",
-   "from": "W06000011",
-   "to": "W06000010",
-   "share": 0.0405,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:swansea-bridgend",
-   "kind": "commute",
-   "from": "W06000011",
-   "to": "W06000013",
-   "share": 0.0139,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:neath-port-talbot-swansea",
-   "kind": "commute",
-   "from": "W06000012",
-   "to": "W06000011",
-   "share": 0.1572,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:neath-port-talbot-bridgend",
-   "kind": "commute",
-   "from": "W06000012",
-   "to": "W06000013",
-   "share": 0.0485,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:neath-port-talbot-carmarthenshire",
-   "kind": "commute",
-   "from": "W06000012",
-   "to": "W06000010",
-   "share": 0.0235,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:neath-port-talbot-rhondda-cynon-taf",
-   "kind": "commute",
-   "from": "W06000012",
-   "to": "W06000016",
-   "share": 0.0129,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:neath-port-talbot-cardiff",
-   "kind": "commute",
-   "from": "W06000012",
-   "to": "W06000015",
-   "share": 0.0128,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:neath-port-talbot-powys",
-   "kind": "commute",
-   "from": "W06000012",
-   "to": "W06000023",
-   "share": 0.0127,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:bridgend-neath-port-talbot",
-   "kind": "commute",
-   "from": "W06000013",
-   "to": "W06000012",
-   "share": 0.0539,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:bridgend-cardiff",
-   "kind": "commute",
-   "from": "W06000013",
-   "to": "W06000015",
-   "share": 0.0499,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:bridgend-rhondda-cynon-taf",
-   "kind": "commute",
-   "from": "W06000013",
-   "to": "W06000016",
-   "share": 0.0384,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:bridgend-vale-of-glamorgan",
-   "kind": "commute",
-   "from": "W06000013",
-   "to": "W06000014",
-   "share": 0.0304,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:bridgend-swansea",
-   "kind": "commute",
-   "from": "W06000013",
-   "to": "W06000011",
-   "share": 0.0225,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:vale-of-glamorgan-cardiff",
-   "kind": "commute",
-   "from": "W06000014",
-   "to": "W06000015",
-   "share": 0.1722,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:vale-of-glamorgan-bridgend",
-   "kind": "commute",
-   "from": "W06000014",
-   "to": "W06000013",
-   "share": 0.0276,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:vale-of-glamorgan-rhondda-cynon-taf",
-   "kind": "commute",
-   "from": "W06000014",
-   "to": "W06000016",
-   "share": 0.018,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:vale-of-glamorgan-newport",
-   "kind": "commute",
-   "from": "W06000014",
-   "to": "W06000022",
-   "share": 0.0104,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:cardiff-vale-of-glamorgan",
-   "kind": "commute",
-   "from": "W06000015",
-   "to": "W06000014",
-   "share": 0.0351,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:cardiff-newport",
-   "kind": "commute",
-   "from": "W06000015",
-   "to": "W06000022",
-   "share": 0.0241,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:cardiff-rhondda-cynon-taf",
-   "kind": "commute",
-   "from": "W06000015",
-   "to": "W06000016",
-   "share": 0.0209,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:cardiff-caerphilly",
-   "kind": "commute",
-   "from": "W06000015",
-   "to": "W06000018",
-   "share": 0.0126,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:cardiff-bridgend",
-   "kind": "commute",
-   "from": "W06000015",
-   "to": "W06000013",
-   "share": 0.0102,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:rhondda-cynon-taf-cardiff",
-   "kind": "commute",
-   "from": "W06000016",
-   "to": "W06000015",
-   "share": 0.0959,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:rhondda-cynon-taf-caerphilly",
-   "kind": "commute",
-   "from": "W06000016",
-   "to": "W06000018",
-   "share": 0.033,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:rhondda-cynon-taf-bridgend",
-   "kind": "commute",
-   "from": "W06000016",
-   "to": "W06000013",
-   "share": 0.0296,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:rhondda-cynon-taf-merthyr-tydfil",
-   "kind": "commute",
-   "from": "W06000016",
-   "to": "W06000024",
-   "share": 0.0288,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:rhondda-cynon-taf-vale-of-glamorgan",
-   "kind": "commute",
-   "from": "W06000016",
-   "to": "W06000014",
-   "share": 0.0216,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:rhondda-cynon-taf-newport",
-   "kind": "commute",
-   "from": "W06000016",
-   "to": "W06000022",
-   "share": 0.0103,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:caerphilly-cardiff",
-   "kind": "commute",
-   "from": "W06000018",
-   "to": "W06000015",
-   "share": 0.0858,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:caerphilly-newport",
-   "kind": "commute",
-   "from": "W06000018",
-   "to": "W06000022",
-   "share": 0.0589,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:caerphilly-rhondda-cynon-taf",
-   "kind": "commute",
-   "from": "W06000018",
-   "to": "W06000016",
-   "share": 0.0425,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:caerphilly-torfaen",
-   "kind": "commute",
-   "from": "W06000018",
-   "to": "W06000020",
-   "share": 0.0252,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:caerphilly-merthyr-tydfil",
-   "kind": "commute",
-   "from": "W06000018",
-   "to": "W06000024",
-   "share": 0.0227,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:caerphilly-blaenau-gwent",
-   "kind": "commute",
-   "from": "W06000018",
-   "to": "W06000019",
-   "share": 0.0193,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:blaenau-gwent-caerphilly",
-   "kind": "commute",
-   "from": "W06000019",
-   "to": "W06000018",
-   "share": 0.0851,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:blaenau-gwent-monmouthshire",
-   "kind": "commute",
-   "from": "W06000019",
-   "to": "W06000021",
-   "share": 0.0766,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:blaenau-gwent-torfaen",
-   "kind": "commute",
-   "from": "W06000019",
-   "to": "W06000020",
-   "share": 0.0666,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:blaenau-gwent-newport",
-   "kind": "commute",
-   "from": "W06000019",
-   "to": "W06000022",
-   "share": 0.0387,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:blaenau-gwent-merthyr-tydfil",
-   "kind": "commute",
-   "from": "W06000019",
-   "to": "W06000024",
-   "share": 0.0332,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:blaenau-gwent-cardiff",
-   "kind": "commute",
-   "from": "W06000019",
-   "to": "W06000015",
-   "share": 0.0222,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:blaenau-gwent-powys",
-   "kind": "commute",
-   "from": "W06000019",
-   "to": "W06000023",
-   "share": 0.019,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:blaenau-gwent-rhondda-cynon-taf",
-   "kind": "commute",
-   "from": "W06000019",
-   "to": "W06000016",
-   "share": 0.0121,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:torfaen-newport",
-   "kind": "commute",
-   "from": "W06000020",
-   "to": "W06000022",
-   "share": 0.1146,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:torfaen-monmouthshire",
-   "kind": "commute",
-   "from": "W06000020",
-   "to": "W06000021",
-   "share": 0.0541,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:torfaen-cardiff",
-   "kind": "commute",
-   "from": "W06000020",
-   "to": "W06000015",
-   "share": 0.0317,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:torfaen-caerphilly",
-   "kind": "commute",
-   "from": "W06000020",
-   "to": "W06000018",
-   "share": 0.029,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:torfaen-bristol",
-   "kind": "commute",
-   "from": "W06000020",
-   "to": "stub:bristol",
-   "share": 0.0169,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:torfaen-blaenau-gwent",
-   "kind": "commute",
-   "from": "W06000020",
-   "to": "W06000019",
-   "share": 0.0162,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:monmouthshire-bristol",
-   "kind": "commute",
-   "from": "W06000021",
-   "to": "stub:bristol",
-   "share": 0.0557,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:monmouthshire-newport",
-   "kind": "commute",
-   "from": "W06000021",
-   "to": "W06000022",
-   "share": 0.0536,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:monmouthshire-torfaen",
-   "kind": "commute",
-   "from": "W06000021",
-   "to": "W06000020",
-   "share": 0.0357,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:monmouthshire-herefordshire",
-   "kind": "commute",
-   "from": "W06000021",
-   "to": "stub:herefordshire",
-   "share": 0.0187,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:monmouthshire-forest-of-dean",
-   "kind": "commute",
-   "from": "W06000021",
-   "to": "stub:forest-of-dean",
-   "share": 0.0179,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:monmouthshire-cardiff",
-   "kind": "commute",
-   "from": "W06000021",
-   "to": "W06000015",
-   "share": 0.0165,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:monmouthshire-powys",
-   "kind": "commute",
-   "from": "W06000021",
-   "to": "W06000023",
-   "share": 0.0161,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:monmouthshire-blaenau-gwent",
-   "kind": "commute",
-   "from": "W06000021",
-   "to": "W06000019",
-   "share": 0.0112,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:newport-cardiff",
-   "kind": "commute",
-   "from": "W06000022",
-   "to": "W06000015",
-   "share": 0.071,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:newport-torfaen",
-   "kind": "commute",
-   "from": "W06000022",
-   "to": "W06000020",
-   "share": 0.0475,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:newport-bristol",
-   "kind": "commute",
-   "from": "W06000022",
-   "to": "stub:bristol",
-   "share": 0.0432,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ],
-   "outside": true
-  },
-  {
-   "id": "commute:newport-monmouthshire",
-   "kind": "commute",
-   "from": "W06000022",
-   "to": "W06000021",
-   "share": 0.0285,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:newport-caerphilly",
-   "kind": "commute",
-   "from": "W06000022",
-   "to": "W06000018",
-   "share": 0.0248,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:merthyr-tydfil-rhondda-cynon-taf",
-   "kind": "commute",
-   "from": "W06000024",
-   "to": "W06000016",
-   "share": 0.0859,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:merthyr-tydfil-caerphilly",
-   "kind": "commute",
-   "from": "W06000024",
-   "to": "W06000018",
-   "share": 0.0641,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:merthyr-tydfil-cardiff",
-   "kind": "commute",
-   "from": "W06000024",
-   "to": "W06000015",
-   "share": 0.0451,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
-  },
-  {
-   "id": "commute:merthyr-tydfil-blaenau-gwent",
-   "kind": "commute",
-   "from": "W06000024",
-   "to": "W06000019",
-   "share": 0.0307,
-   "honesty": "real",
-   "sources": [
-    "nomis_census_odwp01ew"
-   ]
+ "note": "Census 2021 ODWP01EW (ONS, via Nomis, OGL v3.0), lower tier local authority file, all 22 Welsh councils. `residents` is every worker living in the council (working mainly at or from home, at a fixed place in the UK, or other, including offshore and abroad). `flows` counts those whose fixed workplace is another Welsh council or an English authority one of `stubs` folds. The board build (scripts/board/commute-cut.ts) folds each board's off-board destinations into its stubs, divides by `residents` and keeps shares of 1 in 100 or more. Stub centres are the named town in the km frame. Census day was in the pandemic: ONS advises caution. Written by pipeline/board/commute_wales.py.",
+ "residents": {
+  "W06000001": 29185,
+  "W06000002": 51823,
+  "W06000003": 48719,
+  "W06000004": 40856,
+  "W06000005": 73825,
+  "W06000006": 61806,
+  "W06000008": 30110,
+  "W06000023": 61724,
+  "W06000009": 52759,
+  "W06000010": 81942,
+  "W06000011": 100601,
+  "W06000012": 59185,
+  "W06000013": 63990,
+  "W06000014": 59906,
+  "W06000015": 160437,
+  "W06000016": 103386,
+  "W06000018": 77438,
+  "W06000019": 28800,
+  "W06000020": 40655,
+  "W06000021": 42841,
+  "W06000022": 72790,
+  "W06000024": 25631
+ },
+ "flows": {
+  "W06000001": {
+   "W06000002": 4595,
+   "W06000003": 562,
+   "W06000004": 127,
+   "W06000008": 81,
+   "W06000009": 61,
+   "W06000010": 60,
+   "W06000005": 52,
+   "W06000006": 45,
+   "E06000050": 33,
+   "W06000023": 17,
+   "E06000051": 14,
+   "W06000015": 13,
+   "W06000011": 12,
+   "E08000015": 7,
+   "E06000023": 5,
+   "W06000021": 5,
+   "W06000012": 3,
+   "W06000013": 2,
+   "W06000016": 2,
+   "W06000022": 2,
+   "E06000025": 1,
+   "W06000018": 1,
+   "W06000020": 1,
+   "W06000024": 1
+  },
+  "W06000002": {
+   "W06000001": 2341,
+   "W06000003": 1283,
+   "W06000004": 468,
+   "W06000008": 293,
+   "W06000023": 259,
+   "W06000010": 157,
+   "W06000005": 104,
+   "W06000006": 90,
+   "W06000009": 65,
+   "E06000050": 58,
+   "E06000051": 48,
+   "W06000015": 36,
+   "W06000011": 23,
+   "E08000015": 11,
+   "W06000012": 10,
+   "W06000016": 9,
+   "E06000019": 8,
+   "E06000023": 7,
+   "W06000014": 6,
+   "W06000022": 6,
+   "W06000018": 4,
+   "W06000020": 4,
+   "W06000021": 4,
+   "E06000025": 2,
+   "E07000080": 1,
+   "W06000013": 1,
+   "W06000019": 1,
+   "W06000024": 1
+  },
+  "W06000003": {
+   "W06000004": 5324,
+   "W06000002": 1443,
+   "W06000005": 1019,
+   "W06000001": 349,
+   "E06000050": 298,
+   "W06000006": 273,
+   "E08000015": 63,
+   "E06000051": 43,
+   "W06000015": 25,
+   "W06000023": 13,
+   "W06000008": 7,
+   "W06000016": 6,
+   "E06000023": 5,
+   "W06000011": 5,
+   "W06000021": 4,
+   "W06000018": 3,
+   "W06000010": 2,
+   "W06000012": 2,
+   "W06000014": 2,
+   "E06000019": 1,
+   "W06000009": 1,
+   "W06000013": 1,
+   "W06000019": 1
+  },
+  "W06000004": {
+   "W06000003": 2951,
+   "W06000005": 2797,
+   "W06000006": 1274,
+   "E06000050": 690,
+   "W06000002": 281,
+   "E06000051": 172,
+   "E08000015": 113,
+   "W06000001": 60,
+   "W06000015": 27,
+   "W06000023": 15,
+   "W06000016": 5,
+   "E06000019": 4,
+   "E07000080": 4,
+   "W06000008": 4,
+   "W06000009": 3,
+   "W06000011": 3,
+   "W06000014": 3,
+   "W06000018": 3,
+   "W06000021": 3,
+   "E06000025": 2,
+   "W06000013": 2,
+   "W06000020": 2,
+   "W06000010": 1,
+   "W06000022": 1
+  },
+  "W06000005": {
+   "E06000050": 7533,
+   "W06000006": 4224,
+   "W06000004": 2836,
+   "E08000015": 871,
+   "W06000003": 657,
+   "E06000051": 232,
+   "W06000002": 82,
+   "W06000001": 46,
+   "W06000015": 33,
+   "W06000023": 32,
+   "E06000019": 11,
+   "W06000016": 6,
+   "W06000022": 5,
+   "E06000023": 4,
+   "W06000018": 4,
+   "E06000025": 3,
+   "W06000008": 3,
+   "W06000013": 3,
+   "W06000014": 3,
+   "W06000009": 2,
+   "W06000011": 2,
+   "W06000012": 2,
+   "W06000024": 2
+  },
+  "W06000006": {
+   "W06000005": 3674,
+   "E06000050": 2858,
+   "E06000051": 2323,
+   "W06000004": 1367,
+   "E08000015": 198,
+   "W06000003": 116,
+   "W06000023": 113,
+   "W06000002": 106,
+   "W06000015": 22,
+   "W06000001": 16,
+   "W06000022": 11,
+   "W06000014": 7,
+   "E06000019": 6,
+   "W06000010": 4,
+   "W06000020": 4,
+   "E06000025": 3,
+   "E07000080": 3,
+   "W06000008": 3,
+   "W06000016": 3,
+   "W06000011": 2,
+   "W06000019": 1,
+   "W06000024": 1
+  },
+  "W06000008": {
+   "W06000010": 1655,
+   "W06000009": 490,
+   "W06000002": 208,
+   "W06000023": 197,
+   "W06000011": 106,
+   "W06000001": 56,
+   "W06000015": 50,
+   "W06000012": 42,
+   "E06000051": 23,
+   "W06000013": 17,
+   "W06000003": 16,
+   "E06000019": 13,
+   "W06000006": 13,
+   "W06000022": 10,
+   "E06000025": 9,
+   "W06000014": 9,
+   "W06000005": 8,
+   "W06000016": 8,
+   "W06000004": 7,
+   "W06000018": 5,
+   "E06000023": 4,
+   "W06000020": 4,
+   "W06000021": 4,
+   "W06000024": 3,
+   "E06000050": 2,
+   "E08000015": 2,
+   "E07000080": 1,
+   "W06000019": 1
+  },
+  "W06000023": {
+   "E06000051": 2660,
+   "E06000019": 1086,
+   "W06000021": 649,
+   "W06000012": 630,
+   "W06000011": 589,
+   "W06000008": 305,
+   "W06000019": 292,
+   "W06000020": 256,
+   "W06000010": 217,
+   "W06000002": 192,
+   "W06000015": 187,
+   "W06000024": 186,
+   "W06000006": 176,
+   "W06000022": 159,
+   "W06000016": 140,
+   "W06000018": 123,
+   "W06000013": 76,
+   "E06000025": 62,
+   "E06000023": 50,
+   "E07000080": 45,
+   "W06000014": 40,
+   "E06000050": 24,
+   "W06000004": 23,
+   "W06000005": 22,
+   "W06000009": 14,
+   "W06000003": 4,
+   "W06000001": 3,
+   "E08000015": 2
+  },
+  "W06000009": {
+   "W06000010": 1734,
+   "W06000008": 972,
+   "W06000011": 144,
+   "W06000015": 110,
+   "W06000002": 71,
+   "W06000012": 50,
+   "W06000014": 27,
+   "W06000001": 26,
+   "W06000016": 26,
+   "W06000023": 26,
+   "E06000023": 25,
+   "W06000022": 25,
+   "W06000021": 20,
+   "W06000013": 17,
+   "E06000025": 13,
+   "W06000018": 12,
+   "E06000019": 11,
+   "E06000051": 10,
+   "E06000050": 6,
+   "W06000024": 6,
+   "E07000080": 5,
+   "W06000005": 5,
+   "W06000019": 5,
+   "W06000020": 5,
+   "W06000003": 4,
+   "W06000004": 3,
+   "E08000015": 1,
+   "W06000006": 1
+  },
+  "W06000010": {
+   "W06000011": 6726,
+   "W06000012": 1794,
+   "W06000008": 1639,
+   "W06000009": 1531,
+   "W06000013": 372,
+   "W06000015": 333,
+   "W06000023": 294,
+   "W06000016": 136,
+   "W06000002": 122,
+   "W06000014": 93,
+   "W06000001": 56,
+   "W06000024": 56,
+   "W06000018": 54,
+   "W06000022": 49,
+   "E06000023": 36,
+   "W06000021": 35,
+   "E06000025": 28,
+   "W06000019": 13,
+   "E06000019": 12,
+   "W06000003": 12,
+   "W06000004": 11,
+   "W06000020": 10,
+   "W06000005": 9,
+   "E06000051": 8,
+   "E07000080": 8,
+   "W06000006": 5,
+   "E06000050": 3,
+   "E08000015": 1
+  },
+  "W06000011": {
+   "W06000012": 7162,
+   "W06000010": 4072,
+   "W06000013": 1403,
+   "W06000015": 770,
+   "W06000016": 387,
+   "W06000023": 234,
+   "W06000014": 203,
+   "W06000022": 163,
+   "W06000024": 134,
+   "W06000009": 123,
+   "W06000018": 104,
+   "E06000023": 74,
+   "W06000008": 45,
+   "E06000025": 39,
+   "W06000021": 38,
+   "W06000020": 35,
+   "W06000019": 33,
+   "E06000051": 8,
+   "E07000080": 8,
+   "E06000050": 7,
+   "E06000019": 6,
+   "W06000002": 6,
+   "W06000003": 5,
+   "W06000006": 5,
+   "W06000001": 4,
+   "W06000005": 4,
+   "W06000004": 3
+  },
+  "W06000012": {
+   "W06000011": 9302,
+   "W06000013": 2871,
+   "W06000010": 1389,
+   "W06000016": 761,
+   "W06000015": 760,
+   "W06000023": 749,
+   "W06000024": 280,
+   "W06000014": 277,
+   "W06000018": 143,
+   "W06000022": 118,
+   "W06000019": 75,
+   "W06000009": 70,
+   "E06000023": 39,
+   "W06000021": 39,
+   "W06000020": 32,
+   "E06000025": 27,
+   "W06000005": 10,
+   "E06000019": 9,
+   "E06000051": 9,
+   "E07000080": 8,
+   "W06000008": 7,
+   "W06000001": 4,
+   "W06000003": 4,
+   "W06000004": 4,
+   "W06000006": 2,
+   "W06000002": 1
+  },
+  "W06000013": {
+   "W06000012": 3446,
+   "W06000015": 3196,
+   "W06000016": 2458,
+   "W06000014": 1944,
+   "W06000011": 1442,
+   "W06000022": 343,
+   "W06000018": 286,
+   "W06000010": 216,
+   "W06000024": 126,
+   "W06000020": 120,
+   "E06000023": 72,
+   "E06000025": 71,
+   "W06000021": 67,
+   "W06000023": 42,
+   "W06000009": 30,
+   "W06000019": 29,
+   "E07000080": 11,
+   "E06000019": 10,
+   "W06000008": 10,
+   "E06000051": 9,
+   "W06000003": 4,
+   "E06000050": 2,
+   "W06000001": 2,
+   "W06000002": 2,
+   "W06000004": 2,
+   "W06000006": 2,
+   "W06000005": 1
+  },
+  "W06000014": {
+   "W06000015": 10318,
+   "W06000013": 1651,
+   "W06000016": 1077,
+   "W06000022": 626,
+   "W06000018": 326,
+   "W06000012": 225,
+   "W06000011": 214,
+   "W06000020": 159,
+   "E06000025": 115,
+   "E06000023": 109,
+   "W06000024": 102,
+   "W06000021": 76,
+   "W06000010": 58,
+   "W06000009": 27,
+   "W06000019": 24,
+   "W06000023": 20,
+   "E06000019": 18,
+   "E07000080": 9,
+   "E06000051": 6,
+   "W06000005": 3,
+   "W06000008": 3,
+   "W06000006": 2,
+   "W06000001": 1,
+   "W06000002": 1,
+   "W06000003": 1,
+   "W06000004": 1
+  },
+  "W06000015": {
+   "W06000014": 5639,
+   "W06000022": 3864,
+   "W06000016": 3353,
+   "W06000018": 2021,
+   "W06000013": 1634,
+   "W06000020": 1155,
+   "W06000024": 642,
+   "E06000023": 546,
+   "W06000021": 506,
+   "W06000011": 499,
+   "W06000012": 394,
+   "E06000025": 385,
+   "W06000019": 203,
+   "W06000010": 139,
+   "W06000023": 76,
+   "W06000009": 63,
+   "E06000019": 60,
+   "E07000080": 53,
+   "E06000051": 26,
+   "W06000008": 19,
+   "W06000002": 18,
+   "W06000005": 15,
+   "E06000050": 13,
+   "W06000004": 8,
+   "W06000001": 7,
+   "W06000006": 7,
+   "W06000003": 4,
+   "E08000015": 2
+  },
+  "W06000016": {
+   "W06000015": 9914,
+   "W06000018": 3413,
+   "W06000013": 3062,
+   "W06000024": 2982,
+   "W06000014": 2230,
+   "W06000022": 1064,
+   "W06000012": 913,
+   "W06000011": 614,
+   "W06000019": 465,
+   "W06000020": 442,
+   "W06000023": 249,
+   "E06000023": 227,
+   "W06000021": 223,
+   "E06000025": 195,
+   "W06000010": 120,
+   "E06000019": 37,
+   "W06000009": 34,
+   "E07000080": 31,
+   "E06000051": 12,
+   "W06000002": 9,
+   "W06000005": 8,
+   "E08000015": 7,
+   "W06000003": 6,
+   "W06000008": 6,
+   "W06000006": 5,
+   "E06000050": 3,
+   "W06000001": 2,
+   "W06000004": 1
+  },
+  "W06000018": {
+   "W06000015": 6643,
+   "W06000022": 4563,
+   "W06000016": 3293,
+   "W06000020": 1952,
+   "W06000024": 1759,
+   "W06000019": 1496,
+   "W06000021": 743,
+   "W06000014": 677,
+   "W06000013": 435,
+   "E06000025": 304,
+   "E06000023": 248,
+   "W06000012": 205,
+   "W06000023": 135,
+   "W06000011": 121,
+   "E06000019": 53,
+   "E07000080": 39,
+   "W06000010": 36,
+   "W06000009": 13,
+   "W06000008": 9,
+   "E06000051": 8,
+   "W06000003": 8,
+   "W06000002": 7,
+   "E06000050": 3,
+   "W06000006": 2,
+   "W06000004": 1,
+   "W06000005": 1
+  },
+  "W06000019": {
+   "W06000018": 2450,
+   "W06000021": 2206,
+   "W06000020": 1918,
+   "W06000022": 1114,
+   "W06000024": 957,
+   "W06000015": 639,
+   "W06000023": 547,
+   "W06000016": 348,
+   "W06000012": 168,
+   "E06000019": 142,
+   "E06000025": 100,
+   "E06000023": 87,
+   "W06000011": 69,
+   "W06000014": 66,
+   "W06000013": 59,
+   "E07000080": 43,
+   "W06000010": 30,
+   "W06000009": 6,
+   "E06000051": 3,
+   "W06000008": 3,
+   "E06000050": 2,
+   "W06000002": 2,
+   "W06000003": 1,
+   "W06000004": 1,
+   "W06000005": 1
+  },
+  "W06000020": {
+   "W06000022": 4658,
+   "W06000021": 2198,
+   "W06000015": 1290,
+   "W06000018": 1178,
+   "W06000019": 657,
+   "E06000023": 351,
+   "E06000025": 337,
+   "W06000016": 214,
+   "W06000014": 153,
+   "W06000023": 142,
+   "W06000013": 110,
+   "E06000019": 103,
+   "W06000024": 98,
+   "E07000080": 62,
+   "W06000012": 60,
+   "W06000011": 22,
+   "E06000051": 18,
+   "W06000009": 13,
+   "W06000010": 6,
+   "W06000005": 3,
+   "W06000001": 2,
+   "E06000050": 1,
+   "W06000002": 1,
+   "W06000003": 1,
+   "W06000008": 1
+  },
+  "W06000021": {
+   "W06000022": 2296,
+   "W06000020": 1530,
+   "E06000025": 1326,
+   "E06000023": 1061,
+   "E06000019": 800,
+   "E07000080": 765,
+   "W06000015": 705,
+   "W06000023": 690,
+   "W06000019": 479,
+   "W06000018": 391,
+   "W06000016": 141,
+   "W06000024": 118,
+   "W06000014": 68,
+   "E06000051": 51,
+   "W06000012": 47,
+   "W06000013": 35,
+   "W06000011": 32,
+   "W06000010": 15,
+   "W06000009": 7,
+   "E06000050": 6,
+   "W06000002": 6,
+   "W06000006": 6,
+   "W06000008": 5,
+   "W06000003": 2,
+   "W06000005": 2,
+   "W06000001": 1
+  },
+  "W06000022": {
+   "W06000015": 5166,
+   "W06000020": 3459,
+   "W06000021": 2077,
+   "W06000018": 1808,
+   "E06000025": 1708,
+   "E06000023": 1438,
+   "W06000014": 510,
+   "W06000016": 486,
+   "W06000013": 224,
+   "W06000012": 198,
+   "W06000019": 192,
+   "E07000080": 96,
+   "W06000024": 94,
+   "W06000011": 72,
+   "E06000019": 53,
+   "W06000023": 27,
+   "W06000010": 23,
+   "W06000009": 14,
+   "W06000005": 9,
+   "E06000051": 8,
+   "W06000008": 5,
+   "W06000006": 4,
+   "W06000002": 2,
+   "E06000050": 1,
+   "E08000015": 1,
+   "W06000003": 1
+  },
+  "W06000024": {
+   "W06000016": 2201,
+   "W06000018": 1644,
+   "W06000015": 1156,
+   "W06000019": 786,
+   "W06000023": 256,
+   "W06000021": 254,
+   "W06000022": 242,
+   "W06000020": 228,
+   "W06000013": 178,
+   "W06000012": 174,
+   "W06000014": 152,
+   "W06000011": 133,
+   "E06000025": 40,
+   "E06000023": 35,
+   "W06000010": 35,
+   "E06000019": 24,
+   "E07000080": 12,
+   "W06000009": 11,
+   "E06000051": 4,
+   "W06000003": 3,
+   "W06000004": 3,
+   "W06000008": 2,
+   "W06000002": 1
   }
- ],
+ },
  "stubs": [
   {
    "id": "stub:bristol",

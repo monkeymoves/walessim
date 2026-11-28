@@ -19,13 +19,20 @@ import { makeFrame } from "./frame";
 import { applyLinkQuality } from "./held";
 import { gradeVisit, seedPeople } from "./people";
 import { blockers } from "./projects";
+import { cleanRules, ruledModel, withRules } from "./rule-overrides";
 import { seedCouncils } from "./seed";
-import type { Action, BoardModel, BoardState, LoggedAction, StartId, Stop, StopKind, StepReport } from "./types";
+import type { Action, BoardModel, BoardState, LoggedAction, RuleOverrides, StartId, Stop, StopKind, StepReport } from "./types";
 
 export { phaseOf, stepsPerYear } from "./clock-step";
 
-/** A new game at step 0, May 2026: the real board, the start, the future drawn from the game number. */
-export function newBoard(model: BoardModel, gameNumber: number | string, start: StartId): BoardState {
+/**
+ * A new game at step 0, May 2026: the real board, the start, the future drawn from the game number.
+ * `rules` are the dials (rule-overrides.ts): kept in the state only as `cleanRules` allows, and
+ * the game is played on them from the first step. Without them it plays the defaults.
+ */
+export function newBoard(base: BoardModel, gameNumber: number | string, start: StartId, rules?: RuleOverrides): BoardState {
+  const own = cleanRules(base, rules);
+  const model = withRules(base, own);
   const startDef = model.starts.find((s) => s.id === start);
   if (!startDef) throw new BoardActionError([{ kind: "not_offered" }], `No start called ${start}`);
   const seed = hashSeed(gameNumber);
@@ -36,6 +43,7 @@ export function newBoard(model: BoardModel, gameNumber: number | string, start: 
     election: { records: [], hungUntil: null, strongUntil: null }, promise: { byYear: startDef.promise.by_year, kept: null },
     forecast: [], pending: [], events: [], severityUsed: 0, openVisitSince: null, history: [], ledger: [],
     story: { chapters: [], moments: [] }, deals: [],
+    ...(Object.keys(own).length > 0 ? { rules: own } : {}),
   };
   applyLinkQuality(model, state);
   const ctx = makeCtx(model, state, 0);
@@ -67,7 +75,8 @@ function applyAction(model: BoardModel, draft: BoardState, action: Action): void
 }
 
 /** Apply one action at the current step. Throws `BoardActionError` with the same blockers `options` shows if it is not allowed. */
-export function act(model: BoardModel, state: BoardState, action: Action): BoardState {
+export function act(base: BoardModel, state: BoardState, action: Action): BoardState {
+  const model = ruledModel(base, state);
   const b = blockers(model, state, action);
   if (b.length > 0) throw new BoardActionError(b);
   const draft = structuredClone(state);
@@ -81,8 +90,9 @@ function canRun(state: BoardState): void {
 }
 
 /** One step. Throws `BoardActionError` while an event waits for an answer or the game is over. */
-export function tick(model: BoardModel, state: BoardState): { state: BoardState; report: StepReport } {
+export function tick(base: BoardModel, state: BoardState): { state: BoardState; report: StepReport } {
   canRun(state);
+  const model = ruledModel(base, state);
   const draft = structuredClone(state);
   const report = runStep(model, draft, false);
   return { state: draft, report };
@@ -102,15 +112,17 @@ export interface AdvanceOptions {
  * ("Run to the next moment"), bots, tests and replay. Throws like `tick` if it cannot run now.
  * `stopped` is the stop that ended the run, or null when `maxSteps` ran out.
  */
-export function advance(model: BoardModel, state: BoardState, opts: AdvanceOptions): { state: BoardState; reports: StepReport[]; stopped: Stop | null } {
+export function advance(base: BoardModel, state: BoardState, opts: AdvanceOptions): { state: BoardState; reports: StepReport[]; stopped: Stop | null } {
   canRun(state);
+  const model = ruledModel(base, state);
   const draft = structuredClone(state);
   const reports: StepReport[] = [];
   const wanted = new Set(opts.stopOn ?? []);
   for (let i = 0; i < opts.maxSteps; i++) {
     const report = runStep(model, draft, !!opts.light);
     reports.push(report);
-    const stop = report.stops.find((x) => x.hard || wanted.has(x.kind));
+    // a stop the board's stop budget sent to the ticker never stops the run, whatever its kind
+    const stop = report.stops.find((x) => x.hard || (wanted.has(x.kind) && !x.ticker));
     if (stop) return { state: draft, reports, stopped: stop };
     if (draft.phase !== "play") break;
   }
@@ -119,11 +131,13 @@ export function advance(model: BoardModel, state: BoardState, opts: AdvanceOptio
 
 /**
  * Replay a log from a game number and start, then run on to `stepReached` (default: the last
- * logged step). The run code, saves and the determinism test all go through here. Throws
- * `BoardRunError` when the log cannot be replayed (an action not allowed, or the clock held).
+ * logged step), on the game's own `rules` if it had any. The run code, saves and the determinism
+ * test all go through here. Throws `BoardRunError` when the log cannot be replayed (an action not
+ * allowed, or the clock held).
  */
-export function replay(model: BoardModel, gameNumber: number | string, start: StartId, log: readonly LoggedAction[], stepReached?: number): BoardState {
-  const draft = newBoard(model, gameNumber, start);
+export function replay(base: BoardModel, gameNumber: number | string, start: StartId, log: readonly LoggedAction[], stepReached?: number, rules?: RuleOverrides): BoardState {
+  const draft = newBoard(base, gameNumber, start, rules);
+  const model = ruledModel(base, draft);
   const runTo = (step: number) => {
     while (draft.step < step) {
       if (draft.phase !== "play") throw new BoardRunError(`The log cannot run past step ${draft.step}: the clock is held (${draft.phase})`);

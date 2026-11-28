@@ -4,7 +4,9 @@
  * a code is also a save and a proof that the engine is deterministic.
  *
  * Format: "b3." then base64url of a JSON array
- * `[version, board, hash8, gameNumber, start, stepReached, dictionary, actions]`. The board id
+ * `[version, board, hash8, gameNumber, start, stepReached, dictionary, actions]`, and a ninth,
+ * the game's changed rules (`BoardState.rules`, `{ "P4.strong_share": 0.7 }`), only when it has
+ * any, so a shared code replays the same rules and a code on the defaults is as before. The board id
  * comes first after the version, so a screen can read which board a code is for (`runBoard`) and
  * load that board before replaying it (ADR 0009). Ids are written once in
  * the dictionary; `actions` is a comma list of `<at>@<action>`, the step in base 36, and the
@@ -14,7 +16,7 @@
  */
 import { BoardRunError } from "./errors";
 import { replay } from "./clock";
-import type { Action, BoardId, BoardModel, BoardState, LoggedAction, Site } from "./types";
+import type { Action, BoardId, BoardModel, BoardState, LoggedAction, RuleOverrides, Site } from "./types";
 
 const PREFIX = "b3.";
 const VERSION = 3;
@@ -113,7 +115,8 @@ function decodeLog(text: string, dict: string[]): LoggedAction[] {
 export function encodeRun(state: BoardState): string {
   const dict: string[] = [];
   const log = encodeLog(state.log, dict);
-  return PREFIX + toBase64Url(JSON.stringify([VERSION, state.board, hash8(state.modelHash), state.gameNumber, state.start, state.step, dict, log]));
+  const rules = state.rules && Object.keys(state.rules).length > 0 ? [state.rules] : [];
+  return PREFIX + toBase64Url(JSON.stringify([VERSION, state.board, hash8(state.modelHash), state.gameNumber, state.start, state.step, dict, log, ...rules]));
 }
 
 /** The parsed array of a run code. Throws `BoardRunError` if it cannot be read or is from an older version. */
@@ -127,7 +130,7 @@ function readRun(code: string): unknown[] {
   } catch (e) {
     throw e instanceof BoardRunError ? e : new BoardRunError("The run code could not be read");
   }
-  if (!Array.isArray(parsed) || parsed.length !== 8 || typeof parsed[1] !== "string") throw new BoardRunError("The run code could not be read");
+  if (!Array.isArray(parsed) || (parsed.length !== 8 && parsed.length !== 9) || typeof parsed[1] !== "string") throw new BoardRunError("The run code could not be read");
   if (parsed[0] !== VERSION) throw new BoardRunError(`Run code version ${String(parsed[0])} is not supported`);
   return parsed;
 }
@@ -139,15 +142,16 @@ export function runBoard(code: string): BoardId {
 
 /** Replay a run code into a state. Throws `BoardRunError` if it cannot be read, is from an older version, or was made on another board or model. */
 export function decodeRun(model: BoardModel, code: string): BoardState {
-  const [, board, hash, gameNumber, start, reached, dict, log] = readRun(code);
+  const [, board, hash, gameNumber, start, reached, dict, log, rules] = readRun(code);
   if (board !== model.game.board) throw new BoardRunError(`The run code is for another board (${String(board)})`);
   if (hash !== hash8(model.meta.hash)) throw new BoardRunError("The run code was made with a different version of the board");
   if ((typeof gameNumber !== "number" && typeof gameNumber !== "string") || typeof start !== "string" || typeof log !== "string"
     || typeof reached !== "number" || !Number.isInteger(reached) || reached < 0 || reached > model.game.steps
-    || !Array.isArray(dict) || !dict.every((d) => typeof d === "string")) throw new BoardRunError("The run code could not be read");
+    || !Array.isArray(dict) || !dict.every((d) => typeof d === "string")
+    || (rules !== undefined && (typeof rules !== "object" || rules === null || Array.isArray(rules)))) throw new BoardRunError("The run code could not be read");
   const entries = decodeLog(log, dict as string[]);
   try {
-    return replay(model, gameNumber, start, entries, reached);
+    return replay(model, gameNumber, start, entries, reached, rules as RuleOverrides | undefined);
   } catch (e) {
     throw new BoardRunError(`The run code does not replay: ${(e as Error).message}`);
   }

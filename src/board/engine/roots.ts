@@ -13,7 +13,7 @@
  * `branch_joined` special, or it had a fresh start (R3) less than `joined_years` ago.
  *
  * R3: the first project placed in a council that is slipping (since its slip began), or in one of
- * the `lowest_count` lowest councils (if nothing was ever placed there), costs `discount` less
+ * the R3 `lowest_share` lowest councils (if nothing was ever placed there), costs `discount` less
  * (never below `min_cost`). The discount is written to the ledger as coins with rule R3 and the
  * project as its cause, which is how a fresh start is remembered (no state field of its own).
  *
@@ -24,6 +24,7 @@ import { round4, type StepCtx } from "./ctx";
 import { pairApplies } from "./held";
 import { momentumRootsBonus, slipStartStep } from "./momentum";
 import { optParam } from "./rules";
+import { boardCount } from "./areas";
 import { lowestCouncils } from "./score";
 import { stepsOf } from "./time";
 import type { BoardModel, BoardState, CouncilCode, ProjectDef, ProjectState, Site } from "./types";
@@ -117,7 +118,7 @@ export function freshStartHere(model: BoardModel, state: BoardState, council: Co
   const slip = slipStartStep(state, council);
   if (slip !== null && !placed.some((p) => p.startedStep >= slip)) return true;
   if (placed.length > 0) return false;
-  return lowestCouncils(model, state.councils, r3(model, "lowest_count", 3)).includes(council);
+  return lowestCouncils(model, state.councils, boardCount(model, r3(model, "lowest_share", 0.3))).includes(council);
 }
 
 /** The highest tier a fresh start takes coins off (R3 `max_tier`; every tier when the card lacks it). */

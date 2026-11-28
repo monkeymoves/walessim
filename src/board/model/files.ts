@@ -15,8 +15,8 @@ export const BOARD_FILES: Record<string, Shape> = {
   "game.yaml": shapes.gameFile,
   "measures.yaml": list("measures", shapes.measure),
   "bands.yaml": obj({ bands: rec(shapes.band) }, { note: str, generated: str }),
-  /** Authored river links. Rail links are derived at build; stubs belong to each board. */
-  "links.yaml": list("links", shapes.link),
+  /** River links for all Wales, in flow order; each board takes the rows it holds. Rail links are derived at build. */
+  "rivers.yaml": list("links", shapes.link),
   "rules/spread.yaml": list("rules", shapes.rule),
   "rules/budget.yaml": list("rules", shapes.rule),
   "rules/people.yaml": list("rules", shapes.rule),
@@ -36,8 +36,8 @@ export const BOARD_FILES: Record<string, Shape> = {
   "letters.yaml": list("letters", shapes.letter),
   /** Chapters (16.5.1, package 10). Optional until written: then every term is "Holding on". */
   "story.yaml": list("chapters", shapes.chapter),
-  /** model/data/board-commute.json, written by pipeline/board/commute.py. */
-  "data/board-commute.json": list("links", shapes.link),
+  /** model/data/board-commute-wales.json, written by pipeline/board/commute_wales.py. */
+  "data/board-commute-wales.json": shapes.commuteFile,
 };
 
 /** The sections whose text fields a board's words.yaml may rename. */

@@ -38,6 +38,8 @@ export function boardGame(calendar: BoardCalendar & { boards?: unknown; note?: u
     map_groups: board.map_groups.map((g) => ({ id: g.id, name: g.name })),
     stops: { ...cal.stops, ...board.stops } as BoardCalendar["stops"],
     save_key: `${cal.save_key}${id}.`,
+    ...(board.about ? { about: board.about } : {}),
+    ...(board.offered !== undefined ? { offered: board.offered } : {}),
   };
 }
 

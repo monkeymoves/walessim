@@ -13,6 +13,9 @@
  *
  * As a stop it holds the clock until "Carry on". From the time line it opens the same report for
  * a past term.
+ *
+ * On a board in groups (All Wales) the election lists councils by group, and each line says which
+ * part of Wales its council is in.
  */
 import { createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { t } from "./lang";
@@ -24,7 +27,8 @@ import { DealChoice, dealPending } from "./DealChoice";
 import { dealWords } from "./dealWords";
 import { Election } from "./Election";
 import { useGame } from "./game";
-import { chapterLine, chapterName, councilName, measureName, say, signed } from "./words";
+import { groupOf } from "./groups";
+import { chapterLine, chapterName, councilName, measureName, say, signed, tx } from "./words";
 import { AfterCard } from "./clock/AfterCard";
 
 type TermProps = { report: TermReportData; asStop: boolean; ended?: boolean };
@@ -102,6 +106,7 @@ function TermSheet(props: TermProps): JSX.Element {
             <For each={r().lines} fallback={<li class="bw-slip-line"><p class="story-small">{t("boardui.report.none")}</p></li>}>
               {(l) => (
                 <li class="bw-slip-line">
+                  <Show when={l.council ? groupOf(model, l.council) : null}>{(g) => <p class="label bw-term-group">{tx(g().name)}</p>}</Show>
                   <p class="t-3">{councilName(model, l.council)}: {measureName(model, l.quantity)} <span class="data">{signed(l.delta)}</span></p>
                   <p class="story-small">{lineText(l)}</p>
                   <p class="small">{whyCauseWords(model, l.why, game.state()!)}</p>

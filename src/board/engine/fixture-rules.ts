@@ -68,7 +68,7 @@ export const fixtureRules: BoardRule[] = [
     { base_weight: p(0.3, 0.1, 0.5, u.share) }),
   card("G1", "score", "linear", tx("The two scores", "Y ddwy sgôr"),
     tx("A quarter of each score comes from the three lowest councils.", "Daw chwarter pob sgôr o'r tri chyngor isaf."),
-    { fairness_share: p(0.25, 0.1, 0.4, u.share), lowest_count: p(3, 1, 3, u.count, false), future_years: p(8, 0, 8, u.years, false) }),
+    { fairness_share: p(0.25, 0.1, 0.4, u.share), lowest_share: p(1, 0.1, 1, u.share, false), future_years: p(8, 0, 8, u.years, false) }),
   card("E1", "events", "threshold", tx("The same weight of trouble", "Yr un pwysau o drafferth"),
     tx("Every game draws the same amount of outside trouble. Only the kind and timing differ.", "Mae pob gêm yn tynnu'r un faint o drafferth o'r tu allan. Dim ond y math a'r amseru sy'n wahanol."),
     // `first_year` and the repeat limits pin phase 1's schedule (no limit on repeats), so the

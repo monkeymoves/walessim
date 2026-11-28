@@ -1,14 +1,18 @@
-// The board's section of the rule book (docs/design/v2-board.md section 10): the clock, the six
-// measures and the real figures that seed them, the links and their sources, every rule (game
-// rules marked), every project, event trigger, ending and chapter. Each Why? on the board ends at
-// one of these rule pages: #/llyfr/bwrdd/<rule id>.
-import { For, Match, Show, Switch, type JSX } from "solid-js";
-import { formatNum, Pair, pick, t } from "../../../i18n";
+// The board's section of the rule book (docs/design/v2-board.md section 10): the boards and their
+// map groups, the clock, the six measures and the real figures that seed them, the links and their
+// sources, every rule (game rules marked, and those you changed), every project, event trigger,
+// ending and chapter, and your changes. Each Why? on the board ends at one of these rule pages:
+// #/llyfr/bwrdd/<rule id>. The rules are one set for every board (ADR 0009).
+import { createEffect, For, Match, Show, Switch, type JSX } from "solid-js";
+import { formatNum, pick, t } from "../../../i18n";
 import { ConfidenceMark } from "../../parts";
 import { BookPage, MarginNote } from "../BookPage";
 import { BoardRulePage } from "./BoardRule";
+import { BoardsSection } from "./BoardsSection";
+import { ChangedPage, ruleChanged } from "./BoardChanged";
 import { ChaptersPage, EndingsPage, EventsPage, LinksPage, ProjectsPage } from "./BoardLists";
-import { boardModel, boardModelError, nameOf, ruleHref, rulesByTheme, sourceTitle, type BModel } from "./data";
+import { boardModel, boardModelError, ruleHref, rulesByTheme, sourceTitle, type BModel } from "./data";
+import { pruneBoardOverrides } from "./overrides";
 
 export const BOARD_PAGES = ["links", "projects", "events", "endings", "chapters"] as const;
 type Nav = { folio: number; prev: { href: string; label: string } | null; next: { href: string; label: string } | null };
@@ -20,6 +24,8 @@ function order(m: BModel): string[] {
 
 export function BoardBook(props: { parts: string[] }): JSX.Element {
   const page = () => props.parts[0] ?? "";
+  // a stored or linked change the rules no longer accept is dropped once the rules are read
+  createEffect(() => { const m = boardModel(); if (m) pruneBoardOverrides(m.rules); });
   return (
     <Switch fallback={<p class="small" role="status">{t("boardend.book.loading")}</p>}>
       <Match when={boardModelError()}>
@@ -47,6 +53,7 @@ export function BoardBook(props: { parts: string[] }): JSX.Element {
               <Match when={page() === "events"}><EventsPage m={m()} item={props.parts[1]} {...nav("events")} /></Match>
               <Match when={page() === "endings"}><EndingsPage m={m()} {...nav("endings")} /></Match>
               <Match when={page() === "chapters"}><ChaptersPage m={m()} {...nav("chapters")} /></Match>
+              <Match when={page() === "changed"}><ChangedPage m={m()} /></Match>
             </Switch>
           );
         }}
@@ -62,12 +69,13 @@ function Contents(props: { m: BModel } & Nav): JSX.Element {
     <BookPage
       testid="board-book"
       title={t("boardend.book.title")}
-      sub={<Pair text={g().region} class="small" />}
+      sub={<span class="small">{t("boardend.book.sub")}</span>}
       folio={props.folio} prev={props.prev} next={props.next} wide
       margin={<MarginNote thread={false}><p class="small">{t("boardend.book.labels")}</p></MarginNote>}
     >
       <p class="story">{t("boardend.book.intro")}</p>
       <Show when={props.m.meta.fixture}><p class="small">{t("boardend.book.fixture")}</p></Show>
+      <BoardsSection m={props.m} />
 
       <h2 class="t-3">{t("boardend.book.clock.title")}</h2>
       <p class="story-small">{t("boardend.book.clock.body", { from: g().first_year, to: g().end_year, steps: g().steps })}</p>
@@ -116,6 +124,7 @@ function Contents(props: { m: BModel } & Nav): JSX.Element {
                       <th scope="row">
                         <a class="rulelink" href={ruleHref(r.id)} data-testid={`board-rule-${r.id}`}><span class="data ruleid">{r.id}</span> {pick(r.name)}</a>
                         <Show when={r.game_rule}><span class="small flag"> {t("boardend.book.flag.gameRule")}</span></Show>
+                        <Show when={ruleChanged(r)}><span class="small flag changedflag"> {t("book.flag.changed")}</span></Show>
                       </th>
                       <td>{t(`boardend.book.kind.${r.kind}`)}</td>
                       <td><ConfidenceMark level={r.confidence as never} bare /></td>
@@ -134,7 +143,6 @@ function Contents(props: { m: BModel } & Nav): JSX.Element {
           {(p) => <li><a class="inklink" href={`#/llyfr/bwrdd/${p}`}>{t(`boardend.book.${p}.title`)}</a> <span class="small">{t(`boardend.book.${p}.blurb`)}</span></li>}
         </For>
       </ul>
-      <p class="small">{t("boardend.book.councils", { list: props.m.game.councils.map((c) => nameOf(props.m, c)).join(", ") })}</p>
     </BookPage>
   );
 }

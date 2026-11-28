@@ -12,6 +12,7 @@
 import type { StepCtx } from "./ctx";
 import { isInArea } from "./areas";
 import { allEndHold } from "./end-conditions";
+import { groupCounts, groupsForStrongWin, groupsWinWell } from "./map-groups";
 import { backingFrom, moveMoods, shiftMoods } from "./people-moods";
 import { optParam, param } from "./rules";
 import { stepAfter, stepOfYear, yearOfStep } from "./time";
@@ -65,13 +66,16 @@ export function peopleShares(model: BoardModel): Record<CouncilCode, number> {
 
 interface Count { backers: CouncilCode[]; peopleShare: number; result: ElectionResult }
 
-/** Who backs you now (rule P4) and what that would mean. */
+/**
+ * Who backs you now (rule P4) and what that would mean. A strong win needs `strong_share` of the
+ * people and, on a board with map groups, most councils in enough groups (map-groups.ts).
+ */
 export function countBacking(model: BoardModel, state: BoardState): Count {
   const backsAt = param(model, RULE_IDS.election, "backs_at");
   const shares = peopleShares(model);
   const backers = model.game.councils.filter((c) => (state.councils[c]?.backing ?? 0) >= backsAt);
   const peopleShare = backers.reduce((a, c) => a + (shares[c] ?? 0), 0);
-  const result: ElectionResult = peopleShare >= param(model, RULE_IDS.election, "strong_share")
+  const result: ElectionResult = peopleShare >= param(model, RULE_IDS.election, "strong_share") && groupsWinWell(model, backers)
     ? "strong_win"
     : peopleShare > param(model, RULE_IDS.election, "win_share") ? "win" : "lost";
   return { backers, peopleShare, result };
@@ -123,6 +127,7 @@ function viewOf(model: BoardModel, state: BoardState, r: { year: number; backers
   return {
     year: r.year, held, councils, backers: r.backers.length, councilCount: councils.length,
     peopleShare: r.peopleShare, result: r.result, says,
+    groups: groupCounts(model, r.backers), groupsForStrongWin: groupsForStrongWin(model),
     nextYear: model.game.election_years.find((y) => y > r.year) ?? null,
   };
 }

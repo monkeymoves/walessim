@@ -1,0 +1,39 @@
+// The board picker on the start (v3-wales.md section 1): every board built is offered, the first
+// chosen; picking one loads that board, its own game and its own save; a board holding a saved game
+// says so; the picker opens on the board last played. Runs when more than one board is built.
+import { expect, test } from "@playwright/test";
+import { BOARDS, freshBoard, keyOf } from "./board-fresh";
+
+test.skip(BOARDS.length < 2, "one board built: no picker");
+
+test("the picker offers every board, loads the one picked and keeps each board's game apart", async ({ page }) => {
+  const errors = await freshBoard(page, { board: BOARDS[0] });
+  const picker = page.getByTestId("bw-picker");
+  await expect(picker).toBeVisible();
+  for (const id of BOARDS) await expect(page.getByTestId(`bw-board-${id}`)).toBeVisible();
+  await expect(page.getByTestId(`bw-board-${BOARDS[0]}`)).toHaveAttribute("aria-checked", "true");
+  // keyboard: each tab is a radio the player can reach and press
+  await page.getByTestId(`bw-board-${BOARDS[1]}`).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId(`bw-board-${BOARDS[1]}`)).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("bw-go")).toBeVisible();
+  // start a game on the second board: it saves under that board's key only
+  for (const id of BOARDS) await page.evaluate((k) => localStorage.removeItem(k + "run"), keyOf(id));
+  await page.getByTestId("bw-go").click();
+  await expect(page.getByTestId("bw-clock")).toBeVisible({ timeout: 30_000 });
+  const saved = await page.evaluate((ids) => ids.map((id) => !!localStorage.getItem(id)), BOARDS.map((id) => keyOf(id) + "run"));
+  expect(saved).toEqual(BOARDS.map((_, i) => i === 1));
+  expect(await page.evaluate((k) => localStorage.getItem(k + "run") ?? "", keyOf(BOARDS[1]!))).toMatch(new RegExp(`^b3\\.${BOARDS[1]}\\.|^b3\\.`));
+  // back on the start, the picker opens on the board last played, marked as holding a game
+  await page.reload();
+  await expect(page.getByTestId(`bw-board-${BOARDS[1]}`)).toHaveAttribute("aria-checked", "true", { timeout: 30_000 });
+  await expect(page.getByTestId(`bw-board-saved-${BOARDS[1]}`)).toBeVisible();
+  await expect(page.getByTestId(`bw-board-saved-${BOARDS[0]}`)).toHaveCount(0);
+  // the first board still opens fresh
+  await page.getByTestId(`bw-board-${BOARDS[0]}`).click();
+  await expect(page.getByTestId(`bw-board-${BOARDS[0]}`)).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("bw-go")).toBeVisible();
+  await expect(page.getByTestId("bw-resume")).toHaveCount(0);
+  for (const id of BOARDS) await page.evaluate((k) => localStorage.removeItem(k + "run"), keyOf(id));
+  expect(errors).toEqual([]);
+});

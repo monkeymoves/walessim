@@ -16,7 +16,7 @@ import { Portal } from "solid-js/web";
 import { t } from "../lang";
 import { councilName } from "../words";
 import type { Game } from "../game";
-import { findTarget, focusTarget } from "./needsDom";
+import { clipToScrollers, findTarget, focusTarget, scrollerBoxes } from "./needsDom";
 import { ringMoves, ringStrength } from "./pulse";
 import { IDLE_MS, targetName, waitingOn, type NeedsTarget, type WaitingSession } from "./waiting";
 import "./needs.css";
@@ -132,8 +132,10 @@ export function NeedsYou(props: { needs: Needs }): JSX.Element {
     let raf = 0;
     const frame = (now: number) => {
       const el = findTarget(tg);
-      const r = el?.getBoundingClientRect();
-      setBox(r ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null);
+      const raw = el?.getBoundingClientRect();
+      // only the part a scrolling sheet shows, so the ring never sits over the strip or the time line
+      const r = el && raw ? clipToScrollers({ left: raw.left, top: raw.top, right: raw.right, bottom: raw.bottom }, scrollerBoxes(el)) : null;
+      setBox(r ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.right - r.left), h: Math.round(r.bottom - r.top) } : null);
       if (r && born === null) born = now;
       setStrength(born === null ? 1 : ringStrength(now - born, ringMoves(reducedMotion(), untrack(props.needs.flashing))));
       raf = requestAnimationFrame(frame);

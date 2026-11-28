@@ -639,8 +639,10 @@ sources:
   licence: Open Government Licence v3.0 (ONS Crown copyright)
   licence_url: https://www.nomisweb.co.uk/home/copyright.asp
   accessed: '2026-11-27'
-  notes: Board commuting links (pipeline/board/commute.py). Workers living in one council whose fixed workplace is in another,
-    divided by all workers living there (including those at or from home). Census day 21 March 2021 fell in the pandemic and
+  notes: Board commuting links, every board (pipeline/board/commute_wales.py writes the counts for all 22 councils to
+    model/data/board-commute-wales.json; scripts/board/commute-cut.ts cuts each board's links). Workers living in one council
+    whose fixed workplace is in another, or in an English authority a stub folds, divided by all workers living there
+    (including those at or from home); kept at 1 in 100 or more. Census day 21 March 2021 fell in the pandemic and
     ONS advises great caution using travel to work data for planning. Counts carry record swapping and small random changes.
     Attribution to show is Source Office for National Statistics, licensed under the Open Government Licence v3.0.
 - id: osm_rail_wales
@@ -667,10 +669,11 @@ sources:
   url: https://www.ordnancesurvey.co.uk/products/os-open-rivers
   licence: Open Government Licence v3.0 (OS OpenData)
   licence_url: https://www.ordnancesurvey.co.uk/products/os-open-rivers
-  accessed: '2026-11-27'
-  notes: Basis for the river order in model/board/links.yaml (which council is upstream of which on the Taff, Rhymney, Ebbw, Afon
-    Lwyd, Usk and Ely). Authored from knowledge of the river courses and not yet checked against the file, so every river row
-    carries to_check. A river link is a direction, not a flow figure.
+  accessed: '2026-11-28'
+  notes: Basis for the river order in model/board/rivers.yaml (which council is upstream of which, river by river, for all Wales).
+    Checked 28 November 2026 against the GeoPackage (oprvrs_gpkg_gb.zip) crossed with ONS council boundaries (December 2024,
+    full resolution), method and verdicts in docs/research/v3-rivers.md. Rows that are mostly a shared boundary keep to_check.
+    Attribution Contains OS data © Crown copyright and database rights 2026. A river link is a direction, not a flow figure.
 - id: nrw_catchments
   title: Natural Resources Wales river catchment maps (Water Watch Wales, Taff, Usk and Severn catchments)
   publisher: Natural Resources Wales
@@ -678,4 +681,6 @@ sources:
   licence: Open Government Licence v3.0 (NRW open data)
   licence_url: https://naturalresources.wales/evidence-and-data/
   accessed: '2026-11-27'
-  notes: Second reference for the river order in model/board/links.yaml. Not yet checked against the maps (to_check).
+  notes: Second reference for the river order in model/board/rivers.yaml. Checked 28 November 2026 as data, the share of each
+    catchment's area in each council, from NRW's Water Framework Directive management and operational catchment layers
+    (cycle 3) on DataMapWales (layer names in docs/research/v3-rivers.md).

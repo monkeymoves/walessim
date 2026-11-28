@@ -37,6 +37,11 @@
 .bp-tip-text { display: grid; gap: 2px; }
 .bp-tip-facts { color: var(--ink-2); }
 .bp-tests { display: grid; gap: 4px; padding-left: 18px; }
+/* T2 (Bethesda): ten choices with what each helps and its catch, so the list may run longer */
+.bp-threads .bp-tips { max-height: 300px; }
+.bp-threads .bp-close { max-height: 220px; }
+.bp-thread-flags { color: var(--ink); }
+.bp-facts { display: grid; gap: 4px; padding-left: 18px; list-style: disc; color: var(--ink-2); }
 
 .bp-graded { display: grid; gap: 8px; justify-items: start; }
 .bp-stamp { font-size: 22px; padding: 8px 14px 6px; }
@@ -45,3 +50,7 @@
   .bp-light, .bp-rhondda { grid-template-columns: 1fr; }
   .bp-close { max-height: 260px; }
 }
+
+/* room above each group of choices for the needs-you tab ("Waiting for you"), so it never covers the
+   heading or the count above it (clock/needs.css draws the tab above its target) */
+.bp-options[data-needs], .bp-tips[data-needs] { margin-top: 24px; }

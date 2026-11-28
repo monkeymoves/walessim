@@ -20,7 +20,7 @@ let model: BoardModel;
 let at: string;
 
 beforeAll(() => {
-  model = assembleBoardModel(readBoardInputs()).model;
+  model = assembleBoardModel({ ...readBoardInputs(), board: "southeast" }).model;
   at = model.game.councils[0]!;
 });
 

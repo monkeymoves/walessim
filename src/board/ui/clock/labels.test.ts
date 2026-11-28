@@ -10,7 +10,7 @@ import { statesForTest } from "../testStates";
 import { layoutTimeline, type TimelineItem } from "../timelineLayout";
 import { labelPx, labelSpan, placeLabels } from "./labels";
 
-const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.json");
+const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.southeast.json");
 function load(): BoardModel {
   try { if (existsSync(realPath)) return acceptBoardModel(JSON.parse(readFileSync(realPath, "utf8"))); } catch { /* being rebuilt */ }
   return boardFixture();

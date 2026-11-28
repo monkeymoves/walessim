@@ -10,7 +10,7 @@ import type {
 } from "../../engine/api";
 import { MEASURE_IDS } from "../../engine/api";
 import { fillCy } from "../cymraeg";
-import { fillEn } from "../lang";
+import { fillEn, hasKey } from "../lang";
 
 /** What a small map or the time-lapse is coloured by: one measure, all six together, or young adults. */
 export type EndLens = MeasureId | "all" | "young";
@@ -202,8 +202,13 @@ export function lapseMsOf(index: number, holds: number[]): number {
   return index * LAPSE.yearMs + before * LAPSE.holdMs;
 }
 
-/** The plain band key for a result band (boardend.band.*). */
-export const bandKey = (band: Ending["scores"]["band"]): string => `boardend.band.${band}`;
+/**
+ * The plain band key for a result band (boardend.band.*): a board's own sentence when its words
+ * have one (`boardend.band.<band>.<board id>`: All Wales says "Wales", not "this part of Wales"),
+ * else the shared one. Words only, so a new board needs no code for it.
+ */
+export const bandKey = (band: Ending["scores"]["band"], board?: string): string =>
+  board && hasKey(`boardend.band.${band}.${board}`) ? `boardend.band.${band}.${board}` : `boardend.band.${band}`;
 
 /** Projects standing in a frame, for drawing on a small map. */
 export const standing = (frame: Frame): Frame["projects"] => frame.projects.filter((p) => p.status !== "building");

@@ -16,7 +16,7 @@ describe("board model checks", () => {
       "game.yaml": { ...calendar, save_key: "etifeddiaeth.board.v2.", boards: [board] },
       "measures.yaml": { measures: m.measures },
       "bands.yaml": { bands: m.bands },
-      "links.yaml": { links: m.links.filter((l) => l.kind === "river") },
+      "rivers.yaml": { links: m.links.filter((l) => l.kind === "river") },
       "rules/spread.yaml": { rules: m.rules.filter((r) => r.theme === "spread") },
       "rules/budget.yaml": { rules: m.rules.filter((r) => r.theme === "budget") },
       "rules/people.yaml": { rules: m.rules.filter((r) => r.theme === "people") },
@@ -32,7 +32,10 @@ describe("board model checks", () => {
       "endings.yaml": { endings: m.endings },
       "letters.yaml": { letters: m.letters },
       "story.yaml": { chapters: [{ id: "holding-on", name: { en: "Holding on", cy: "Dal ati" }, line: { en: "You held on.", cy: "Fe wnaethoch chi ddal ati." }, priority: 99, when: [] }] },
-      "data/board-commute.json": { links: m.links.filter((l) => l.kind === "commute") },
+      "data/board-commute-wales.json": {
+        residents: { W06000024: 25631 }, flows: { W06000024: { W06000016: 2202 } },
+        stubs: [{ ...m.stubs[0]!, folds: ["W06000023"], centre_town: "test" }],
+      },
     };
     expect(Object.keys(files).sort()).toEqual(Object.keys(BOARD_FILES).sort());
     for (const [name, parsed] of Object.entries(files)) expect(checkBoardFile(name, parsed), name).toEqual([]);

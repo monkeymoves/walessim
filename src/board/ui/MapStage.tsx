@@ -4,8 +4,13 @@
  * or slipping marked, the links as lines. While the clock runs, what travelled along a link in
  * the last step runs along it as a bead; paused, nothing moves. Hovering a project in the build
  * menu lights the links its effect would travel.
+ *
+ * On a board in groups (All Wales, v3-wales.md section 2) the group strip sits by the map, a chip
+ * zooms to its part of Wales, and the sea or Escape comes back. At Wales zoom the map keeps to the
+ * density rules of ./mapDensity.ts: one mark a council, rivers and the strongest commutes only, and
+ * a council too small to click zooms to its group instead.
  */
-import { createEffect, createSignal, on, onCleanup, Show, type JSX } from "solid-js";
+import { createEffect, createMemo, createSignal, on, onCleanup, Show, type JSX } from "solid-js";
 import { lang, t } from "./lang";
 import type { HoverInfo, Marker, PaperMap, Stitch } from "../../map";
 import type { MapLink } from "../../map/PaperMap";
@@ -16,9 +21,12 @@ import { geo } from "../../ui/shell/model";
 import type { BoardModel, ProjectState } from "../engine/api";
 import { ColourKey } from "./ColourKey";
 import { useGame } from "./game";
+import { groupOf, groupsOf } from "./groups";
+import { GroupStrip } from "./GroupStrip";
+import { acrossKm, tooSmallToPick } from "./mapDensity";
 import { MapMarks } from "./MapMarks";
 import { backsAtOf, lensFor, linksFor } from "./mapLinks";
-import { backingShown, measureName, num, outOf10 } from "./words";
+import { backingShown, measureName, num, outOf10, tx } from "./words";
 
 /** Where a working project sits on the map: its council, or the middle of its link. */
 function stitchOf(model: BoardModel, p: Pick<ProjectState, "id" | "project" | "site" | "status">): Stitch | null {
@@ -31,9 +39,10 @@ function stitchOf(model: BoardModel, p: Pick<ProjectState, "id" | "project" | "s
   return { id: p.id, at: { x: (a.centre[0] + b.centre[0]) / 2, y: (a.centre[1] + b.centre[1]) / 2 }, kind };
 }
 
-/** Councils one link away, for framing a selection. */
+/** Councils one link away, for framing a selection; on a board in groups, only those in its group (a river up to Powys would frame all Wales). */
 function neighbours(model: BoardModel, code: string): string[] {
-  return [...new Set(model.links.filter((l) => l.from === code || l.to === code).map((l) => (l.from === code ? l.to : l.from)))].filter((c) => model.game.councils.includes(c));
+  const near = groupOf(model, code)?.councils ?? model.game.councils;
+  return [...new Set(model.links.filter((l) => l.from === code || l.to === code).map((l) => (l.from === code ? l.to : l.from)))].filter((c) => near.includes(c));
 }
 
 export function MapStage(): JSX.Element {
@@ -54,16 +63,47 @@ export function MapStage(): JSX.Element {
   };
   onCleanup(() => clearTimeout(viewTimer));
   const rightPad = () => (window.innerWidth <= 1360 ? 356 : 392);
+  /** The board reads in groups: the strip sits down the map's left, so Wales starts after it. */
+  const grouped = groupsOf(model).length > 0;
+  const leftPad = () => (game.sheet() === "build" ? 470 : grouped ? 236 : 40);
+  /**
+   * A board in groups is tall (All Wales): keep its south coast clear of the ticker's slips, which
+   * sit over the foot of the map (clock.css `.bw-ticker`, three lines at most).
+   */
+  const bottomPad = grouped ? 124 : 4;
+  /** Wales zoom: a board in groups, seen whole (./mapDensity.ts). */
+  const walesZoom = () => grouped && !game.focusGroup() && !game.selected();
+  /** Each council's size across, in km, from the map's own outlines. */
+  const across = createMemo(() => {
+    const m = map();
+    return m ? new Map(model.game.councils.map((c) => [c, acrossKm((m.index.byCode.get(c)?.la.rings ?? []) as number[][][])])) : new Map<string, number>();
+  });
+  const pxPerKm = (m: PaperMap) => m.project(1, 0)[0] - m.project(0, 0)[0];
+  /** At Wales zoom, a council too small to click: the click zooms to its group. */
+  const zoomsToGroup = (m: PaperMap, code: string): string | null => {
+    if (!walesZoom()) return null;
+    const g = groupOf(model, code);
+    return g && tooSmallToPick(across().get(code) ?? Infinity, pxPerKm(m)) ? g.id : null;
+  };
 
   const onReady = (m: PaperMap) => {
     m.setLayers({ peaks: false, sites: false });
-    m.setPadding({ left: 40, right: rightPad(), top: 4, bottom: 4 });
+    m.setPadding({ left: leftPad(), right: rightPad(), top: 4, bottom: bottomPad });
     m.focusLas(model.game.councils);
     const offs = [
       m.on("hover", (_c, info) => setHover(info && model.game.councils.includes(info.code) ? info : null)),
       m.on("select", (code) => {
         if (game.screen() !== "board") return;
-        game.setSelected(code && model.game.councils.includes(code) ? code : null);
+        const inPlay = code && model.game.councils.includes(code) ? code : null;
+        // the sea comes back out: from a council to its group or the board, from a group to the board
+        if (!inPlay) {
+          if (game.selected()) game.setSelected(null);
+          else game.setFocusGroup(null);
+          return;
+        }
+        const group = zoomsToGroup(m, inPlay);
+        if (group) { game.setFocusGroup(group); return; }
+        game.setSelected(inPlay);
       }),
     ];
     const ro = new ResizeObserver(() => bumpLater(60));
@@ -82,7 +122,7 @@ export function MapStage(): JSX.Element {
   });
   createEffect(() => map()?.setSelected(game.selected()));
   // keep the region clear of the build menu while it is open
-  createEffect(on(() => game.sheet() === "build", (open) => { map()?.setPadding({ left: open ? 470 : 40 }); bumpLater(); }, { defer: true }));
+  createEffect(on(() => game.sheet() === "build", () => { map()?.setPadding({ left: leftPad() }); bumpLater(); }, { defer: true }));
 
   // working projects as stitches (builds under way are rings, in MapMarks); warned events as dashed circles
   createEffect(() => {
@@ -110,7 +150,7 @@ export function MapStage(): JSX.Element {
     const lit = [...(game.preview()?.links ?? []), ...(game.litLink() ? [game.litLink()!] : [])];
     const beads = pulsed();
     const p = beads ? game.clock.progress() : null;
-    const links: MapLink[] = linksFor(model, s, game.selected(), lit).map((l) => {
+    const links: MapLink[] = linksFor(model, s, game.selected(), lit, walesZoom()).map((l) => {
       const from = beads?.get(l.id);
       if (from === undefined || p === null) return l;
       const def = model.links.find((x) => x.id === l.id);
@@ -119,9 +159,10 @@ export function MapStage(): JSX.Element {
     m.setLinks(links);
   });
 
-  // keep the selection in view: zoom to it, back out to the region when cleared
-  createEffect(on(() => game.selected(), (code) => {
-    map()?.focusLas(code ? [code, ...neighbours(model, code)] : model.game.councils);
+  // keep the selection in view: zoom to it, back out to its group or the board when cleared
+  const groupCouncils = () => groupsOf(model).find((g) => g.id === game.focusGroup())?.councils ?? null;
+  createEffect(on(() => [game.selected(), game.focusGroup()] as const, ([code]) => {
+    map()?.focusLas(code ? [code, ...neighbours(model, code)] : groupCouncils() ?? model.game.councils);
     bumpLater();
   }, { defer: true }));
 
@@ -130,6 +171,9 @@ export function MapStage(): JSX.Element {
     if (!h || !s) return "";
     const by = game.colourBy();
     const c = s.councils[h.code];
+    const m = map();
+    const g = m ? zoomsToGroup(m, h.code) : null;
+    if (g) return t("boardui.groups.mapClick", { part: tx(groupsOf(model).find((x) => x.id === g)!.name) });
     if (!c || by === "none" || by === "behind") return t("boardui.map.click");
     if (by === "backing") return t("boardui.map.backing", { n: num(backingShown(c.backing)), at: num(backsAtOf(model)) });
     return `${measureName(model, by)}: ${outOf10(c.measures[by], s.step > 0)}`;
@@ -138,7 +182,7 @@ export function MapStage(): JSX.Element {
   return (
     <div class="bw-mapstage">
       <MapView geo={geo()!} ariaLabel={t("boardui.map.aria")} onReady={onReady} class="bw-map">
-        <MapMarks map={map} view={view} moving={moving} />
+        <MapMarks map={map} view={view} moving={moving} wales={walesZoom} />
       </MapView>
       <Show when={hover()}>
         <TipSlip heading={lang() === "cy" ? hover()!.cy : hover()!.en} class="maptip bw-maptip" style={{ left: `${hover()!.px + 14}px`, top: `${hover()!.py + 16}px` }}>
@@ -146,6 +190,7 @@ export function MapStage(): JSX.Element {
         </TipSlip>
       </Show>
       <ColourKey />
+      <GroupStrip />
     </div>
   );
 }

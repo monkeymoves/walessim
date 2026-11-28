@@ -40,9 +40,10 @@ import * as timelineMod from "./timeline";
 import * as storyMod from "./story";
 import * as runcodeMod from "./runcode";
 import { councilView as buildCouncilView } from "./view";
+import { ruledModel } from "./rule-overrides";
 import type {
   Action, ActionOption, BoardId, BoardModel, BoardState, CouncilCode, CouncilView, ElectionView, Ending, Forecast, Frame,
-  Preview, Scores, StartId, Stop, StepReport, Story, TimelineView, Why, WhyTarget,
+  Preview, RuleOverrides, Scores, StartId, Stop, StepReport, Story, TimelineView, Why, WhyTarget,
 } from "./types";
 import type { AdvanceOptions } from "./clock";
 
@@ -73,19 +74,37 @@ export { expectedGain } from "./people-moods";
 export type { Headway } from "./score";
 export type { OnTheWay } from "./on-the-way";
 
-/** A new game at step 0 (May 2026): the real board, the chosen start, and a future drawn from the game number. */
-export function newBoard(model: BoardModel, gameNumber: number | string, start: StartId): BoardState {
-  return clockMod.newBoard(model, gameNumber, start);
+/**
+ * The rule book's dials (rule-overrides.ts). `cleanRules` says what a game would keep of a set of
+ * overrides (adjustable params only, held to their ranges); `ruledModel` is the model as a game
+ * plays it, for a screen that reads rule params itself. Every function here already applies it.
+ */
+export { cleanRules, ruledModel } from "./rule-overrides";
+
+/**
+ * Map groups (map-groups.ts): each group's count of backers ("North West: 2 of 3"), how many
+ * groups a strong win needs, and whether these backers hold enough of them. One count for the
+ * election card, the run-up targets and the end screen.
+ */
+export { groupCounts, groupsForStrongWin, groupsWinWell, mapGroupOf } from "./map-groups";
+
+/**
+ * A new game at step 0 (May 2026): the real board, the chosen start, and a future drawn from the
+ * game number. `rules` changes rule params from their defaults for this game (the dials): kept in
+ * the state and the run code, held to each param's range. Pass the model as built, never a ruled one.
+ */
+export function newBoard(model: BoardModel, gameNumber: number | string, start: StartId, rules?: RuleOverrides): BoardState {
+  return clockMod.newBoard(model, gameNumber, start, rules);
 }
 
 /** What can be done now (in one council, or everywhere), allowed or not, and why not. */
 export function options(model: BoardModel, state: BoardState, council?: CouncilCode): ActionOption[] {
-  return projectsMod.options(model, state, council);
+  return projectsMod.options(ruledModel(model, state), state, council);
 }
 
 /** The expected changes of an action by council, and the links they travel. Does not change state. */
 export function preview(model: BoardModel, state: BoardState, action: Action): Preview {
-  return projectsMod.preview(model, state, action);
+  return projectsMod.preview(ruledModel(model, state), state, action);
 }
 
 /** Apply one action (build, upgrade, law, respond, visit, deal) at the current step, logged as `{ at: step, action }`. Throws `BoardActionError` if not allowed. */
@@ -105,27 +124,27 @@ export function advance(model: BoardModel, state: BoardState, opts: AdvanceOptio
 
 /** The warned events, each with its window, and a hint at the future. */
 export function forecast(model: BoardModel, state: BoardState): Forecast {
-  return eventsMod.forecast(model, state);
+  return eventsMod.forecast(ruledModel(model, state), state);
 }
 
 /** Why did this change? Reasons for one quantity over a span of steps, largest first. */
 export function why(model: BoardModel, state: BoardState, target: WhyTarget): Why[] {
-  return explainMod.why(model, state, target);
+  return explainMod.why(ruledModel(model, state), state, target);
 }
 
 /** One council: real figures, estimates, groups and backing, momentum, a deal, links, projects. */
 export function councilView(model: BoardModel, state: BoardState, council: CouncilCode): CouncilView {
-  return buildCouncilView(model, state, council);
+  return buildCouncilView(ruledModel(model, state), state, council);
 }
 
 /** The election just held (on this step), or the projection if one were held now. */
 export function election(model: BoardModel, state: BoardState): ElectionView {
-  return peopleMod.election(model, state);
+  return peopleMod.election(ruledModel(model, state), state);
 }
 
 /** Both scores as they stand now, for the top strip (and the same call at the end). */
 export function scores(model: BoardModel, state: BoardState): Scores {
-  return scoreMod.scores(model, state);
+  return scoreMod.scores(ruledModel(model, state), state);
 }
 
 /**
@@ -133,22 +152,22 @@ export function scores(model: BoardModel, state: BoardState): Scores {
  * bedding in, ramps), the year the last lands, and the same per council and measure for the bars.
  */
 export function headway(model: BoardModel, state: BoardState): scoreMod.Headway {
-  return scoreMod.headway(model, state);
+  return scoreMod.headway(ruledModel(model, state), state);
 }
 
 /** The named ending, evidence, scores, letter, the Wales not built and the story. Call when the game is over. */
 export function ending(model: BoardModel, state: BoardState): Ending {
-  return endingsMod.ending(model, state);
+  return endingsMod.ending(ruledModel(model, state), state);
 }
 
 /** The time line: the past, now, builds under way and what is ahead. */
 export function timeline(model: BoardModel, state: BoardState): TimelineView {
-  return timelineMod.timeline(model, state);
+  return timelineMod.timeline(ruledModel(model, state), state);
 }
 
 /** The chapters so far and the turning points. */
 export function story(model: BoardModel, state: BoardState): Story {
-  return storyMod.story(model, state);
+  return storyMod.story(ruledModel(model, state), state);
 }
 
 /** One board a year, May 2026 first, for the time-lapse and then and now. */

@@ -4,6 +4,7 @@
  * data conditions hold (section 7.3). Shape checks run first, in check.ts.
  */
 import { MEASURE_IDS, REQUIRED_RULE_IDS, type BoardModel, type Condition, type Effect, type EndCondition } from "../engine/types";
+import { endKeystone } from "../engine/types";
 import { crossCheckAreas } from "./cross-areas";
 import type { Issue } from "./shape";
 
@@ -69,12 +70,17 @@ export function crossCheck(m: BoardModel): Issue[] {
       if (e.kind === "backing") need(groups, e.group, p, "group");
       if (e.only_if) conds(e.only_if, `${p}.only_if`);
       if (e.where === "flagged" && !e.flag) bad(p, "where: flagged needs a flag");
+      if (e.where === "area" && !e.area) bad(p, "where: area needs an area");
     });
   const ends = (cs: EndCondition[], path: string) =>
     cs.forEach((c, i) => {
       if (c.kind === "keystone") {
-        need(projects, c.project, `${path}[${i}]`, "project");
-        if (!m.projects.find((p) => p.id === c.project)?.keystone) bad(`${path}[${i}]`, `${c.project} is not a keystone`);
+        // a named project, or a branch's keystone ("first": the board's own branch, engine/types-story.ts `endKeystone`)
+        if ((c.project === undefined) === (c.branch === undefined)) bad(`${path}[${i}]`, "a keystone condition names a project or a branch, not both");
+        else if (c.project !== undefined) need(projects, c.project, `${path}[${i}]`, "project");
+        const key = endKeystone(m, c);
+        if (c.branch !== undefined && !key) bad(`${path}[${i}]`, `branch ${c.branch} has no keystone on this board`);
+        else if (key && !m.projects.find((p) => p.id === key)?.keystone) bad(`${path}[${i}]`, `${key} is not a keystone`);
       }
       if (c.kind === "event_landed") need(events, c.event, `${path}[${i}]`, "event");
     });

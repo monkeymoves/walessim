@@ -18,6 +18,7 @@ import {
   backingAtEnd, dealsOf, electionShares, electionsOf, shareShown, sharesShown, shownGap, hardGame, littleOf, lowestIn, promiseOf, turnsNotTaken, verdictOf, type Turn,
 } from "./record";
 import { bandKey } from "./view";
+import { byGroupLine, GroupRecord } from "./GroupRecord";
 import { tenths } from "../clock/headway";
 
 const whole = (n: number) => formatNum(Math.round(n));
@@ -37,9 +38,12 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
   const atEnd = backingAtEnd(model, props.state);
   const lines = sharesShown(model);
   const hard = hardGame(props.state, v);
-  const shares = (() => {
-    try { return Object.fromEntries(api.election(model, props.state).councils.map((c) => [c.code, c.peopleShare])); } catch { return {}; }
-  })();
+  const endElection = (() => { try { return api.election(model, props.state); } catch { return null; } })();
+  const endView = endElection?.councils ?? [];
+  const shares = Object.fromEntries(endView.map((c) => [c.code, c.peopleShare]));
+  const endBackers = endView.filter((c) => c.backs).map((c) => c.code);
+  /** On a board with map groups, how many groups a strong win needs (rule P4), else 0. */
+  const groupsToWinWell = endElection?.groupsForStrongWin ?? 0;
   const turns = hard ? turnsNotTaken(model, props.state, shares, electionShares(model).win) : [];
   // every gap in words comes from the figures the screen shows, to a tenth
   const gapStart = shownGap(v.start, v.left, v.vsStart);
@@ -48,7 +52,7 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
   return (
     <section class="be-verdict" aria-labelledby="be-verdict-title" data-testid="be-verdict">
       <p class="label" id="be-verdict-title">{t("boardend.verdict.label", { year: model.game.end_year })}</p>
-      <p class="be-verdict-line" data-testid="be-band">{t(bandKey(props.ending.scores.band))}</p>
+      <p class="be-verdict-line" data-testid="be-band">{t(bandKey(props.ending.scores.band, model.game.board))}</p>
       <p class="story">{t("boardend.verdict.decides")}</p>
       <div class="be-scores">
         <div class="be-score be-score-main" data-testid="be-vs-start">
@@ -83,17 +87,28 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
             })}</dd>
           </div>
         </Show>
+        <GroupRecord model={model} first={props.frames[0]!} last={props.frames[props.frames.length - 1]!} backers={endBackers} />
         <div class="be-record-row">
           <dt class="label">{t("boardend.record.elections")}</dt>
           <dd class="story-small">
             <Show when={elections.length} fallback={t("boardend.record.noElections")}>
               <ul class="be-record-list" data-testid="be-record-elections">
-                <For each={elections}>{(e) => <li>{t("boardend.record.election", { year: e.year, result: t(`boardend.record.result.${e.result}`), n: e.backers, total: e.councils, share: e.share })}</li>}</For>
+                <For each={elections}>{(e, i) => (
+                  <li>
+                    {t("boardend.record.election", { year: e.year, result: t(`boardend.record.result.${e.result}`), n: e.backers, total: e.councils, share: e.share })}
+                    <GroupLine text={byGroupLine(model, props.state.election.records[i()]!.backers)} />
+                  </li>
+                )}</For>
                 <Show when={atEnd}>
-                  <li data-testid="be-record-now">{t("boardend.record.now", { year: atEnd!.year, n: atEnd!.backers, total: atEnd!.councils, share: atEnd!.share })}</li>
+                  <li data-testid="be-record-now">
+                    {t("boardend.record.now", { year: atEnd!.year, n: atEnd!.backers, total: atEnd!.councils, share: atEnd!.share })}
+                    <GroupLine text={byGroupLine(model, endBackers)} />
+                  </li>
                 </Show>
               </ul>
-              <p class="small">{t("boardend.record.electionRule", { win: lines.win, strong: lines.strong })}</p>
+              <p class="small">{groupsToWinWell
+                ? t("boardend.record.electionRuleGroups", { win: lines.win, strong: lines.strong, groups: groupsToWinWell, of: model.game.map_groups.length })
+                : t("boardend.record.electionRule", { win: lines.win, strong: lines.strong })}</p>
             </Show>
           </dd>
         </div>
@@ -123,6 +138,11 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
       </Show>
     </section>
   );
+}
+
+/** An election's backers by group, under its line, on a board with groups. */
+function GroupLine(props: { text: string }): JSX.Element {
+  return <Show when={props.text}><span class="small be-bygroup"> {props.text}</span></Show>;
 }
 
 /** One turn not taken, in words. */

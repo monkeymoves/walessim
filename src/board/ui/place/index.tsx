@@ -1,6 +1,8 @@
 /**
  * A place visit on the board (docs/design/v2-board.md section 9): the Rhondda's tips (T1, v1's
- * board and grading reused through the engine) or a light place with one hard choice (T3). Loaded
+ * board and grading reused through the engine), Bethesda's threads and tests (T2, the same way), or
+ * a light place with one hard choice (T3: Ebbw Vale, Rhyl, Port Talbot, Machynlleth). A new place of
+ * a known template is data only (model/board/places/). Loaded
  * lazily by the board screen as a default export with no props, while `game.visit()` holds a place
  * id. The choice goes to the engine as `{ kind: "visit", place, picks }`; the engine grades it.
  * The clock is held while a place is open (16.2.3).
@@ -14,6 +16,7 @@ import { useGame } from "../game";
 import { councilName, projectName, tx } from "../words";
 import { LightPlace } from "./LightPlace";
 import { RhonddaPlace } from "./Rhondda";
+import { ThreadsPlace } from "./Threads";
 import "./place.css";
 
 /** The grade the engine gave a visit to this place: on the project it scales, else on the ledger. */
@@ -84,6 +87,9 @@ export default function PlaceVisit(): JSX.Element {
                 </Match>
                 <Match when={p().template === "T1"}>
                   <RhonddaPlace model={model} place={p()} onChoose={choose} onLeave={leave} />
+                </Match>
+                <Match when={p().template === "T2"}>
+                  <ThreadsPlace model={model} place={p()} onChoose={choose} onLeave={leave} />
                 </Match>
               </Switch>
               </Show>

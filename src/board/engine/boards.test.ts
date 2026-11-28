@@ -9,7 +9,8 @@ import { allBots, playGame as botGame } from "./bots";
 import { decodeRun, encodeRun } from "./runcode";
 import { boardFixture } from "./fixture";
 import { boardFixtureTwo } from "./fixture-two";
-import { ending, evidenceLine } from "./endings";
+import { ending } from "./endings";
+import { evidenceLine } from "./endings-evidence";
 import { playGame } from "./test-play";
 import type { BoardModel } from "./types";
 

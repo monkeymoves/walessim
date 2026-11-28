@@ -33,10 +33,26 @@ export interface BoardFile {
   areas: Record<AreaId, CouncilFlag[]>;
   /** The map groups, in order. Empty on a board small enough to read whole. */
   map_groups: MapGroupDef[];
-  /** Places off the board, shown at the map edge. */
-  stubs: StubDef[];
+  /** Places off the board, shown at the map edge (scripts/board/commute-cut.ts). */
+  stubs: BoardStub[];
   /** Stops this board switches on or off by default, over game.yaml's. */
   stops?: Partial<BoardCalendar["stops"]>;
+  /** One or two short sentences for the picker: what the board is about. */
+  about?: Text;
+  /** False keeps a built board off the picker until its bot table passes. Absent means offered. */
+  offered?: boolean;
+}
+
+/**
+ * A stub in board.yaml: the id alone of a shared place in England (model/data/board-commute-wales.json
+ * `stubs`), or the board's own stub with a name, a centre in the km frame and `folds`, the council
+ * or authority codes whose workplaces count as the stub (a regional board folds its Welsh neighbours).
+ */
+export interface BoardStub {
+  id: StubDef["id"];
+  name?: Text;
+  centre?: [number, number];
+  folds?: string[];
 }
 
 /** What the compiled model's `game` adds to the calendar: the board in play. */
@@ -50,6 +66,9 @@ export interface BoardSetup {
   areas: Record<AreaId, CouncilCode[]>;
   /** The map groups in order; their councils are `areas[id]`. */
   map_groups: { id: AreaId; name: Text }[];
+  /** The picker's lines about the board, and whether it is offered (board.yaml). */
+  about?: Text;
+  offered?: boolean;
 }
 
 /** The compiled `game`: the calendar every board shares, and the board in play. */

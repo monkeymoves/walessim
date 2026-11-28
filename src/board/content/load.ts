@@ -1,18 +1,18 @@
 /**
  * Package 10 (content and words): reads the model/board files it owns, for the content tests:
  * the shared files and each board's own (model/board/boards/<id>/, ADR 0009).
- * `contentModel()` is the fixture with every content section swapped for the default board's real
+ * `contentModel(board)` is the fixture with every content section swapped for one board's real
  * content, so the checks do not wait on files owned by other packages (rules, groups, futures,
  * councils, links).
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
-import { foldBoard } from "../../../scripts/board/board-content";
+import { boardPlaces, foldBoard, withVisitsOn } from "../../../scripts/board/board-content";
 import { otherBoardsProjects, withoutOtherBoards } from "../../../scripts/board/other-boards";
 import { BOARD_FOLDER_FILES } from "../model";
 import { boardFixture, gateRules } from "../engine/fixture";
-import type { BoardModel, CouncilDef, Text } from "../engine/types";
+import type { BoardModel, CouncilCode, CouncilDef, EventDef, PlaceDef, ProjectDef, Text } from "../engine/types";
 
 export const root = join(__dirname, "..", "..", "..");
 const boardDir = join(root, "model", "board");
@@ -22,39 +22,58 @@ export const OWNED = [
   "projects.yaml", "tree.yaml", "pairs.yaml", "laws.yaml", "events.yaml", "starts.yaml", "endings.yaml", "letters.yaml", "story.yaml",
 ].filter((f) => existsSync(join(boardDir, f)));
 export const placeFiles = readdirSync(join(boardDir, "places")).filter((f) => f.endsWith(".yaml")).map((f) => `places/${f}`);
-/** The boards game.yaml lists; the first is the default. */
-export const boardIds = (read("game.yaml") as { boards: string[] }).boards;
-/** Each board's content files, as "boards/<id>/<file>" (board.yaml is the data package's). */
+/** The boards game.yaml lists, the first the default, then any other board folder (a board being written is checked too). */
+export const boardIds = (() => {
+  const listed = (read("game.yaml") as { boards: string[] }).boards;
+  const folders = readdirSync(join(boardDir, "boards"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+  return [...listed, ...folders.filter((f) => !listed.includes(f))];
+})();
+/** Each board's content files, as "boards/<id>/<file>" (board.yaml is read for its councils and areas only). */
 export const boardFiles = boardIds.flatMap((id) => Object.keys(BOARD_FOLDER_FILES).filter((f) => f !== "board.yaml").map((f) => `boards/${id}/${f}`).filter((f) => existsSync(join(boardDir, f))));
 
 export const parsed = Object.fromEntries([...OWNED, ...placeFiles, ...boardFiles].map((f) => [f, read(f)])) as Record<string, Record<string, unknown>>;
 
-/** The shared content files with the default board's folder folded in, as the build does. */
-const folded = (() => {
-  const folderOf = (id: string) => {
-    const prefix = `boards/${id}/`;
-    return Object.fromEntries(boardFiles.filter((f) => f.startsWith(prefix)).map((f) => [f.slice(prefix.length), parsed[f]]));
-  };
-  const folders = Object.fromEntries(boardIds.map((id) => [id, folderOf(id)]));
-  const own = foldBoard(Object.fromEntries(OWNED.map((f) => [f, parsed[f]])), folders[boardIds[0]!]!);
-  return withoutOtherBoards(own, {}, otherBoardsProjects(folders, boardIds[0]!)).files as Record<string, Record<string, unknown>>;
-})();
-const list = <T>(file: string, key: string) => (folded[file]?.[key] ?? []) as T[];
+const folderOf = (id: string) => {
+  const prefix = `boards/${id}/`;
+  return Object.fromEntries(boardFiles.filter((f) => f.startsWith(prefix)).map((f) => [f.slice(prefix.length), parsed[f]]));
+};
+const folders = Object.fromEntries(boardIds.map((id) => [id, folderOf(id)]));
+/** A board's board.yaml: its councils and the areas it defines. */
+export const boardFile = (id: string) => read(`boards/${id}/board.yaml`) as { councils: CouncilCode[]; areas: Record<string, string[]>; map_groups: { id: string }[] };
 
-/** The fixture with every package 10 section swapped for the default board's real content. */
-export function contentModel(): BoardModel {
+/** The shared content files with one board's folder folded in, as the build does. */
+function folded(id: string): Record<string, Record<string, unknown>> {
+  const own = foldBoard(Object.fromEntries(OWNED.map((f) => [f, parsed[f]])), folders[id]!);
+  return withoutOtherBoards(own, {}, otherBoardsProjects(folders, id)).files as Record<string, Record<string, unknown>>;
+}
+
+/**
+ * The fixture with every content section swapped for one board's real content (the default board
+ * unless named): its folded files, and the places on its councils, with visits to places on other
+ * boards left out as the build leaves them out. The fixture keeps its own councils and gains the
+ * board's area names, so the area checks see what the content names.
+ */
+export function contentModel(board: string = boardIds[0]!): BoardModel {
+  const f = folded(board);
+  const list = <T>(file: string, key: string) => (f[file]?.[key] ?? []) as T[];
   const m = boardFixture();
   m.branches = list("tree.yaml", "branches");
   m.rules = [...m.rules.filter((r) => !r.id.startsWith("need:")), ...gateRules(m.branches, (parsed["tree.yaml"] as { gate_notes?: Record<string, Text> }).gate_notes)];
-  m.projects = list("projects.yaml", "projects");
   m.pairs = list("pairs.yaml", "pairs");
   m.laws = list("laws.yaml", "laws");
-  m.events = list("events.yaml", "events");
   m.starts = list("starts.yaml", "starts");
   m.endings = list("endings.yaml", "endings");
   m.letters = list("letters.yaml", "letters");
   m.chapters = list("story.yaml", "chapters");
-  m.places = placeFiles.map((f) => parsed[f] as unknown as BoardModel["places"][number]);
+  const b = boardFile(board);
+  const allPlaces = placeFiles.map((x) => parsed[x] as unknown as PlaceDef);
+  const projects = list<ProjectDef>("projects.yaml", "projects");
+  const events = list<EventDef>("events.yaml", "events");
+  m.places = boardPlaces(allPlaces, b.councils, projects, events.map((e) => e.id));
+  const on = new Set(m.places.map((p) => p.id));
+  m.projects = withVisitsOn(projects, on);
+  m.events = withVisitsOn(events, on);
+  for (const a of [...Object.keys(b.areas), ...b.map_groups.map((g) => g.id)]) m.game.areas[a] ??= [];
   // Councils the places name that the three council fixture lacks: same shape, new code.
   const have = new Set(m.councils.map((c) => c.code));
   for (const p of m.places) {

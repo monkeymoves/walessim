@@ -14,7 +14,7 @@ import { defaultPrefs } from "./prefs";
 import { liveQueue, runUpStops, stopsToShow, type QueuedStop } from "./stops";
 import { heldForPlayer, targetName, waitingOn, type NeedsTarget, type WaitingSession } from "./waiting";
 
-const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.json");
+const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.southeast.json");
 let real = false;
 /** The real model when it is built and checks; the fixture while another package has it half changed. */
 function load(): BoardModel {

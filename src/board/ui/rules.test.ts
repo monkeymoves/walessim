@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { BoardModel } from "../engine/api";
 
-const realPath = join(__dirname, "..", "..", "..", "public", "board-model.json");
+const realPath = join(__dirname, "..", "..", "..", "public", "board-model.southeast.json");
 const CALL = /ruleParamOf\(\s*[\w.()]+\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"/g;
 
 function sources(dir: string): string[] {

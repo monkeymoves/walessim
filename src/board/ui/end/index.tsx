@@ -6,14 +6,18 @@
  *
  * Loaded lazily by the board route as a default export with no props. It reads the game with
  * `useGame()`. A run opened from a code is shown in place of the player's own until they go back.
+ * A game played on changed rules (the rule book's dials) says so under the result, reads every
+ * screen on its own rules, and counts its endings apart from games on the normal rules.
  */
 import { createEffect, createMemo, createSignal, ErrorBoundary, For, Show, type JSX } from "solid-js";
 import { lang, Pair, t } from "../lang";
 import { LangToggle, PaperSheet, ThreadButton } from "../../../ui/parts";
 import * as api from "../../engine/api";
-import type { BoardState, Ending, EvidenceLine } from "../../engine/api";
+import type { BoardModel, BoardState, Ending, EvidenceLine } from "../../engine/api";
 import { useGame } from "../game";
 import { say, tx } from "../words";
+import { gameOverrides, ruleChanges, rulesModel } from "../ruleChanges";
+import { ChangedRules } from "./ChangedRules";
 import { Chapters, chapterName } from "./Chapters";
 import { Count } from "./Count";
 import { foundEndings, noteEnding } from "./found";
@@ -26,29 +30,34 @@ import { Verdict } from "./Verdict";
 import { termsOf, turningFrames } from "./view";
 import "./end.css";
 
-interface View { state: BoardState; ending: Ending }
+/** A game at its end: its state, its ending, and the model with the rules it was played on. */
+interface View { state: BoardState; ending: Ending; model: BoardModel; changed: boolean }
 
 export default function EndScreen(): JSX.Element {
   const game = useGame();
-  const model = game.model;
+  const base = game.baseModel;
   const [opened, setOpened] = createSignal<BoardState | null>(null);
-  const [found, setFound] = createSignal<string[]>(foundEndings(model));
+  const [found, setFound] = createSignal<string[]>([]);
 
   const view = createMemo<View | null>(() => {
     const s = opened() ?? game.state();
     if (!s || s.phase !== "ended") return null;
+    const own = gameOverrides(s);
+    const model = rulesModel(base, own);
     try {
-      return { state: s, ending: api.ending(model, s) };
+      return { state: s, ending: api.ending(model, s), model, changed: ruleChanges(base, own).length > 0 };
     } catch (e) {
       console.warn("board: the ending could not be judged", e);
       return null;
     }
   });
 
-  // the player's own ending counts as found; a run opened from a code does not
+  // the player's own ending counts as found, in the tally of its rules; a run opened from a code
+  // does not count, and shows the tally of the player's own rules
   createEffect(() => {
     const v = view();
-    if (v && !opened()) setFound(noteEnding(model, v.ending.id));
+    if (!v) return;
+    setFound(opened() ? foundEndings(base, v.changed) : noteEnding(base, v.ending.id, v.changed));
   });
 
   const open = (s: BoardState) => { setOpened(s); window.scrollTo?.({ top: 0 }); };
@@ -57,11 +66,11 @@ export default function EndScreen(): JSX.Element {
     <div class="be" data-testid="bw-end">
       <header class="be-head">
         <a class="inklink small" href="#/">{t("boardend.home")}</a>
-        <span class="t-year be-head-year">{model.game.end_year}</span>
+        <span class="t-year be-head-year">{base.game.end_year}</span>
         <LangToggle />
       </header>
       <Show when={view()} keyed fallback={<NotEnded />}>
-        {(v) => <Body view={v} opened={!!opened()} found={found()} onOpen={open} onBack={() => setOpened(null)} onAgain={() => game.newGame()} />}
+        {(v) => <Body view={v} base={base} opened={!!opened()} found={found()} onOpen={open} onBack={() => setOpened(null)} onAgain={() => game.newGame()} />}
       </Show>
     </div>
   );
@@ -77,10 +86,8 @@ function NotEnded(): JSX.Element {
   );
 }
 
-function Body(props: { view: View; opened: boolean; found: string[]; onOpen: (s: BoardState) => void; onBack: () => void; onAgain: () => void }): JSX.Element {
-  const game = useGame();
-  const model = game.model;
-  const { state, ending } = props.view;
+function Body(props: { view: View; base: BoardModel; opened: boolean; found: string[]; onOpen: (s: BoardState) => void; onBack: () => void; onAgain: () => void }): JSX.Element {
+  const { state, ending, model } = props.view;
   const frames = api.frames(model, state);
   const story = ending.story ?? api.story(model, state);
   const points = turningFrames(frames, story.turningPoints);
@@ -91,6 +98,7 @@ function Body(props: { view: View; opened: boolean; found: string[]; onOpen: (s:
         <p class="be-opened small" role="status">{t("boardend.code.viewing", { n: String(state.gameNumber) })}</p>
       </Show>
       <Verdict model={model} state={state} ending={ending} frames={frames} />
+      <ChangedRules base={props.base} state={state} />
       <ErrorBoundary fallback={<p class="small">{t("boardend.lapse.failed")}</p>}>
         <TimeLapse model={model} state={state} frames={frames} points={points} terms={terms} />
       </ErrorBoundary>
@@ -106,8 +114,8 @@ function Body(props: { view: View; opened: boolean; found: string[]; onOpen: (s:
       <ThenNow model={model} frames={frames} mostChanged={ending.mostChanged} />
       <Letter model={model} ending={ending} state={state} opened={props.opened} />
       <NotBuilt model={model} ending={ending} last={frames[frames.length - 1]!} />
-      <Count model={model} ending={ending} found={props.found} />
-      <RunCode model={model} state={state} ending={ending} opened={props.opened} onOpen={props.onOpen} onBack={props.onBack} onAgain={props.onAgain} />
+      <Count model={model} ending={ending} found={props.found} changed={props.view.changed} />
+      <RunCode model={props.base} state={state} ending={ending} opened={props.opened} onOpen={props.onOpen} onBack={props.onBack} onAgain={props.onAgain} />
     </main>
   );
 }

@@ -8,6 +8,7 @@ import { STRAND_RAMPS } from "../../ui/atlas/ramps";
 import type { BoardModel, BoardState, CouncilCode, LinkDef, MeasureId, NodeId } from "../engine/api";
 import { MEASURE_IDS } from "../engine/api";
 import type { ColourBy } from "./game";
+import { walesLinks } from "./mapDensity";
 
 /** Each measure is drawn in the colour of the v1 goal it grew from (plain-wales.md section 1.2). */
 export const MEASURE_RAMP: Record<MeasureId, keyof typeof STRAND_RAMPS> = {
@@ -37,16 +38,20 @@ function end(model: BoardModel, node: NodeId): MapLink["from"] | null {
  * The links worth drawing now, so the map never turns to string: with no council selected, the
  * rail and river network faintly; with one selected, every link it has; a preview's links lit as
  * the player's running stitch whatever else is shown. Commuting links appear only for a selection.
+ * At Wales zoom on a board in groups (`wales`), only the rivers and each council's strongest
+ * commuting link (./mapDensity.ts).
  */
-export function linksFor(model: BoardModel, state: BoardState | null, selected: CouncilCode | null = null, lit: string[] = []): MapLink[] {
+export function linksFor(model: BoardModel, state: BoardState | null, selected: CouncilCode | null = null, lit: string[] = [], wales = false): MapLink[] {
   const out: MapLink[] = [];
+  const atWales = wales && !selected ? new Set(walesLinks(model).map((l) => l.id)) : null;
   for (const l of model.links) {
     if (!model.game.councils.includes(l.from) && !model.game.councils.includes(l.to)) continue;
     const from = end(model, l.from), to = end(model, l.to);
     if (!from || !to) continue;
     const isLit = lit.includes(l.id);
     const mine = !!selected && (l.from === selected || l.to === selected);
-    if (!isLit && !mine && (selected || l.kind === "commute")) continue;
+    if (atWales && !isLit && !atWales.has(l.id)) continue;
+    if (!atWales && !isLit && !mine && (selected || l.kind === "commute")) continue;
     out.push({
       id: l.id, from, to, kind: l.kind,
       weight: linkWeight(l, state?.linkQuality[l.id]),

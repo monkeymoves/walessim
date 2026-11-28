@@ -1,0 +1,82 @@
+# The All Wales board (docs/design/v3-wales.md sections 1 and 2, ADR 0009): all 22 councils, read
+# as five map groups. Its own branch is branch.yaml, its starts starts.yaml, its events events.yaml,
+# its names words.yaml. Everything else is shared, in model/board/. Owner: content (package 17),
+# except `stubs` (package 15, data).
+note: The All Wales board. Councils and flags are real (model/authorities.yaml); stub centres are real positions.
+name: { en: All Wales, cy: Cymru gyfan, cy_review: true }
+# The picker's two lines about the board.
+about: { en: "All 22 councils, read as five groups. Win the people, but leave no part of Wales behind.", cy: "Pob un o'r 22 cyngor, mewn pum grŵp. Enillwch y bobl, ond peidiwch â gadael unrhyw ran o Gymru ar ôl.", cy_review: true }
+# The 22 councils in display order, map group by map group, north to south.
+councils:
+  # North West: Isle of Anglesey, Gwynedd, Conwy
+  - W06000001
+  - W06000002
+  - W06000003
+  # North East: Denbighshire, Flintshire, Wrexham
+  - W06000004
+  - W06000005
+  - W06000006
+  # Mid: Ceredigion, Powys
+  - W06000008
+  - W06000023
+  # South West: Pembrokeshire, Carmarthenshire, Swansea, Neath Port Talbot
+  - W06000009
+  - W06000010
+  - W06000011
+  - W06000012
+  # South East, in the South East board's order
+  - W06000013
+  - W06000014
+  - W06000015
+  - W06000016
+  - W06000018
+  - W06000019
+  - W06000020
+  - W06000021
+  - W06000022
+  - W06000024
+# The areas shared content names (v3-wales.md section 1): core the city councils (Cardiff, Newport,
+# Swansea, Wrexham); edge the valley and rural councils, the places the cities can leave behind.
+# `heartland` is this board's own, for the start A living language: the councils where most people
+# speak Welsh (Anglesey, Gwynedd, Ceredigion, Carmarthenshire).
+areas:
+  core: [city]
+  edge: [rural, valley]
+  heartland: [heartland]
+# Luke's five names (v3-wales.md section 7). Each map group is an area too, so its id must not be
+# an area's. authorities.yaml has one `north` region, so the north is split here by council.
+map_groups:
+  - id: north_west
+    name: { en: North West, cy: Gogledd-orllewin, cy_review: true }
+    councils: [W06000001, W06000002, W06000003]
+  - id: north_east
+    name: { en: North East, cy: Gogledd-ddwyrain, cy_review: true }
+    councils: [W06000004, W06000005, W06000006]
+  - id: mid
+    name: { en: Mid, cy: Canolbarth, cy_review: true }
+    councils: [W06000008, W06000023]
+  - id: south_west
+    name: { en: South West, cy: De-orllewin, cy_review: true }
+    councils: [W06000009, W06000010, W06000011, W06000012]
+  - id: south_east
+    name: { en: South East, cy: De-ddwyrain, cy_review: true }
+    councils: [W06000013, W06000014, W06000015, W06000016, W06000018, W06000019, W06000020, W06000021, W06000022, W06000024]
+# The stop budget (v3-wales.md section 2): a year's warnings come on one card, a line each, three
+# at most; once one warning card has come in a year, the rest that year go to the ticker. Tipping,
+# a full purse, visits and deals due go to the ticker unless the player turns them on. Keystone,
+# tier, chapter, election and answer stops stay. Game rules (tune).
+stops:
+  warning: { on: true, per_year: 1, lines_max: 3 }
+  tipping: { on: false }
+  purse_full: { on: false }
+  visit: { on: false }
+  deal_due: { on: false }
+# Places off the board, shown at the map edge (package 15). Shared stubs are named by id alone:
+# their names, centres and the authorities they fold are in model/data/board-commute-wales.json.
+stubs:
+  - id: "stub:bristol"
+  - id: "stub:forest-of-dean"
+  - id: "stub:herefordshire"
+  - id: "stub:shropshire"
+  - id: "stub:cheshire-west"
+  - id: "stub:wirral"

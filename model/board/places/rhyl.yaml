@@ -1,0 +1,63 @@
+# Rhyl (Denbighshire): T3 "one hard choice" (docs/design/v2-board.md section 9, v3-wales.md section
+# 3). Owner: content (package 17). Facts and pitfalls: docs/research/v3-places.md section 1. On
+# All Wales only (a board takes the places on its councils). Offered when wetlands on the coast or
+# slow the water upstream are built touching Denbighshire, or when a storm winter floods it.
+# Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
+id: rhyl
+council: W06000004
+template: T3
+scales: coast-wetlands
+name: { en: "Rhyl", cy: "Y Rhyl", cy_review: true }
+prompt: { en: "A new wall holds the sea on the central front. What does the town behind it need first?", cy: "Mae wal newydd yn dal y môr ar y prom canol. Beth sydd ei angen gyntaf ar y dref y tu ôl iddi?", cy_review: true }
+why_hard: { en: "The streets most at risk from the sea and the poorest streets are close, but not the same. Money for one waits for the other.", cy: "Mae'r strydoedd sydd fwyaf mewn perygl o'r môr a'r strydoedd tlotaf yn agos, ond nid yr un rhai. Mae arian i un yn aros am y llall.", cy_review: true }
+offered_by:
+  projects: [coast-wetlands, slow-the-water]
+  events: [storm-winter]
+options:
+  - id: west-end-homes
+    branch: homes
+    name: { en: "Good homes in the west end", cy: "Cartrefi da yn y pen gorllewinol", cy_review: true }
+    gain: { en: "Old guest houses become homes for local rent, with a health and work team on the street.", cy: "Mae hen westai'n troi'n gartrefi i'w rhentu'n lleol, gyda thîm iechyd a gwaith ar y stryd.", cy_review: true }
+    loss: { en: "The harbour side stays as open to the sea as it is. It takes years to show.", cy: "Mae ochr yr harbwr yr un mor agored i'r môr ag y mae. Mae'n cymryd blynyddoedd i'w weld.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.4 }
+      - { kind: measure, measure: health, points: 0.2 }
+    grades:
+      - when: [{ kind: project, project: health-hub, where: within_link }]
+        grade: very_well
+      - when: [{ kind: project, tag: homes, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: next-stretch
+    branch: landscape
+    name: { en: "Raise the next stretch", cy: "Codi'r darn nesaf", cy_review: true }
+    gain: { en: "Defences where the river meets the sea, so the next surge does not come in round the back.", cy: "Amddiffynfeydd lle mae'r afon yn cwrdd â'r môr. Ni fydd yr ymchwydd nesaf yn dod i mewn o'r cefn.", cy_review: true }
+    loss: { en: "Nothing changes for people in the west end. Walls need upkeep for ever.", cy: "Does dim yn newid i bobl yn y pen gorllewinol. Mae angen cynnal waliau am byth.", cy_review: true }
+    effects:
+      - { kind: risk, risk: flood, steps: -1 }
+      - { kind: measure, measure: homes, points: 0.1 }
+    grades:
+      - when: [{ kind: risk, risk: flood, at_least: 3 }]
+        grade: very_well
+      - when: [{ kind: project, project: coast-wetlands, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: front-to-life
+    branch: made_here
+    name: { en: "Bring the front back to life", cy: "Dod â'r prom yn ôl yn fyw", cy_review: true }
+    gain: { en: "Things to do on the new promenade all year, and small firms in empty seafront buildings.", cy: "Pethau i'w gwneud ar y prom newydd drwy'r flwyddyn. Cwmnïau bach mewn adeiladau gwag ar lan y môr.", cy_review: true }
+    loss: { en: "Much of the work is seasonal and low paid. Rents near the front rise.", cy: "Mae llawer o'r gwaith yn dymhorol ac ar gyflog isel. Mae rhenti ger y prom yn codi.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.3, jobs: true }
+      - { kind: measure, measure: homes, points: -0.1 }
+      - { kind: young_adults, points: 0.1 }
+    grades:
+      - when: [{ kind: link_quality, at_least: 2 }, { kind: project, tag: college, where: within_link }]
+        grade: very_well
+      - when: [{ kind: link_quality, at_least: 2 }]
+        grade: well
+      - when: [{ kind: project, project: buses-meet-trains, where: here }]
+        grade: well
+    default_grade: adequately
+sources: [wg_central_rhyl_defences, statswales_flood, wimd_2025, nrw-flood-risk, wg-visitor-economy]
+confidence: low

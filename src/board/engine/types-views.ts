@@ -7,7 +7,9 @@ import type {
   LinkKind, LinkQuality, MeasureId, NodeId, PlaceId, ProjectId, RiskKind, RiskStep, RuleId, SourceId, Text, Tier,
 } from "./types-model";
 import type { Condition } from "./types-content";
-import type { Action, Cause, Contribution, ElectionResult, Frame, ProjectState, Say, WhyQuantity } from "./types-state";
+import type { AreaId } from "./types-board";
+import type { Action, ElectionResult, ProjectState, Say } from "./types-state";
+import type { Cause, Contribution, Frame, WhyQuantity } from "./types-records";
 import type { Deal, Momentum, Story } from "./types-clock";
 
 // ---------------------------------------------------------------------------
@@ -201,6 +203,16 @@ export interface CouncilView {
   visit: PlaceId | null;
 }
 
+/** One map group's count at an election (map-groups.ts): how many of its councils back you, and whether most do. */
+export interface GroupCount {
+  id: AreaId;
+  name: Text;
+  backers: number;
+  councils: number;
+  /** Most of its councils (more than half) back you. */
+  most: boolean;
+}
+
 export interface ElectionView {
   year: number;
   /** True when this view is a result (held); false for a projection mid term. */
@@ -215,6 +227,10 @@ export interface ElectionView {
   says: Say[];
   /** The next election year, or null after 2046. */
   nextYear: number | null;
+  /** Each map group's count, in map order ("North West: 2 of 3"); empty on a board without map groups (map-groups.ts). */
+  groups: GroupCount[];
+  /** Map groups where most councils must back you for a strong win; 0 without map groups. */
+  groupsForStrongWin: number;
 }
 
 // ---------------------------------------------------------------------------

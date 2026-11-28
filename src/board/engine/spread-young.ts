@@ -18,18 +18,19 @@
  * and community falls `homes_per_point`, less what homes projects block (`tag_block` each).
  * A param the card lacks is off, so phase 1's card behaves as it did.
  */
+import { isInArea } from "./areas";
 import type { StepCtx } from "./ctx";
 import { BoardModelError } from "./errors";
 import { momentumPull } from "./momentum";
 import { optParam, param, rule } from "./rules";
 import { specialStands } from "./specials";
-import { blockShare, qualityFactor, railQualityBetween } from "./spread";
+import { blockShare, qualityFactor } from "./spread";
+import { qualityBetween } from "./link-sites";
 import { perStep } from "./time";
 import type { BoardModel, BoardState, Cause, CouncilCode, CouncilState, LinkDef, SpreadSpec } from "./types";
 import { RULE_IDS } from "./types";
 
 const S3 = RULE_IDS.youngFollowWork;
-const VALLEY_FLAGS = ["valley", "coal_valley"];
 
 function spec(model: BoardModel): SpreadSpec {
   const s = rule(model, S3).spread;
@@ -61,13 +62,12 @@ export function youngLinks(model: BoardModel): LinkDef[] {
 /** Does a working project with the `reverse_commute` special stand anywhere? (Work comes up the line, for good.) */
 const lineTurned = (model: BoardModel, state: BoardState): boolean => specialStands(model, state, "reverse_commute");
 
-/** What draws young adults to a council over a link: Work and pay plus Homes and community, momentum, and an upgraded line's valley end. */
+/** What draws young adults to a council over a link: Work and pay plus Homes and community, momentum, and an upgraded line's end in the board's edge (the valleys on the South East). */
 export function youngPull(model: BoardModel, state: BoardState, c: CouncilState, other: CouncilCode, turned = lineTurned(model, state)): number {
   let pull = c.measures.work + c.measures.homes + momentumPull(model, c.momentum);
   const extra = optParam(model, S3, "reverse_pull_points");
-  if (extra && turned && railQualityBetween(model, state, c.code, other) >= 2) {
-    const flags = model.councils.find((d) => d.code === c.code)?.flags ?? [];
-    if (flags.some((f) => VALLEY_FLAGS.includes(f))) pull += extra;
+  if (extra && turned && qualityBetween(model, state, c.code, other) >= 2) {
+    if (isInArea(model, c.code, "edge")) pull += extra;
   }
   return pull;
 }
@@ -121,7 +121,7 @@ export function youngFollowWork(ctx: StepCtx): void {
     const pb = youngPull(model, state, b, a.code, turned);
     const [lo, hi, gap] = pa < pb ? [a, b, pb - pa] : [b, a, pa - pb];
     if (gap <= 0) continue;
-    const q = s.quality_multiplies ? qualityFactor(model, S3, railQualityBetween(model, state, lo.code, hi.code)) : 1;
+    const q = s.quality_multiplies ? qualityFactor(model, S3, qualityBetween(model, state, lo.code, hi.code)) : 1;
     // The share moves as people, sized on the smaller council so a big place cannot swamp a small one.
     const want = (Math.min(most, pull * gap) * q / 100) * Math.min(lo.pop, hi.pop);
     const people = Math.min(want, room(model, lo, "floor"), room(model, hi, "ceiling"));

@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { needsSelector } from "./needsDom";
+import { clipToScrollers, needsSelector } from "./needsDom";
 import type { NeedsTarget } from "./waiting";
 
 const UI = join(__dirname, "..");
@@ -29,5 +29,20 @@ describe("needs-you targets", () => {
   it("tells the three groups of answers apart", () => {
     const sel = new Set(TARGETS.filter((t) => t.kind === "answers").map(needsSelector));
     expect(sel.size).toBe(3);
+  });
+});
+
+describe("the ring keeps to what a scrolling sheet shows", () => {
+  const sheet = { left: 100, top: 100, right: 500, bottom: 400 };
+
+  it("leaves a box in view as it is, and cuts one half scrolled away to the part in view", () => {
+    expect(clipToScrollers({ left: 120, top: 150, right: 300, bottom: 200 }, [sheet])).toEqual({ left: 120, top: 150, right: 300, bottom: 200 });
+    expect(clipToScrollers({ left: 120, top: 350, right: 300, bottom: 480 }, [sheet])).toEqual({ left: 120, top: 350, right: 300, bottom: 400 });
+    expect(clipToScrollers({ left: 120, top: 40, right: 300, bottom: 160 }, [sheet])).toEqual({ left: 120, top: 100, right: 300, bottom: 160 });
+  });
+
+  it("keeps a line at the sheet's edge for a target scrolled wholly away, and clips by every scroller", () => {
+    expect(clipToScrollers({ left: 120, top: 500, right: 300, bottom: 560 }, [sheet])).toEqual({ left: 120, top: 400, right: 300, bottom: 400 });
+    expect(clipToScrollers({ left: 0, top: 0, right: 900, bottom: 900 }, [sheet, { left: 200, top: 0, right: 900, bottom: 300 }])).toEqual({ left: 200, top: 100, right: 500, bottom: 300 });
   });
 });

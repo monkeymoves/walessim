@@ -1,8 +1,9 @@
 /**
  * Package 10 (content and words) checks the files it owns in model/board against package 7's
  * shape and cross-reference checks, then the content promises of docs/design/v2-board.md
- * sections 5.3, 7.1, 9 and 16.5.3: four branches to four keystones, about 24 events (8 outside,
- * 16 grown, 5 good), twelve endings with letters for both weaker scores, three places, every Welsh
+ * sections 5.3, 7.1, 9 and 16.5.3, on every board: four branches to four keystones, 24 shared events
+ * (8 outside, 16 grown, 5 good) and a board's own grown ones, twelve endings with letters for both
+ * weaker scores, the places on its councils, every Welsh
  * string flagged for review, the same slots in both languages, and every cited source real.
  * The phase 2 project rules are in projects.test.ts, the chapters in story.test.ts and the
  * engine's words in words.test.ts.
@@ -12,19 +13,20 @@ import { join } from "node:path";
 import yaml from "js-yaml";
 import { describe, expect, it } from "vitest";
 import { checkBoardFile, crossCheck } from "../model";
-import { contentModel, parsed, root, slots, texts } from "./load";
+import type { BoardModel } from "../engine/types";
+import { boardFile, boardIds, contentModel, parsed, placeFiles, root, slots, texts } from "./load";
 
 describe("board content (package 10)", () => {
   it("every owned file passes the shape check", () => {
     for (const [file, value] of Object.entries(parsed)) expect(checkBoardFile(file, value), file).toEqual([]);
   });
 
-  it("the content passes the cross-reference checks on the fixture", () => {
-    expect(crossCheck(contentModel())).toEqual([]);
+  it.each(boardIds)("the content of board %s passes the cross-reference checks on the fixture", (board) => {
+    expect(crossCheck(contentModel(board))).toEqual([]);
   });
 
-  it("has four branches, each with tier 1 and tier 2 projects and one keystone", () => {
-    const m = contentModel();
+  it.each(boardIds)("board %s has four branches, each with tier 1 and tier 2 projects and one keystone", (board) => {
+    const m = contentModel(board);
     expect(m.branches.map((b) => b.id)).toEqual(["valleys", "made_here", "landscape", "homes"]);
     for (const b of m.branches) {
       const ps = m.projects.filter((p) => p.branch === b.id);
@@ -35,8 +37,8 @@ describe("board content (package 10)", () => {
     expect(m.projects.filter((p) => p.keystone).map((p) => p.id).sort()).toEqual(["cluster-roots", "heat-and-homes", "rivers-room", "work-up-the-line"]);
   });
 
-  it("has 24 events: 8 from outside, 16 grown from the board, 5 of them good news", () => {
-    const e = contentModel().events;
+  it("has 24 shared events: 8 from outside, 16 grown from the board, 5 of them good news", () => {
+    const e = (parsed["events.yaml"] as { events: BoardModel["events"] }).events;
     expect(e.length).toBe(24);
     expect(e.filter((x) => x.origin === "outside").length).toBe(8);
     expect(e.filter((x) => x.origin === "grown").length).toBe(16);
@@ -45,8 +47,18 @@ describe("board content (package 10)", () => {
     for (const x of e) expect(x.responses.length, x.id).toBeGreaterThanOrEqual(2);
   });
 
-  it("every outside event is halved where one of its preparing projects stands", () => {
-    for (const e of contentModel().events.filter((x) => x.origin === "outside")) {
+  it.each(boardIds)("board %s adds only events that grow from the board, each with two answers", (board) => {
+    const shared = new Set((parsed["events.yaml"] as { events: { id: string }[] }).events.map((x) => x.id));
+    const own = contentModel(board).events.filter((x) => !shared.has(x.id));
+    for (const x of own) {
+      expect(x.origin, x.id).toBe("grown");
+      expect(x.responses.length, x.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it.each(boardIds)("on board %s every outside event keeps two preparing projects, and is halved where one stands", (board) => {
+    for (const e of contentModel(board).events.filter((x) => x.origin === "outside")) {
+      expect(e.prepared_by.length, e.id).toBeGreaterThanOrEqual(2);
       for (const p of e.prepared_by) {
         const cut = e.size.find((s) => s.when.some((c) => c.kind === "project" && c.project === p));
         expect(cut?.factor, `${e.id} ${p}`).toBeLessThanOrEqual(0.5);
@@ -54,8 +66,8 @@ describe("board content (package 10)", () => {
     }
   });
 
-  it("has twelve endings with three evidence lines, one fallback, and at least three letters each", () => {
-    const m = contentModel();
+  it.each(boardIds)("board %s has twelve endings with three evidence lines, one fallback, and at least three letters each", (board) => {
+    const m = contentModel(board);
     expect(m.endings.length).toBe(12);
     expect(m.endings.filter((e) => e.when.length === 0).map((e) => e.id)).toEqual(["patchwork"]);
     expect(new Set(m.endings.map((e) => e.priority)).size).toBe(12);
@@ -76,11 +88,24 @@ describe("board content (package 10)", () => {
     expect(Math.max(...m.endings.map((e) => e.priority))).toBe(fallback.priority);
   });
 
-  it("has three starts with tier 1 free projects, and three places in the region", () => {
-    const m = contentModel();
-    expect(m.starts.length).toBe(3);
-    expect(m.places.map((p) => p.id).sort()).toEqual(["ebbw-vale", "gwent-levels", "rhondda"]);
-    for (const p of m.places) for (const id of p.offered_by.projects ?? []) expect(m.projects.find((x) => x.id === id)?.visit, `${p.id} ${id}`).toBe(p.id);
+  it.each(boardIds)("board %s has three or more starts with tier 1 free projects, and every place on its councils", (board) => {
+    const m = contentModel(board);
+    expect(m.starts.length).toBeGreaterThanOrEqual(3);
+    for (const s of m.starts) expect(m.projects.find((x) => x.id === s.free_project)?.tier, s.id).toBe(1);
+    const councils = boardFile(board).councils;
+    const here = placeFiles.map((f) => parsed[f] as unknown as BoardModel["places"][number]).filter((p) => councils.includes(p.council));
+    expect(m.places.map((p) => p.id).sort()).toEqual(here.map((p) => p.id).sort());
+    // A project or event that names a place on the board is one the place lists, and each place is offered by something.
+    for (const x of [...m.projects, ...m.events]) {
+      if (!x.visit) continue;
+      const p = m.places.find((y) => y.id === x.visit)!;
+      expect([...(p.offered_by.projects ?? []), ...(p.offered_by.events ?? [])], `${x.id} ${x.visit}`).toContain(x.id);
+    }
+    for (const p of m.places) expect((p.offered_by.projects?.length ?? 0) + (p.offered_by.events?.length ?? 0), p.id).toBeGreaterThan(0);
+  });
+
+  it("keeps the South East's three places", () => {
+    expect(contentModel("southeast").places.map((p) => p.id).sort()).toEqual(["ebbw-vale", "gwent-levels", "rhondda"]);
   });
 
   it("every text has English and Welsh, Welsh flagged for review, and the same slots in both", () => {
@@ -106,9 +131,11 @@ describe("board content (package 10)", () => {
     const main = yaml.load(readFileSync(join(root, "model", "sources.yaml"), "utf8")) as { sources: { id: string }[] };
     const extra = yaml.load(readFileSync(join(root, "model", "sources-extra.yaml"), "utf8")) as { sources: { id: string }[] };
     for (const s of [...main.sources, ...extra.sources]) ids.add(s.id);
-    const m = contentModel();
-    const cited = [...m.projects, ...m.events, ...m.places].flatMap((x) => x.sources.map((s) => `${x.id}: ${s}`));
-    expect(cited.length).toBeGreaterThan(0);
-    expect(cited.filter((c) => !ids.has(c.split(": ")[1]!))).toEqual([]);
+    for (const board of boardIds) {
+      const m = contentModel(board);
+      const cited = [...m.projects, ...m.events, ...m.places].flatMap((x) => x.sources.map((s) => `${x.id}: ${s}`));
+      expect(cited.length).toBeGreaterThan(0);
+      expect(cited.filter((c) => !ids.has(c.split(": ")[1]!)), board).toEqual([]);
+    }
   });
 });

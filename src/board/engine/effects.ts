@@ -3,6 +3,7 @@
  * (`applyOnce`, for events, responses, visits and laws' backing). Effects held while a project,
  * pair or law stands are in held.ts.
  */
+import { inArea } from "./areas";
 import { allHold, neighbours } from "./conditions";
 import type { StepCtx } from "./ctx";
 import { shiftMoods } from "./people-moods";
@@ -70,6 +71,8 @@ export function effectTargets(model: BoardModel, state: BoardState, effect: Effe
       const def = model.councils.find((x) => x.code === code);
       if (effect.flag && def?.flags.includes(effect.flag)) add({ council: code });
     }
+  } else if (where === "area") {
+    if (effect.area !== undefined) inArea(model, effect.area).forEach((c) => add({ council: c }));
   } else model.game.councils.forEach((c) => add({ council: c }));
   return out.filter((t) => allHold(model, state, t.council, effect.only_if ?? []));
 }

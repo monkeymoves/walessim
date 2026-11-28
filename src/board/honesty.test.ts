@@ -10,15 +10,19 @@
  * - Anything still to check, and every Welsh draft, is listed in `meta`.
  */
 import { beforeAll, describe, expect, it } from "vitest";
-import { assembleBoardModel, type BoardInputs } from "../../scripts/board/assemble";
+import { assembleBoardModel, boardIds, type BoardInputs } from "../../scripts/board/assemble";
+import { cutCommute, type CommuteCounts } from "../../scripts/board/commute-cut";
+import { buildData, type Data } from "../../scripts/board/data";
 import { readBoardInputs } from "../../scripts/board/read-inputs";
-import { MEASURE_IDS, type BoardModel, type MeasureId } from "./engine/types";
+import { MEASURE_IDS, type BoardGame, type BoardModel, type LinkDef, type MeasureId } from "./engine/types";
 
 let inputs: Omit<BoardInputs, "v1Places" | "forceFallback" | "strict">;
 let model: BoardModel;
 
 beforeAll(() => {
-  inputs = readBoardInputs();
+  // These checks name South East places; the default board (first in game.yaml) is All Wales,
+  // which has its own checks below.
+  inputs = { ...readBoardInputs(), board: "southeast" };
   model = assembleBoardModel(inputs).model;
 });
 
@@ -153,11 +157,11 @@ describe("links say what they are", () => {
     expect(rail.some((l) => l.from === "W06000016" && l.to === "W06000015")).toBe(true); // the Taff line, RCT to Cardiff
   });
 
-  it("keeps every river row marked to check until the data is checked, and lists them in meta", () => {
+  it("marks to check only the weak river rows (a shared boundary more than a course), and lists them in meta", () => {
     const rivers = model.links.filter((l) => l.kind === "river");
     expect(rivers.length).toBeGreaterThanOrEqual(9);
-    expect(rivers.every((l) => l.to_check === true)).toBe(true);
-    expect(model.meta.to_check.some((t) => /river rows still to check/.test(t))).toBe(true);
+    expect(rivers.filter((l) => l.to_check).map((l) => l.id)).toEqual(["river:ogmore:bridgend-vale-of-glamorgan"]);
+    expect(model.meta.to_check.some((t) => /1 river rows are weak cases/.test(t))).toBe(true);
     const merthyr = rivers.find((l) => l.from === "W06000024");
     expect(merthyr?.to).toBe("W06000016"); // the Taff runs from Merthyr Tydfil to Rhondda Cynon Taf
   });
@@ -210,5 +214,76 @@ describe("rules and words are labelled", () => {
 
   it("uses no em or en dash anywhere in the model", () => {
     expect(new RegExp("[" + String.fromCharCode(0x2013, 0x2014) + "]").test(JSON.stringify(model))).toBe(false);
+  });
+});
+
+/** One line per link: what it is, between which places, and its share. */
+const pin = (links: LinkDef[]) => links.map((l) => `${l.id} ${l.from}>${l.to}${l.share === undefined ? "" : ` ${l.share}`}${l.outside ? " outside" : ""}`);
+
+describe("every board's links trace to a source (v3-wales.md section 3)", () => {
+  it("names a listed source with a licence on every link of every board", () => {
+    for (const board of boardIds(inputs)) {
+      const m = assembleBoardModel({ ...inputs, board }).model;
+      const sources = new Map(m.sources.map((s) => [s.id, s]));
+      for (const l of m.links) {
+        expect(l.sources.length, `${board} ${l.id}`).toBeGreaterThan(0);
+        for (const s of l.sources) expect(sources.get(s)?.licence, `${board} ${l.id} source ${s}`).toMatch(/Open Government Licence|Open Database Licence/);
+      }
+    }
+  });
+
+  it("keeps the South East's links as they were before the commuting file covered Wales", () => {
+    const se = assembleBoardModel({ ...inputs, board: "southeast" }).model;
+    expect(pin(se.links)).toMatchSnapshot();
+    // The one change: the border stub sits at Lydney, the Forest of Dean's town on the Severn.
+    expect(se.stubs.find((s) => s.id === "stub:border")?.centre).toEqual([194.9, 197.0]);
+  });
+});
+
+describe("the All Wales link set: 22 councils and the stubs in England", () => {
+  const counts = () => inputs.commute as CommuteCounts;
+  let wales: Data;
+  beforeAll(() => {
+    const councils = inputs.authorities.map((a) => a.code);
+    wales = buildData(inputs, { councils, board: "wales" } as BoardGame, counts().stubs.map((s) => ({ id: s.id })));
+  });
+  const kind = (k: string) => wales.links.filter((l) => l.kind === k);
+
+  it("cuts every Census link of 1 in 100 or more, with none left over", () => {
+    expect(wales.commute).toBe("census");
+    expect(kind("commute").filter((l) => !l.outside)).toHaveLength(85);
+    expect(kind("commute").filter((l) => l.outside)).toHaveLength(12);
+    const councils = inputs.authorities.map((a) => ({ code: a.code, slug: a.code }));
+    expect(cutCommute({ counts: counts(), councils, stubs: counts().stubs }).dropped).toEqual([]);
+    // Real shares the research names: Anglesey to Gwynedd, Flintshire to Chester.
+    expect(kind("commute").find((l) => l.from === "W06000001" && l.to === "W06000002")?.share).toBe(0.1574);
+    expect(kind("commute").find((l) => l.from === "W06000005" && l.to === "stub:cheshire-west")?.share).toBe(0.102);
+  });
+
+  it("gives each link a real source in model/sources.yaml, and every council a link", () => {
+    const listed = new Set(inputs.sources.map((s) => s.id as string));
+    for (const l of wales.links) {
+      expect(l.honesty, l.id).toBe("real");
+      expect(l.sources.length, l.id).toBeGreaterThan(0);
+      for (const s of l.sources) expect(listed.has(s), `${l.id} source ${s}`).toBe(true);
+    }
+    for (const c of wales.councils) expect(wales.links.some((l) => l.from === c.code || l.to === c.code), c.name.en).toBe(true);
+  });
+
+  it("takes every river row and the rail lines of the north and west", () => {
+    expect(kind("river")).toHaveLength(30);
+    expect(kind("river").filter((l) => l.outside).map((l) => l.id).sort()).toEqual([
+      "river:dee:cheshire-west-flintshire", "river:dee:wrexham-cheshire-west", "river:severn:powys-shropshire", "river:wye:herefordshire-monmouthshire", "river:wye:powys-herefordshire",
+    ]);
+    const lines = new Set(kind("rail").map((l) => l.name?.en));
+    for (const line of ["North Wales Coast Line", "Cambrian Line", "Heart of Wales Line", "South Wales Main Line"]) expect(lines.has(line), line).toBe(true);
+    for (const l of kind("rail")) expect(l.name?.cy, `${l.id} has a Welsh name`).not.toBe(l.name?.en);
+  });
+
+  it("places the stubs in England on the map edge where the named town is", () => {
+    const at = (id: string) => wales.stubs.find((s) => s.id === id)?.centre;
+    expect(wales.stubs.map((s) => s.id).sort()).toEqual(["stub:bristol", "stub:cheshire-west", "stub:forest-of-dean", "stub:herefordshire", "stub:shropshire", "stub:wirral"]);
+    expect(at("stub:forest-of-dean")).toEqual([194.9, 197.0]); // Lydney
+    expect(at("stub:cheshire-west")).toEqual([170.4, 34.4]); // Chester
   });
 });

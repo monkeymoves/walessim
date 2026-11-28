@@ -5,12 +5,20 @@
  * section 12 and ADR 0007). Speed and pauses are never in the state.
  */
 import type {
-  CouncilCode, CouncilQuantity, EventId, FutureId, Grade, GroupId, LawId, Level, LinkId, LinkQuality,
-  MeasureId, NodeId, PairId, PlaceId, ProjectId, RiskKind, RiskStep, RuleId, StartId, Text,
+  CouncilCode, EventId, FutureId, Grade, GroupId, LawId, Level, LinkId, LinkQuality, MeasureId, PlaceId, ProjectId,
+  RiskKind, RiskStep, StartId, Text,
 } from "./types-model";
 import type { ProjectStatus } from "./types-content";
 import type { Deal, Momentum, StoryState } from "./types-clock";
 import type { BoardId } from "./types-board";
+import type { Contribution, Frame } from "./types-records";
+
+/**
+ * Rule params a game was started with in place of their defaults (the rule book's dials), keyed
+ * `<rule id>.<param>`, e.g. `{ "P4.strong_share": 0.7 }`. Only adjustable params, each held to its
+ * range (rule-overrides.ts). Part of the state and the run code, so a shared code replays the same rules.
+ */
+export type RuleOverrides = Record<string, number>;
 
 /**
  * A sentence for the UI: an i18n key in model/i18n/{en,cy}/board.json plus slot values.
@@ -47,54 +55,6 @@ export type Action =
 export interface LoggedAction {
   at: number;
   action: Action;
-}
-
-// ---------------------------------------------------------------------------
-// Explanation records
-
-/** What a Why? can be asked about. */
-export type WhyQuantity = CouncilQuantity | "coins" | "fairness";
-
-/** The first cause of a change. Spread keeps the first cause and adds `via`. */
-export type Cause =
-  | { kind: "project"; project: ProjectId; site: Site }
-  | { kind: "pair"; pair: PairId; site: Site }
-  | { kind: "event"; event: EventId }
-  | { kind: "response"; event: EventId; response: string }
-  | { kind: "law"; law: LawId }
-  | { kind: "visit"; place: PlaceId; grade: Grade }
-  | { kind: "start"; start: StartId }
-  | { kind: "election"; year: number }
-  /** Groups' moods and people moving (S3) with no single project behind them. */
-  | { kind: "people"; group?: GroupId; expect?: true }
-  /** Running costs, income and carry over. */
-  | { kind: "budget" }
-  /** No action: the board left alone. */
-  | { kind: "drift" }
-  /** A council on the rise or slipping (rule R2). */
-  | { kind: "momentum" }
-  /** A deal with a council, kept or broken (rule P6). */
-  | { kind: "deal"; council: CouncilCode };
-
-/**
- * One recorded contribution to a change. Every change is the sum of its contributions. When a
- * year closes the ledger folds: records of that year sharing a council, quantity, rule, cause and
- * link merge into one, keeping the first step (ADR 0007). Within the current year, records are
- * one per change.
- */
-export interface Contribution {
-  /** The step it happened in (after a fold, the first step of its year that it happened in). */
-  step: number;
-  /** The calendar year of that step. */
-  year: number;
-  /** null for Wales level quantities (coins, fairness). */
-  council: CouncilCode | null;
-  quantity: WhyQuantity;
-  delta: number;
-  rule: RuleId;
-  cause: Cause;
-  /** Set when it travelled along a link (S1 to S4): which link, and from where. */
-  via?: { link: LinkId; from: NodeId };
 }
 
 // ---------------------------------------------------------------------------
@@ -268,41 +228,6 @@ export interface BoardState {
   story: StoryState;
   /** Deals made after lost elections (rule P6). */
   deals: Deal[];
-}
-
-// ---------------------------------------------------------------------------
-// Frames (time-lapse, then and now)
-
-export interface FrameCouncil {
-  measures: Record<MeasureId, number>;
-  young: number;
-  backing: number;
-  risks: Record<RiskKind, RiskStep>;
-  momentum: Momentum;
-}
-
-/** Something that travelled along a link, for pulses and flowing dots. */
-export interface Flow {
-  link: LinkId;
-  from: NodeId;
-  to: NodeId;
-  quantity: WhyQuantity;
-  amount: number;
-  rule: RuleId;
-}
-
-/** The board at one moment: May of a year, when the year before it closed. */
-export interface Frame {
-  step: number;
-  year: number;
-  councils: Record<CouncilCode, FrameCouncil>;
-  projects: Pick<ProjectState, "id" | "project" | "site" | "level" | "status">[];
-  linkQuality: Record<LinkId, LinkQuality>;
-  /** Events that landed in the year that ended here. */
-  events: { event: EventId; councils: CouncilCode[] }[];
-  /** What travelled along links in the year that ended here (from the ledger). */
-  flows: Flow[];
-  coins: number;
-  /** Fairness gap (section 4.1) in points out of 10. */
-  fairness: number;
+  /** Rule params changed from their defaults for this game (the dials). Absent when the game plays the defaults. */
+  rules?: RuleOverrides;
 }

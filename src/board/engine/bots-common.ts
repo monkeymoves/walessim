@@ -3,10 +3,11 @@
  * events and visits, and a plain value for a build (what it lifts, where the need is greatest).
  * Bots read only the model, the state and `options`, exactly as a player at the screen does.
  */
+import { inArea } from "./areas";
 import { uniform } from "../../engine/rng";
 import { siteCouncils } from "./conditions";
 import { visitGrade } from "./places";
-import { popWeights, lowestCouncils } from "./score";
+import { popWeights, lowestCouncils, lowestCount } from "./score";
 import { param } from "./rules";
 import { buildCountsForDeal, dealKeptBy, dealProgress } from "./deals";
 import { advance as realAdvance, type AdvanceOptions } from "./clock";
@@ -123,14 +124,15 @@ export function optionValue(model: BoardModel, state: BoardState, o: ActionOptio
   const weights = popWeights(model);
   const total = Object.values(weights).reduce((a, b) => a + b, 0) || 1;
   const share = fair ? param(model, RULE_IDS.score, "fairness_share") : 0;
-  const lowest = new Set(lowestCouncils(model, state.councils, param(model, RULE_IDS.score, "lowest_count")));
+  const lowest = new Set(lowestCouncils(model, state.councils, lowestCount(model)));
   const sites = optionCouncils(model, o);
   let value = 0;
   for (const e of def.effects) {
     if (e.kind !== "measure" || e.points <= 0) continue;
     const at = e.where === "everywhere" ? model.game.councils
       : e.where === "flagged" ? model.game.councils.filter((c) => model.councils.find((d) => d.code === c)?.flags.includes(e.flag!))
-        : sites;
+        : e.where === "area" ? (e.area !== undefined ? inArea(model, e.area) : [])
+          : sites;
     for (const c of at) {
       const w = (1 - share) * ((weights[c] ?? 0) / total) * model.game.councils.length + (lowest.has(c) ? share * model.game.councils.length / Math.max(1, lowest.size) : 0);
       // A measure cannot rise past 10, so a lift is worth only the room it has left there.
@@ -151,7 +153,7 @@ export function pickResponse(model: BoardModel, state: BoardState, event: string
   return sorted[0]!.id;
 }
 
-/** The picks for a pending visit: the option or tips that grade best (or the first, when not careful). */
+/** The picks for a pending visit: the option, threads or tips that grade best (or the first, when not careful). */
 export function pickVisit(model: BoardModel, state: BoardState, placeId: string, careful: boolean): string[] {
   const place = model.places.find((p) => p.id === placeId);
   if (!place) return [];
@@ -161,6 +163,18 @@ export function pickVisit(model: BoardModel, state: BoardState, placeId: string,
     const rank = (g: Grade) => GRADES.indexOf(g);
     const best = [...opts].sort((a, b) => rank(visitGrade(model, state, place, [b.id])) - rank(visitGrade(model, state, place, [a.id])))[0];
     return best ? [best.id] : [];
+  }
+  if (place.template === "T2") {
+    const ids = (place.board?.options ?? []).map((o) => o.id);
+    const n = Math.min(place.board?.threads ?? 0, ids.length);
+    if (!careful) return ids.slice(0, Math.min(1, n));
+    // careful: the set of `n` threads that grades best (ten threads, three picks: 120 sets)
+    const sets = (from: number, k: number): string[][] => (k === 0 ? [[]] : ids.slice(from).flatMap((id, i) => sets(from + i + 1, k - 1).map((rest) => [id, ...rest])));
+    const rank = (picks: string[]) => GRADES.indexOf(visitGrade(model, state, place, picks));
+    return sets(0, n).reduce<{ picks: string[]; r: number }>((best, picks) => {
+      const r = rank(picks);
+      return r > best.r ? { picks, r } : best;
+    }, { picks: [], r: -1 }).picks;
   }
   const tips = (place.board?.tips ?? []).map((t) => ({ id: t.id, weight: t.risk * t.buildingsBelow + (t.deprived ? 1 : 0) }));
   const n = place.board?.threads ?? 0;

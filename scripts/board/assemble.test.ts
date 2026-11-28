@@ -10,7 +10,8 @@ type Inputs = Omit<BoardInputs, "v1Places" | "forceFallback" | "strict">;
 let inputs: Inputs;
 let southEast: BoardModel;
 beforeAll(() => {
-  inputs = readBoardInputs();
+  // The South East is pinned by name: the default board (first in game.yaml) is All Wales.
+  inputs = { ...readBoardInputs(), board: "southeast" };
   southEast = assembleBoardModel(inputs).model;
 });
 
@@ -18,10 +19,10 @@ const folder = (id: string) => inputs.boards[id]!;
 const flagsOf = (code: string) => inputs.authorities.find((a) => a.code === code)!.flags;
 
 describe("assembleBoardModel", () => {
-  it("builds the default board, the South East, passing every check with a stable hash", () => {
+  it("builds the South East, passing every check with a stable hash; All Wales is the default board", () => {
     const a = southEast;
     const b = assembleBoardModel(inputs).model;
-    expect(boardIds(inputs)[0]).toBe("southeast");
+    expect(boardIds(inputs)).toEqual(["wales", "southeast"]);
     expect(a.meta.hash).toMatch(/^[0-9a-f]{12}$/);
     expect(a.meta.hash).toBe(b.meta.hash);
     expect(a.game.board).toBe("southeast");
@@ -94,7 +95,7 @@ describe("assembleBoardModel", () => {
   });
 
   it("strict mode refuses content filled in from the fixture", () => {
-    const own = ["measures.yaml", "bands.yaml", "links.yaml", "indicators.yaml", "game.yaml"];
+    const own = ["measures.yaml", "bands.yaml", "rivers.yaml", "indicators.yaml", "game.yaml"];
     const files = Object.fromEntries(Object.entries(inputs.files).filter(([n]) => own.includes(n)));
     const boards = { southeast: { "board.yaml": folder("southeast")["board.yaml"] } };
     expect(() => assembleBoardModel({ ...inputs, files, boards, places: {}, strict: true })).toThrow(/not all written yet/);
@@ -191,20 +192,26 @@ describe("a second board from a folder", () => {
 /**
  * Shared content that names another board's projects (scripts/board/other-boards.ts): on a board
  * whose own branch has none of the valleys projects, the pairs, event sizes and preparations and
- * the place that name them are left out; on the South East they stay. Any other unknown name
- * still fails the cross check.
+ * the place that name them are left out; on the board that has them they stay. Any other unknown
+ * name still fails the cross check. The first branch's projects are shared now (ADR 0009, v3
+ * package 17), so the test data puts them back in the South East's branch.yaml, as a board with
+ * its own first branch projects would hold them.
  */
 describe("lines naming another board's projects", () => {
   const VALLEYS = ["frequent-trains", "buses-meet-trains", "station-quarter", "work-up-the-line", "evening-trains"];
   const named = (m: BoardModel) => JSON.stringify({ pairs: m.pairs, events: m.events, places: m.places.map(({ board: _b, ...p }) => p) });
 
   it("are left out on a board without them and kept where the board has them", () => {
-    const other = { ...inputs.boards, coast: { "board.yaml": folder("southeast")["board.yaml"] } };
+    const se = folder("southeast");
+    const shared = (inputs.files["projects.yaml"] as { projects: ProjectDef[] }).projects;
+    const own = { ...(se["branch.yaml"] as object), projects: shared.filter((p) => VALLEYS.includes(p.id)) };
+    const other = { southeast: { ...se, "branch.yaml": own }, coast: { "board.yaml": se["board.yaml"] } };
     const away = otherBoardsProjects(other, "coast");
     expect([...away].sort()).toEqual([...VALLEYS].sort());
     expect(otherBoardsProjects(other, "southeast").size).toBe(0);
     const { files, places } = withoutOtherBoards(inputs.files, inputs.places, away);
-    const text = JSON.stringify({ pairs: files["pairs.yaml"], events: files["events.yaml"], places });
+    const councils = (se["board.yaml"] as BoardFile).councils;
+    const text = JSON.stringify({ pairs: files["pairs.yaml"], events: files["events.yaml"], places: Object.values(places).filter((p) => councils.includes((p as { council: string }).council)) });
     for (const id of VALLEYS) expect(text.includes(`"${id}"`), id).toBe(false);
     expect(Object.keys(places)).not.toContain("ebbw-vale");
     for (const id of ["buses-meet-trains", "station-quarter"]) expect(named(southEast).includes(`"${id}"`), id).toBe(true);

@@ -1,0 +1,62 @@
+# Machynlleth (Powys): T3 "one hard choice" (docs/design/v2-board.md section 9, v3-wales.md section
+# 3). Owner: content (package 17). Facts and pitfalls: docs/research/v3-places.md section 3 (the
+# line splits at Dovey Junction, not here; the town serves people from Gwynedd and Ceredigion too).
+# On All Wales only. Offered when frequent trains, buses that meet them, fast buses on the trunk road
+# or a Welsh-medium school are built touching Powys, or when young people leave it.
+# Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
+id: machynlleth
+council: W06000023
+template: T3
+scales: buses-meet-trains
+name: { en: "Machynlleth", cy: "Machynlleth", cy_review: true }
+prompt: { en: "The trains run, the new bridge over the Dyfi stays dry, and the young still go. What would make them stay?", cy: "Mae'r trenau'n rhedeg, mae'r bont newydd dros y Ddyfi'n sych, ac mae'r ifanc yn dal i fynd. Beth fyddai'n eu cadw?", cy_review: true }
+why_hard: { en: "Each answer keeps a different group. Homes keep families but bring no work. Work brings people, not all of them local.", cy: "Mae pob ateb yn cadw grŵp gwahanol. Mae cartrefi'n cadw teuluoedd ond dydyn nhw ddim yn dod â gwaith. Mae gwaith yn dod â phobl, nid pob un ohonyn nhw'n lleol.", cy_review: true }
+offered_by:
+  projects: [frequent-trains, buses-meet-trains, trunk-road-buses, welsh-school]
+  events: [young-leave]
+options:
+  - id: young-homes
+    branch: homes
+    name: { en: "Homes for young locals", cy: "Cartrefi i bobl ifanc leol", cy_review: true }
+    gain: { en: "Small homes for local rent, for people with ties here. Welsh keeps its place in school and on the street.", cy: "Cartrefi bach i'w rhentu'n lleol, i bobl sydd â chysylltiad â'r lle. Mae'r Gymraeg yn cadw'i lle yn yr ysgol ac ar y stryd.", cy_review: true }
+    loss: { en: "No new work comes. Few homes for the money.", cy: "Does dim gwaith newydd yn dod. Ychydig o gartrefi am yr arian.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.3 }
+      - { kind: measure, measure: welsh, points: 0.2 }
+      - { kind: young_adults, points: 0.1 }
+    grades:
+      - when: [{ kind: project, project: welsh-school, where: here }]
+        grade: very_well
+      - when: [{ kind: measure, measure: work, op: at_least, value: 5 }]
+        grade: well
+    default_grade: adequately
+  - id: station-work
+    branch: made_here
+    name: { en: "Work by the station", cy: "Gwaith wrth yr orsaf", cy_review: true }
+    gain: { en: "A college room and shared workspace with fast internet. Skilled work without leaving.", cy: "Ystafell coleg a gweithle a rennir gyda band eang cyflym. Gwaith medrus heb adael.", cy_review: true }
+    loss: { en: "It draws people from outside faster than it keeps locals. Rents rise.", cy: "Mae'n denu pobl o'r tu allan yn gynt nag y mae'n cadw pobl leol. Mae rhenti'n codi.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.3, jobs: true }
+      - { kind: young_adults, points: 0.2 }
+      - { kind: measure, measure: homes, points: -0.1 }
+      - { kind: measure, measure: welsh, points: -0.1 }
+    grades:
+      - when: [{ kind: link_quality, at_least: 2 }]
+        grade: very_well
+      - when: [{ kind: project, tag: college, where: within_link }]
+        grade: well
+    default_grade: adequately
+  - id: buses-on-call
+    branch: valleys
+    name: { en: "Buses that come when called", cy: "Bysiau sy'n dod pan fyddwch yn galw", cy_review: true }
+    gain: { en: "A booked minibus joins the hill farms to the town, the surgery and every train.", cy: "Mae bws mini i'w archebu'n cysylltu ffermydd y bryniau â'r dref, y feddygfa a phob trên.", cy_review: true }
+    loss: { en: "It does little to keep the young, and it costs every year.", cy: "Dydy e ddim yn gwneud llawer i gadw'r ifanc, ac mae'n costio bob blwyddyn.", cy_review: true }
+    effects:
+      - { kind: measure, measure: health, points: 0.3 }
+      - { kind: measure, measure: climate, points: 0.1 }
+    grades:
+      - when: [{ kind: project, project: buses-meet-trains, where: here }]
+        grade: well
+    default_grade: adequately
+sources: [wg_dyfi_bridge, ons-internal-migration, nomis_census_ts033, transport-health-access]
+confidence: low

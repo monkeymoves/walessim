@@ -185,3 +185,62 @@ sources:
     title: Design rule of the game, not evidence
     publisher: Etifeddiaeth
     note: Shown with the "game rule" badge. No claim about the world is made.
+  # Board v3, All Wales (package 17): evidence for the direction of All Wales events and the
+  # place visits Rhyl, Port Talbot and Machynlleth (docs/research/v3-places.md). No figure from
+  # these is shown in the game.
+  - id: wg_sea_transport
+    title: "Sea transport: 2024 (freight and passengers at Welsh ports, from Department for Transport port statistics)"
+    publisher: Welsh Government
+    url: https://www.gov.wales/sea-transport-2024-html
+    year: 2025
+    licence: Open Government Licence v3.0 (via the gov.wales copyright statement)
+    note: Sea passengers through Welsh ports fell by 8 in 100 in 2024; Port Talbot freight fell as the blast furnaces closed.
+  - id: wg-farm-incomes
+    title: "Farm incomes: April 2024 to March 2025"
+    publisher: Welsh Government
+    url: https://www.gov.wales/farm-incomes-april-2024-march-2025-html
+    year: 2026
+    licence: Open Government Licence v3.0 (via the gov.wales copyright statement)
+    note: Farm business income by farm type from the Farm Business Survey; incomes swing widely with input and market prices.
+  - id: wac-high-street-banking
+    title: Access to high street banking in Wales (inquiry)
+    publisher: Welsh Affairs Committee, UK Parliament
+    url: https://committees.parliament.uk/work/8340/
+    year: 2024
+    licence: Open Parliament Licence v3.0
+    note: Bank and building society branches in Wales fell from 695 in 2012 to 435 in 2022, as the inquiry reports. to check against the committee's report.
+  - id: wg-menai-bridge
+    title: Menai Bridge closes for essential maintenance work
+    publisher: Welsh Government
+    url: https://www.gov.wales/menai-bridge-closes-essential-maintenance-work
+    year: 2022
+    licence: Open Government Licence v3.0 (via the gov.wales copyright statement)
+    note: The Menai Suspension Bridge closed to all traffic on 21 October 2022 after concerns about its hangers; the Britannia Bridge carried the traffic.
+  - id: wg-visitor-economy
+    title: "Wales visitor economy profile: 2024"
+    publisher: Welsh Government
+    url: https://www.gov.wales/wales-visitor-economy-profile-2024-html
+    year: 2024
+    licence: Open Government Licence v3.0 (via the gov.wales copyright statement)
+    note: Tourism jobs and earnings in Wales; pay in tourism related work is below the Wales average.
+  - id: wg_central_rhyl_defences
+    title: Central Rhyl coastal defences open (news release, 9 October 2025)
+    publisher: Welsh Government
+    url: https://media.service.gov.wales/news/gbp-66m-scheme-protects-hundreds-of-properties-in-rhyl-from-flooding
+    year: 2025
+    licence: Open Government Licence v3.0 (via the gov.wales copyright statement)
+    note: A new sea wall and raised promenade on Rhyl's central front, protecting 548 homes and 44 other buildings.
+  - id: ukgov_port_talbot_eaf
+    title: Construction starts on the Port Talbot electric arc furnace (press release, 14 July 2025)
+    publisher: UK Government
+    url: https://www.gov.uk/government/news/5000-jobs-secured-as-construction-starts-on-port-talbot-green-steel-project
+    year: 2025
+    licence: Open Government Licence v3.0
+    note: Building began on 14 July 2025. The release's job numbers are not used.
+  - id: wg_dyfi_bridge
+    title: A487 new Dyfi bridge
+    publisher: Welsh Government
+    url: https://www.gov.wales/a487-new-dyfi-bridge
+    year: 2024
+    licence: Open Government Licence v3.0 (via the gov.wales copyright statement)
+    note: The new bridge near Machynlleth opened in February 2024; the old bridge often closed when the Dyfi flooded.

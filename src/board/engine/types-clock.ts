@@ -5,7 +5,8 @@
  */
 import type { CouncilCode, EventId, MeasureId, ProjectId } from "./types-model";
 import type { ChapterId } from "./types-story";
-import type { ElectionResult, EventRecord, Flow, Say, SayVar, Site } from "./types-state";
+import type { ElectionResult, EventRecord, Say, SayVar, Site } from "./types-state";
+import type { Flow } from "./types-records";
 import type { CoinsReport, ElectionView, ReportLine } from "./types-views";
 
 /** A council's tipping state (rule R2, 16.3.3). "steady" until package 8 switches R2 on. */
@@ -31,6 +32,29 @@ export interface Stop {
   /** The event, project, place, tier (`<branch>:<tier>`) or chapter it is about. */
   ref?: string;
   say: Say;
+  /**
+   * A gathered warning (`game.stops.warning.lines_max`): one line for each event warned in this
+   * step, each with its council and map group, at most `lines_max`. `say` then counts them all.
+   */
+  lines?: Say[];
+  /**
+   * The board's stop budget is spent for this year (`game.stops.warning.per_year`): the line goes
+   * to the ticker and the clock does not pause for it, whatever the stop's own setting.
+   */
+  ticker?: true;
+}
+
+/**
+ * How a stop pauses by default (game.yaml, over which a board's board.yaml may set its own).
+ * `per_year` and `lines_max` are the warning budget (v3-wales.md section 2: stops do not grow with
+ * councils): warnings new in one step come on one stop of at most `lines_max` lines, and at most
+ * `per_year` warning stops a year pause the clock; later ones that year go to the ticker.
+ */
+export interface StopRule {
+  hard?: boolean;
+  on?: boolean;
+  per_year?: number;
+  lines_max?: number;
 }
 
 /** What one step did (replaces phase 1's TurnReport). `step` is the step that ran; the state is now at `step + 1`. */
@@ -169,7 +193,7 @@ export interface BoardCalendar {
   speeds: { id: string; ms_per_step: number }[];
   default_speed: string;
   /** Which stops are hard (the clock must stop) and which are on by default (16.2.5). The engine reports, the UI decides. */
-  stops: Record<StopKind, { hard?: boolean; on?: boolean }>;
+  stops: Record<StopKind, StopRule>;
   /**
    * localStorage key prefix. Keys are set and removed singly, never cleared. In game.yaml the
    * prefix every board shares; in a compiled model the board's own, with its id and a dot added.

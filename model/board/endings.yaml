@@ -5,6 +5,8 @@
 # keystone, so a game with a keystone never falls through to The drift or The patchwork.
 # The joined-up valleys also needs young adults held in the valleys; without that, upgraded lines
 # fall through to The city and its bedrooms, which is the honest story.
+# The joined-up valleys names the keystone of the board's own first branch (`branch: first`), so
+# every board has it under its own name (boards/<id>/words.yaml: All Wales's "The joined-up country").
 # `area: edge` and `area: core` are each board's (boards/<id>/board.yaml, ADR 0009): on the South
 # East the valleys and the cities. A board renames an ending in its own words.yaml.
 # Four endings tell a hard game (16.5.3): The comeback, The long game, Holding the line and The
@@ -63,7 +65,7 @@ endings:
     summary: { en: "Work came up the line. The valley towns are busy, and young people stayed.", cy: "Daeth gwaith i fyny'r lein. Mae trefi'r cymoedd yn brysur, ac arhosodd pobl ifanc.", cy_review: true }
     route: { en: "Joined-up valleys, with Good homes or with Made here.", cy: "Cymoedd cysylltiedig, gyda Chartrefi da neu gyda Diwydiant lleol.", cy_review: true }
     when:
-      - { kind: keystone, project: work-up-the-line }
+      - { kind: keystone, branch: first }
       - { kind: young_adults, area: edge, vs_2026: held }
     evidence:
       - kind: young_adults_change
@@ -74,7 +76,7 @@ endings:
         up: { en: "Offices opened in {town}, in {year}. The morning trains now fill both ways.", cy: "Agorodd swyddfeydd yn {town}, yn {year}. Mae trenau'r bore'n llenwi'r ddwy ffordd nawr.", cy_review: true }
         down: { en: "Nothing you built is working in {council}.", cy: "Does dim byd a adeiladwyd gennych yn gweithio yn {council}.", cy_review: true }
       - kind: gap_change
-        up: { en: "The gap between the valleys and the cities has closed a little.", cy: "Mae'r bwlch rhwng y cymoedd a'r dinasoedd wedi cau ychydig.", cy_review: true }
+        up: { en: "The gap between the cities and the towns beyond them has closed a little.", cy: "Mae'r bwlch rhwng y dinasoedd a'r trefi y tu hwnt iddyn nhw wedi cau ychydig.", cy_review: true }
         down: { en: "The gap between places is still wider than in 2026.", cy: "Mae'r bwlch rhwng llefydd yn dal yn lletach nag yn 2026.", cy_review: true }
     not_built: { en: "Take Joined-up valleys to its keystone, Work comes up the line. Keep young people in the valleys too.", cy: "Ewch â Chymoedd cysylltiedig yr holl ffordd at y maen clo, Gwaith yn dod i fyny'r lein. Cadwch bobl ifanc yn y cymoedd hefyd.", cy_review: true }
 
@@ -161,7 +163,7 @@ endings:
         down: { en: "Homes in {council} are dearer and harder to find than in 2026.", cy: "Mae cartrefi yn {council} yn ddrutach ac yn anoddach dod o hyd iddyn nhw nag yn 2026.", cy_review: true }
       - kind: gap_change
         up: { en: "The gap between places closed a little, all the same.", cy: "Caeodd y bwlch rhwng llefydd ychydig, er hynny.", cy_review: true }
-        down: { en: "The gap between the cities and the valleys has grown.", cy: "Mae'r bwlch rhwng y dinasoedd a'r cymoedd wedi tyfu.", cy_review: true }
+        down: { en: "The gap between the cities and the towns beyond them has grown.", cy: "Mae'r bwlch rhwng y dinasoedd a'r trefi y tu hwnt iddyn nhw wedi tyfu.", cy_review: true }
     not_built: { en: "It takes faster lines with nothing at the valley end, so young people leave for the cities.", cy: "Mae'n dod o linellau cyflymach heb ddim ym mhen y cwm. Mae pobl ifanc yn gadael am y dinasoedd.", cy_review: true }
 
   - id: patchwork

@@ -13,7 +13,7 @@ import { replayWithReports } from "./clock/replay";
 import { playForTest } from "./testPlay";
 import { nameIdsFrom, say } from "./words";
 
-const realPath = join(__dirname, "..", "..", "..", "public", "board-model.json");
+const realPath = join(__dirname, "..", "..", "..", "public", "board-model.southeast.json");
 
 /** Every sentence of one game: its stops, year lines, every Why? of every measure, its moments and turning points. */
 function sentences(model: BoardModel): Say[] {

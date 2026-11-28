@@ -1,68 +1,112 @@
 /**
- * The route #/bwrdd: the board (docs/design/v2-board.md). Loads public/board-model.json, or the
- * three council fixture while the real model is not built (said on screen), then shows the start,
- * the board, or the end. The paper map's geography comes from the shell, loaded once for v1.
+ * The route #/bwrdd: the board (docs/design/v2-board.md, v3-wales.md section 1). Loads the list of
+ * boards (public/boards.json) and the chosen board's model (public/board-model.<id>.json), or the
+ * three council fixture while no real model is built (said on screen), then shows the start with
+ * its board picker, the board, or the end. Choosing another board on the start loads that board's
+ * model and gives it its own game. The paper map's geography comes from the shell, loaded once for v1.
  */
-import { createEffect, createResource, ErrorBoundary, lazy, Match, Switch, type JSX } from "solid-js";
+import { createEffect, createMemo, createResource, createSignal, ErrorBoundary, lazy, Match, Show, Switch, type JSX } from "solid-js";
 import { t } from "./lang";
 import { PaperSheet, StampButton, TabButton } from "../../ui/parts";
 import { geo } from "../../ui/shell/model";
 import { navigate } from "../../ui/shell/router";
 import { useNarrow } from "../../ui/shell/viewport";
 import { boardFixture, type BoardModel } from "../engine/api";
-import { loadBoardModel } from "../model";
+import { loadBoardIndex, loadBoardModel, type BoardIndex } from "../model";
 import { BoardScreen } from "./BoardScreen";
-import { createGame, GameContext } from "./game";
+import { BoardsContext, boardsWithSaves, offeredBoards, openingBoard, sharedPrefix, type Boards } from "./boards";
+import { createGame, GameContext, PICKED_KEY, store } from "./game";
 import { StartScreen } from "./StartScreen";
-import { nameIdsFrom } from "./words";
+import { nameIdsFrom, tx } from "./words";
 import "./board.css";
 import "./clock.css";
+import "./wales.css";
 
 /** The end screen (time-lapse, chapters, then and now, the letter), loaded when a game ends. */
 const EndScreen = lazy(() => import("./end/index"));
 
-async function loadModel(): Promise<{ model: BoardModel; fixture: boolean }> {
-  try {
-    const model = await loadBoardModel();
-    return { model, fixture: !!model.meta.fixture };
-  } catch (e) {
-    console.info("board: using the three council fixture until public/board-model.json is built", e);
-    return { model: boardFixture(), fixture: true };
-  }
+type Loaded = { model: BoardModel; fixture: boolean };
+
+/** The list of boards, or null where it is not built (the default model alone is then played). */
+async function loadIndex(): Promise<BoardIndex | null> {
+  try { return await loadBoardIndex(); } catch (e) { console.info("board: no list of boards, playing the default board", e); return null; }
+}
+
+/** Each board's model is fetched once a visit. */
+const models = new Map<string, Promise<Loaded>>();
+
+function loadModel(board: string): Promise<Loaded> {
+  const known = models.get(board);
+  if (known) return known;
+  const p = (board === "" ? loadBoardModel() : loadBoardModel(board))
+    .then((model) => ({ model, fixture: !!model.meta.fixture }))
+    .catch((e) => {
+      console.info("board: using the three council fixture until the board model is built", e);
+      models.delete(board);
+      return { model: boardFixture(), fixture: true };
+    });
+  models.set(board, p);
+  return p;
 }
 
 export default function BoardRoute(): JSX.Element {
   const narrow = useNarrow();
-  const [loaded] = createResource(loadModel);
-  createEffect(() => { document.title = t("boardui.doc.title"); });
+  const [index] = createResource(loadIndex);
+  const offered = createMemo(() => offeredBoards(index() ?? null));
+  const [picked, setPicked] = createSignal<string | null>(null);
+  /** The board on screen: the one picked, else the last played, else the first offered ("" for the default model alone). */
+  const chosen = createMemo(() => (index.loading ? null : picked() ?? openingBoard(offered(), store.get(PICKED_KEY)) ?? ""));
+  const [loaded] = createResource(chosen, loadModel);
+  /** Bumped when the start screen shows, so the saved marks are read again after a game. */
+  const [savesSeen, setSavesSeen] = createSignal(0);
+  const boards: Boards = {
+    offered,
+    chosen: () => chosen() || null,
+    choose: (id) => setPicked(id),
+    saved: () => {
+      savesSeen();
+      const m = loaded.latest?.model;
+      return m && !loaded.latest?.fixture ? boardsWithSaves(offered(), sharedPrefix(m.game.save_key, m.game.board), store.get) : new Set();
+    },
+  };
+  createEffect(() => { const l = loaded.latest; if (l) document.title = t("boardui.doc.title", { region: tx(l.model.game.region) }); });
   return (
     <div class="bw" data-testid="board">
-      <Switch fallback={<p class="loading small" role="status">{t("boardui.loading")}</p>}>
-        <Match when={narrow()}>
-          <PaperSheet class="bw-notice" role="note">
-            <p class="t-3">{t("boardui.narrow.title")}</p>
-            <p class="story-small">{t("boardui.narrow.body")}</p>
-            <TabButton onClick={() => navigate("#/")}>{t("boardui.narrow.back")}</TabButton>
-          </PaperSheet>
-        </Match>
-        <Match when={loaded.error}>
+      <Show when={narrow()}>
+        <PaperSheet class="bw-notice" role="note">
+          <p class="t-3">{t("boardui.narrow.title")}</p>
+          <p class="story-small">{t("boardui.narrow.body")}</p>
+          <TabButton onClick={() => navigate("#/")}>{t("boardui.narrow.back")}</TabButton>
+        </PaperSheet>
+      </Show>
+      {/* a game under the narrow notice stays mounted, paused, so widening the window brings it back */}
+      <Switch fallback={<Show when={!narrow()}><p class="loading small" role="status">{t("boardui.loading")}</p></Show>}>
+        <Match when={loaded.error && !narrow()}>
           <PaperSheet class="bw-notice" role="alert">
             <p class="t-3">{t("boardui.error.title")}</p>
             <StampButton onClick={() => location.reload()}>{t("boardui.error.retry")}</StampButton>
           </PaperSheet>
         </Match>
-        <Match when={loaded() && geo()}>
-          <Game model={loaded()!.model} fixture={loaded()!.fixture} />
+        <Match when={loaded.latest && geo()}>
+          <BoardsContext.Provider value={boards}>
+            <Show when={loaded.latest} keyed>
+              {(l) => <Game model={l.model} fixture={l.fixture} narrow={narrow()} onStart={() => setSavesSeen((n) => n + 1)} />}
+            </Show>
+          </BoardsContext.Provider>
         </Match>
       </Switch>
     </div>
   );
 }
 
-function Game(props: { model: BoardModel; fixture: boolean }): JSX.Element {
+function Game(props: { model: BoardModel; fixture: boolean; narrow: boolean; onStart: () => void }): JSX.Element {
   const game = createGame(props.model);
   nameIdsFrom(props.model);
+  createEffect(() => { if (game.screen() === "start") props.onStart(); });
+  // time never runs under the narrow notice
+  createEffect(() => { if (props.narrow) game.clock.pause(); });
   return (
+    <div class="bw-game" style={{ display: props.narrow ? "none" : "contents" }}>
     <GameContext.Provider value={game}>
       <ErrorBoundary fallback={(e, reset) => <Broken message={String(e?.message ?? e)} reset={() => { game.newGame(); reset(); }} />}>
         <Switch>
@@ -78,6 +122,7 @@ function Game(props: { model: BoardModel; fixture: boolean }): JSX.Element {
         </Switch>
       </ErrorBoundary>
     </GameContext.Provider>
+    </div>
   );
 }
 

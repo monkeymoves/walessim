@@ -1,19 +1,40 @@
-// Model book parameter overrides ("R13.coef": -1.2). Kept in localStorage under
-// etifeddiaeth.v1.overrides and in the URL (?rules=R13.coef:-1.2;R06.coef:1.1) so a modified
-// rule set can be shared. A link's rules win over what this browser had stored.
-// UI lead B: pass paramOverrides() to newGame({ paramOverrides }). Any override marks the game
-// as a modified rule set, and the shell shows the badge whenever isModified() is true.
-import { createRoot, createSignal } from "solid-js";
+// Rule parameter overrides ("R13.coef": -1.2), one store per game. Each store keeps its changes in
+// localStorage under its own key (set and removed singly, never cleared wholesale) and in the URL
+// under its own parameter, so a changed rule set can be shared. A link's rules win over what this
+// browser had stored.
+//
+// Two stores use this factory: the game in four-year turns (v1, below: etifeddiaeth.v1.overrides,
+// ?rules=R13.coef:-1.2;R06.coef:1.1) and the board (./board/overrides.ts). Any override marks that
+// game as a changed rule set. v1: pass paramOverrides() to newGame({ paramOverrides }); the shell
+// shows the badge whenever isModified() is true.
+import { createRoot, createSignal, type Accessor } from "solid-js";
 import type { CompiledModel, Param } from "../../model/schema";
-
-export const OVERRIDES_KEY = "etifeddiaeth.v1.overrides";
-const URL_PARAM = "rules";
 
 export type Overrides = Record<string, number>;
 
-function parseUrl(): Overrides | null {
+/** The least a rule parameter needs to be checked and dialled: v1's `Param` and the board's both fit. */
+export interface DialParam { default: number; min: number; max: number; adjustable?: boolean }
+
+export interface OverrideStore {
+  /** The current overrides (reactive). */
+  overrides: Accessor<Overrides>;
+  /** True when any parameter differs from its default. */
+  isModified: () => boolean;
+  /** A copy, for a new game. */
+  paramOverrides: () => Overrides;
+  /** Set a parameter. Setting it back to its default removes the override. */
+  setOverride: (key: string, value: number, defaultValue: number) => void;
+  /** Put one parameter back to its default. */
+  clearOverride: (key: string) => void;
+  /** Put every parameter back (each key removed singly). */
+  resetOverrides: () => void;
+  /** Drop overrides a rule set does not accept (unknown, fixed, or out of range); returns the keys dropped. */
+  prune: (paramOf: (key: string) => DialParam | null) => string[];
+}
+
+function parseUrl(urlParam: string): Overrides | null {
   if (typeof location === "undefined") return null;
-  const raw = new URLSearchParams(location.search).get(URL_PARAM);
+  const raw = new URLSearchParams(location.search).get(urlParam);
   if (!raw) return null;
   const out: Overrides = {};
   for (const pair of raw.split(";")) {
@@ -25,9 +46,9 @@ function parseUrl(): Overrides | null {
   return out;
 }
 
-function readStored(): Overrides {
+function readStored(key: string): Overrides {
   try {
-    const raw = localStorage.getItem(OVERRIDES_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return {};
     const o = JSON.parse(raw) as unknown;
     if (!o || typeof o !== "object") return {};
@@ -37,55 +58,69 @@ function readStored(): Overrides {
   }
 }
 
-const store = createRoot(() => {
-  const [overrides, setOverridesSignal] = createSignal<Overrides>(typeof window === "undefined" ? {} : (parseUrl() ?? readStored()));
-  return { overrides, setOverridesSignal };
-});
+/** A store of overrides kept under `key` in this browser and `?<urlParam>=` in the address. */
+export function createOverrideStore(opts: { key: string; urlParam: string }): OverrideStore {
+  const [overrides, setSignal] = createRoot(() => createSignal<Overrides>(typeof window === "undefined" ? {} : (parseUrl(opts.urlParam) ?? readStored(opts.key))));
 
-/** The current overrides (reactive). */
-export const overrides = store.overrides;
-
-/** True when any parameter differs from its default. */
-export const isModified = (): boolean => Object.keys(store.overrides()).length > 0;
-
-/** A copy for newGame's `paramOverrides`. */
-export const paramOverrides = (): Overrides => ({ ...store.overrides() });
-
-function persist(o: Overrides): void {
-  store.setOverridesSignal(o);
-  try {
-    if (Object.keys(o).length) localStorage.setItem(OVERRIDES_KEY, JSON.stringify(o));
-    else localStorage.removeItem(OVERRIDES_KEY);
-  } catch { /* storage blocked */ }
-  if (typeof location !== "undefined") {
-    const sp = new URLSearchParams(location.search);
-    const enc = Object.entries(o).map(([k, v]) => `${k}:${v}`).join(";");
-    if (enc) sp.set(URL_PARAM, enc);
-    else sp.delete(URL_PARAM);
-    const q = sp.toString();
-    history.replaceState(history.state, "", location.pathname + (q ? `?${q.replace(/%3A/g, ":").replace(/%3B/g, ";")}` : "") + location.hash);
+  function persist(o: Overrides): void {
+    setSignal(o);
+    try {
+      if (Object.keys(o).length) localStorage.setItem(opts.key, JSON.stringify(o));
+      else localStorage.removeItem(opts.key);
+    } catch { /* storage blocked */ }
+    if (typeof location !== "undefined" && typeof history !== "undefined") {
+      const sp = new URLSearchParams(location.search);
+      const enc = Object.entries(o).map(([k, v]) => `${k}:${v}`).join(";");
+      if (enc) sp.set(opts.urlParam, enc);
+      else sp.delete(opts.urlParam);
+      const q = sp.toString();
+      history.replaceState(history.state, "", location.pathname + (q ? `?${q.replace(/%3A/g, ":").replace(/%3B/g, ";")}` : "") + location.hash);
+    }
   }
+
+  return {
+    overrides,
+    isModified: () => Object.keys(overrides()).length > 0,
+    paramOverrides: () => ({ ...overrides() }),
+    setOverride(key, value, defaultValue) {
+      const next = { ...overrides() };
+      if (Math.abs(value - defaultValue) < 1e-9) delete next[key];
+      else next[key] = value;
+      persist(next);
+    },
+    clearOverride(key) {
+      const next = { ...overrides() };
+      delete next[key];
+      persist(next);
+    },
+    resetOverrides: () => persist({}),
+    prune(paramOf) {
+      const dropped: string[] = [];
+      const next: Overrides = {};
+      for (const [k, v] of Object.entries(overrides())) {
+        const p = paramOf(k);
+        if (!p || p.adjustable === false || v < Math.min(p.min, p.max) - 1e-9 || v > Math.max(p.min, p.max) + 1e-9) dropped.push(k);
+        else if (Math.abs(v - p.default) > 1e-9) next[k] = v;
+      }
+      if (dropped.length || Object.keys(next).length !== Object.keys(overrides()).length) persist(next);
+      return dropped;
+    },
+  };
 }
 
-/** Set a parameter. Setting it back to its default removes the override. */
-export function setOverride(key: string, value: number, defaultValue: number): void {
-  const next = { ...store.overrides() };
-  if (Math.abs(value - defaultValue) < 1e-9) delete next[key];
-  else next[key] = value;
-  persist(next);
-}
+// ---- the game in four-year turns (v1) ----
 
-/** Put one parameter back to its default. */
-export function clearOverride(key: string): void {
-  const next = { ...store.overrides() };
-  delete next[key];
-  persist(next);
-}
+export const OVERRIDES_KEY = "etifeddiaeth.v1.overrides";
 
-/** Put every parameter back. */
-export function resetOverrides(): void {
-  persist({});
-}
+/** v1's store: its rule pages' dials, its badge and its new games. */
+export const v1Rules = createOverrideStore({ key: OVERRIDES_KEY, urlParam: "rules" });
+
+export const overrides = v1Rules.overrides;
+export const isModified = v1Rules.isModified;
+export const paramOverrides = v1Rules.paramOverrides;
+export const setOverride = v1Rules.setOverride;
+export const clearOverride = v1Rules.clearOverride;
+export const resetOverrides = v1Rules.resetOverrides;
 
 /** The parameter an override key names, or null. */
 export function paramOf(model: CompiledModel, key: string): { ruleId: string; name: string; param: Param } | null {
@@ -99,13 +134,5 @@ export function paramOf(model: CompiledModel, key: string): { ruleId: string; na
 
 /** Drop overrides the model does not accept (unknown, fixed, or out of range). */
 export function pruneOverrides(model: CompiledModel): string[] {
-  const dropped: string[] = [];
-  const next: Overrides = {};
-  for (const [k, v] of Object.entries(store.overrides())) {
-    const p = paramOf(model, k);
-    if (!p || !p.param.adjustable || v < p.param.min - 1e-9 || v > p.param.max + 1e-9) dropped.push(k);
-    else if (Math.abs(v - p.param.default) > 1e-9) next[k] = v;
-  }
-  if (dropped.length || Object.keys(next).length !== Object.keys(store.overrides()).length) persist(next);
-  return dropped;
+  return v1Rules.prune((k) => paramOf(model, k)?.param ?? null);
 }

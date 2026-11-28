@@ -16,7 +16,8 @@ import { options as realOptions } from "./projects";
 import type { BoardEngine, BotView } from "./bots-common";
 import { actionKey, answerAll, keepDealOption, pickDeal, pickResponse, pickVisit } from "./bots-common";
 import type { Bot } from "./bots-strategies";
-import { autopilot, branchBot, cardiffFirst, random, reactive, rescue, scatter, secondBranch, skilled, sleeper, spender } from "./bots-strategies";
+import { autopilot, branchBot, cardiffFirst, random, reactive, secondBranch, skilled, spender } from "./bots-strategies";
+import { rescue, scatter, sleeper } from "./bots-variants";
 import type { Action, BoardModel, BoardState, StartId, StepReport, StopKind } from "./types";
 
 export type { Bot } from "./bots-strategies";

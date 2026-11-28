@@ -16,7 +16,7 @@ import type { BoardModel, BoardState } from "./types";
 let quiet: BoardModel;
 beforeAll(() => {
   // Events off, so only the build and the board's own drift move the score.
-  quiet = { ...assembleBoardModel(readBoardInputs()).model, events: [] };
+  quiet = { ...assembleBoardModel({ ...readBoardInputs(), board: "southeast" }).model, events: [] };
 });
 
 const MERTHYR = "W06000024";

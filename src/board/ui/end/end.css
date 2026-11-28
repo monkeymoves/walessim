@@ -106,3 +106,15 @@
   .be-record-row { grid-template-columns: 1fr; }
   .be-main > section.be-verdict { padding: 18px 16px; }
 }
+
+/* ---------- a game on changed rules: a hatched warning edge, never colour alone ---------- */
+.be-main > section.be-changed { background: var(--warn-hatch) left top / 18px 100% no-repeat, var(--warn-paper); padding: 12px 18px 14px 36px; gap: 4px; }
+.be-changed-list { display: grid; gap: 2px; padding-left: 18px; list-style: disc; }
+
+/* ---------- by group (All Wales): a row a group, its councils one click down ---------- */
+.be-groups, .be-thennow-groups { display: grid; gap: 4px; width: 100%; list-style: none; margin: 0; padding: 0; }
+.be-group > summary { cursor: pointer; min-height: 24px; padding: 2px 0; }
+.be-group > summary:focus-visible { outline: 2px solid var(--slate); outline-offset: 2px; }
+.be-group[open] > summary { font-weight: 600; }
+.be-group-councils { display: grid; gap: 2px; padding: 4px 0 6px 22px; list-style: disc; }
+.be-bygroup { display: block; color: var(--ink-2); }

@@ -13,9 +13,12 @@ export const BOARD_INDEX_URL = "boards.json";
 /** One board's model. */
 export const boardModelUrl = (board: BoardId): string => `board-model.${board}.json`;
 
-/** public/boards.json: every board built, in picker order; the first is the default. */
+/**
+ * public/boards.json: every board built, in picker order; the first is the default. `about` is the
+ * board's two lines for the picker; `offered: false` keeps a built board off it (board.yaml).
+ */
 export interface BoardIndex {
-  boards: { id: BoardId; name: Text; councils: string[]; file: string; hash: string }[];
+  boards: { id: BoardId; name: Text; councils: string[]; file: string; hash: string; about?: Text; offered?: boolean }[];
 }
 
 /** The board-model.json version this build understands. Matches `BoardModel.meta.version`. */

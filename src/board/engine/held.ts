@@ -8,6 +8,7 @@
  * `ctx.change`, so an upgrade adds only the extra, a broken pair or a repealed law takes its lift
  * back, and every point has a Why?.
  */
+import { bestQualityAt } from "./link-sites";
 import { countProjects, siteCouncils } from "./conditions";
 import { causeKeyOf, type StepCtx } from "./ctx";
 import { effectAmount, effectTargets, type Origin } from "./effects";
@@ -65,7 +66,7 @@ export function lawPassedStep(state: BoardState, law: string): number {
 function partnerHolds(model: BoardModel, state: BoardState, self: ProjectState, code: CouncilCode, within: PairDef["within"], p: PairPartner): boolean {
   const where: "here" | "within_link" = within === "here" ? "here" : "within_link";
   if ("link_quality" in p) {
-    return model.links.some((l) => l.kind === "rail" && (l.from === code || l.to === code) && (state.linkQuality[l.id] ?? l.quality ?? 1) >= p.link_quality);
+    return bestQualityAt(model, state, code) >= p.link_quality;
   }
   const cond = "project" in p ? { kind: "project" as const, project: p.project, where } : { kind: "project" as const, tag: p.tag, where };
   const selfCounts = "project" in p ? self.project === p.project : !!model.projects.find((d) => d.id === self.project)?.tags.includes(p.tag);
@@ -221,13 +222,14 @@ export function applyHeld(ctx: StepCtx): void {
 }
 
 /**
- * Rail link quality now: the 2026 quality plus working link projects (steps times level), one
- * more step on an upgraded link once Trains all evening and on Sundays works (`links_up`), at most 3.
+ * Link quality now: the 2026 quality (1 on a commuting link) plus working link projects (steps
+ * times level), one more step on an upgraded link once Trains all evening and on Sundays works
+ * (`links_up`), at most 3. Every rail link has one; a commuting link only once a project stood on it.
  */
 export function applyLinkQuality(model: BoardModel, state: BoardState): void {
   const linksUp = specialStands(model, state, "links_up");
   for (const l of model.links) {
-    if (l.kind !== "rail") continue;
+    if (l.kind !== "rail" && !(l.kind === "commute" && state.projects.some((p) => p.site.link === l.id))) continue;
     const base = l.quality ?? 1;
     let q = base;
     for (const p of state.projects) {

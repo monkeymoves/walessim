@@ -42,6 +42,38 @@ export const targetsOnScreen = (t: NeedsTarget, root: ParentNode = document): El
 export const findTarget = (t: NeedsTarget, root: ParentNode = document): HTMLElement | null =>
   (targetsOnScreen(t, root)[0] as HTMLElement | undefined) ?? null;
 
+/** A box on screen, in CSS pixels. */
+export interface ScreenBox { left: number; top: number; right: number; bottom: number }
+
+/**
+ * The part of a box a scroller shows: clipped to each scrolling ancestor's box, so the outline
+ * never draws past a sheet that has scrolled its target away (a place visit at 1280 by 800). A
+ * target scrolled wholly out of view keeps a line at the scroller's edge nearest it.
+ */
+export function clipToScrollers(box: ScreenBox, scrollers: readonly ScreenBox[]): ScreenBox {
+  let b = { ...box };
+  for (const s of scrollers) {
+    const top = Math.min(Math.max(b.top, s.top), s.bottom), bottom = Math.max(Math.min(b.bottom, s.bottom), s.top);
+    const left = Math.min(Math.max(b.left, s.left), s.right), right = Math.max(Math.min(b.right, s.right), s.left);
+    b = { left, top, right, bottom };
+  }
+  return b;
+}
+
+/** The boxes of the element's ancestors that scroll (overflow auto or scroll, with more to show). */
+export function scrollerBoxes(el: Element): ScreenBox[] {
+  const out: ScreenBox[] = [];
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const { overflowY, overflowX } = getComputedStyle(p);
+    const scrolls = (o: string) => o === "auto" || o === "scroll";
+    if ((scrolls(overflowY) && p.scrollHeight > p.clientHeight) || (scrolls(overflowX) && p.scrollWidth > p.clientWidth)) {
+      const r = p.getBoundingClientRect();
+      out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+    }
+  }
+  return out;
+}
+
 /** Move the focus to a target: a card's heading for a card, else the button itself. */
 export function focusTarget(t: NeedsTarget): void {
   const el = findTarget(t);

@@ -54,6 +54,14 @@ describe("stopsToShow", () => {
     expect(q).toEqual([]);
   });
 
+  it("sends a warning past the board's stop budget to the ticker only, whatever the player's setting", () => {
+    const past: Stop = { ...stop("warning"), ticker: true };
+    const on = { ...prefs, stops: { ...prefs.stops, warning: true } };
+    const r = report(5, [stop("warning"), past]);
+    expect(stopsToShow(model, on, [r]).map((x) => x.stop)).toEqual([stop("warning")]);
+    expect(tickerLines([r]).filter((l) => l.kind === "news")).toHaveLength(2);
+  });
+
   it("shows the chapter with the election, and the end instead of an election that falls with it", () => {
     const term = { term: 6 } as unknown as StepReport["term"];
     const q = stopsToShow(model, { ...prefs, stops: { ...prefs.stops, chapter: true } }, [report(95, [stop("election", true), stop("ended", true), stop("chapter")], { term })]);

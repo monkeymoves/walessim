@@ -22,7 +22,7 @@ import { statesForTest } from "./testStates";
 import { ruleHref, ruleLabel, sourceLabels } from "./whyWords";
 import { backingShown, councilName, nameIdsFrom, num, outOf10, say, signed, wholeCoins } from "./words";
 
-const realPath = join(__dirname, "..", "..", "..", "public", "board-model.json");
+const realPath = join(__dirname, "..", "..", "..", "public", "board-model.southeast.json");
 const LONG_DECIMAL = /\d[.,]\d{2,}/;
 
 describe("one rule for backs you", () => {

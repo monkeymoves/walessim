@@ -77,6 +77,9 @@
  "stop.election": "The {year} election is in. See who backs you.",
  "stop.ended": "It is May 2050. Your time is up.",
  "stop.warning": "Coming to {council} soon: {event}.",
+ "stop.warning.gathered": "Warnings for the year ahead: {n}.",
+ "stop.warning.line": "{event}, in {council}.",
+ "stop.warning.line_group": "{group}: {event}, in {council}.",
  "stop.keystone": "{project} is finished in {council}. The region will not be the same.",
  "stop.tier_open": "Bigger projects are open to you now.",
  "stop.visit": "{place} is asking for you.",
@@ -138,6 +141,14 @@
  "event.school-full": "a full school",
  "event.firm-grows": "a firm that wants to grow",
  "event.families-return": "young families moving back",
- "event.walkers-come": "walkers finding the valleys",
- "event.neighbours-share": "neighbours wanting a share"
+ "event.walkers-come": "walkers finding the hills",
+ "event.neighbours-share": "neighbours wanting a share",
+ "event.second-homes": "second homes taking a village",
+ "event.ferry-trade": "fewer ferries at the port",
+ "event.farm-incomes": "a squeeze on farm incomes",
+ "event.last-bank": "the last bank closing",
+ "event.bridge-closes": "the bridge to the island closing",
+ "event.seaside-season": "a crowded seaside season",
+ "event.port-new-trade": "a new trade at the port",
+ "event.young-come-home": "young people coming home"
 }

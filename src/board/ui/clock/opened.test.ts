@@ -56,7 +56,7 @@ describe("what opened a tier", () => {
 
 // Cold playtest 10, must fix 12: "You can start Heat and homes for all now" in 2045 and 2048.
 describe("the keystone line on a tier card, over whole games", () => {
-  const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.json");
+  const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.southeast.json");
   const real = ((): BoardModel => {
     try { if (existsSync(realPath)) return acceptBoardModel(JSON.parse(readFileSync(realPath, "utf8"))); } catch { /* being rebuilt */ }
     return model;

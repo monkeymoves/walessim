@@ -11,7 +11,8 @@
  * itself, never on one of its answers, so no key answers it by chance (must fix 10).
  *
  * v3 (v3-wales.md section 2): whenever the clock waits for the player, a red outline marks the
- * one thing to act on, and the top strip names it (./clock/NeedsYou.tsx).
+ * one thing to act on, and the top strip names it (./clock/NeedsYou.tsx). On a board in groups
+ * (All Wales) the group strip sits by the map, and Escape also comes back out of a group.
  */
 import { createMemo, lazy, Match, onCleanup, onMount, Show, Switch, type Component, type JSX } from "solid-js";
 import { t } from "./lang";
@@ -71,6 +72,9 @@ export function BoardScreen(props: { fixture: boolean }): JSX.Element {
       case "sheet": game.setSheet(null); break;
       case "build": game.setSheet(null); break;
       case "council": game.setSelected(null); break;
+      default:
+        // with nothing else open, Escape comes back out of a group to the whole board (v3-wales.md section 2)
+        if (!shown.includes("visit") && !shown.includes("answer") && !shown.includes("stop")) game.setFocusGroup(null);
     }
   };
 

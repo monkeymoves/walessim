@@ -145,3 +145,8 @@
 
 /* A project or event a Why? link opened the board's list at (#/llyfr/bwrdd/projects/<id>). */
 .bwb-focus > th, .bwb-focus > td { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--ink); }
+
+/* the board's list of boards: the name a third, its councils or map groups the rest */
+.bb-boards thead th:nth-child(1) { width: 30%; }
+.bb-boards thead th:nth-child(2) { width: 70%; }
+.bb-boards td ul { display: grid; gap: 2px; }

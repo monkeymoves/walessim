@@ -13,7 +13,7 @@ import { purseLever } from "./purseLever";
 import { statesForTest } from "./testStates";
 import { councilName, nameIdsFrom } from "./words";
 
-const realPath = join(__dirname, "..", "..", "..", "public", "board-model.json");
+const realPath = join(__dirname, "..", "..", "..", "public", "board-model.southeast.json");
 
 describe.skipIf(!existsSync(realPath))("the full purse card's lever", () => {
   const model: BoardModel = acceptBoardModel(JSON.parse(readFileSync(realPath, "utf8")));

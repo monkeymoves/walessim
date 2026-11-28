@@ -4,25 +4,17 @@
 // and Play once a paused game is left alone for 8 seconds. Nothing is outlined while time runs or
 // just after the player pauses. The chip in the top strip takes the focus to the card's heading,
 // never to an answer. The outline pulses, never below 40 in 100, and is steady under reduced
-// motion or with "Flashing outline" off. The board stays axe clean with the outline up.
+// motion or with "Flashing outline" off. The board stays axe clean with the outline up. The same
+// walk runs on All Wales at 1280 x 800, where the cards and the group strip are the board's own.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { BOARD_KEY } from "./board-key";
+import { BOARDS, freshBoard } from "./board-fresh";
 
 const GAP = 3;
 
-async function fresh(page: Page, prefs: Record<string, unknown> = {}): Promise<void> {
-  await page.goto("/#/bwrdd");
-  await page.evaluate(({ key, prefs }) => {
-    for (const k of ["run", "prefs"]) localStorage.removeItem(key + k);
-    localStorage.setItem(key + "guide", "done");
-    localStorage.setItem(key + "clocktaught", "done");
-    localStorage.setItem("etifeddiaeth.v1.lang", "en");
-    localStorage.setItem(key + "prefs", JSON.stringify({ stepByStep: false, holdWhileReading: true, ...prefs }));
-  }, { key: BOARD_KEY, prefs });
-  await page.reload();
-  await page.getByTestId("bw-go").click();
-  await expect(page.getByTestId("bw-play")).toBeVisible({ timeout: 30_000 });
+/** A board on the clock, started. The South East unless a board is named. */
+async function fresh(page: Page, prefs: Record<string, unknown> = {}, board = "southeast"): Promise<void> {
+  await freshBoard(page, { board, prefs: { stepByStep: false, ...prefs }, go: "play" });
 }
 
 /** The one outline is drawn round the one element `selector` finds. */
@@ -54,11 +46,17 @@ const opacities = (page: Page, ms: number): Promise<number[]> => page.evaluate(a
   return out;
 }, ms);
 
-for (const vp of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
-  test(`the outline marks what the game waits for at ${vp.width} x ${vp.height}`, async ({ page }) => {
+const CASES = [
+  { board: "southeast", vp: { width: 1280, height: 800 } },
+  { board: "southeast", vp: { width: 1440, height: 900 } },
+  ...(BOARDS.includes("wales") ? [{ board: "wales", vp: { width: 1280, height: 800 } }] : []),
+];
+
+for (const { board, vp } of CASES) {
+  test(`the outline marks what the game waits for on ${board} at ${vp.width} x ${vp.height}`, async ({ page }) => {
     test.setTimeout(240_000);
     await page.setViewportSize(vp);
-    await fresh(page);
+    await fresh(page, {}, board);
 
     // just opened: Start time, and said once to a screen reader
     await outlined(page, '[data-needs="play"]');

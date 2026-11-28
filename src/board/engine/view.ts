@@ -2,6 +2,7 @@
  * `councilView`: one council as the council panel shows it. A pure read of model and state:
  * the moods, risks and measures it shows are written by the clock's step modules.
  */
+import { linkQuality } from "./link-sites";
 import { askingFor } from "./asked";
 import { BoardModelError } from "./errors";
 import { councilLever } from "./levers";
@@ -83,7 +84,7 @@ export function councilView(model: BoardModel, state: BoardState, code: CouncilC
         other: l.from === code ? l.to : l.from,
         direction: direction(l, code),
         share: l.share,
-        quality: l.kind === "rail" ? state.linkQuality[l.id] ?? l.quality ?? 1 : undefined,
+        quality: linkQuality(state, l),
         name: l.name,
       })),
     projects: state.projects.filter((p) => projectTouches(model, p, code)),

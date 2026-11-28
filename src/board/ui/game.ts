@@ -17,6 +17,8 @@ import type { Action, BoardModel, BoardState, CouncilCode, MeasureId, StartId, W
 import * as eng from "../engine/api";
 import { createClock } from "./clock/session";
 import { replayWithReports } from "./clock/replay";
+import { boardRules } from "../../ui/book/board/overrides";
+import { gameOverrides, rulesModel } from "./ruleChanges";
 import { moveOldSaves } from "./saves";
 
 export type Screen = "start" | "board" | "end";
@@ -44,6 +46,8 @@ export function createGame(model: BoardModel) {
   const [sheet, setSheetSignal] = createSignal<Sheet>(null);
   const [hover, setHover] = createSignal<Action | null>(null);
   const [whyAt, setWhyAt] = createSignal<WhyTarget | null>(null);
+  /** The map group the map is zoomed to (All Wales: v3-wales.md section 2), or null for the whole board. */
+  const [focusGroup, setFocusGroup] = createSignal<string | null>(null);
   /** A place visit open on screen (package 12 draws it), by place id. */
   const [visit, setVisit] = createSignal<string | null>(null);
   /** A warned event opened from the time line, by event id. */
@@ -115,13 +119,18 @@ export function createGame(model: BoardModel) {
     try { return eng.forecast(model, s); } catch (e) { console.warn(e); return null; }
   });
 
+  /** The game's own changed rules applied, so every screen reads the values it plays on (./ruleChanges.ts). */
+  const rules = createMemo(() => rulesModel(model, gameOverrides(state())));
+
   const closeAll = () => { setSheet(null); setWhyAt(null); setWarning(null); setTermOpen(null); setHover(null); };
 
   function start(gameNumber: number | string, startId: StartId): void {
-    const s = eng.newBoard(model, gameNumber, startId);
+    // a new game takes the rules as they stand in the rule book, and keeps them (./ruleChanges.ts)
+    const s = eng.newBoard(model, gameNumber, startId, boardRules.paramOverrides());
     // a new game starts at the default speed (cold playtest 9: Fast carried over from the last game)
-    batch(() => { setState(s); clock.freshGame(); setScreen("board"); setSelected(null); closeAll(); });
+    batch(() => { setState(s); clock.freshGame(); setScreen("board"); setSelected(null); setFocusGroup(null); closeAll(); });
     save(s);
+    rememberBoard(model.game.board);
     setSaveVersion((n) => n + 1);
   }
 
@@ -129,8 +138,9 @@ export function createGame(model: BoardModel) {
     const saved = savedRun();
     if (!saved) return false;
     try {
-      const out = replayWithReports(model, saved.gameNumber, saved.start, saved.log, saved.step);
-      batch(() => { setState(out.state); clock.restore(out.reports); setScreen(out.state.phase === "ended" ? "end" : "board"); closeAll(); });
+      const out = replayWithReports(model, saved.gameNumber, saved.start, saved.log, saved.step, saved.rules);
+      batch(() => { setState(out.state); clock.restore(out.reports); setScreen(out.state.phase === "ended" ? "end" : "board"); setFocusGroup(null); closeAll(); });
+      rememberBoard(model.game.board);
       return true;
     } catch (e) {
       console.warn("board: the saved game could not be replayed", e);
@@ -185,7 +195,12 @@ export function createGame(model: BoardModel) {
   leftFor = null;
 
   return {
-    model, state, screen, setScreen, selected, setSelected, colourBy, setColourBy, sheet, setSheet, hover, setHover,
+    /** The board's model with this game's changed rules applied: what every screen reads. */
+    get model(): BoardModel { return rules(); },
+    /** The board's model as built, the default rules: for the start screen and saves. */
+    baseModel: model,
+    focusGroup, setFocusGroup,
+    state, screen, setScreen, selected, setSelected, colourBy, setColourBy, sheet, setSheet, hover, setHover,
     preview, forecast, whyAt, setWhyAt, visit, setVisit, warning, setWarning, termOpen, setTermOpen, litLink, setLitLink,
     error, setError, guide, guideTo, savedRun, clock, closeAll,
     start, resume, act, newGame,
@@ -193,6 +208,10 @@ export function createGame(model: BoardModel) {
 }
 
 export type Game = ReturnType<typeof createGame>;
+
+/** The board last opened in this browser, so the picker opens on it and its saved game (a convenience only). */
+export const PICKED_KEY = "etifeddiaeth.board.picked";
+function rememberBoard(id: string): void { store.set(PICKED_KEY, id); }
 
 export const GameContext = createContext<Game>();
 

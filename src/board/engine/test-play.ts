@@ -7,8 +7,12 @@
 import { mulberry32 } from "../../engine/rng";
 import { advance, act, newBoard } from "./clock";
 import { stepsPerYear } from "./clock-step";
-import { options } from "./projects";
-import type { ActionOption, BoardModel, BoardState, StartId, StepReport } from "./types";
+import { options as rawOptions } from "./projects";
+import { ruledModel } from "./rule-overrides";
+import type { ActionOption, BoardModel, BoardState, RuleOverrides, StartId, StepReport } from "./types";
+
+/** What can be done now, on the game's own rules. */
+const options = (model: BoardModel, state: BoardState): ActionOption[] => rawOptions(ruledModel(model, state), state);
 
 export interface PlayResult {
   state: BoardState;
@@ -23,9 +27,9 @@ function choose(opts: ActionOption[], r: () => number): ActionOption | undefined
   return scored[0]!.o;
 }
 
-export function playGame(model: BoardModel, gameNumber: number | string, start: StartId, perYear = 2): PlayResult {
+export function playGame(model: BoardModel, gameNumber: number | string, start: StartId, perYear = 2, rules?: RuleOverrides): PlayResult {
   const r = mulberry32(typeof gameNumber === "number" ? gameNumber + 1 : gameNumber.length + 7);
-  let state = newBoard(model, gameNumber, start);
+  let state = newBoard(model, gameNumber, start, rules);
   const reports: StepReport[] = [];
   while (state.phase !== "ended") {
     for (let i = 0; i < 4 && state.phase === "respond"; i++) {

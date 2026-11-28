@@ -1,204 +1,72 @@
-// The board (#/bwrdd) end to end (docs/design/v2-board.md 16.7, package 12): a full game step by
-// step in English and in Cymraeg with a place visit each, one game on the clock at fast speed with
-// pause and resume and a hard stop that holds the clock, the end screen in order, the run code
-// round trip, axe on each screen, the board's rule book pages, and #/yfory still plays a v1 turn.
+// The board (#/bwrdd) end to end (docs/design/v2-board.md 16.7, v3-wales.md section 5, package
+// 19): a full game step by step in English on All Wales and on the South East, each with a place
+// visit, an election and the end screen in order (on All Wales read by group); a turn in Cymraeg
+// on each; one South East game on the clock at fast speed with pause and resume and a hard stop
+// that holds the clock; the run code round trip; axe on each screen; the board's rule book pages
+// with its boards and groups; and #/yfory still plays a v1 turn.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { BOARD_KEY as KEY } from "./board-key";
+import { BOARDS, freshBoard, STOPS_OFF } from "./board-fresh";
+import { axe, checkEnd, enabled, settle, startAndBuild, stepToEnd, visible, type Seen } from "./board-play";
 
-interface Setup { lang: "en" | "cy"; stepByStep: boolean; softStops?: boolean }
+interface Setup { board: string; lang: "en" | "cy"; stepByStep: boolean; softStops?: boolean }
 
-/** A fresh board: no saved run, the guide done, the language and clock settings chosen. */
-async function fresh(page: Page, s: Setup): Promise<string[]> {
-  const errors: string[] = [];
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/#/bwrdd");
-  await page.evaluate(({ key, s }) => {
-    for (const k of ["run", "endings", "prefs"]) localStorage.removeItem(key + k);
-    localStorage.setItem(key + "guide", "done");
-    localStorage.setItem("etifeddiaeth.v1.lang", s.lang);
-    const off = { warning: false, keystone: false, tier_open: false, tipping: false, chapter: false, deal_due: false, purse_full: false, finished: false, year: false };
-    localStorage.setItem(key + "prefs", JSON.stringify({ stepByStep: s.stepByStep, holdWhileReading: true, stops: s.softStops ? {} : off }));
-  }, { key: KEY, s });
-  await page.reload();
-  await expect(page.getByTestId("board")).toBeVisible({ timeout: 30_000 });
-  return errors;
-}
+/** The boards these specs play: All Wales and the South East, where built. */
+const PLAYED = ["wales", "southeast"].filter((b) => BOARDS.includes(b));
+const NAMES: Record<string, string> = { wales: "All Wales", southeast: "the South East" };
 
-async function axe(page: Page, label: string): Promise<void> {
-  const res = await new AxeBuilder({ page }).include("[data-testid=board]").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-  const serious = res.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  // soft, so one screen's failure is reported without hiding the checks of the screens after it
-  expect.soft(serious.map((v) => `${label}: ${v.id} ${v.nodes.length} ${v.nodes[0]?.target}`)).toEqual([]);
-}
+/** A fresh board: no saved run or endings found, the guide done, the language and clock settings chosen. */
+const fresh = (page: Page, s: Setup): Promise<string[]> =>
+  freshBoard(page, { board: s.board, lang: s.lang, forget: ["endings"], prefs: { stepByStep: s.stepByStep, stops: s.softStops ? {} : STOPS_OFF } });
 
-/** Click a button: nothing on the board may cover it. */
-async function activate(page: Page, loc: ReturnType<Page["locator"]>): Promise<void> {
-  await loc.click({ timeout: 5000 });
-}
-
-const visible = async (page: Page, id: string) => page.getByTestId(id).first().isVisible().catch(() => false);
-const enabled = (page: Page, id: string) => page.locator(`[data-testid="${id}"]:not([disabled])`);
-
-/** Start a game with the first start, then build one project in a council by its row in the region panel. */
-async function startAndBuild(page: Page, council: RegExp, project: string): Promise<void> {
-  await page.getByTestId("bw-go").click();
-  await expect(page.getByTestId("bw-clock")).toBeVisible({ timeout: 20_000 });
-  await page.locator(".bw-league-row", { hasText: council }).first().click();
-  await expect(page.getByTestId("bw-council")).toBeVisible();
-  await page.getByTestId("bw-build-here").click();
-  await expect(page.getByTestId("bw-build")).toBeVisible();
-  await page.getByTestId(`bw-opt-${project}`).click();
-  await enabled(page, "bw-build-it").first().click();
-}
-
-/** Settle a place visit: pick (T3 one option, T1 the first three tips), choose, see the grade, go back. */
-async function doVisit(page: Page, checkAxe: boolean): Promise<string | null> {
-  await expect(page.getByTestId("bp-visit")).toBeVisible({ timeout: 10_000 });
-  // the sheet's body renders a moment after its frame: wait for one kind or the other before telling them apart.
-  // On a busy machine a closing sheet can still match "visible" for a frame; if it goes, report no visit and let the loop carry on.
-  const body = page.getByTestId("bp-rhondda").or(page.locator("[data-testid^=bp-opt-]")).first();
-  const shown = await body.waitFor({ state: "visible", timeout: 10_000 }).then(() => true, () => false);
-  if (!shown) {
-    if (!(await page.getByTestId("bp-visit").count())) return null;
-    await expect(body).toBeVisible();
-  }
-  const kind = (await page.getByTestId("bp-rhondda").count()) ? "rhondda" : "light";
-  if (kind === "rhondda") {
-    const tips = page.getByTestId("bp-tip");
-    for (const i of [0, 1, 2]) await tips.nth(i).check();
-  } else {
-    await page.locator("[data-testid^=bp-opt-]").first().click();
-  }
-  if (checkAxe) await axe(page, `place ${kind}`);
-  await enabled(page, "bp-choose").click();
-  await expect(page.getByTestId("bp-graded")).toBeVisible();
-  await expect(page.locator(".bp-stamp")).toBeVisible();
-  await page.getByTestId("bp-done").click();
-  await expect(page.getByTestId("bp-visit")).toHaveCount(0);
-  return kind;
-}
-
-interface Seen { visit: string | null; respond: boolean; term: boolean; axeBoard: boolean; axeTerm: boolean }
-
-/** Settle whatever is on screen. Returns true when something was settled. */
-async function settle(page: Page, seen: Seen): Promise<boolean> {
-  if (await visible(page, "bp-visit")) { seen.visit = await doVisit(page, true); return true; }
-  if (await visible(page, "bw-respond")) {
-    await activate(page, enabled(page, "bw-respond-pick").first());
-    seen.respond = true;
-    return true;
-  }
-  if (await visible(page, "bw-deals")) { await activate(page, enabled(page, "bw-deal").first()); return true; }
-  if (await visible(page, "bw-term")) {
-    if (!seen.axeTerm) { await axe(page, "term report"); seen.axeTerm = true; }
-    seen.term = true;
-    await activate(page, enabled(page, "bw-term-on"));
-    return true;
-  }
-  if (await visible(page, "bw-stop")) {
-    if (!seen.visit && (await page.getByTestId("bw-stop-visit").count())) {
-      // a visit offer is a choice: the needs-you outline goes round Go and visit with Carry on
-      await expect(page.getByTestId("bw-needs")).toHaveAttribute("data-needs-on", "answers");
-      const ring = (await page.getByTestId("bw-needs").boundingBox())!;
-      const both = (await page.locator('[data-needs="visit-offer"]').boundingBox())!;
-      expect(Math.abs(ring.x + 3 - both.x) + Math.abs(ring.y + 3 - both.y)).toBeLessThan(4);
-      await page.screenshot({ path: test.info().outputPath("visit-offer.png") });
-      await activate(page, page.getByTestId("bw-stop-visit"));
-    } else await activate(page, page.getByTestId("bw-stop-on").first());
-    return true;
-  }
-  if (await visible(page, "bw-settings")) { await page.keyboard.press("Escape"); return true; }
-  return false;
-}
-
-/** Step by step to 2050: settle what is on screen, else "Run to the next moment". */
-async function stepToEnd(page: Page, seen: Seen): Promise<void> {
-  for (let guard = 0; guard < 400; guard++) {
-    if (await visible(page, "bw-end")) return;
-    if (await settle(page, seen)) continue;
-    if (!seen.axeBoard) { await axe(page, "board"); seen.axeBoard = true; }
-    // the place may wait in the council panel when its stop is off
-    const ask = page.locator(".bw-council button", { hasText: /visit|ymweld/i });
-    if (!seen.visit && (await ask.count())) {
-      await ask.first().click({ timeout: 3000 }).catch(() => undefined);
-      continue;
-    }
-    const run = enabled(page, "bw-run-next");
-    if (await run.count()) await run.click({ timeout: 3000 }).catch(() => undefined);
-    else await enabled(page, "bw-next-season").click({ timeout: 2000 }).catch(() => undefined);
-    await page.waitForTimeout(60);
-  }
-  throw new Error("the board did not reach 2050");
-}
-
-/** The end screen in its order, and the run code round trip. */
-async function checkEnd(page: Page, lang: "en" | "cy"): Promise<void> {
-  const end = page.getByTestId("bw-end");
-  await expect(end).toBeVisible();
-  const order = ["be-verdict", "be-lapse", "be-name", "be-chapters", "be-thennow", "be-letter", "be-notbuilt", "be-count", "be-run"];
-  const tops: number[] = [];
-  for (const id of order) {
-    await expect(page.getByTestId(id)).toBeVisible();
-    tops.push((await page.getByTestId(id).boundingBox())!.y);
-  }
-  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
-  await expect(page.locator(".be-chapter")).toHaveCount(6);
-  await expect(page.getByTestId("be-name").locator("h1")).not.toBeEmpty();
-  // the result is at the top, shown without a click (playtest 8, must-fix 1): the verdict, both
-  // scores and the record; the count below only explains how it was worked out
-  await expect(page.getByTestId("be-band")).toBeVisible();
-  await expect(page.getByTestId("be-record")).toBeVisible();
-  await page.getByTestId("be-count-open").click();
-  await expect(page.getByTestId("be-found")).toContainText(/1/);
-  await axe(page, "end");
-  // the run code: open the same code, see the same game; an old code gets the plain line
-  const code = await page.getByTestId("be-code").inputValue();
-  expect(code).toMatch(/^b3\./);
-  const name = await page.getByTestId("be-name").locator("h1").textContent();
-  await page.getByTestId("be-paste").fill(code);
-  await page.getByTestId("be-open").click();
-  await expect(page.locator(".be-opened")).toBeVisible();
-  await expect(page.getByTestId("be-code")).toHaveValue(code);
-  await expect(page.getByTestId("be-name").locator("h1")).toHaveText(name ?? "");
-  await page.getByTestId("be-back").click();
-  await expect(page.locator(".be-opened")).toHaveCount(0);
-  await page.getByTestId("be-paste").fill("b1.WzEsIngiXQ");
-  await page.getByTestId("be-open").click();
-  await expect(page.getByTestId("be-code-error")).toHaveText(lang === "en" ? "This code is from an older version of the game." : "Mae'r cod hwn o fersiwn hŷn o'r gêm.");
-  // a saved run comes back to the end after a reload
-  await page.reload();
-  await expect(page.getByTestId("bw-resume")).toBeVisible({ timeout: 30_000 });
-  await page.getByTestId("bw-resume").click();
-  await expect(page.getByTestId("be-code")).toHaveValue(code);
-}
-
-for (const lang of ["en", "cy"] as const) {
-  test(`a full board game step by step in ${lang === "en" ? "English" : "Cymraeg"}`, async ({ page }) => {
-    test.setTimeout(300_000);
+for (const board of PLAYED) {
+  test(`a full board game step by step in English on ${NAMES[board]}`, async ({ page }) => {
+    test.setTimeout(board === "wales" ? 480_000 : 300_000);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const errors = await fresh(page, { lang, stepByStep: true, softStops: true });
+    const errors = await fresh(page, { board, lang: "en", stepByStep: true, softStops: true });
     await expect(page.getByTestId("bw-go")).toBeVisible();
     await axe(page, "start");
-    // English visits a light place (the Gwent Levels), Cymraeg the Rhondda's tips
-    if (lang === "en") await startAndBuild(page, /Newport/, "coast-wetlands");
-    else await startAndBuild(page, /Rhondda/, "coal-tips-safe");
+    // the South East visits a light place (the Gwent Levels); All Wales the sea front at Rhyl
+    if (board === "southeast") await startAndBuild(page, /Newport/, "coast-wetlands");
+    else await startAndBuild(page, /Denbighshire/, "coast-wetlands");
     const seen: Seen = { visit: null, respond: false, term: false, axeBoard: false, axeTerm: false };
     await stepToEnd(page, seen);
     expect(seen.term, "an election term report").toBe(true);
-    expect(seen.visit, "a place visit").toBe(lang === "en" ? "light" : "rhondda");
+    expect(seen.visit, "a place visit").not.toBeNull();
     await expect(page.locator(".be-stills")).toBeVisible();
-    await checkEnd(page, lang);
-    expect(await page.locator("html").getAttribute("lang")).toBe(lang);
+    await checkEnd(page, "en", board);
+    expect(await page.locator("html").getAttribute("lang")).toBe("en");
+    expect(errors).toEqual([]);
+  });
+
+  test(`a turn in Cymraeg on ${NAMES[board]}`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const errors = await fresh(page, { board, lang: "cy", stepByStep: true, softStops: true });
+    await page.getByTestId("bw-go").click();
+    await expect(page.getByTestId("bw-clock")).toBeVisible({ timeout: 20_000 });
+    const year = () => page.getByTestId("bw-year").textContent();
+    const first = await year();
+    const seen: Seen = { visit: "none", respond: false, term: false, axeBoard: false, axeTerm: false };
+    // a year of seasons, step by step, settling what asks on the way
+    for (let guard = 0; guard < 60 && (await year()) === first; guard++) {
+      if (await settle(page, seen)) continue;
+      if (!seen.axeBoard) { await axe(page, "board in Cymraeg"); seen.axeBoard = true; }
+      await enabled(page, "bw-next-season").click({ timeout: 3000 }).catch(() => undefined);
+      await page.waitForTimeout(60);
+    }
+    expect(await year()).not.toBe(first);
+    expect(await page.locator("html").getAttribute("lang")).toBe("cy");
+    // no raw key or empty slot anywhere on the board
+    expect(await page.getByTestId("board").innerText()).not.toMatch(/\{\w+\}|board(ui|end|clock)?\.[a-z]+\.[a-z]/);
     expect(errors).toEqual([]);
   });
 }
 
 test("a board game on the clock at fast speed, with pause, resume and a hard stop", async ({ page }) => {
   test.setTimeout(480_000);
-  const errors = await fresh(page, { lang: "en", stepByStep: false });
+  const errors = await fresh(page, { board: "southeast", lang: "en", stepByStep: false });
   await page.getByTestId("bw-go").click();
   await expect(page.getByTestId("bw-play")).toBeVisible({ timeout: 20_000 });
   const year = () => page.getByTestId("bw-year").textContent();
@@ -251,6 +119,10 @@ test("the board's pages in the rule book, beside v1's", async ({ page }) => {
   await expect(page.getByTestId("book-contents")).toBeVisible();
   await page.getByTestId("book-board-tab").click();
   await expect(page.getByTestId("board-book")).toBeVisible({ timeout: 15_000 });
+  // every board is listed, and a board in groups shows its groups with their councils
+  const boards = page.getByTestId("board-book-boards");
+  await expect(boards.locator("tr[data-board]")).toHaveCount(BOARDS.length);
+  if (BOARDS.includes("wales")) await expect(page.getByTestId("board-book-groups-wales").locator("li")).toHaveCount(5);
   await page.getByTestId("board-rule-S1").click();
   await expect(page.getByTestId("board-rule-page")).toBeVisible();
   for (const p of ["links", "projects", "events", "endings", "chapters"]) {

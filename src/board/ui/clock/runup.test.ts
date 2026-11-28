@@ -10,7 +10,7 @@ import { acceptBoardModel } from "../../model";
 import { statesForTest } from "../testStates";
 import { nextElectionStep, opensRunUp, runUpCouncil } from "./runup";
 
-const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.json");
+const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.southeast.json");
 /** The real model when it is built and checks; the fixture while another package has it half changed. */
 function load(): BoardModel {
   try { if (existsSync(realPath)) return acceptBoardModel(JSON.parse(readFileSync(realPath, "utf8"))); } catch { /* being rebuilt */ }

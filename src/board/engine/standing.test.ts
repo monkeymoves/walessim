@@ -14,7 +14,7 @@ import { holds } from "./conditions";
 import { lawBacking } from "./standing";
 import type { BoardModel, BoardState } from "./types";
 
-const REAL = resolve(__dirname, "../../../public/board-model.json");
+const REAL = resolve(__dirname, "../../../public/board-model.southeast.json");
 
 function runYears(model: BoardModel, s: BoardState, years: number): BoardState {
   let out = s;

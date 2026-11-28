@@ -25,7 +25,9 @@ import { boardSource, ruleLabel } from "./whyWords";
 import { feltStep, nameIdsFrom, say, takesWords, whenWords } from "./words";
 
 const root = join(__dirname, "..", "..", "..");
-const realPath = join(root, "public", "board-model.json");
+/** The South East and All Wales: each panel rule holds on every board. */
+const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
+const BOARDS = ["southeast", "wales"].filter((b) => existsSync(realPath(b)));
 const digits = (s: string) => (s.match(/\d+(\.\d+)?/g) ?? []).map(Number);
 
 /** A careless player: builds the cheapest thing every third year, takes any deal, so elections are lost and deals made. */
@@ -49,8 +51,8 @@ function careless(model: BoardModel, gameNumber: number): BoardState[] {
   return out;
 }
 
-describe.skipIf(!existsSync(realPath))("board panels after playtest 9", () => {
-  const model: BoardModel = acceptBoardModel(JSON.parse(readFileSync(realPath, "utf8")));
+describe.each(BOARDS)("board panels after playtest 9, on %s", (board) => {
+  const model: BoardModel = acceptBoardModel(JSON.parse(readFileSync(realPath(board), "utf8")));
   nameIdsFrom(model);
   const games = [...statesForTest(model, 2026), ...statesForTest(model, 2031, model.starts[1]?.id ?? model.starts[0]!.id), ...careless(model, 2029)];
   const playing = games.filter((s) => s.phase === "play");

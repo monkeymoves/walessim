@@ -32,6 +32,7 @@ const years = (max: number): Shape => (v, path, out) => {
 export const condition: Shape = variant("kind", {
   feature: [{ feature }],
   flag: [{ flag }],
+  area: [{ area: str }],
   tier_open: [{ branch: str, tier }],
   project: [{ where: lit("here", "within_link", "anywhere") }, { project: str, tag: str, branch: str, tier, min_level: tier, status: lit("building", "working", "run_down"), links: arr(linkKind), at_least: int(1) }],
   link_quality: [{ at_least: int(1, 3) }],
@@ -61,8 +62,8 @@ export const effect: Shape = variant("kind", {
     "no_care_bill", "links_up", "colleges_up", "storm_no_coins", "running_halved",
   ) }],
 }, {
-  where: lit("here", "link_ends", "downstream", "linked", "flagged", "everywhere"),
-  flag, only_if: conditions, after_years: years(24), ramp_years: years(24), rule: str,
+  where: lit("here", "link_ends", "downstream", "linked", "flagged", "area", "everywhere"),
+  flag, area: str, only_if: conditions, after_years: years(24), ramp_years: years(24), rule: str,
 });
 const effects = arr(effect);
 
@@ -76,7 +77,7 @@ const requires = obj({ applies_to: obj({}, { project: str, branch: str, tier, le
 /** End conditions (endings, promises). */
 export const endCondition: Shape = variant("kind", {
   keystones: [{}, { at_least: int(0), at_most: int(0) }],
-  keystone: [{ project: str }],
+  keystone: [{}, { project: str, branch: str }],
   gap: [{ vs_2026: lit("closed", "wider") }],
   lowest_three: [{ vs_2026: lit("higher", "lower") }],
   young_adults: [{ vs_2026: lit("held", "fell") }, { area: str }],
@@ -110,7 +111,7 @@ export const termCondition: Shape = variant("kind", {
 });
 
 /** Which stops are hard and which are on by default; a board's board.yaml may set some of them over game.yaml's. */
-const stops = obj({}, Object.fromEntries(STOP_KINDS.map((k) => [k, obj({}, { hard: bool, on: bool })])));
+const stops = obj({}, Object.fromEntries(STOP_KINDS.map((k) => [k, obj({}, { hard: bool, on: bool, per_year: int(0, 12), lines_max: int(1, 10) })])));
 /** The calendar's fields (types-clock.ts `BoardCalendar`), shared by game.yaml and the compiled `game`. */
 const calendar = {
   first_year: int(2000, 2100), end_year: int(2000, 2100),
@@ -121,6 +122,8 @@ const calendar = {
   stops, save_key: str,
 };
 const stub = obj({ id: str, name: text, centre: xy });
+/** board.yaml: a shared stub's id alone, or the board's own with name, centre and folds (types-board.ts BoardStub). */
+const boardStub = obj({ id: str }, { name: text, centre: xy, folds: arr(str, { min: 1 }) });
 
 export const shapes = {
   source: obj({ id: str, title: textOrStr }, { publisher: str, url: str, licence: str, year: anyOf(str, num), note: textOrStr }),
@@ -143,7 +146,7 @@ export const shapes = {
     cost: int(0, 20), build_years: years(12), needs: conditions, effects, level_factor: tuple(num, num, num), tags: strs, sources: strs,
   }, {
     catch: text, running: obj({ coins_per_year: num }), upgrade_costs: tuple(int(0, 20), int(0, 20)), visit: str, rule: str,
-    quick: bool, legacy_of: str,
+    quick: bool, legacy_of: str, link_kinds: arr(lit("rail", "commute"), { min: 1 }),
   }),
   pair: obj({
     id: str, kind: lit("together", "apart"), project: str,
@@ -174,6 +177,7 @@ export const shapes = {
     offered_by: obj({}, { projects: strs, events: strs }), sources: strs, confidence: lit("high", "medium", "low"),
   }, {
     scales: str, v1_place: lit("rhondda", "bethesda"), board: openObj,
+    reads: obj({}, { curveballs: arr(obj({ id: str, when: conditions })), cards: arr(obj({ id: str, when: conditions })) }),
     options: arr(obj({ id: str, name: text, gain: text, loss: text, effects, grades: arr(obj({ when: conditions, grade })), default_grade: grade }, { branch: str }), { min: 2, max: 3 }),
   }),
   /** model/board/game.yaml: the calendar every board shares, and the boards to build (the first is the default). */
@@ -182,12 +186,17 @@ export const shapes = {
   game: obj({
     ...calendar, board: str, region: text, councils: arr(str, { min: 1 }), areas: rec(strs),
     map_groups: arr(obj({ id: str, name: text })),
-  }, { note: str }),
+  }, { note: str, about: text, offered: bool }),
   /** model/board/boards/<id>/board.yaml. */
   board: obj({
     name: text, councils: arr(str, { min: 1 }), areas: rec(arr(flag)),
-    map_groups: arr(obj({ id: str, name: text, councils: arr(str, { min: 1 }) })), stubs: arr(stub),
-  }, { note: str, stops }),
+    map_groups: arr(obj({ id: str, name: text, councils: arr(str, { min: 1 }) })), stubs: arr(boardStub),
+  }, { note: str, stops, about: text, offered: bool }),
+  /** model/data/board-commute-wales.json: Census counts, cut per board by scripts/board/commute-cut.ts. */
+  commuteFile: obj({
+    residents: rec(int(1)), flows: rec(rec(int(1))),
+    stubs: arr(obj({ id: str, name: text, folds: arr(str, { min: 1 }), centre: xy }, { centre_town: str })),
+  }, { note: str, generated: str }),
   chapter: obj({ id: str, name: text, line: text, priority: int(0), when: arr(termCondition) }),
   meta: obj({ version: int(1), generated: str, hash: str, cy_review: strs, to_check: arr(str) }, { fixture: bool }),
 };

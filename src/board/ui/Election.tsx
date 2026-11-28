@@ -3,6 +3,9 @@
  * they hold, the result, and, in plain words, what each result means for the next four years, with
  * yours marked (playtest 8, should-fix 2: "elections change nothing visible"). No parties, no
  * polls. Shown inside the term report, first, before the term's lines.
+ *
+ * On a board in groups (All Wales, v3-wales.md section 2) the councils are listed by group
+ * ("North West: 2 of 3"), never 22 rows; each group opens to its councils.
  */
 import { For, Show, type JSX } from "solid-js";
 import { formatNum, t, tn } from "./lang";
@@ -10,11 +13,29 @@ import { TabButton } from "../../ui/parts";
 import type { ElectionResult, ElectionView } from "../engine/api";
 import { electionCounts, electionTargets } from "./electionTargets";
 import { useGame } from "./game";
+import { byGroup } from "./groups";
 import { ruleParamOf } from "./rules";
 import { TargetsCard } from "./TargetsCard";
-import { councilName, num } from "./words";
+import { councilName, num, tx } from "./words";
 
 const RESULTS: ElectionResult[] = ["strong_win", "win", "lost"];
+
+/** Councils and whether each backs you, most backing first. */
+function CouncilRows(props: { rows: ElectionView["councils"] }): JSX.Element {
+  const game = useGame();
+  return (
+    <ul class="bw-election-list" aria-label={t("boardui.election.listAria")}>
+      <For each={[...props.rows].sort((a, b) => b.backing - a.backing)}>
+        {(c) => (
+          <li classList={{ yes: c.backs }}>
+            <span>{councilName(game.model, c.code)}</span>
+            <span class="small data">{c.backs ? t("boardui.region.backs") : t("boardui.region.backsNot")}</span>
+          </li>
+        )}
+      </For>
+    </ul>
+  );
+}
 
 /**
  * `latest`: this is the election just held and the board is still on its step's term, so the card
@@ -72,16 +93,29 @@ export function Election(props: { view: ElectionView; latest?: boolean; onLeave?
         <p class="small">{t("boardui.election.means.note")}</p>
       </div>
       <Show when={targets()}>{(tg) => <TargetsCard targets={tg()} onLook={props.onLeave} />}</Show>
-      <ul class="bw-election-list" aria-label={t("boardui.election.listAria")}>
-        <For each={[...v().councils].sort((a, b) => b.backing - a.backing)}>
-          {(c) => (
-            <li classList={{ yes: c.backs }}>
-              <span>{councilName(model, c.code)}</span>
-              <span class="small data">{c.backs ? t("boardui.region.backs") : t("boardui.region.backsNot")}</span>
-            </li>
-          )}
-        </For>
-      </ul>
+      <Show when={byGroup(model, v().councils)} keyed>
+        {(groups) => (
+          <Show when={groups[0]?.group} fallback={<CouncilRows rows={groups[0]?.rows ?? []} />}>
+            <p class="label">{t("boardui.election.byGroup")}</p>
+            <ul class="bw-bygroup" aria-label={t("boardui.election.listAria")} data-testid="bw-election-groups">
+              <For each={groups}>
+                {(g) => (
+                  <li>
+                    <details>
+                      <summary data-testid={`bw-election-group-${g.group!.id}`}>
+                        <span classList={{ "bw-bygroup-most": g.rows.filter((c) => c.backs).length * 2 > g.rows.length }}>
+                          {t("boardui.election.group", { part: tx(g.group!.name), n: g.rows.filter((c) => c.backs).length, of: g.rows.length })}
+                        </span>
+                      </summary>
+                      <CouncilRows rows={g.rows} />
+                    </details>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Show>
+        )}
+      </Show>
       <p class="small">{t("boardui.election.rule", { n: num(ruleParamOf(model, "P4", "backs_at", 5)) })} <span class="bw-honest">{t("boardui.election.honest")}</span></p>
     </section>
   );

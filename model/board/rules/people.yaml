@@ -65,13 +65,14 @@ rules:
     kind: threshold
     name: { en: Elections, cy: Etholiadau, cy_review: true }
     note:
-      en: A council backs you at 5 out of 10 or more. You win if they hold more than half the people.
-      cy: Mae cyngor yn eich cefnogi ar 5 allan o 10 neu fwy. Rydych chi'n ennill os oes ganddyn nhw fwy na hanner y bobl.
+      en: A council backs you at 5 out of 10 or more. You win if they hold more than half the people. Where the map has groups, a strong win needs more. Most councils in every group but one must back you.
+      cy: Mae cyngor yn eich cefnogi ar 5 allan o 10 neu fwy. Rydych chi'n ennill os oes ganddyn nhw fwy na hanner y bobl. Lle mae grwpiau ar y map, mae angen mwy i ennill yn gryf. Rhaid i'r rhan fwyaf o'r cynghorau ym mhob grŵp ond un eich cefnogi.
       cy_review: true
     params:
       backs_at: { default: 5, min: 5, max: 5, unit: { en: points out of 10, cy: pwyntiau allan o 10, cy_review: true }, adjustable: false }
       win_share: { default: 0.5, min: 0.5, max: 0.5, unit: { en: share of people, cy: cyfran o'r bobl, cy_review: true }, adjustable: false }
       strong_share: { default: 0.667, min: 0.6, max: 0.75, unit: { en: share of people, cy: cyfran o'r bobl, cy_review: true }, adjustable: true, tune: true }
+      strong_groups_missing: { default: 1, min: 0, max: 2, unit: { en: map groups that may lack most of their councils in a strong win, cy: grwpiau ar y map a all fod heb y rhan fwyaf o'u cynghorau mewn buddugoliaeth gref, cy_review: true }, adjustable: true, tune: true }
     sources: []
     confidence: high
     evidence: placeholder
@@ -148,12 +149,12 @@ rules:
     kind: linear
     name: { en: The two scores, cy: Y ddwy sgôr, cy_review: true }
     note:
-      en: Both scores weigh councils by their people. Two fifths of each comes from the three lowest councils alone. Your result is the Wales you leave in 2050.
-      cy: Mae'r ddwy sgôr yn pwyso cynghorau yn ôl eu pobl. Daw dwy ran o bump o bob un o'r tri chyngor isaf yn unig. Eich canlyniad yw'r Gymru rydych chi'n ei gadael yn 2050.
+      en: Both scores weigh councils by their people. Two fifths of each comes from the lowest three in ten councils alone. Your result is the Wales you leave in 2050.
+      cy: Mae'r ddwy sgôr yn pwyso cynghorau yn ôl eu pobl. Daw dwy ran o bump o bob un o'r tri o bob deg cyngor isaf yn unig. Eich canlyniad yw'r Gymru rydych chi'n ei gadael yn 2050.
       cy_review: true
     params:
       fairness_share: { default: 0.4, min: 0.1, max: 0.5, unit: { en: share of each score, cy: cyfran o bob sgôr, cy_review: true }, adjustable: true, tune: true }
-      lowest_count: { default: 3, min: 1, max: 3, unit: { en: councils, cy: cynghorau, cy_review: true }, adjustable: false }
+      lowest_share: { default: 0.3, min: 0.1, max: 0.5, unit: { en: "share of the board's councils, lowest first (3 of 10, 7 of 22)", cy: "cyfran o gynghorau'r bwrdd, yr isaf yn gyntaf (3 o 10, 7 o 22)", cy_review: true }, adjustable: false }
       future_years: { default: 8, min: 0, max: 8, unit: { en: years after 2050, cy: blynyddoedd ar ôl 2050, cy_review: true }, adjustable: false }
       band_little: { default: 1.5, min: 1, max: 4, unit: { en: points out of 100, cy: pwyntiau allan o 100, cy_review: true }, adjustable: true, tune: true }
       band_some: { default: 5, min: 3, max: 8, unit: { en: "points out of 100 for plainly better or worse, between a little and much", cy: "pwyntiau allan o 100 am well neu waeth yn amlwg, rhwng ychydig a llawer", cy_review: true }, adjustable: true, tune: true }
@@ -208,6 +209,7 @@ rules:
       backing_well: { default: 0.3, min: 0, max: 1, unit: { en: points of backing, cy: pwyntiau o gefnogaeth, cy_review: true }, adjustable: true, tune: true }
       backing_very_well: { default: 0.5, min: 0, max: 1, unit: { en: points of backing, cy: pwyntiau o gefnogaeth, cy_review: true }, adjustable: true, tune: true }
       wet_track: { default: 0.5, min: 0.3, max: 0.8, unit: { en: weather pressure, cy: pwysau tywydd, cy_review: true }, adjustable: true, tune: true }
+      runs: { default: 50, min: 50, max: 50, unit: { en: "runs a visit of three picks is judged over (6 in 10 must hold)", cy: "rhediadau i farnu ymweliad o dri dewis (rhaid i 6 o 10 ddal)", cy_review: true }, adjustable: false }
     sources: []
     confidence: low
     evidence: placeholder

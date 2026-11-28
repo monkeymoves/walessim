@@ -57,10 +57,16 @@ function grownChoices(model: BoardModel, draft: BoardState, landing: number) {
     .filter((f) => !draft.events.some((r) => r.event === f.event && r.step >= recent && r.councils.includes(f.councils[0]!)));
 }
 
-/** The step the last grown event was warned (landing step less its lead), or null. */
+/** The step an event landing (or landed) at `step` was warned: its landing step less its lead (grown or outside), never before 0. */
+export function warnedAt(model: BoardModel, x: { event: EventId; step: number }): number {
+  const grown = model.events.find((e) => e.id === x.event)?.origin === "grown";
+  return Math.max(0, x.step - lead(model, grown ? "grown_warn_years" : "warn_years") + 1);
+}
+
+/** The step the last grown event was warned, or null. */
 function lastGrownWarned(model: BoardModel, draft: BoardState): number | null {
   const grown = new Set(model.events.filter((e) => e.origin === "grown").map((e) => e.id));
-  const steps = [...draft.events, ...draft.forecast].filter((x) => grown.has(x.event)).map((x) => x.step - lead(model, "grown_warn_years") + 1);
+  const steps = [...draft.events, ...draft.forecast].filter((x) => grown.has(x.event)).map((x) => warnedAt(model, x));
   return steps.length ? Math.max(...steps) : null;
 }
 

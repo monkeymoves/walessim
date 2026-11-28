@@ -3,6 +3,8 @@
 # shared, in model/board/.
 note: The South East board. Councils and flags are real (model/authorities.yaml); stub centres are real positions.
 name: { en: South East Wales, cy: De-ddwyrain Cymru, cy_review: true }
+# The picker's two lines about the board.
+about: { en: "Ten councils from the valleys to the coast. The cities pull, and the valleys must keep their young.", cy: "Deg cyngor o'r cymoedd i'r arfordir. Mae'r dinasoedd yn tynnu, a rhaid i'r cymoedd gadw eu pobl ifanc.", cy_review: true }
 # The ten councils in play, in display order: Bridgend, Vale of Glamorgan, Cardiff,
 # Rhondda Cynon Taf, Caerphilly, Blaenau Gwent, Torfaen, Monmouthshire, Newport, Merthyr Tydfil.
 councils:
@@ -24,21 +26,24 @@ areas:
   edge: [valley]
 # Ten councils read whole on the map, so this board has no map groups.
 map_groups: []
-# Places off the board, shown at the map edge. Commute links to them (the real shares in
-# model/data/board-commute.json) carry a fixed outside flow and cannot be built on.
-# Swansea is not a stub: under 3 in 100 of any council in play work there. Centres are in the km
-# frame of CLAUDE.md. Powys sits at the map edge north of Merthyr Tydfil; Bristol and the border
-# are their real positions (Bristol city centre, Lydney in the Forest of Dean).
+# Places off the board, shown at the map edge (scripts/board/commute-cut.ts). The commute links
+# to them are cut from the Census counts in model/data/board-commute-wales.json: a stub stands for
+# the councils or authorities it `folds`, carries a fixed outside flow and cannot be built on.
+# stub:bristol is a shared stub, named by id alone; the rest are this board's own. Swansea is not
+# a stub: under 3 in 100 of any council in play work there. Centres are in the km frame of
+# CLAUDE.md. Powys sits at the map edge north of Merthyr Tydfil; Bristol and the border are real
+# positions (Bristol city centre; Lydney, the Forest of Dean's town on the Severn).
 stubs:
   - id: "stub:npt"
     name: { en: "Neath Port Talbot", cy: "Castell-nedd Port Talbot", cy_review: true }
     centre: [112.6, 202.2]
+    folds: [W06000012]
   - id: "stub:powys"
     name: { en: "Powys", cy: "Powys", cy_review: true }
     centre: [135.8, 166.8]
+    folds: [W06000023]
   - id: "stub:bristol"
-    name: { en: "Bristol and South Gloucestershire", cy: "Bryste a De Swydd Gaerloyw", cy_review: true }
-    centre: [191.0, 227.5]
   - id: "stub:border"
     name: { en: "The English border: Forest of Dean and Herefordshire", cy: "Y ffin â Lloegr: Fforest y Ddena a Swydd Henffordd", cy_review: true }
-    centre: [193.6, 189.0]
+    centre: [194.9, 197.0]
+    folds: [E07000080, E06000019]

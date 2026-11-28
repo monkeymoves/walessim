@@ -6,6 +6,10 @@
  * biggest changes (the ticker's year lines) on the councils they happened in, for a year.
  * Positions come from the map's own projection and follow it when it zooms or resizes; the words
  * are laid out so none print over another (markLayout.ts). Marks change only when a step runs.
+ *
+ * At Wales zoom on a board in groups (`wales`, ./mapDensity.ts) a council carries one small mark at
+ * most, the most important of what happened there, with its words in its tip and the ticker; build
+ * rings and momentum marks wait for group zoom.
  */
 import { createMemo, For, Show, type Accessor, type JSX } from "solid-js";
 import { t } from "./lang";
@@ -13,6 +17,7 @@ import type { PaperMap } from "../../map";
 import type { BoardModel, CouncilCode, ProjectState, Site } from "../engine/api";
 import { stepsOf } from "../engine/api";
 import { useGame } from "./game";
+import { oneMarkEach, placeMarks, MARK_PX, type WalesMark } from "./mapDensity";
 import { groupBy, layoutSlips, type Slip } from "./markLayout";
 import { councilName, measureName, projectName, signed, tx, whenWords } from "./words";
 
@@ -38,15 +43,16 @@ function arc(r: number, share: number): string {
 interface Ring { id: string; x: number; y: number; share: number; keystone: boolean; count: number; label: string; title: string }
 type SlipKind = "ring" | "news" | "event" | "up" | "down";
 
-export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor<number>; moving?: Accessor<boolean> }): JSX.Element {
+export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor<number>; moving?: Accessor<boolean>; wales?: Accessor<boolean> }): JSX.Element {
   const game = useGame();
   const model = game.model;
+  const wales = () => !!props.wales?.();
 
   /** One ring per site: the soonest build there leads, the rest are counted. */
   const rings = createMemo<Ring[]>(() => {
     props.view();
     const m = props.map(), s = game.state();
-    if (!m || !s) return [];
+    if (!m || !s || wales()) return [];
     const building = s.projects.filter((p) => p.status === "building").sort((a, b) => a.readyStep - b.readyStep);
     return groupBy(building, (p: ProjectState) => p.site.council ?? p.site.link ?? "").flatMap((group) => {
       const p = group[0]!;
@@ -64,7 +70,7 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
   const tips = createMemo(() => {
     props.view();
     const m = props.map(), s = game.state();
-    if (!m || !s) return [];
+    if (!m || !s || wales()) return [];
     return model.game.councils.flatMap((code) => {
       const mo = s.councils[code]?.momentum;
       const at = m.anchorOf(code);
@@ -80,7 +86,7 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
   const slips = createMemo(() => {
     props.view();
     const m = props.map(), s = game.state();
-    if (!m || !s) return [];
+    if (!m || !s || wales()) return [];
     const out: (Slip & { kind: SlipKind })[] = [];
     const r = game.clock.last();
     if (r && r.step === s.step - 1) {
@@ -108,6 +114,39 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
     return layoutSlips(out).map((p) => ({ ...p, kind: kinds.get(p.key)! }));
   });
 
+  /** At Wales zoom: the same news as the slips, one small mark a council, its words in the tip. */
+  const marks = createMemo(() => {
+    props.view();
+    const m = props.map(), s = game.state();
+    if (!m || !s || !wales()) return [];
+    const out: WalesMark[] = [];
+    const at = (code: CouncilCode | null | undefined) => (code ? m.anchorOf(code) : null);
+    const r = game.clock.last();
+    if (r && r.step === s.step - 1) {
+      for (const id of r.finished) {
+        const p = s.projects.find((x) => x.id === id);
+        const code = p ? (p.site.council ?? model.links.find((l) => l.id === p.site.link)?.from) : undefined;
+        const xy = at(code);
+        if (p && code && xy) out.push({ council: code, kind: "finished", x: xy[0], y: xy[1] + 12, title: t("boardui.map.finished", { project: projectName(model, p.project) }) });
+      }
+      for (const e of r.events) {
+        const xy = at(e.councils[0]);
+        if (xy) out.push({ council: e.councils[0]!, kind: "event", x: xy[0], y: xy[1] + 12, title: tx(model.events.find((x) => x.id === e.event)?.name) });
+      }
+    }
+    const year = stepsOf(model, 1);
+    const lines = game.clock.ticker().filter((l) => l.kind === "year" && l.step > s.step - 1 - year);
+    const latest = lines.length ? Math.max(...lines.map((l) => l.step)) : -1;
+    for (const l of lines) {
+      if (l.kind !== "year" || l.step !== latest || !l.line.council) continue;
+      const xy = at(l.line.council);
+      if (xy) out.push({ council: l.line.council, kind: l.line.delta >= 0 ? "up" : "down", x: xy[0], y: xy[1] + 12, title: `${councilName(model, l.line.council)}: ${measureName(model, l.line.quantity)} ${signed(l.line.delta)}` });
+    }
+    // a council with a warned event already carries the map's warning circle: that is its one mark
+    const warned = new Set((game.forecast()?.warnings ?? []).map((w) => w.councils[0]));
+    return placeMarks(oneMarkEach(out.filter((x) => model.game.councils.includes(x.council) && !warned.has(x.council))));
+  });
+
   return (
     <div class="bw-marks" classList={{ moving: !!props.moving?.() }} aria-hidden="true">
       <svg class="bw-marks-svg">
@@ -118,6 +157,15 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
               <circle r={r.keystone ? RING_R + 3 : RING_R} class="bw-ring-track" />
               <path d={arc(r.keystone ? RING_R + 3 : RING_R, r.share)} class="bw-ring-fill" />
               <Show when={r.count > 1}><text class="bw-ring-count" text-anchor="middle" dy="0.35em">{r.count}</text></Show>
+            </g>
+          )}
+        </For>
+        <For each={marks()}>
+          {(w) => (
+            <g transform={`translate(${w.x} ${w.y})`} class={`bw-wmark ${w.kind}`} data-council={w.council}>
+              <title>{w.title}</title>
+              <circle r={MARK_PX / 2} />
+              <path d={w.kind === "up" ? "M-4 2.5 0 -3.5 4 2.5Z" : w.kind === "down" ? "M-4 -2.5 0 3.5 4 -2.5Z" : w.kind === "event" ? "M-0.9 -4h1.8v4.6h-1.8zM-0.9 2h1.8v1.8h-1.8z" : "M-3.5 0h7M0 -3.5v7"} />
             </g>
           )}
         </For>

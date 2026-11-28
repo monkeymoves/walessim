@@ -4,15 +4,11 @@
  * visits and deals are answered in bots.ts before any build, carefully or not as the bot's
  * `careful` flag says.
  */
-import { neighbours, siteCouncils } from "./conditions";
-import { freshStartDiscount } from "./roots";
-import { boardScore, leftBoard, lowestCouncils } from "./score";
+import { boardScore, leftBoard } from "./score";
 import type { BotView } from "./bots-common";
 import { buildOptions, draw, optionCouncils, optionsOf, optionValue, runAhead, valuesOf } from "./bots-common";
-import { param } from "./rules";
 import { stepsOf } from "./time";
-import type { ActionOption, BoardModel, BranchId, CouncilCode } from "./types";
-import { RULE_IDS } from "./types";
+import type { ActionOption, AreaId, BoardModel, BranchId } from "./types";
 import { inArea } from "./areas";
 
 export interface Bot {
@@ -23,11 +19,6 @@ export interface Bot {
   awakeYear?: number;
   next(v: BotView): ActionOption | null;
 }
-
-/** Sleeper wakes in this year (16.6). */
-export const SLEEPER_WAKES = 2034;
-/** Rescue spends only in the three lowest councils until this year (16.6). */
-export const RESCUE_UNTIL = 2038;
 
 const byCost = (a: ActionOption, b: ActionOption) => a.cost - b.cost;
 
@@ -151,16 +142,21 @@ export function secondBranch(model: BoardModel, primary: BranchId): BranchId {
   return ids[pairs[i] ?? 0] ?? ids[0]!;
 }
 
+/** Builds only in one area of the board, the most valuable first, with no thought for who is behind. */
+export function areaFirst(area: AreaId, id: string): Bot {
+  return {
+    id, careful: false,
+    next(v) {
+      const there = new Set(inArea(v.model, area));
+      const opts = buildOptions(v).filter((o) => optionCouncils(v.model, o).some((c) => there.has(c)));
+      const value = valuesOf(v.model, v.state, opts, false);
+      return opts.sort((a, b) => value.get(b)! / Math.max(1, b.cost) - value.get(a)! / Math.max(1, a.cost))[0] ?? null;
+    },
+  };
+}
+
 /** Cardiff first: builds only in the board's core (its cities), the most valuable first. */
-export const cardiffFirst: Bot = {
-  id: "cardiff-first", careful: false,
-  next(v) {
-    const cities = new Set(inArea(v.model, "core"));
-    const opts = buildOptions(v).filter((o) => optionCouncils(v.model, o).some((c) => cities.has(c)));
-    const value = valuesOf(v.model, v.state, opts, false);
-    return opts.sort((a, b) => value.get(b)! / Math.max(1, b.cost) - value.get(a)! / Math.max(1, a.cost))[0] ?? null;
-  },
-};
+export const cardiffFirst: Bot = areaFirst("core", "cardiff-first");
 
 /**
  * The two branches that fit the 2026 board best: the most plain value in their tier 1 projects
@@ -241,73 +237,4 @@ export function skilled(opts: SkilledOptions = {}): Bot {
       return same[Math.floor(draw(v, "site", v.state.log.length) * same.length)] ?? best.o;
     },
   };
-}
-
-/** Sleeper (16.6): does nothing at all until 2034, then plays as Skilled. */
-export function sleeper(): Bot {
-  return { ...skilled({ id: "sleeper" }), awakeYear: SLEEPER_WAKES };
-}
-
-/** The three councils lowest in 2026 (by their mean of six measures), from the first frame. */
-export function lowestIn2026(v: BotView): CouncilCode[] {
-  const board = v.state.history[0]?.councils ?? v.state.councils;
-  return lowestCouncils(v.model, board, param(v.model, RULE_IDS.score, "lowest_count"));
-}
-
-/** Rescue (16.6): spends only in the three councils lowest in 2026 until 2038, then plays as Skilled. */
-export function rescue(): Bot {
-  return skilled({
-    id: "rescue", saveFrom: RESCUE_UNTIL,
-    allow: (v, o) => v.state.year >= RESCUE_UNTIL || optionCouncils(v.model, o).some((c) => lowestIn2026(v).includes(c)),
-  });
-}
-
-/** Councils where this bot already has a project of the branch, and their neighbours. */
-function nearOwn(v: BotView, branch: BranchId): Set<CouncilCode> {
-  const out = new Set<CouncilCode>();
-  for (const p of v.state.projects) {
-    if (v.model.projects.find((d) => d.id === p.project)?.branch !== branch) continue;
-    for (const c of siteCouncils(v.model, p)) {
-      out.add(c);
-      for (const n of neighbours(v.model, c)) out.add(n);
-    }
-  }
-  return out;
-}
-
-/** Scatter (16.6): as Skilled, but never builds within one link of its own projects of the same branch. Upgrades are allowed. */
-export function scatter(): Bot {
-  return skilled({
-    id: "scatter",
-    allow: (v, o) => o.action.kind !== "build" || !o.branch || !optionCouncils(v.model, o).some((c) => nearOwn(v, o.branch!).has(c)),
-  });
-}
-
-/** The builds allowed now that would get a fresh start (rule R3), worked out once per state. */
-const freshCache = new WeakMap<BotView["state"], Set<ActionOption>>();
-function freshOptions(v: BotView): Set<ActionOption> {
-  let got = freshCache.get(v.state);
-  if (!got) {
-    got = new Set(buildOptions(v).filter((o) => {
-      const def = v.model.projects.find((d) => d.id === o.project);
-      return o.action.kind === "build" && !!def && freshStartDiscount(v.model, v.state, def.cost, o.action.site) > 0;
-    }));
-    freshCache.set(v.state, got);
-  }
-  return got;
-}
-
-/**
- * Spreader (playtest 9 should-fix 10, the designer's complaint): as Skilled, but whenever a build
- * with a fresh start (rule R3) is on offer it takes one of those, so it chases new councils over
- * depth. Not one of the thirteen: the balance script plays it beside them, and depth should beat it.
- */
-export function spreader(): Bot {
-  return skilled({
-    id: "spreader",
-    allow: (v, o) => {
-      const fresh = freshOptions(v);
-      return fresh.size === 0 || fresh.has(o);
-    },
-  });
 }

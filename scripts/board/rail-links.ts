@@ -20,7 +20,7 @@ export interface RailData {
   stations: { name: string; cy?: string; x: number; y: number }[];
 }
 
-/** Welsh names of the lines in the South East. Anything else keeps its OSM name, flagged for review. */
+/** Welsh names of the lines, drafts for review like every rail name. A line not listed keeps its OSM name in Welsh too. */
 const LINE_CY: Record<string, string> = {
   "South Wales Main Line": "Prif Linell De Cymru",
   "Cardiff and Merthyr Line": "Llinell Caerdydd a Merthyr",
@@ -37,6 +37,12 @@ const LINE_CY: Record<string, string> = {
   "Hereford and Newport Line": "Llinell Henffordd a Chasnewydd",
   "Gloucester to Newport Line": "Llinell Caerloyw i Gasnewydd",
   "Valley Lines": "Llinellau'r Cymoedd",
+  "North Wales Coast Line": "Llinell Arfordir Gogledd Cymru",
+  "Conwy Valley Line": "Llinell Dyffryn Conwy",
+  "Cambrian Line": "Llinell y Cambrian",
+  "Bidston to Wrexham Line": "Llinell Bidston i Wrecsam",
+  "Heart of Wales Line": "Llinell Calon Cymru",
+  "Pembroke & Tenby Railway": "Rheilffordd Penfro a Dinbych-y-pysgod",
 };
 
 /** Names that describe a bit of track, not a line: never chosen as the link's name if another exists. */

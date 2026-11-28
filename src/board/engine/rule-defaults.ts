@@ -22,10 +22,10 @@ export const RULE_DEFAULTS: Record<RuleId, Record<string, number>> = {
     repeat_max: 2, repeat_gap_years: 8,
     prepared_cut: 0.5, storm_step: 0.5, downturn_cut: 0.5,
   },
-  /** Place visits: how a grade scales the project it is about, the backing it moves there, and the weather track that makes a turn wet. */
+  /** Place visits: how a grade scales the project it is about, the backing it moves there, the weather track that makes a turn wet, and the runs a T2 visit is graded over. */
   V1: {
     factor_poorly: 0.5, factor_adequately: 1, factor_well: 1.25, factor_very_well: 1.5,
-    backing_poorly: -0.5, backing_adequately: 0, backing_well: 0.3, backing_very_well: 0.5, wet_track: 0.5,
+    backing_poorly: -0.5, backing_adequately: 0, backing_well: 0.3, backing_very_well: 0.5, wet_track: 0.5, runs: 50,
   },
 };
 

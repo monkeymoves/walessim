@@ -1,7 +1,8 @@
 /**
  * The run code and Play again (16.5.3 item 8). The code is the game number, the start and every
  * action with its step: anyone who opens it replays the same game and sees this end screen. A code
- * from the first version of the board is refused with a plain line.
+ * from the first version of the board, or from another board, is refused with a plain line. A code
+ * carries the rules its game was played on, so it is read against the board's model as built.
  */
 import { createSignal, Show, type JSX } from "solid-js";
 import { t } from "../lang";
@@ -15,6 +16,9 @@ export function openCode(model: BoardModel, raw: string): { state: BoardState } 
   const code = raw.trim();
   if (!code) return { error: t("boardend.code.empty") };
   if (/^b1\./i.test(code)) return { error: t("boardend.code.old") };
+  try {
+    if (api.runBoard(code) !== model.game.board) return { error: t("boardend.code.otherBoard") };
+  } catch { /* not a code of this version: decodeRun below says so */ }
   try {
     const state = api.decodeRun(model, code);
     return state.phase === "ended" ? { state } : { error: t("boardend.code.unfinished") };

@@ -39,9 +39,20 @@ export interface Extras {
   clock?: { replay: boolean; tickAdvance: boolean };
   /** A lever exists (bots-levers.ts): councils under 5 at an election in Skilled runs, and how many one affordable build there lifted to 5 within four years. */
   levers?: { cases: number; lifted: number };
-  /** Seconds the run took, and whether it was the quick run. */
-  seconds?: { taken: number; quick: boolean };
+  /** Seconds the run took, whether it was the quick run, and the limit (default 180 quick, 900 full). */
+  seconds?: { taken: number; quick: boolean; limit?: number };
+  /** Councils on the board: the tipping and endings marks are sized to it (v3-wales.md section 4). Default 10. */
+  councils?: number;
+  /** Rows a board adds (bots-marks-groups.ts on a board with map groups), placed before the timing row. */
+  boardRows?: Row[];
 }
+
+/** Most pauses a median Skilled game may make: "The player can keep up" (v3-wales.md section 2), on every board. */
+export const PAUSES_MAX = 40;
+/** Tipping points in a quarter of councils or more (3 on ten councils). */
+export const tipsMark = (councils: number): number => Math.ceil(councils / 4);
+/** Endings reached: 8 of 12 on a board of six councils or more, 6 on a smaller one. */
+export const endingsMark = (councils: number): number => (councils >= 6 ? 8 : 6);
 
 const fmt = (v: number, d = 2): string => (Number.isFinite(v) ? v.toFixed(d) : "n/a");
 const ok = (v: number, test: (x: number) => boolean): boolean | null => (Number.isNaN(v) ? null : test(v));
@@ -144,7 +155,8 @@ export function balanceTable(runs: RunResult[], x: Extras = {}): Row[] {
     return union.size ? [r.risen.filter((c) => s.risen.includes(c)).length / union.size] : [];
   }));
   const overlap = mean(overlaps);
-  row("Tipping points happen, and differ", "momentum changes, median Skilled run; risen councils in common, branch bots", `${fmt(tips, 1)}; ${fmt(overlap)}`, ">= 3; <= 0.5", both(ok(tips, (v) => v >= 3), ok(overlap, (v) => v <= 0.5)));
+  const tipsAt = tipsMark(x.councils ?? 10);
+  row("Tipping points happen, and differ", "momentum changes, median Skilled run; risen councils in common, branch bots", `${fmt(tips, 1)}; ${fmt(overlap)}`, `>= ${tipsAt}; <= 0.5`, both(ok(tips, (v) => v >= tipsAt), ok(overlap, (v) => v <= 0.5)));
 
   // Playtest 9 should-fix 1: careless play must be able to lose, skilled play should usually win,
   // and a full purse should not be where a good player's coins go.
@@ -190,7 +202,8 @@ export function balanceTable(runs: RunResult[], x: Extras = {}): Row[] {
     const rs = byBot(runs, b);
     return rs.filter((r) => r.ending === e).length >= 0.1 * rs.length;
   }));
-  row("Many endings are real", "endings in a tenth of some bot's runs", `${real.length} (${real.join(", ")})`, `>= 8 of ${x.endingsTotal ?? 12}`, real.length >= 8);
+  const endingsAt = endingsMark(x.councils ?? 10);
+  row("Many endings are real", "endings in a tenth of some bot's runs", `${real.length} (${real.join(", ")})`, `>= ${endingsAt} of ${x.endingsTotal ?? 12}`, real.length >= endingsAt);
   const top = endings.map((e) => ({ e, share: pool.filter((r) => r.ending === e).length / Math.max(1, pool.length) })).sort((a, b) => b.share - a.share)[0];
   row("No ending swallows the rest", "largest ending share, branch bots and Skilled", top ? `${fmt(top.share)} (${top.e})` : "n/a", "<= 0.40", top ? top.share <= 0.4 : null);
 
@@ -220,8 +233,14 @@ export function balanceTable(runs: RunResult[], x: Extras = {}): Row[] {
     row("The clock is exact", "replay of a log; tick every step against advance (the two year equivalence is clock-equivalence.test.ts)",
       `${x.clock.replay ? "equal" : "DIFFERENT"}; ${x.clock.tickAdvance ? "equal" : "DIFFERENT"}`, "byte equal; byte equal", x.clock.replay && x.clock.tickAdvance);
   }
+  const pauses = byBot(runs, "skilled").flatMap((r) => (r.pauses === undefined ? [] : [r.pauses]));
+  if (pauses.length) {
+    const p = median(pauses);
+    row("The player can keep up", "times the clock pauses for the player on the default settings, median Skilled game", fmt(p, 0), `<= ${PAUSES_MAX}`, p <= PAUSES_MAX);
+  }
+  rows.push(...(x.boardRows ?? []));
   if (x.seconds) {
-    const limit = x.seconds.quick ? 180 : 900;
+    const limit = x.seconds.limit ?? (x.seconds.quick ? 180 : 900);
     row("The bots are fast enough", x.seconds.quick ? "quick run, seconds" : "full run, seconds", fmt(x.seconds.taken, 0), `< ${limit}`, x.seconds.taken < limit);
   }
   return rows;

@@ -7,12 +7,13 @@
  * `place`, `year` as they apply. A tipping stop names its direction: `board.stop.tipping.rising`,
  * `.slipping`, or `.region` when the region turns (rule R2, with `ref: "region"`).
  */
-import { eventNoun } from "./events";
+import { eventNoun, warnedAt } from "./events";
+import { mapGroupOf } from "./map-groups";
 import type { StepFacts } from "./ctx";
 import { holds, siteCouncil, siteCouncils } from "./conditions";
 import { regionTurned, risingCount } from "./momentum";
 import { optParam } from "./rules";
-import { stepsOf } from "./time";
+import { stepOfYear, stepsOf, yearOfStep } from "./time";
 import type { BoardModel, BoardState, CouncilCode, Momentum, Say, SayVar, Stop, StopKind } from "./types";
 import { RULE_IDS } from "./types";
 
@@ -74,10 +75,7 @@ export function stopsOf(model: BoardModel, was: Before, state: BoardState, facts
   }
   if (facts.election) add("election", { result: facts.election.result });
   if (state.phase === "ended") add("ended");
-  for (const f of state.forecast) {
-    if (was.forecast.has(forecastKey(f))) continue;
-    add("warning", { event: eventNoun(f.event) }, f.councils[0], f.event);
-  }
+  out.push(...warningStops(model, was, state));
   for (const id of facts.finished) {
     const p = state.projects.find((x) => x.id === id);
     if (p && model.projects.find((d) => d.id === p.project)?.keystone) add("keystone", { project: projectName(p.project) }, siteCouncil(model, p), p.project);
@@ -105,6 +103,37 @@ export function stopsOf(model: BoardModel, was: Before, state: BoardState, facts
   }
   if (facts.closedYears.length > 0) add("year", { year: facts.closedYears[facts.closedYears.length - 1]! });
   return out.sort((a, b) => Number(b.hard) - Number(a.hard));
+}
+
+/**
+ * The warning stops of a step. Without a warning budget (`game.stops.warning` with no `lines_max`
+ * or `per_year`) one stop for each newly warned event, as on the South East. With one, the step's
+ * new warnings come on one stop with a line each (council and map group), and once `per_year`
+ * warning stops have come this year, later ones go to the ticker (`ticker`). Earlier stops this
+ * year are counted from the steps their events were warned (`warnedAt`), so no state is kept.
+ */
+function warningStops(model: BoardModel, was: Before, state: BoardState): Stop[] {
+  const fresh = state.forecast.filter((f) => !was.forecast.has(forecastKey(f)));
+  if (fresh.length === 0) return [];
+  const rule = model.game.stops?.warning;
+  const hard = !!rule?.hard;
+  const sayOf = (f: BoardState["forecast"][number], key: string, withGroup: boolean): Say => {
+    const council = f.councils[0];
+    const group = council && withGroup ? model.game.map_groups.find((g) => g.id === mapGroupOf(model, council)) : undefined;
+    return { key: group ? `${key}_group` : key, vars: { year: state.year, event: eventNoun(f.event), ...(council ? { council: nameOf(model, council) } : {}), ...(group ? { group: group.name } : {}) } };
+  };
+  if (rule?.lines_max === undefined && rule?.per_year === undefined) {
+    return fresh.map((f) => ({ kind: "warning", hard, ...(f.councils[0] ? { council: f.councils[0] } : {}), ref: f.event, say: sayOf(f, "board.stop.warning", false) }));
+  }
+  const yearStart = stepOfYear(model, yearOfStep(model, state.step));
+  const earlier = new Set([...state.forecast, ...state.events].map((x) => warnedAt(model, x)).filter((s) => s >= yearStart && s < state.step));
+  const first = fresh[0]!;
+  return [{
+    kind: "warning", hard, ...(first.councils[0] ? { council: first.councils[0] } : {}), ref: first.event,
+    say: { key: "board.stop.warning.gathered", vars: { year: state.year, n: fresh.length } },
+    lines: fresh.slice(0, Math.max(1, rule.lines_max ?? fresh.length)).map((f) => sayOf(f, "board.stop.warning.line", true)),
+    ...(rule.per_year !== undefined && earlier.size >= rule.per_year ? { ticker: true as const } : {}),
+  }];
 }
 
 /** Councils whose momentum changed since `was`. */

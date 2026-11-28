@@ -1,11 +1,15 @@
-// The board's section of the rule book reads public/board-model.json itself. v1 never imports the
-// board's code (src/board/boundaries.test.ts), so the few fields the book shows are typed here,
-// loosely, and every other field is left alone.
+// The board's section of the rule book reads public/board-model.json (the default board) and
+// public/boards.json (every board, for the list of boards) itself. v1 never imports the board's
+// code (src/board/boundaries.test.ts), so the few fields the book shows are typed here, loosely,
+// and every other field is left alone. The rules are shared by every board (ADR 0009), so the
+// default board's model serves every rule page.
 import { createResource, createRoot, createSignal } from "solid-js";
 import { hasKey, pick, t } from "../../../i18n";
 import type { Text } from "../../../model/schema";
 
-export interface BParam { default: number; min?: number; max?: number; unit?: Text | string; tune?: boolean }
+export interface BParam { default: number; min?: number; max?: number; unit?: Text | string; tune?: boolean; adjustable?: boolean }
+/** One board as public/boards.json lists it, in picker order. */
+export interface BBoard { id: string; name: Text; councils: string[]; map_groups?: { id: string; name: Text; councils: string[] }[] }
 export interface BRule {
   id: string; theme: string; kind: string; name: Text; note: Text;
   params: Record<string, BParam>; lag_years?: number; sources: string[];
@@ -16,7 +20,7 @@ export interface BCond { kind: string; [k: string]: unknown }
 export interface BModel {
   meta: { hash: string; generated: string; fixture?: boolean };
   game: {
-    region: Text; councils: string[]; first_year: number; end_year: number; years_per_step: number; steps: number;
+    board?: string; region: Text; councils: string[]; areas?: Record<string, string[]>; map_groups?: { id: string; name: Text }[]; first_year: number; end_year: number; years_per_step: number; steps: number;
     election_years: number[]; keystone_last_start_year: number; speeds: { id: string; ms_per_step: number }[];
   };
   sources: BSource[];
@@ -45,6 +49,37 @@ const store = createRoot(() => {
   });
   return { model, start: () => { if (!started()) setStarted(true); } };
 });
+
+/** Every board, from public/boards.json; empty until loaded, or if it cannot be. */
+const boards = createRoot(() => {
+  const [started, setStarted] = createSignal(false);
+  const [list] = createResource<BBoard[], boolean>(started, async () => {
+    try {
+      const r = await fetch(base() + "boards.json");
+      if (!r.ok) return [];
+      const j = (await r.json()) as { boards?: BBoard[] };
+      return Array.isArray(j.boards) ? j.boards : [];
+    } catch {
+      return [];
+    }
+  });
+  return { list, start: () => { if (!started()) setStarted(true); } };
+});
+
+export function boardList(): BBoard[] {
+  boards.start();
+  return boards.list() ?? [];
+}
+
+/**
+ * The map groups of a board, each with its councils: from boards.json when it carries them, else
+ * from the loaded model when it is that board.
+ */
+export function groupsOf(m: BModel, b: BBoard): { id: string; name: Text; councils: string[] }[] {
+  if (b.map_groups?.length) return b.map_groups;
+  if (m.game.board !== b.id) return [];
+  return (m.game.map_groups ?? []).map((g) => ({ ...g, councils: m.game.areas?.[g.id] ?? [] }));
+}
 
 export function boardModel(): BModel | undefined {
   store.start();

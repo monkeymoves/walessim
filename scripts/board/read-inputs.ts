@@ -56,7 +56,7 @@ export function readBoardInputs(): Omit<BoardInputs, "v1Places" | "forceFallback
     files,
     places,
     boards: readBoards(),
-    commute: opt(M("data/board-commute.json"), readJson),
+    commute: opt(M("data/board-commute-wales.json"), readJson),
     laIndicators: readJson(M("data/la-indicators.json")) as BoardInputs["laIndicators"],
     v1Indicators: (readYaml(M("indicators.yaml")) as { indicators: BoardInputs["v1Indicators"] }).indicators,
     sources,

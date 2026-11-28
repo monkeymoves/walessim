@@ -1,29 +1,37 @@
 /**
  * The right panel when no council is selected: the region's councils from furthest behind to
- * furthest ahead, who backs you, and what is on its way. Every row opens that council.
+ * furthest ahead, who backs you, and what is on its way. Every row opens that council. With the
+ * map zoomed to a group (All Wales), the panel is that group's: its name, its councils, and a way
+ * back to the whole board.
  */
 import { For, Show, type JSX } from "solid-js";
 import { lang, Pair, t, tn } from "./lang";
 import { TabButton } from "../../ui/parts";
 import type { ProjectState } from "../engine/api";
 import { useGame } from "./game";
+import { groupsOf } from "./groups";
 import { backsAtOf, councilMean } from "./mapLinks";
-import { backingShown, councilName, num, projectName, whenWords } from "./words";
+import { backingShown, councilName, num, projectName, tx, whenWords } from "./words";
 
 export function RegionPanel(): JSX.Element {
   const game = useGame();
   const model = game.model;
   const s = () => game.state()!;
-  const rows = () => [...model.game.councils].sort((a, b) => councilMean(s(), a) - councilMean(s(), b));
+  /** The group the map is zoomed to, if any. */
+  const group = () => groupsOf(model).find((g) => g.id === game.focusGroup()) ?? null;
+  const rows = () => [...(group()?.councils ?? model.game.councils)].sort((a, b) => councilMean(s(), a) - councilMean(s(), b));
   const coming = () => s().projects.filter((p) => p.status === "building");
   const working = () => s().projects.filter((p) => p.status !== "building").length;
   const site = (p: ProjectState) => councilName(model, p.site.council ?? model.links.find((l) => l.id === p.site.link)?.from);
   return (
     <aside class="bw-council bw-region sheet" aria-labelledby="bw-region-name" data-testid="bw-region">
       <header class="bw-council-head">
-        <Pair single={lang() === "cy"} text={model.game.region} as="h2" class="t-1" id="bw-region-name" />
+        <Pair single={lang() === "cy"} text={group()?.name ?? model.game.region} as="h2" class="t-1" id="bw-region-name" />
       </header>
-      <p class="story-small bw-region-ask">{t("boardui.region.ask")}</p>
+      <Show when={group()} fallback={<p class="story-small bw-region-ask">{t("boardui.region.ask")}</p>}>
+        <p class="story-small bw-region-ask">{t("boardui.region.groupAsk")}</p>
+        <TabButton class="bw-region-back" onClick={() => game.setFocusGroup(null)} data-testid="bw-group-back">{t("boardui.groups.back", { region: tx(model.game.region) })}</TabButton>
+      </Show>
       <div class="bw-council-scroll">
         <ol class="bw-league" aria-label={t("boardui.region.leagueAria")}>
           <For each={rows()}>

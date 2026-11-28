@@ -1,0 +1,53 @@
+# All Wales's first branch, Joined-up Wales (docs/design/v3-wales.md section 3, ADR 0009). The
+# same tree shape as the South East's Joined-up valleys, and the same projects: they are shared, in
+# model/board/projects.yaml (branch 1), and this board renames them in words.yaml (the keystone is
+# "Work moves out"). The id `valleys` is the one those shared projects name; the screen shows this
+# board's name. Owner: content (package 17). The tier gates are game rules (tune). Welsh is a draft
+# (cy_review: true).
+#
+# One project is this board's own: fast buses on the trunk road, a link project that stands on a
+# commuting link (`link_kinds`, engine/link-sites.ts), so mid Wales, with few railways, has a lever
+# (v3-wales.md section 3). The South East does not have it, so its bot table does not move; shared
+# lines that name it are left out there (scripts/board/other-boards.ts). Costs, times and effect
+# sizes are game rules (tune), as model/board/projects.yaml explains.
+note: "All Wales's first branch. Its other projects are shared, in model/board/projects.yaml. Costs, times and effect sizes are game rules (tune)."
+branch:
+  id: valleys
+  name: { en: "Joined-up Wales", cy: "Cymru gysylltiedig", cy_review: true }
+  note: { en: "Trains, buses and towns. Work can move out of the cities, if the lines run both ways.", cy: "Trenau, bysiau a threfi. Gall gwaith symud allan o'r dinasoedd, os yw'r llinellau'n rhedeg y ddwy ffordd.", cy_review: true }
+  tiers:
+    - { tier: 1, opens: [] }
+    - tier: 2
+      opens:
+        - { kind: project, branch: valleys, tier: 1, where: anywhere, at_least: 3 }
+    - tier: 3
+      opens:
+        - { kind: project, project: station-quarter, branch: valleys, tier: 2, where: anywhere, at_least: 2 }
+projects:
+  - id: trunk-road-buses
+    branch: valleys
+    tier: 1
+    keystone: false
+    site: link
+    link_kinds: [commute]
+    cost: 3
+    build_years: 2
+    running: { coins_per_year: 0.125 }
+    name: { en: "Fast buses on the trunk road", cy: "Bysiau cyflym ar y briffordd", cy_review: true }
+    what: { en: "Fast, frequent buses between two towns on the main road. Work and college get easier to reach where no train runs.", cy: "Bysiau cyflym, aml rhwng dwy dref ar y brif ffordd. Mae'n haws cyrraedd gwaith a choleg lle nad oes trên.", cy_review: true }
+    example: { en: "The A470 from Newtown to Llandrindod Wells. The A487 from Aberystwyth to Cardigan.", cy: "Yr A470 o'r Drenewydd i Landrindod. Yr A487 o Aberystwyth i Aberteifi.", cy_review: true }
+    catch: { en: "Buses cost coins to keep running, and a bus carries fewer people than a train.", cy: "Mae bysiau'n costio darnau arian i'w cadw i redeg. Mae bws yn cario llai o bobl na thrên.", cy_review: true }
+    needs: []
+    # Balance pass (docs/design/board-balance-log.md): the bus lifts the link, not the towns
+    # directly. A faster link carries jobs home along it (rule S1) and opens Work moves out, so
+    # its effect on Work comes through the link. With measure points of its own on every one of
+    # about fifty commuting pairs it outweighed every other branch's starters together, and the
+    # Skilled bot, which picks its branches by what their starters lift at every site, chose
+    # this branch on every start and scored below the other branch bots.
+    effects:
+      - { kind: link_quality, steps: 1 }
+    upgrade_costs: [3, 4]
+    level_factor: [1, 2.2, 3.5]
+    tags: [bus]
+    visit: machynlleth
+    sources: [transport-labour, transport-health-access]

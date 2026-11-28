@@ -1,0 +1,32 @@
+# Bethesda and Dyffryn Ogwen (Gwynedd): T2 "who is it for", v1's board reused whole, as the Rhondda
+# reuses T1 (docs/design/v2-board.md section 9, v3-wales.md section 3). Owner: content (package 17).
+# The build copies v1's PlaceBoard into `board` (model/places/bethesda.yaml, frozen with v1). The
+# board's own words for it are boardend.json `bethesda.*`: the history line says "the Great Strike,
+# 1900 to 1903" where v1 says "lockout", and the small area ranks are WIMD 2025, where v1's place
+# data are WIMD 2019 (docs/research/v3-places.md section 4). On All Wales only. Offered when social
+# homes, a Welsh-medium school or community energy are built in Gwynedd, or when second homes take
+# a village there. Graded with v1's Bethesda rules over the board's `reads` (engine/places.ts); the
+# visit screen is src/board/ui/place/Threads.tsx.
+id: bethesda
+council: W06000002
+template: T2
+v1_place: bethesda
+scales: social-homes
+name: { en: "Bethesda and Dyffryn Ogwen", cy: "Bethesda a Dyffryn Ogwen", cy_review: true }
+prompt: { en: "Who is the quarry for now? Three picks to tie it to the valley.", cy: "I bwy mae'r chwarel nawr? Tri dewis i'w chlymu wrth y dyffryn.", cy_review: true }
+why_hard: { en: "Ten choices, three picks and three tests. Each of the strongest choices fails one test. Several sets of three pass.", cy: "Deg opsiwn, tri dewis a thri phrawf. Mae pob un o'r opsiynau cryfaf yn methu un prawf. Mae sawl set o dri yn pasio.", cy_review: true }
+offered_by:
+  projects: [social-homes, welsh-school, community-energy]
+  events: [second-homes]
+# How the board reads the v1 curveballs and cards its threads weigh, as conditions in Gwynedd
+# (engine/places.ts). Tourism pays its way has no board project, so the choice that needs it adds
+# nothing here. Game rules (tune).
+reads:
+  curveballs:
+    - { id: price-of-a-home, when: [{ kind: track, track: prices, at_least: 0.5 }] }
+    - { id: wet-decade, when: [{ kind: track, track: weather, at_least: 0.5 }] }
+    - { id: language-at-the-edge, when: [{ kind: measure, measure: welsh, op: falling }] }
+  cards:
+    - { id: skills-and-apprenticeships, when: [{ kind: project, project: skills-college, where: here }] }
+sources: [census-2021-welsh, language-housing, nomis_census_ts033, wimd_2025, statswales_ct1]
+confidence: low

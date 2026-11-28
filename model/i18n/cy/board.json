@@ -78,6 +78,9 @@
  "stop.election": "Mae etholiad {year} wedi bod. Gwelwch pwy sy'n eich cefnogi.",
  "stop.ended": "Mae'n fis Mai 2050. Mae eich amser ar ben.",
  "stop.warning": "Yn dod i {council} cyn bo hir: {event}.",
+ "stop.warning.gathered": "Rhybuddion am y flwyddyn i ddod: {n}.",
+ "stop.warning.line": "{event}, yn {council}.",
+ "stop.warning.line_group": "{group}: {event}, yn {council}.",
  "stop.keystone": "Mae {project} wedi'i orffen yn {council}. Fydd y rhanbarth ddim yr un fath.",
  "stop.tier_open": "Mae prosiectau mwy ar gael i chi nawr.",
  "stop.visit": "Mae {place} yn gofyn i chi ddod draw.",
@@ -139,6 +142,14 @@
  "event.school-full": "ysgol lawn",
  "event.firm-grows": "cwmni sydd eisiau tyfu",
  "event.families-return": "teuluoedd ifanc yn symud yn ôl",
- "event.walkers-come": "cerddwyr yn darganfod y cymoedd",
- "event.neighbours-share": "cymdogion sydd eisiau cyfran"
+ "event.walkers-come": "cerddwyr yn darganfod y bryniau",
+ "event.neighbours-share": "cymdogion sydd eisiau cyfran",
+ "event.second-homes": "ail gartrefi'n llyncu pentref",
+ "event.ferry-trade": "llai o fferïau yn y porthladd",
+ "event.farm-incomes": "gwasgfa ar incwm ffermydd",
+ "event.last-bank": "y banc olaf yn cau",
+ "event.bridge-closes": "y bont i'r ynys yn cau",
+ "event.seaside-season": "tymor glan môr prysur",
+ "event.port-new-trade": "masnach newydd yn y porthladd",
+ "event.young-come-home": "pobl ifanc yn dod adref"
 }

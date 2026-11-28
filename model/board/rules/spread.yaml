@@ -82,7 +82,7 @@ rules:
       welsh_gain_per_point: { default: 0.1, min: 0, max: 0.5, unit: { en: Welsh and culture points gained for each percentage point of young adults gained, cy: pwyntiau'r Gymraeg a diwylliant a enillir am bob pwynt canran o oedolion ifanc a enillir, cy_review: true }, adjustable: true, tune: true }
       homes_per_point: { default: 0.05, min: 0, max: 0.5, unit: { en: Homes and community points lost for each percentage point of young adults gained, cy: pwyntiau Cartrefi a chymuned a gollir am bob pwynt canran o oedolion ifanc a enillir, cy_review: true }, adjustable: true, tune: true }
       tag_block: { default: 0.5, min: 0, max: 1, unit: { en: share of that loss blocked by each homes project in the place, cy: cyfran o'r golled honno sy'n cael ei rhwystro gan bob prosiect cartrefi yn y lle, cy_review: true }, adjustable: true, tune: true }
-      reverse_pull_points: { default: 2, min: 0, max: 4, unit: { en: points better at the valley end of an upgraded line once work comes up the line, cy: pwyntiau yn well ym mhen y cwm o lein wedi'i huwchraddio unwaith y daw gwaith i fyny'r lein, cy_review: true }, adjustable: true, tune: true }
+      reverse_pull_points: { default: 2, min: 0, max: 4, unit: { en: "points better at an upgraded line's end away from the cities, once work comes up the line", cy: "pwyntiau yn well ym mhen lein well sydd bell o'r dinasoedd, unwaith y daw gwaith i fyny'r lein", cy_review: true }, adjustable: true, tune: true }
     lag_years: 0
     spread:
       links: [commute, rail]

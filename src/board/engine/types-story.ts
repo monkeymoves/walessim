@@ -3,12 +3,14 @@
  * the compiled public/board-model.json.
  */
 import type {
-  BoardBand, BoardRule, BoardSource, CouncilDef, CouncilFlag, EndingId, EventId, FutureId,
+  BoardBand, BoardSource, BranchId, CouncilDef, CouncilFlag, EndingId, EventId, FutureId,
   IndicatorDef, IndicatorId, LetterId, LinkDef, MeasureDef, MeasureId, PlaceId, ProjectId, RiskKind, SourceId,
   StartId, StubDef, Text, Tier,
 } from "./types-model";
-import type { BranchDef, Condition, Effect, GroupDef, LawDef, PairDef, PlaceDef, ProjectDef, TrackId } from "./types-content";
+import type { BranchDef, Condition, Effect, GroupDef, LawDef, PairDef, ProjectDef, TrackId } from "./types-content";
+import type { PlaceDef } from "./types-places";
 import type { ElectionResult } from "./types-state";
+import type { BoardRule } from "./types-rules";
 import type { Momentum } from "./types-clock";
 import type { AreaId, BoardGame } from "./types-board";
 
@@ -95,7 +97,9 @@ export interface StartDef {
 /** A test on the whole board, usually against the 2026 board. Used by endings and promises. */
 export type EndCondition =
   | { kind: "keystones"; at_least?: number; at_most?: number }
-  | { kind: "keystone"; project: ProjectId }
+  /** A keystone working: a named `project`, or the keystone of a `branch` ("first": the board's own first branch). One of the two. */
+  | { kind: "keystone"; project: ProjectId; branch?: never }
+  | { kind: "keystone"; branch: BranchId | "first"; project?: never }
   /** The fairness gap (section 4.1) against 2026. */
   | { kind: "gap"; vs_2026: "closed" | "wider" }
   /** The mean of the three lowest councils against their 2026 mean. */
@@ -241,4 +245,16 @@ export interface BoardModel {
   places: PlaceDef[];
   /** Chapters from model/board/story.yaml. Empty until package 10 writes the file: then every term is "Holding on". */
   chapters: ChapterDef[];
+}
+
+/**
+ * The keystone a `keystone` end condition names: its `project`, or the keystone of its `branch`
+ * ("first" is the board's own first branch, ADR 0009), so one ending can name the board's own
+ * keystone on every board ("The joined-up valleys" on the South East, its own name elsewhere).
+ * Kept with the type so the engine and the model check (src/board/model/cross.ts) read it alike.
+ */
+export function endKeystone(model: Pick<BoardModel, "branches" | "projects">, c: Extract<EndCondition, { kind: "keystone" }>): ProjectId | undefined {
+  if (c.project !== undefined) return c.project;
+  const branch = c.branch === "first" ? model.branches[0]?.id : c.branch;
+  return model.projects.find((d) => d.branch === branch && d.keystone && !d.legacy_of)?.id;
 }

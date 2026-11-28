@@ -6,20 +6,11 @@
 // band of the map must be land and paper, not the plain sea fill the ease leaves around a frame.
 import { expect, test, type Page } from "@playwright/test";
 
-import { BOARD_KEY as KEY } from "./board-key";
+import { freshBoard } from "./board-fresh";
 
+/** The South East, step by step, started. */
 async function fresh(page: Page): Promise<void> {
-  await page.goto("/#/bwrdd");
-  await page.evaluate((key) => {
-    for (const k of ["run", "prefs"]) localStorage.removeItem(key + k);
-    localStorage.setItem(key + "guide", "done");
-    localStorage.setItem(key + "clocktaught", "done");
-    localStorage.setItem("etifeddiaeth.v1.lang", "en");
-    localStorage.setItem(key + "prefs", JSON.stringify({ stepByStep: true, holdWhileReading: true, stops: {} }));
-  }, KEY);
-  await page.reload();
-  await page.getByTestId("bw-go").click();
-  await expect(page.getByTestId("bw-clock")).toBeVisible({ timeout: 30_000 });
+  await freshBoard(page, { board: "southeast", prefs: { stepByStep: true, stops: {} }, go: "clock" });
   await page.waitForTimeout(800);
 }
 

@@ -1,15 +1,15 @@
 /**
  * Place visits on the board (docs/design/v2-board.md section 9): a thin adapter to v1's pure
- * `gradeRhondda` for T1 places, and the grade of a T3 place's one hard choice. A grade scales
+ * `gradeRhondda` for T1 places and `gradeBethesda` for T2, and the grade of a T3 place's one hard choice. A grade scales
  * the project the place is about (`gradeFactor`) and moves Backing there (rule V1). Place counts
  * are never added into Wales figures (ADR 0004).
  */
-import { gradeRhondda } from "../../engine/places";
+import { gradeBethesda, gradeRhondda } from "../../engine/places";
 import { allHold, trackValue } from "./conditions";
 import type { StepCtx } from "./ctx";
 import { applyOnce } from "./effects";
 import { ruleParam } from "./rule-defaults";
-import type { Action, BoardModel, BoardState, Grade, Pending, PlaceDef, PlaceOption } from "./types";
+import type { Action, BoardModel, BoardState, Grade, Pending, PlaceDef, PlaceOption, PlaceReading } from "./types";
 
 /** Rule id of the place visit card (grade factors and backing), in model/board/rules/people.yaml. */
 export const VISIT_RULE = "V1";
@@ -37,10 +37,16 @@ export function pickedOption(place: PlaceDef, picks: string[]): PlaceOption | un
   return place.options?.find((o) => o.id === picks[0]);
 }
 
+/** The v1 ids of a T2 place's readings (`reads`) that hold in its council now. */
+const readNow = (model: BoardModel, state: BoardState, place: PlaceDef, list: PlaceReading[] | undefined): string[] =>
+  (list ?? []).filter((x) => allHold(model, state, place.council, x.when)).map((x) => x.id);
+
 /**
  * The grade of a visit, without changing anything. T1 grades the picked tips with v1's
- * `gradeRhondda` (adequately while the board is not yet copied into the model). T3 takes the
- * first of the option's grades whose conditions hold for the visited council.
+ * `gradeRhondda` (adequately while the board is not yet copied into the model). T2 grades the
+ * picked threads with v1's `gradeBethesda`, its curveballs and cards read from the board through
+ * the place's `reads`, over V1 `runs` seeded runs. T3 takes the first of the option's grades
+ * whose conditions hold for the visited council.
  */
 export function visitGrade(model: BoardModel, state: BoardState, place: PlaceDef, picks: string[]): Grade {
   if (place.template === "T3") {
@@ -49,6 +55,11 @@ export function visitGrade(model: BoardModel, state: BoardState, place: PlaceDef
     return o.grades.find((g) => allHold(model, state, place.council, g.when))?.grade ?? o.default_grade;
   }
   if (!place.board) return "adequately";
+  if (place.template === "T2") {
+    const cards = readNow(model, state, place, place.reads?.cards);
+    const active = readNow(model, state, place, place.reads?.curveballs);
+    return gradeBethesda(place.board, picks, { active, inPlay: cards, everPlayed: cards, seed: state.seed, runs: ruleParam(model, VISIT_RULE, "runs") }).grade;
+  }
   return gradeRhondda(place.board, picks, wetNow(model, state)).grade;
 }
 

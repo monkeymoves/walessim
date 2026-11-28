@@ -17,7 +17,7 @@ let model: BoardModel;
 const games: PlayResult[] = [];
 
 beforeAll(() => {
-  model = assembleBoardModel(readBoardInputs()).model;
+  model = assembleBoardModel({ ...readBoardInputs(), board: "southeast" }).model;
   for (const [n, i] of [[2026, 0], [7, 1]] as const) games.push(playGame(model, n, model.starts[i % model.starts.length]!.id));
 });
 
