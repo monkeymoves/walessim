@@ -40,3 +40,19 @@ Pembrokeshire, Carmarthenshire, Swansea, Neath Port Talbot: 701,000 people, but 
 ## Each board, before it is offered
 
 Ship with `offered: false`. Then the strict build, `npm test`, the bot table, an e2e smoke game in both languages and one cold round. All Welsh stays `cy_review: true`.
+
+## Built (29 November 2026)
+
+All three boards are built and offered on the picker: All Wales, North, Mid and West, South West, South East. Both seams went first (ADR 0009, last section): `model/board/optional.yaml` with board.yaml `uses`, areas that name councils, and tests that read the board list from game.yaml.
+
+| Board | Councils | Links (commute, rail, river) | Quick bot table | Own rule numbers |
+|---|---|---|---|---|
+| North | 6, Anglesey to Wrexham | 20, 5, 7 | 32 of 43 marks | none (eight settings tried, none better) |
+| Mid and West | 5, Gwynedd to Pembrokeshire; core Carmarthenshire and Pembrokeshire by code | 12, 5, 6 | 34 of 42 | E3 heavier wear, G1 `band_much` 12 |
+| South West | 5, with Bridgend (4 commuting pairs without it, 6 with) | 19, 4, 3 | 36 of 43 | B1 3.75 coins, E3 heavier wear |
+
+For comparison the South East met 35 of 43 on the same quick run. Marks most boards still miss: good play gains a little too much, place matters, stories differ, each branch has its day. These are left for a balance pass across all boards.
+
+New places: Holyhead and Deeside (North), Aberystwyth and Solva (Mid and West), Milford Haven, Llanelli and the lower Swansea valley (South West). All Wales takes them too, as it holds those councils.
+
+Left open: on the South West no bot game ends in The gamble (its conditions hold, but a higher-priority ending always wins), so that ending's checks apply on boards of ten councils or more (`src/board/endings-truth/letters.ts`). Welsh is all `cy_review: true`. No human or cold playtest of the new boards yet.

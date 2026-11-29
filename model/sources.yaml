@@ -476,9 +476,9 @@ sources:
   licence: Open Government Licence v3.0
   licence_url: https://datamap.gov.wales/layers/inspire-wg:Cadw_SAM
   accessed: '2026-11-27'
+  # the boundaries layer: inspire-wg:localauthorities, https://datamap.gov.wales/layers/inspire-wg:localauthorities (kept out of notes, which a source card shows)
   notes: 4,239 records counted by the UnitaryAuthority field (all matched to the 22 authorities). Land area from the DataMapWales
-    local authorities layer (inspire-wg:localauthorities, OGL, page https://datamap.gov.wales/layers/inspire-wg:localauthorities),
-    British National Grid metres.
+    local authorities layer (OGL), British National Grid metres.
 - id: rcahmw_place_names
   title: List of Historic Place Names in Wales, recorded names (RCAHMW)
   publisher: Royal Commission on the Ancient and Historical Monuments of Wales, DataMapWales
