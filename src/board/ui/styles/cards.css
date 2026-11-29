@@ -37,6 +37,9 @@
   max-height: calc(100% - 18px - var(--bw-lane-foot)); overflow-y: auto; overscroll-behavior: contain;
 }
 .bw-stage .bw-slip.bw-lane, .bw-stage .bw-respond { max-width: 340px; }
+/* while a held card is up, the map's words step out, so none shows cut mid word under the card
+   ("Buying rush up th", playtest 11 recheck, blocker 6); the ticker keeps the same lines */
+.bw-stage:has([data-needs-card]) .bw-marks :is(.bw-news, .bw-ring-year) { visibility: hidden; }
 
 /* ---------- a soft stop: one line, Look and Carry on ---------- */
 .bw-stop {

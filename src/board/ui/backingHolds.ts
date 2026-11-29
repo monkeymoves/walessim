@@ -15,9 +15,10 @@
  * Pure: model and state in, words out. panels10.test.ts checks it over many bot games.
  */
 import { t } from "./lang";
-import type { ActionOption, BoardModel, BoardState, CouncilCode, MeasureId } from "../engine/api";
+import type { ActionOption, BoardModel, BoardState, CouncilCode, LeverBuild, MeasureId } from "../engine/api";
 import { expectedGain, MEASURE_IDS, standingParts } from "../engine/api";
 import { councilView, options, preview } from "./engine";
+import { electionTargets } from "./electionTargets";
 import { reasonWay } from "./causes";
 import { ruleParamOf } from "./rules";
 import { listOf, measureName, num, projectName, say, signed, tx } from "./words";
@@ -147,3 +148,27 @@ export function backingHolds(model: BoardModel, state: BoardState, code: Council
 /** A lift in words: "Affordable homes: Homes and community +0.8". */
 export const liftWords = (model: BoardModel, l: Lift): string =>
   t("boardui.holds.liftItem", { project: projectName(model, l.project), list: listOf(l.lifts.map((x) => `${measureName(model, x.measure)} ${signed(x.delta)}`)) });
+
+/** A council's one best build (rule P7) and the backing it adds once working. */
+export type BestBuild = LeverBuild & { points: number };
+
+/**
+ * The one build that would bring this council round: the first the council panel's lever line
+ * names (`councilView(...).lever`), with the backing it adds once working. Null when nothing here
+ * answers what it asks for (cold playtest 11 recheck, blocker 1: the lever lived only in the panel).
+ */
+export function bestBuild(model: BoardModel, state: BoardState, code: CouncilCode): BestBuild | null {
+  let v;
+  try { v = councilView(model, state, code); } catch { return null; }
+  const b = v.lever?.builds[0];
+  return b && v.lever.points > 0 ? { ...b, points: v.lever.points } : null;
+}
+
+/** The first council to bring round to win the next election that has a build to do it, for the backers note. */
+export function winLever(model: BoardModel, state: BoardState): { code: CouncilCode; build: BestBuild } | null {
+  for (const c of electionTargets(model, state)?.win ?? []) {
+    const build = bestBuild(model, state, c.code);
+    if (build) return { code: c.code, build };
+  }
+  return null;
+}

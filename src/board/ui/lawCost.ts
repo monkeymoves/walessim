@@ -7,10 +7,13 @@
  * The counts are of live backing (`backersNow`), never `election()`: on an election step that
  * returns the count just held, before and after alike, which is exactly when a win offers a law
  * (playtest 10, must-fix 2: "9 of 10 now, 9 after" as six councils were about to drop).
+ *
+ * The people share goes with the count, since the election is won on people, not councils (cold
+ * recheck, new 3: "12 now, 12 after" above "you would lose after", as a big council swapped for a small one).
  */
 import { act } from "../engine/api";
 import type { BoardModel, BoardState, CouncilCode, ElectionResult } from "../engine/api";
-import { backersNow } from "./electionTargets";
+import { backersNow, p4 } from "./electionTargets";
 import { councilView } from "./engine";
 
 export interface LawCost {
@@ -21,6 +24,9 @@ export interface LawCost {
   /** Who backs you now, and after the change (the lists behind the two counts). */
   nowBackers: CouncilCode[];
   afterBackers: CouncilCode[];
+  /** The share of the people (0 to 1) in the councils that back you, now and after. */
+  peopleNow: number;
+  peopleAfter: number;
   /** Councils that back you now and would not after, and the reverse. */
   lost: CouncilCode[];
   won: CouncilCode[];
@@ -44,6 +50,8 @@ export function lawCost(model: BoardModel, state: BoardState, law: string, pass:
       backersAfter: then.backers.length,
       nowBackers: now.backers,
       afterBackers: then.backers,
+      peopleNow: now.peopleShare,
+      peopleAfter: then.peopleShare,
       lost: now.backers.filter((c) => !then.backers.includes(c)),
       won: then.backers.filter((c) => !now.backers.includes(c)),
       resultNow: now.result,
@@ -52,4 +60,15 @@ export function lawCost(model: BoardModel, state: BoardState, law: string, pass:
   } catch {
     return null;
   }
+}
+
+/**
+ * A people share as "n in 100", on the same side of the win line as the result: a whole number,
+ * or one decimal when rounding would put a win at or under half, or a loss over it.
+ */
+export function peopleShown(model: BoardModel, share: number, result: ElectionResult): number {
+  const line = p4(model).winShare * 100, wins = result !== "lost";
+  const whole = Math.round(share * 100);
+  if (wins ? whole > line : whole <= line) return whole;
+  return wins ? Math.ceil(share * 1000 - 1e-9) / 10 : Math.floor(share * 1000 + 1e-9) / 10;
 }

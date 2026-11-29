@@ -109,6 +109,13 @@ export const wholeCoins = (n: number): number => Math.floor(n + 1e-6);
  */
 export const backingShown = (n: number): number => Math.floor(n * 10) / 10;
 
+/**
+ * Under the line by less than a shown tenth: it reads one tenth under `at` (4.9) however close it
+ * is. Moods rest just under the line (rules P1, P2), so "needs 0.1 more" sat unmoved for years
+ * (cold playtest 11 recheck, blocker 2); these councils read "just under" instead.
+ */
+export const justUnder = (n: number, at: number): boolean => n < at && backingShown(n) >= Math.round((at - 0.1) * 10) / 10;
+
 /** "about 5 out of 10": a score is always an estimate after 2026, so it is said with "about". */
 export function outOf10(n: number, about = true): string {
   return t(about ? "boardui.score.about" : "boardui.score.exact", { n: num(n) });

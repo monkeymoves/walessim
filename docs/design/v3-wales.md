@@ -50,7 +50,7 @@ The risk is attention: a season every 1.5 seconds and 22 places to watch. The an
 **Stops and warnings do not scale with councils.** A game must still last 12 to 25 minutes with 30 to 40 stops.
 
 - Outside severity (9 to 11) and the limits on grown events stay per game, not per council.
-- On All Wales, warnings of one year arrive on one card ("This year", up to three lines, each with its group). Tipping, full purse and deal-due lines go to the ticker by default, on every board. A place visit stops the clock (Luke's note 4). Keystone, tier, chapter, election and answer stops stay. There is no run-up card before an election: a standing Next line under the top strip names the move that pays (the nearest gate on the strongest branch, and the idle coins), and the targets card in the council panel and term report names whom to win.
+- On All Wales, warnings of one year arrive on one card ("This year", up to three lines, each with its group). Tipping, full purse and deal-due lines go to the ticker by default, on every board. A place visit stops the clock (Luke's note 4). Keystone, tier, chapter, election and answer stops stay. There is no run-up card before an election: a standing Next line under the top strip names the move that pays (the nearest gate on the strongest branch, and the idle coins), and the targets card in the council panel and term report names whom to win. Each council to win carries its one best build (the council panel's lever) and opens its build menu; one just under the line reads "just under 5", not "needs 0.1 more". While you would lose, the backers chip on the top strip names the first of those builds; otherwise it says why backing fell since the start or the last election.
 - New bot mark: stops in a median Skilled game, 40 or fewer on every board.
 
 **Elections.** The rule holds: a council backs you at 5, and you win with more than half the people. No parties, no politicians. Two things change, both data:
@@ -60,7 +60,7 @@ The risk is attention: a season every 1.5 seconds and 22 places to watch. The an
 
 **Deals.** After a lost election the two councils on offer come from two different groups, and never one whose deal is already broken (playtest 10 should-fix 8).
 
-**Laws.** The same three generic laws, open from the first election (2030): the first term has no law change (`game.law_changes_first_term: 0`), so it is for building. The preview shows the count before and after by group, with councils one click down.
+**Laws.** The same three generic laws, open from the first election (2030): the first term has no law change (`game.law_changes_first_term: 0`), so it is for building. The preview shows the count before and after by group, with councils one click down, and the share of the people those councils hold now and after, since the people decide the election. The ask before Pass gives the same.
 
 **Scores.** As now. `lowest_count` becomes a board size (about a third of councils), so All Wales cannot be won by leaving a region behind.
 
@@ -78,6 +78,7 @@ The risk is attention: a season every 1.5 seconds and 22 places to watch. The an
 
 - One pure function, `waitingOn(session)`, returns one target or none. A test walks whole games and fails if a held clock ever has no target or two.
 - The clock chip in the top strip says the same words. Clicking it presses a one-button target (Carry on, Play, Next season, a Close); on answers, a deal or a visit it moves focus to the card's heading. While a guide note shows, nothing outside a card is outlined: the note says what to do.
+- Nothing over the map hides what it is about. The map guide note sits at the foot of the region list, the council note in the map's bottom right corner, and the colour key steps up while the clock's lesson shows. While a card is held, the map's words step out (the ticker keeps them), so none shows cut under the card. A light place's visit puts its choices down the whole right of the sheet, so all three sit above Choose.
 - **Look:** a 3 pixel red ring with a white keyline inside it (so it reads on paper and on slate, 3 to 1 contrast or better), plus a text tab, "Waiting for you". Never colour alone.
 - **Motion:** the ring pulses once a second (far under three flashes a second) between full and 40 in 100 strength, never to nothing, for 5 seconds, then stays steady. Under `prefers-reduced-motion`, or with "Flashing outline" off in settings, it is steady from the start.
 - **Screen readers:** one polite announcement when it appears ("Waiting for you: choose an answer for Gwynedd"). Focus lands on the card's heading, never on a button that answers (playtest 10 must-fix 10).

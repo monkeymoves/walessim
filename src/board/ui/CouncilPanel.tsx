@@ -24,7 +24,7 @@ import { gapShown } from "./TargetsCard";
 import { openWhy } from "./whyWords";
 import { backsAtOf } from "./mapLinks";
 import { ruleParamOf } from "./rules";
-import { backingShown, councilName, listOf, measureName, num, outOf10, projectName, say, signed, tx, whenWords } from "./words";
+import { backingShown, councilName, justUnder, listOf, measureName, num, outOf10, projectName, say, signed, tx, whenWords } from "./words";
 
 /** A source as the board shows it, with no raw data ids in its notes (whyWords.ts). */
 export const sourceOf = (model: BoardModel, id: string): Source | null => boardSource(model, id);
@@ -130,7 +130,7 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
           </header>
           <p class="bw-backs" classList={{ yes: v().backs }}>
             <b>{v().backs ? t("boardui.council.backs") : t("boardui.council.backsNot")}</b>{" "}
-            <span class="data">{t("boardui.council.backing", { n: num(backingShown(v().backing)), at: num(backsAtOf(model)) })}</span>
+            <span class="data">{/* just under the line reads as such, not "4.9" for years (playtest 11 recheck, blocker 2) */}{t(!v().backs && justUnder(v().backing, backsAtOf(model)) ? "boardui.council.backingJustUnder" : "boardui.council.backing", { n: num(backingShown(v().backing)), at: num(backsAtOf(model)) })}</span>
             <span class="small bw-honest">{t("boardui.honesty.game_estimate")}</span>{" "}
             {/* backing's own Why?: a law, a deal, a slip or a broken promise is named (playtest 9, must-fix 2) */}
             <ThreadButton class="bw-why" onClick={openBackingWhy} data-testid="bw-backing-why">

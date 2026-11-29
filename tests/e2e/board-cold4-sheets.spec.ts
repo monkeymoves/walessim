@@ -3,7 +3,7 @@
 // - must fix 1: a visit's Choose stays in view, and once a choice is picked the needs-you outline
 //   moves from the choices onto Choose; should fix 6: each choice says how it can go before it;
 // - must fix 3: the laws sheet keeps Close in view as it scrolls, and Pass asks once with the count
-//   after, with a way back;
+//   and people share after, with a way back;
 // - must fix 5 (the stamp): the grade stamp never sits over the line under it;
 // - must fix 11: the wheel over the map never scrolls the page, nothing shifts the board, and the map
 //   is never a cropped frame of plain sea mid zoom;
@@ -122,9 +122,10 @@ test("the laws sheet keeps Close in view and asks once before a law is passed", 
   await sheet.evaluate((e) => { e.scrollTop = 0; });
   // Pass asks once, with the same counts the sheet gives; Not now changes nothing
   const law = page.locator(".bw-law").first();
-  const counts = (await law.getByTestId("bw-law-cost").textContent())!.match(/(\d+) of (\d+) now, (\d+) after/)!;
+  // the line gives the people share too (cold recheck, new 3), and the ask says the same
+  const counts = (await law.getByTestId("bw-law-backers").textContent())!.match(/(\d+) of (\d+) now, (\d+) after\. They hold ([\d.]+) in 100 of the people now, ([\d.]+) after/)!;
   await law.getByTestId("bw-law-act").click();
-  await expect(law.getByTestId("bw-law-ask")).toContainText(`${counts[1]} of ${counts[2]} councils back you now, ${counts[3]} after. Pass it?`);
+  await expect(law.getByTestId("bw-law-ask")).toContainText(`${counts[1]} of ${counts[2]} councils back you now, ${counts[3]} after. They hold ${counts[4]} in 100 of the people now, ${counts[5]} after. Pass it?`);
   await law.getByTestId("bw-law-back").click();
   await expect(law.getByTestId("bw-law-ask")).toHaveCount(0);
   await expect(law).toContainText("Not in force.");

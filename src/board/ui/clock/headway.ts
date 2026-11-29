@@ -13,7 +13,7 @@
  * - `built`: whether a build has been started, after which the strip leads with the gap to doing
  *   nothing (fun round: builds move Left for 2050 by tenths, so the gap is the reward to show).
  *
- * Also the strip's other "why it moved": the first fall in backing (cold playtest 11, must fix 9).
+ * Also the strip's other "why it moved": a fall in backing (cold playtest 11, must fix 9).
  */
 import type { Action, BoardModel, BoardState } from "../../engine/api";
 import { act, headway as onTheWay, nothingSoFar, scores } from "../../engine/api";
@@ -105,18 +105,20 @@ export const leadsWithGap = (h: Headway): boolean => h.built && vsNothing(h) !==
 
 /**
  * Why backing has fallen, for the backers chip (cold playtest 11, must fix 9: six of eight saw
- * backing slide from the first year with no warning that landed). Before the first election, when
- * fewer councils back you than at the start: the start's nudge fades as moods move (rule P2), and
- * from `passedFrom` a council with nothing built in or near it backs you less (rule P3). Null
- * otherwise: after an election the run-up card and Why? say more.
+ * backing slide from the first year with no warning that landed). Against the start before the
+ * first election, and against the last election after it (recheck, blocker 1: the 2034 to 2042
+ * falls had no note). Before an election the start's nudge fades as moods move (rule P2), and from
+ * `passedFrom` a council with nothing built in or near it backs you less (rule P3); after one,
+ * people expect more each term (rule P1). `since` is that election's year, or null. Null when
+ * no fewer councils back you.
  */
-export function backingFall(model: BoardModel, state: BoardState, backers: number): { fewer: number; passed: boolean; passedFrom: number } | null {
-  if (state.election.records.length > 0) return null;
+export function backingFall(model: BoardModel, state: BoardState, backers: number): { fewer: number; passed: boolean; passedFrom: number; since: number | null } | null {
   const at = ruleParamOf(model, "P4", "backs_at", 5);
+  const last = state.election.records.at(-1);
   const first = state.history[0];
-  if (!first) return null;
-  const was = model.game.councils.filter((c) => (first.councils[c]?.backing ?? 0) >= at).length;
+  if (!last && !first) return null;
+  const was = last ? last.backers.length : model.game.councils.filter((c) => (first!.councils[c]?.backing ?? 0) >= at).length;
   if (backers >= was) return null;
   const passedFrom = model.game.first_year + ruleParamOf(model, "P3", "years", 8);
-  return { fewer: was - backers, passed: state.year >= passedFrom, passedFrom };
+  return { fewer: was - backers, passed: state.year >= passedFrom, passedFrom, since: last?.year ?? null };
 }

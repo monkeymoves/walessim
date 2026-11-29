@@ -4,13 +4,24 @@
 .bp-visit { position: absolute; inset: 12px; z-index: 40; display: grid; place-items: center; background: color-mix(in srgb, var(--board-deep) 45%, transparent); outline: none; }
 /* the board waits while a visit is held: its columns step out of sight, so none shows cut off at the sheet's edges */
 .bw-stage:has(.bp-visit) :is(.bw-right, .bw-groups-strip, .bw-colour, .bw-ticker) { visibility: hidden; }
-.bp-sheet { width: min(1040px, 100%); max-height: 100%; overflow-y: auto; padding: 20px 24px 22px; display: grid; gap: 14px; box-shadow: var(--shadow-held); background: var(--paper); }
+.bp-sheet { width: min(1240px, 100%); max-height: 100%; overflow-y: auto; padding: 20px 24px 22px; display: grid; gap: 14px; box-shadow: var(--shadow-held); background: var(--paper); }
 .bp-head { display: grid; gap: 4px; border-bottom: 1.5px solid var(--ink); padding-bottom: 10px; }
 .bp-head .t-1 { margin: 0; }
 .bp-hard { color: var(--ink-2); }
 .bp-error { color: var(--warn); }
 
 .bp-light, .bp-rhondda { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; align-items: start; }
+/* a light place: the head and the council down the left, the choices down the whole right, so all
+   three choices sit above Choose at 1280 by 800 (playtest 11 recheck, blocker 4). The last row
+   takes the choices' extra height, so no gap opens between the head and the council. */
+@media (min-width: 901px) {
+  .bp-sheet:has(> .bp-light) { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; column-gap: 24px; align-items: start; }
+  .bp-sheet > .bp-light { display: contents; }
+  .bp-sheet:has(> .bp-light) > .bp-head { grid-area: 1 / 1; }
+  .bp-sheet > .bp-light > .bp-close-wrap { grid-area: 2 / 1; }
+  .bp-sheet > .bp-light > .bp-light-side { grid-area: 1 / 2 / 4 / 3; }
+  .bp-sheet:has(> .bp-light) > .bp-error { grid-column: 1; }
+}
 .bp-light-side { display: grid; gap: 10px; align-content: start; }
 .bp-close-wrap { margin: 0; display: grid; gap: 6px; min-width: 0; }
 /* short enough that the whole map and its key sit in view under the sheet's head at 1280 by 800 */
@@ -37,19 +48,22 @@
 .bp-key-mark { width: 18px; height: 18px; overflow: visible; }
 .bp-key-mark .bp-mark-tag { stroke-width: 1.2; }
 
-.bp-options { display: grid; gap: 10px; }
-.bp-option { text-align: left; display: grid; gap: 4px; padding: 12px 14px; background: var(--ticket-buff); border: 1.5px solid var(--ink); box-shadow: var(--shadow-flat); cursor: pointer; font: inherit; color: var(--ink); }
+.bp-options { display: grid; gap: 8px; }
+.bp-option { text-align: left; display: grid; gap: 4px; padding: 9px 14px 10px; background: var(--ticket-buff); border: 1.5px solid var(--ink); box-shadow: var(--shadow-flat); cursor: pointer; font: inherit; color: var(--ink); }
 .bp-option:hover { background: var(--paper-2); }
 .bp-option.chosen { outline: 2px dashed var(--stitch-deep); outline-offset: -6px; background: var(--paper); }
 .bp-option-name { margin: 0; }
+/* a gain or loss runs the card's width, not the story measure, so three choices fit above Choose */
+.bp-option .story-small { max-width: none; }
 .bp-mark { display: inline-block; width: 1ch; font-weight: 700; }
 .bp-gain .bp-mark { color: var(--ink); }
 .bp-loss .bp-mark { color: var(--warn); }
 .bp-branch { color: var(--ink-2); }
 .bp-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 /* Choose and Leave stay in view at the sheet's foot while the choices scroll (ChooseFoot.tsx); the
-   room above them is for the needs-you tab, once a pick moves the outline onto Choose */
-.bp-foot { position: sticky; bottom: -22px; z-index: 2; display: grid; gap: 6px; margin: 0 -8px -22px; padding: 26px 8px 14px; background: var(--paper); box-shadow: 0 -1px 0 var(--rule); }
+   room above them is for the needs-you tab, once a pick moves the outline onto Choose. That room
+   fades in, so a choice that runs on under the foot shows it goes on below (playtest 11 recheck, blocker 4) */
+.bp-foot { position: sticky; bottom: -22px; z-index: 2; display: grid; gap: 6px; margin: 0 -8px -22px; padding: 26px 8px 14px; background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 25%, transparent), var(--paper) 26px); box-shadow: 0 -1px 0 var(--rule); }
 .bp-foot p { margin: 0; }
 
 .bp-tips { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; border-top: 1px solid var(--rule); }

@@ -1,17 +1,29 @@
-/* The guide (clock/guide.ts, Guide.tsx): one pinned note at a time. The two read notes sit under
-   their score on the top strip (Guide.tsx sets left and the pin); the others by what they name. */
+/* The guide (clock/guide.ts, Guide.tsx): one pinned note at a time, kept off the land it talks about
+   (playtest 11 recheck, blocker 6: a note in the map's top corner hid Anglesey and Bangor). The map
+   note sits at the foot of the list it points to, over the two sheet buttons; the council note in
+   the map's bottom right corner, away from the council the map is drawn round. */
 
 .bw-note { position: absolute; z-index: 26; width: 290px; padding: 11px 14px 12px; display: grid; gap: 6px; box-shadow: var(--lit-edge), var(--shadow-lifted); animation: bw-in var(--dur-slide) var(--ease-paper); }
 .bw-note::before { content: ""; position: absolute; top: -5px; left: var(--pin-x, 22px); width: 10px; height: 10px; border-radius: var(--radius-round); background: var(--brass); box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.28), 1px 2px 0 rgba(20, 24, 26, 0.45); }
 .bw-note-n { color: var(--ink-2); }
 .bw-note-row { display: flex; align-items: center; gap: 14px; }
 .bw-note-skip { background: none; border: 0; padding: 0; color: var(--ink); }
-.bw-note-map { right: 400px; top: 22px; }
-.bw-note-council { right: 400px; top: 120px; }
+.bw-note-map { right: 48px; bottom: 22px; }
+.bw-note-council { right: 400px; bottom: 22px; }
 .bw-note-build { left: 462px; bottom: 22px; }
 
 /* 1280 x 800 */
 @media (max-width: 1360px) {
-  .bw-note-map, .bw-note-council { right: 360px; }
+  .bw-note-map { right: 40px; }
+  /* narrower, so it keeps clear of the ticker's first line at the map's foot */
+  .bw-note-council { right: 360px; width: 250px; }
   .bw-note-build { left: 420px; }
+}
+
+/* the clock's lesson on pause and speed (Clock.tsx) rises over the colour key's corner: while it
+   shows, the key steps up above it, so neither covers the other. At 1280 by 800 there is no room
+   above for the whole key under the region cards, so it keeps its picker and folds its swatches. */
+.bw-board:has(.bw-clock-lesson) .bw-colour { bottom: 150px; }
+@media (max-width: 1360px) {
+  .bw-board:has(.bw-clock-lesson) .bw-colour :is(.bw-offcuts, .bw-colour-note) { display: none; }
 }

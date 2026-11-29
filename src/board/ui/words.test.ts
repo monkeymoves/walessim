@@ -11,7 +11,7 @@ import { MEASURE_IDS, story, why } from "../engine/api";
 import { acceptBoardModel } from "../model";
 import { replayWithReports } from "./clock/replay";
 import { playForTest } from "./testPlay";
-import { nameIdsFrom, say } from "./words";
+import { backingShown, justUnder, nameIdsFrom, say } from "./words";
 
 const realPath = join(__dirname, "..", "..", "..", "public", "board-model.southeast.json");
 
@@ -50,4 +50,18 @@ describe.skipIf(!existsSync(realPath))("engine sentences on screen", () => {
       expect([...new Set(dropped)]).toEqual([]);
     });
   }
+});
+
+describe("backing just under the line (recheck, blocker 2)", () => {
+  it("reads just under for any backing within a shown tenth of the line, and never at or above it", () => {
+    for (let i = 0; i <= 1000; i++) {
+      const n = 4 + i / 500;
+      const shownTenthUnder = n < 5 && backingShown(n) === 4.9;
+      expect(justUnder(n, 5)).toBe(shownTenthUnder);
+    }
+    expect(justUnder(4.97, 5)).toBe(true);
+    expect(justUnder(4.91, 5)).toBe(true);
+    expect(justUnder(4.89, 5)).toBe(false);
+    expect(justUnder(5, 5)).toBe(false);
+  });
 });

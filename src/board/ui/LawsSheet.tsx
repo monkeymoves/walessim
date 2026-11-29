@@ -7,6 +7,9 @@
  * On a board in groups (All Wales) the count before and after is given by group, and each group
  * opens to its councils (v3-wales.md section 2).
  *
+ * The count goes with the share of the people in those councils, now and after, since the people
+ * decide the election (cold recheck, new 3). The ask says the same.
+ *
  * Pass or Repeal asks once, with the count after, and a way back (cold playtest 11, must fix 3: a
  * law passed by one click cost five councils and an election). The head, with Close, stays put
  * while the list scrolls under it.
@@ -18,7 +21,7 @@ import { blockerWords } from "./blockers";
 import * as eng from "./engine";
 import { useGame } from "./game";
 import { groupsOf } from "./groups";
-import { lawCost, type LawCost } from "./lawCost";
+import { lawCost, peopleShown, type LawCost } from "./lawCost";
 import { councilName, listOf, num, tx } from "./words";
 
 export function LawsSheet(): JSX.Element {
@@ -47,6 +50,11 @@ export function LawsSheet(): JSX.Element {
             const cost = createMemo(() => {
               const s = game.state();
               return s ? lawCost(model, s, law.id, !inForce(law.id)) : null;
+            });
+            /** The counts and people shares now and after, for the line and the ask alike. */
+            const counts = (c: LawCost) => ({
+              now: c.backersNow, after: c.backersAfter, of: model.game.councils.length,
+              peopleNow: num(peopleShown(model, c.peopleNow, c.resultNow)), peopleAfter: num(peopleShown(model, c.peopleAfter, c.resultAfter)),
             });
             const named = (list: { council: string; delta: number }[]) =>
               listOf(list.map((c) => t("boardui.laws.councilBy", { council: councilName(model, c.council), n: num(Math.abs(c.delta)) })));
@@ -95,8 +103,8 @@ export function LawsSheet(): JSX.Element {
                           </For>
                         </ul>
                       </Show>
-                      <p classList={{ "bw-law-fall": c().backersAfter < c().backersNow }}>
-                        <b>{t("boardui.laws.backers", { now: c().backersNow, after: c().backersAfter, of: model.game.councils.length })}</b>
+                      <p classList={{ "bw-law-fall": c().backersAfter < c().backersNow || c().peopleAfter < c().peopleNow }} data-testid="bw-law-backers">
+                        <b>{t("boardui.laws.backers", counts(c()))}</b>
                       </p>
                       <Show when={c().resultAfter !== c().resultNow}>
                         <p class="bw-law-fall" data-testid="bw-law-result">{t("boardui.laws.result", { now: t(`boardui.timeline.would.${c().resultNow}`), after: t(`boardui.timeline.would.${c().resultAfter}`) })}</p>
@@ -116,7 +124,7 @@ export function LawsSheet(): JSX.Element {
                   }>
                     <div class="bw-law-ask" role="group" aria-labelledby={`bw-law-ask-${law.id}`} data-testid="bw-law-ask">
                       <p class="small" id={`bw-law-ask-${law.id}`}>
-                        <b>{t(inForce(law.id) ? "boardui.laws.ask.repeal" : "boardui.laws.ask.pass", { now: cost()?.backersNow ?? 0, after: cost()?.backersAfter ?? 0, of: model.game.councils.length })}</b>
+                        <b>{t(inForce(law.id) ? "boardui.laws.ask.repeal" : "boardui.laws.ask.pass", cost() ? counts(cost()!) : {})}</b>
                       </p>
                       <div class="bw-law-ask-buttons">
                         <StampButton onClick={() => { setAsking(null); game.act(o()!.action); }} data-testid="bw-law-yes">

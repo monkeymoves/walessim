@@ -39,7 +39,8 @@ import { backingFall, direction, headlineIf, headway, leadsWithGap, signedTenth 
 import { useGame } from "./game";
 import { backersNow, p4 } from "./electionTargets";
 import { ruleParamOf } from "./rules";
-import { capFirst, incomeWords, listOf, projectName } from "./words";
+import { capFirst, councilName, incomeWords, listOf, projectName } from "./words";
+import { winLever } from "./backingHolds";
 import { NeedsChip, type Needs } from "./clock/NeedsYou";
 import { RulesMark } from "./ChangedRules";
 import { gameOverrides } from "./ruleChanges";
@@ -75,6 +76,11 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
   onMount(() => { const id = window.setTimeout(() => setWithNothing(true), 400); onCleanup(() => clearTimeout(id)); });
   const head = createMemo<Headway | null>(() => { try { return headway(model, s(), withNothing()); } catch (e) { console.warn(e); return null; } });
   const fall = () => backingFall(model, s(), backers());
+  /** Held now you would lose: the first council to bring round and its one build, as the election card names it (recheck, blocker 1). */
+  const lever = createMemo(() => { try { return winLever(model, s()); } catch (e) { console.warn(e); return null; } });
+  const fallWords = (f: NonNullable<ReturnType<typeof backingFall>>) =>
+    f.since !== null ? t("boardclock.backers.fallTerm", { n: f.fewer, year: f.since })
+      : t(f.passed ? "boardclock.backers.fallPassed" : "boardclock.backers.fall", { n: f.fewer });
   /** Coins in and out over one step: the last step run, or (before the first) a step tried on a copy. */
   const step = createMemo<CoinsReport | null>(() => {
     const last = game.clock.last();
@@ -252,12 +258,14 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
         t("boardui.targets.why", { at: formatNum(p4(model).backsAt) }),
         t("boardclock.backers.tip", { year: model.game.first_year + ruleParamOf(model, "P3", "years", 8) }),
       ].join(" ")}>
-        <button type="button" class="bw-backers" classList={{ fell: !!fall() }} onClick={() => game.setColourBy("backing")} data-testid="bw-backers">
+        {/* "fell" marks a chip that needs you: backing fell, or held now you would lose */}
+        <button type="button" class="bw-backers" classList={{ fell: !!fall() || !!lever() }} onClick={() => game.setColourBy("backing")} data-testid="bw-backers">
           <span class="figure-big">{backers()}</span>
           <span class="bw-backers-word">
             <span>{t("boardui.strip.backers", { of: model.game.councils.length })}</span>
-            <Show when={fall()}>
-              <span class="bw-backers-why" data-testid="bw-backers-why">{t(fall()!.passed ? "boardclock.backers.fallPassed" : "boardclock.backers.fall", { n: fall()!.fewer })}</span>
+            {/* one note, so the strip keeps its height: what to build when you would lose, else why backing fell */}
+            <Show when={lever()} fallback={<Show when={fall()}>{(f) => <span class="bw-backers-why" data-testid="bw-backers-why">{fallWords(f())}</span>}</Show>}>
+              {(l) => <span class="bw-backers-why" data-testid="bw-backers-lever">{t("boardclock.backers.lever", { project: projectName(model, l().build.project), council: councilName(model, l().code) })}</span>}
             </Show>
           </span>
         </button>

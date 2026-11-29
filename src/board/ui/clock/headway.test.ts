@@ -87,22 +87,28 @@ describe("the first fall in backing says why (must fix 9)", () => {
   const backers = (s: BoardState) => model.game.councils.filter((c) => (s.councils[c]?.backing ?? 0) >= at).length;
   const passedFrom = model.game.first_year + ruleParamOf(model, "P3", "years", 8);
 
-  it("names the fall against 2026 before the first election, the passed over rule from its year, and nothing after", () => {
-    let fell = 0;
+  it("names the fall against 2026 before the first election, then against the last election", () => {
+    let fell = 0, fellSince = 0;
     for (const g of [1, 8, 23, 57, 99]) {
       let s = newBoard(model, g, model.starts[g % model.starts.length]!.id);
       const was = backers(s);
       for (let y = 0; y < 8 && s.phase !== "ended"; y++) {
-        const answer = options(model, s).find((o) => o.allowed && o.action.kind === "respond");
+        const answer = options(model, s).find((o) => o.allowed && (o.action.kind === "respond" || o.action.kind === "deal"));
         if (answer) { s = act(model, s, answer.action); continue; }
         const f = backingFall(model, s, backers(s));
-        if (s.election.records.length > 0 || backers(s) >= was) expect(f).toBeNull();
-        else { fell++; expect(f).toEqual({ fewer: was - backers(s), passed: s.year >= passedFrom, passedFrom }); }
+        const last = s.election.records.at(-1);
+        const then = last ? last.backers.length : was;
+        if (backers(s) >= then) expect(f).toBeNull();
+        else {
+          if (last) fellSince++; else fell++;
+          expect(f).toEqual({ fewer: then - backers(s), passed: s.year >= passedFrom, passedFrom, since: last?.year ?? null });
+        }
         if (s.phase !== "play") break;
         s = advance(model, s, { maxSteps: stepsOf(model, 1) }).state;
       }
     }
-    // doing nothing, backing does fall before the first election in some of these games
+    // doing nothing, backing does fall before the first election in some of these games, and after it
     expect(fell).toBeGreaterThan(0);
+    expect(fellSince).toBeGreaterThan(0);
   });
 });

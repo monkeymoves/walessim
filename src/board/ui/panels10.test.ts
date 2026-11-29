@@ -12,9 +12,9 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { setLang } from "../../i18n";
 import type { BoardModel, BoardState } from "../engine/api";
-import { act, advance, election, groupsWinWell, newBoard, options, stepOfYear, stepsOf, why } from "../engine/api";
+import { act, advance, councilView, election, groupsWinWell, newBoard, options, stepOfYear, stepsOf, why } from "../engine/api";
 import { acceptBoardModel } from "../model";
-import { backingHolds } from "./backingHolds";
+import { backingHolds, bestBuild, winLever } from "./backingHolds";
 import { whyCauseWords } from "./causes";
 import { dealBuildWords, dealProjectLines } from "./dealWords";
 import { backersNow, electionCounts, electionTargets, p4 } from "./electionTargets";
@@ -198,6 +198,25 @@ describe.each(BOARDS)("board panels after playtest 10, on %s", (board) => {
     expect(under).toBeGreaterThan(10);
     expect(named / under).toBeGreaterThan(0.9);
     expect(lifted / under).toBeGreaterThan(0.5);
+  }, 60_000);
+
+  it("names one build for each council to bring round, the council panel's lever, and the strip's first of them (recheck, blocker 1)", () => {
+    let targets = 0, built = 0;
+    for (const s of playing.filter((_, i) => i % 3 === 0)) {
+      const win = electionTargets(model, s)?.win ?? [];
+      for (const c of win) {
+        targets++;
+        const b = bestBuild(model, s, c.code);
+        const lever = councilView(model, s, c.code).lever;
+        expect(b === null ? null : b.project).toBe(lever.points > 0 ? lever.builds[0]?.project ?? null : null);
+        if (b) { built++; expect(b.points).toBe(lever.points); }
+      }
+      const first = win.find((c) => bestBuild(model, s, c.code));
+      expect(winLever(model, s)?.code ?? null).toBe(first?.code ?? null);
+    }
+    expect(targets).toBeGreaterThan(10);
+    // most councils to bring round have a build that answers what they ask for
+    expect(built / targets).toBeGreaterThan(0.5);
   }, 60_000);
 
   it("says on the deal and on each build whether it counts, as the engine then judges it", () => {

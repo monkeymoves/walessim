@@ -133,5 +133,10 @@
   "protect.card.already": "{event} is already called off in {councils} by what you built.",
   "backers.fall": "{n} fewer: the start's goodwill fades",
   "backers.fallPassed": "{n} fewer: places want something built near",
-  "backers.tip": "The goodwill your start brought fades as moods move. From {year}, a council with nothing built in or near it backs you a little less each year."
+  "backers.tip": "The goodwill your start brought fades as moods move. From {year}, a council with nothing built in or near it backs you a little less each year. After each election, people expect a little more.",
+  "backers.fallTerm": "{n} fewer than in {year}: people expect more each term",
+  "backers.lever": "To win: {project} in {council}",
+  "targets.build": "Build {project} here ({cost}): backing +{points} once it works.",
+  "targets.justUnder": "{council}: just under {at}. One working project there tips it. {people} in 100 of the people.",
+  "targets.buildFree": "Build {project} here (free): backing +{points} once it works."
 }
