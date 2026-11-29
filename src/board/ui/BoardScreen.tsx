@@ -20,7 +20,7 @@ import { PaperSheet, TabButton } from "../../ui/parts";
 import { BuildMenu } from "./BuildMenu";
 import type { Overlay } from "./clock/hold";
 import { clockKey, clockKeyUp, escapeTarget } from "./clock/keys";
-import { createNeeds, NeedsYou } from "./clock/NeedsYou";
+import { createNeeds, NeedsContext, NeedsYou } from "./clock/NeedsYou";
 import { Settings } from "./clock/Settings";
 import { CouncilPanel } from "./CouncilPanel";
 import { useGame } from "./game";
@@ -92,6 +92,7 @@ export function BoardScreen(props: { fixture: boolean }): JSX.Element {
   });
 
   return (
+    <NeedsContext.Provider value={needs}>
     <div class="bw-board" classList={{ "bw-dimmed": busy() }}>
       <TopStrip needs={needs} />
       <div class="bw-stage">
@@ -139,5 +140,6 @@ export function BoardScreen(props: { fixture: boolean }): JSX.Element {
       <Timeline />
       <NeedsYou needs={needs} />
     </div>
+    </NeedsContext.Provider>
   );
 }

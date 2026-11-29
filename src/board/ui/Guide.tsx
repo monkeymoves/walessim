@@ -3,7 +3,7 @@
  * describes. Each is moved on by doing the thing: click a council, open its build menu, build.
  * Which note shows, and when, is in ./clock/guide.ts: a note only talks about what is on screen
  * (playtest 8, should fix 4). Pause and speed are taught by the clock (./clock/Clock.tsx), so a
- * player who skips the guide still meets them. "Got it" and "Skip the guide" on every note; once
+ * player who skips the guide still meets them. The last note, after the first build, points at Start time. "Got it" and "Skip the guide" on every note; once
  * done or skipped, the guide never shows again in this browser.
  */
 import { createEffect, createMemo, Show, type JSX } from "solid-js";
@@ -11,12 +11,17 @@ import { t } from "./lang";
 import { TabButton } from "../../ui/parts";
 import { GUIDE_DONE, GUIDE_NOTES, guideAfter, guideGotIt, guideNote, type GuideCtx, type GuideNote } from "./clock/guide";
 import { useGame, type Game } from "./game";
+import { behindCouncil } from "./nextWords";
+import { councilName } from "./words";
 
 function Note(props: { note: GuideNote; index: number; onGotIt: () => void; onSkip: () => void }): JSX.Element {
+  const game = useGame();
+  // the map note names the council furthest behind, top of the list, so the first click is plain
+  const council = () => { const s = game.state(); return s ? councilName(game.model, behindCouncil(game.model, s)) : ""; };
   return (
     <aside class={`bw-note sheet bw-note-${props.note}`} role="note" aria-label={t("boardui.guide.aria", { n: props.index + 1 })} data-testid="bw-guide" data-note={props.note}>
       <p class="small bw-note-n">{t("boardui.guide.count", { n: props.index + 1, of: GUIDE_NOTES.length })}</p>
-      <p class="story-small">{t(`boardclock.guide.${props.note}`)}</p>
+      <p class="story-small">{t(`boardclock.guide.${props.note}`, { council: council() })}</p>
       <div class="bw-note-row">
         <TabButton onClick={() => props.onGotIt()}>{t("boardui.guide.ok")}</TabButton>
         <button type="button" class="inklink bw-note-skip small" onClick={() => props.onSkip()}>{t("boardui.guide.skip")}</button>
@@ -34,6 +39,7 @@ function guideCtx(game: Game): GuideCtx {
     // the clock's own lesson on pause and speed is a help note too: one at a time
     otherOpen: shown.some((o) => o !== "build") || game.clock.lessonShows(),
     built: !!game.state()?.log.some((e) => e.action.kind === "build"),
+    started: game.clock.started(),
   };
 }
 

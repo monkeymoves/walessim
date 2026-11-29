@@ -1,15 +1,21 @@
 /**
- * The words of the board's Next line (./NextLine.tsx): the move that pays now, from the road to
- * each branch's keystone (./branchPath.ts `strongestRoad`), then the coins to spend. Coins piled up
- * past half the purse lead the line instead (check to 2034, blocker 2: all three players sat on 12
- * to 20). Pure, so it is tested over whole games in nextLine.test.ts.
+ * The words of the board's Next line (./NextLine.tsx), the one place on the board that says what
+ * to do. The election comes first: held now you would lose, the build that wins the first council
+ * to bring round (./backingHolds.ts `winLever`); else councils passed over (rule P3) before the
+ * count, and the build that stops it (./clock/headway.ts `passedOverAhead`). Otherwise the move
+ * that pays, from the road to each branch's keystone (./branchPath.ts `strongestRoad`). Then the
+ * coins to spend; coins piled up past half the purse lead the line (check to 2034, blocker 2).
+ * Pure, so it is tested over whole games in nextLine.test.ts.
  */
 import type { BoardModel, BoardState, CouncilCode, Tier } from "../engine/api";
 import { t, tn } from "./lang";
 import { gateLeft, strongestRoad } from "./branchPath";
+import { winLever } from "./backingHolds";
+import { passedOverAhead } from "./clock/headway";
+import { nextElectionYear } from "./electionTargets";
 import { councilMean } from "./mapLinks";
 import { ruleParamOf } from "./rules";
-import { branchName, councilName, tx, whenWords } from "./words";
+import { branchName, councilName, listOf, projectName, tx, whenWords } from "./words";
 
 /** Coins held at this share of the purse (B1 `purse_max`) are idle: the line leads with them. A screen rule. */
 export const IDLE_SHARE = 0.5;
@@ -30,12 +36,30 @@ function opensWords(model: BoardModel, branch: string, tier: Tier): string {
   return opened.length === 1 ? tx(opened[0]!.name) : t("boardui.next.bigger", { branch: branchName(model, branch) });
 }
 
-/** The Next line's sentence: the move, then the coins to spend, or the idle coins first. */
-export function nextWords(model: BoardModel, state: BoardState): string {
-  const road = strongestRoad(model, state);
-  let move: string;
-  if (!road) {
-    move = t("boardui.next.behind", { council: councilName(model, behindCouncil(model, state)) });
+/** The election move: the build that wins the count, or that stops councils being passed over before it. */
+function electionMove(model: BoardModel, state: BoardState): { words: string; council: CouncilCode } | null {
+  const year = nextElectionYear(model, state);
+  const lever = year === null ? null : winLever(model, state);
+  if (lever && year !== null) return { words: t("boardui.next.toWin", { year, project: projectName(model, lever.build.project), council: councilName(model, lever.code) }), council: lever.code };
+  const p = passedOverAhead(model, state);
+  if (!p) return null;
+  const names = p.councils.map((c) => councilName(model, c));
+  // one name and a count past two keeps the line short
+  const list = names.length > 2 ? t("boardui.next.andMore", { list: names[0]!, n: names.length - 1 }) : listOf(names);
+  const stop = p.build ? t("boardui.next.passedBuild", { project: projectName(model, p.build.project), council: councilName(model, p.build.code) }) : t("boardui.next.passedNear");
+  return { words: `${t("boardui.next.passed", { list, year: p.year })} ${stop}`, council: p.build?.code ?? p.councils[0]! };
+}
+
+/** The Next line: its sentence (the move, then the coins to spend, or the idle coins first) and the council it opens, if it names one. */
+export function nextMove(model: BoardModel, state: BoardState): { words: string; council: CouncilCode | null } {
+  const vote = electionMove(model, state);
+  const road = vote ? null : strongestRoad(model, state);
+  let move: string, council: CouncilCode | null = null;
+  if (vote) {
+    ({ words: move, council } = vote);
+  } else if (!road) {
+    council = behindCouncil(model, state);
+    move = t("boardui.next.behind", { council: councilName(model, council) });
   } else if (!road.gate) {
     move = t("boardui.next.keystone", { keystone: tx(road.path.keystone!.name), when: whenWords(model, road.path.lastStart) });
   } else {
@@ -49,6 +73,6 @@ export function nextWords(model: BoardModel, state: BoardState): string {
       : tn("boardui.next.many", gateLeft(g), { branch: branchName(model, branch), tier: t(`boardui.tierName.${g.from}`), opens });
   }
   const coins = Math.floor(state.coins);
-  if (coinsIdle(model, state.coins)) return `${tn("boardui.next.idle", coins)} ${move}`;
-  return coins >= 1 ? `${move} ${tn("boardui.build.coins", coins)}` : move;
+  if (coinsIdle(model, state.coins)) return { words: `${tn("boardui.next.idle", coins)} ${move}`, council };
+  return { words: coins >= 1 ? `${move} ${tn("boardui.build.coins", coins)}` : move, council };
 }

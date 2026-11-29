@@ -2,7 +2,7 @@
  * The start (v2-board.md section 11.4, v3-wales.md section 1): the map of Wales with the boards on
  * offer as tabs beside it (./BoardPicker.tsx), one line of pitch, how to play in four short lines
  * (src/ui/book/board/HowToPlay.tsx: the aim, building, time, the two scores), what you were elected on as
- * paper cards, and Start. A saved game still running offers Carry on first, with its board's name
+ * paper cards, and Start. Under the four lines, one line on what wins: the election from 2030. A saved game still running offers Carry on first, with its board's name
  * when there is more than one board; one that has ended is a quiet link to its end. Each button's
  * game number is the number it plays (./startOffer.ts, playtest 8 must fix 15). When the rule book's
  * dials have changed the board's rules, the start says so before a game takes them.
@@ -23,13 +23,11 @@ import { useGame } from "./game";
 import { HowToPlay } from "../../ui/book/board/HowToPlay";
 import { iconFor } from "./icons";
 import { ruleChanges, gameOverrides } from "./ruleChanges";
-import { startOffer } from "./startOffer";
+import { freshNumber, startOffer } from "./startOffer";
 import { linksFor } from "./mapLinks";
 import { projectName, tx, whenWords } from "./words";
 
 /** A fresh game number: chance belongs to the UI, the engine only ever sees the number. */
-const freshNumber = () => 1000 + Math.floor(Math.random() * 9000);
-
 export function StartScreen(props: { fixture: boolean }): JSX.Element {
   const game = useGame();
   const model = game.baseModel;
@@ -71,6 +69,8 @@ export function StartScreen(props: { fixture: boolean }): JSX.Element {
         <h1 class="t-1 bw-start-title" id="bw-start-title"><Pair single={lang() === "cy"} text={model.game.region} /></h1>
         <p class="bw-start-pitch story">{t("boardui.start.pitch", { region: tx(model.game.region) })}</p>
         <HowToPlay />
+        {/* how to win sits apart from the four how-to lines: the book's board page shows those, the run-up card teaches the rest */}
+        <p class="bw-start-win" data-testid="bw-start-win">{t("boardclock.start.win")}</p>
         <Show when={props.fixture}>
           <p class="bw-fixture small" role="note">{t("boardui.fixture.note")}</p>
         </Show>

@@ -6,11 +6,13 @@
  * idle coins. With no branch started it names the council furthest behind. Clicking it opens the
  * build menu in the council picked, or else in that council. It replaces the run-up card and the
  * full purse stop (v3-wales.md section 2). The words are in ./nextWords.ts.
+ * The hour round: it is the one place for advice, so the election move (what wins the next count)
+ * moved here from the backers chip, and a line naming a council opens the build menu there.
  */
-import { Show, type JSX } from "solid-js";
+import { createMemo, Show, type JSX } from "solid-js";
 import { t } from "./lang";
 import { useGame } from "./game";
-import { behindCouncil, nextWords } from "./nextWords";
+import { behindCouncil, nextMove } from "./nextWords";
 import { councilName } from "./words";
 import "./styles/next.css";
 
@@ -21,7 +23,9 @@ export function NextLine(): JSX.Element {
     const s = game.state();
     return game.screen() === "board" && s && s.phase !== "ended" ? s : null;
   };
-  const target = () => { const s = live(); return game.selected() ?? (s ? behindCouncil(model, s) : null); };
+  // the election move reads every council's lever, so once a state
+  const move = createMemo(() => { const s = live(); return s ? nextMove(model, s) : null; });
+  const target = () => { const s = live(); return move()?.council ?? game.selected() ?? (s ? behindCouncil(model, s) : null); };
   const open = () => {
     const code = target();
     if (!code) return;
@@ -30,11 +34,9 @@ export function NextLine(): JSX.Element {
   };
   return (
     <Show when={live()}>
-      {(s) => (
-        <button type="button" class="bw-next small" onClick={open} title={t("boardui.next.open", { council: councilName(model, target()) })} data-testid="bw-next-line">
-          <b class="bw-next-label">{t("boardui.next.label")}</b> <span>{nextWords(model, s())}</span>
-        </button>
-      )}
+      <button type="button" class="bw-next small" onClick={open} title={t("boardui.next.open", { council: councilName(model, target()) })} data-testid="bw-next-line">
+        <b class="bw-next-label">{t("boardui.next.label")}</b> <span>{move()?.words}</span>
+      </button>
     </Show>
   );
 }

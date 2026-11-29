@@ -43,6 +43,7 @@
   "strip.coinsAfter": "{n} left if you build it",
   "strip.backers": "of {of} councils back you",
   "strip.backersTip": "Colour the map by who backs you",
+  "strip.vote": "Election {year}: {would}",
   "score.about": "about {n} out of 10",
   "score.exact": "{n} out of 10",
   "map.aria": "Map of the region. Click a council to see it.",
@@ -677,5 +678,10 @@
   "next.keystone": "{keystone} is open. Start it by {when}.",
   "next.behind": "Build in {council}, the council furthest behind.",
   "next.open": "Open the build menu in {council}",
+  "next.toWin": "To win the {year} election, build {project} in {council}.",
+  "next.passed": "{list} slip under the line by {year}.",
+  "next.passedBuild": "Build {project} in {council} to stop it.",
+  "next.passedNear": "Build in or next to them.",
+  "next.andMore": "{list} and {n} more",
   "block.lawsClosed": "Laws open after the first election, in {year}."
 }

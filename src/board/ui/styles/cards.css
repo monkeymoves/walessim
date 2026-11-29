@@ -40,6 +40,9 @@
 /* while a held card is up, the map's words step out, so none shows cut mid word under the card
    ("Buying rush up th", playtest 11 recheck, blocker 6); the ticker keeps the same lines */
 .bw-stage:has([data-needs-card]) .bw-marks :is(.bw-news, .bw-ring-year) { visibility: hidden; }
+/* the Next line steps out too: wider than a card, it showed cut off at both sides ("Next: 16 coins
+   idl", hour round); it is back when the card goes */
+.bw-stage:has(.bw-lane, .bw-respond) .bw-next { visibility: hidden; }
 
 /* ---------- a soft stop: one line, Look and Carry on ---------- */
 .bw-stop {

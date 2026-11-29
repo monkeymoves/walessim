@@ -201,3 +201,22 @@ Both below the bars (fun 8, clarity 7, play again 8). Both name a next try: the 
 3. **The term card hides its choices.** Carry on is outlined while two free law changes wait; the student skipped them (`046`). "To win" sits under "More below" (`P/63`, `s59`). `src/board/ui/clock/waiting.ts`, `src/board/ui/Election.tsx`.
 4. **Click targets move.** The All Wales list re-sorts as time runs (`070`: Flintshire gave Powys); the map re-zooms on each click (`s48`, `s50`). `src/board/ui/RegionPanel.tsx`, `src/board/ui/MapStage.tsx`.
 5. **Small contradictions.** Flintshire lacks the `coast` flag, so Wetlands says "Needs a coast here" beside the Dee estuary (`P/60`, `model/authorities.yaml`); "turns a corner" heads a lost term (`P/63`, `model/board/story.yaml`, `TermReport.tsx`); "needs 0.1 more" once met (`s52`, `s53`, `gapShown` in `TargetsCard.tsx`).
+
+## Final check after the clear round
+
+*Parent, student, farmer: live build, All Wales, Fast, to 2034. Shots in the scratchpad `checkfinal/` (parent's in tool results).*
+
+**Verdict: the elections now read; the waits do not. Medians did not move.**
+
+- **Doomed:** 1 of 3 (student), as before. He blamed his own idle coins (22 to 24 for years: `28-spent`, `43-spent2`, `55-s34`).
+- **Waits:** 1 to 2 actions each, bar one. Causes: the red outline and "choose one" show before the event card paints (parent `1795956186566`, student `17-play1`), with about 1 s lag on panels; "Choose your law change" closed the card without opening Laws (parent `1795956150864`); a South East "Waiting" chip stood about 25 actions with nothing to answer (farmer `36-law` to `58-pre34`).
+- **Elections:** 5 of 6 won. All understood 2030. In 2034 parent and student understood (the card names the passed-over councils, `55-s34`); the farmer half: Denbighshire "passed over, with nothing built in or near it" while his Station quarter was under way (`63-den3`, `67-run13`). His law preview mismatch is not a bug: the after rows add to 18 (`37-law2`).
+- **Scores** (fun, clarity, play again): parent 8/6/8, student 6/5/7, farmer 7/6/7. Medians 7, 6, 7, unchanged. Only the parent reached the fun and play again bars; nobody reached clarity.
+
+### What still blocks a newcomer, worst first
+
+1. **Passed over: late warning, wrong advice.** It comes in 2033 and says "Build in or next to them", but a start only stops the slide; the lost backing stays until the build works (2036). Warn on the 2030 card, say so, and drop "nothing built" once one has started. `model/i18n/{en,cy}/boardclock.json` `backers.passedSoon`, `lost.passed`; `src/board/ui/clock/headway.ts` `lostCause`; `src/board/ui/Election.tsx`.
+2. **The outline arrives before its card.** Draw label and outline only once `findTarget` finds the card, then profile the step render for the lag. `src/board/ui/clock/NeedsYou.tsx`, `src/board/ui/BoardScreen.tsx`.
+3. **Group chips say Waiting when nothing holds the clock.** `waitingCouncils` counts every pending visit and deal; mark only what `waitingOn` names. `src/board/ui/groups.ts`.
+4. **Clicks miss.** The top strip grows as lines wrap, moving the stage about 12 px (map top 73 px in `17-play1`, 85 px in `27-state`); a second click on an open ticket closes it; nothing confirms a build. `src/board/ui/styles/strip.css`, `src/board/ui/BuildTicket.tsx`, `src/board/ui/BuildMenu.tsx`.
+5. **The result card contradicts itself.** "You lost the 2034 election" under "A promise kept" (`55-s34`), like "turns a corner" last time; "To win" sits under "More below". `model/board/story.yaml`, `src/board/ui/TermReport.tsx`, `src/board/ui/Election.tsx`.

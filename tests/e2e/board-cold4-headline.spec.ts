@@ -51,12 +51,12 @@ test.describe("the headline on All Wales (cold playtest 11)", () => {
 
   for (const lang of ["en", "cy"] as const) {
     for (const width of [1280, 1440]) {
-      test(`the strip keeps every word whole and says why backing fell, ${lang} at ${width}`, async ({ page }) => {
+      test(`the strip keeps every word whole and says how the next count would go, ${lang} at ${width}`, async ({ page }) => {
         await page.setViewportSize({ width, height: width === 1280 ? 800 : 900 });
         await resume(page, fallen, lang);
         await expect(page.getByTestId("bw-headline")).toBeVisible({ timeout: 30_000 });
-        // must fix 9: the first fall says why on the chip itself
-        await expect(page.getByTestId("bw-backers-why")).toBeVisible();
+        // the hour round: the chip says the next count and how it would go; why backing fell is in its tip
+        await expect(page.getByTestId("bw-backers-vote")).toContainText("2030");
         // must fix 8: against doing nothing, beside Left for 2050, once autopilot has been played
         await expect(page.getByTestId("bw-head-nothing")).toBeVisible({ timeout: 10_000 });
         // must fix 6: nothing cut, nothing spilt, nothing on top of its neighbour or off the edge

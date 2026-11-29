@@ -1,7 +1,7 @@
 /**
  * The group strip and the lists by group (v3-wales.md section 2), over whole games: the chips
  * count the same backers as the top strip, every council sits in exactly one group, the builds
- * under way and the waiting marks add up to what the board holds, and the lowest measure is the
+ * under way add up to what the board holds, a waiting mark sits only where the clock waits, and the lowest measure is the
  * lowest. Played on the real South East model cut into three groups, and on the three council
  * fixture in two groups. A board without groups has no chips and lists in one group.
  */
@@ -74,9 +74,17 @@ function checkChips(model: BoardModel, s: BoardState): void {
   // builds under way: every one whose site is on the board, in one group
   const building = s.projects.filter((p) => p.status === "building" && siteCouncilOf(model, p.site) !== null).length;
   expect(chips.reduce((a, c) => a + c.building, 0)).toBe(building);
-  // a group waits exactly when one of its councils has something waiting
-  const waiting = waitingCouncils(s);
-  for (const c of chips) expect(c.waiting).toBe(c.group.councils.some((x) => waiting.includes(x)));
+  // nothing holding the clock, or a hold that names no council, marks no group, whatever is pending (check to 2034, blocker 3)
+  for (const tg of [null, { kind: "play" }, { kind: "next" }, { kind: "answers", of: "law" }, { kind: "close", what: "laws" }] as const) {
+    expect(groupChips(model, s, tg, model.game.councils[0]!).some((c) => c.waiting)).toBe(false);
+  }
+  // an event marks exactly its councils' groups, a deal its choices'
+  const respond = s.pending.find((p) => p.kind === "respond");
+  const asked = groupChips(model, s, { kind: "answers", of: "event" });
+  for (const c of asked) expect(c.waiting).toBe(respond?.kind === "respond" && c.group.councils.some((x) => respond.councils.includes(x)));
+  const deal = s.pending.find((p) => p.kind === "deal");
+  for (const c of groupChips(model, s, { kind: "answers", of: "deal" })) expect(c.waiting).toBe(deal?.kind === "deal" && c.group.councils.some((x) => deal.choices.some((d) => d.council === x)));
+  expect(waitingCouncils(s, { kind: "carryOn" }, model.game.councils[0]!)).toContain(model.game.councils[0]!);
   // the lowest measure is the lowest of the six
   for (const c of chips) {
     const pop = c.group.councils.reduce((a, x) => a + s.councils[x]!.pop, 0);

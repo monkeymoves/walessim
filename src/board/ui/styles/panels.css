@@ -44,6 +44,9 @@
 .bw-target-look { background: none; border: 0; padding: 2px 0; text-align: left; font: inherit; font-size: var(--size-small); color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .bw-target-look:hover, .bw-target-look:focus-visible { text-decoration-thickness: 2px; }
 .bw-build-words { padding: 0 16px 8px; color: var(--ink-2); }
+/* how branches climb only means something once the branches show: folded, it pushed "Best here"
+   under the fold at 1280 by 800 (hour round) */
+.bw-build:has(.bw-build-all[aria-expanded="false"]) .bw-build-words { display: none; }
 .bw-visit-note { flex-basis: 100%; color: var(--ink-2); }
 .bw-council-scroll { flex: 1; min-height: 0; overflow: auto; padding: 2px 16px 12px; border-top: 1px solid var(--rule); }
 .bw-council-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px 14px; border-top: 1px solid var(--rule); }

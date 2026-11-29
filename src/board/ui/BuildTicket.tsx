@@ -2,7 +2,8 @@
  * One ticket in the build menu: a build, a legacy project or an upgrade. Its face says the price
  * (priceOf, the one price everywhere), when it would start working and, if it cannot be built, why.
  * One click opens it with its button first, scrolled into view, then what it does and its preview
- * (playtest 9, must-fix 6: Build sat far below an expanded card). An upgrade says it is an upgrade
+ * (playtest 9, must-fix 6: Build sat far below an expanded card); a second click keeps it open. If
+ * a press is refused, why sits beside the button (blockers.ts `buildBlockWords`). An upgrade says it is an upgrade
  * on its face, its stub and its button ("Make it bigger"), never "Build it".
  *
  * A build that a live warning names says, beside its button, whether it works before the event is
@@ -38,7 +39,7 @@ function siteWords(model: BoardModel, o: ActionOption, here: string): string {
   return "";
 }
 
-export function BuildTicket(props: { o: ActionOption; def: ProjectDef | undefined; here: string; open: boolean; quiet?: boolean; best?: string; stock?: string; onToggle: () => void; onBuild: () => void }): JSX.Element {
+export function BuildTicket(props: { o: ActionOption; def: ProjectDef | undefined; here: string; open: boolean; quiet?: boolean; best?: string; stock?: string; refused?: string; onToggle: () => void; onBuild: () => void }): JSX.Element {
   const game = useGame();
   const model = game.model;
   const o = () => props.o;
@@ -101,7 +102,7 @@ export function BuildTicket(props: { o: ActionOption; def: ProjectDef | undefine
 }
 
 /** The opened ticket: its button (or exactly why not) first, then what it does and the preview. */
-function More(props: { o: ActionOption; def: ProjectDef | undefined; onBuild: () => void; why: string; price: string; upgrade: boolean; opens: string }): JSX.Element {
+function More(props: { o: ActionOption; def: ProjectDef | undefined; refused?: string; onBuild: () => void; why: string; price: string; upgrade: boolean; opens: string }): JSX.Element {
   let act!: HTMLDivElement;
   // in view at once, button first: an expanded keystone at the foot of the list is never cut off
   onMount(() => requestAnimationFrame(() => act?.scrollIntoView?.({ block: "nearest" })));
@@ -113,6 +114,7 @@ function More(props: { o: ActionOption; def: ProjectDef | undefined; onBuild: ()
       <div ref={act} class="bw-ticket-act">
         <Show when={props.o.allowed} fallback={<p class="small bw-ticket-why">{props.why}</p>}>
           <StampButton onClick={props.onBuild} data-testid="bw-build-it">{props.price}</StampButton>
+          <Show when={props.refused}><p class="small bw-ticket-why" role="alert" data-testid="bw-build-refused">{props.refused}</p></Show>
         </Show>
         <p class="small">
           {props.upgrade

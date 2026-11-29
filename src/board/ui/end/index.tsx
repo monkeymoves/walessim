@@ -1,6 +1,7 @@
 /**
  * The end of a game of the board (docs/design/v2-board.md 16.5.3), in order: the result (the
- * verdict, both scores, what you did best, your record, and in a hard game the turns you could have taken), the
+ * verdict, both scores, what you did best, your record, and in a hard game the turns you could have taken),
+ * what to try next time with Play again (./Again.tsx), the
  * time-lapse with its turning points, the name of the Wales you built, your Wales in six chapters,
  * then and now, the letter, the Wales you did not build, the count (folded), and the run code.
  * The screen carries the result band (`data-band`), so the rare extremes, The lost years and The
@@ -19,6 +20,7 @@ import type { BoardModel, BoardState, CouncilCode, Ending, EvidenceLine } from "
 import { useGame } from "../game";
 import { say, tx } from "../words";
 import { gameOverrides, ruleChanges, rulesModel } from "../ruleChanges";
+import { Again } from "./Again";
 import { ChangedRules } from "./ChangedRules";
 import { Chapters, chapterName } from "./Chapters";
 import { Count } from "./Count";
@@ -72,7 +74,7 @@ export default function EndScreen(): JSX.Element {
         <LangToggle />
       </header>
       <Show when={view()} keyed fallback={<NotEnded />}>
-        {(v) => <Body view={v} base={base} opened={!!opened()} found={found()} onOpen={open} onBack={() => setOpened(null)} onAgain={() => game.newGame()} />}
+        {(v) => <Body view={v} base={base} opened={!!opened()} found={found()} onOpen={open} onBack={() => setOpened(null)} />}
       </Show>
     </div>
   );
@@ -88,7 +90,7 @@ function NotEnded(): JSX.Element {
   );
 }
 
-function Body(props: { view: View; base: BoardModel; opened: boolean; found: string[]; onOpen: (s: BoardState) => void; onBack: () => void; onAgain: () => void }): JSX.Element {
+function Body(props: { view: View; base: BoardModel; opened: boolean; found: string[]; onOpen: (s: BoardState) => void; onBack: () => void }): JSX.Element {
   const { state, ending, model } = props.view;
   const frames = api.frames(model, state);
   const story = ending.story ?? api.story(model, state);
@@ -103,6 +105,7 @@ function Body(props: { view: View; base: BoardModel; opened: boolean; found: str
       </Show>
       <Verdict model={model} state={state} ending={ending} frames={frames} onCouncil={showCouncil} />
       <ChangedRules base={props.base} state={state} />
+      <Again model={model} base={props.base} state={state} ending={ending} />
       <ErrorBoundary fallback={<p class="small">{t("boardend.lapse.failed")}</p>}>
         <TimeLapse model={model} state={state} frames={frames} points={points} terms={terms} />
       </ErrorBoundary>
@@ -119,7 +122,7 @@ function Body(props: { view: View; base: BoardModel; opened: boolean; found: str
       <Letter model={model} ending={ending} state={state} opened={props.opened} />
       <NotBuilt model={model} ending={ending} last={frames[frames.length - 1]!} />
       <Count model={model} ending={ending} found={props.found} changed={props.view.changed} />
-      <RunCode model={props.base} state={state} ending={ending} opened={props.opened} onOpen={props.onOpen} onBack={props.onBack} onAgain={props.onAgain} />
+      <RunCode model={props.base} state={state} ending={ending} opened={props.opened} onOpen={props.onOpen} onBack={props.onBack} />
     </main>
   );
 }

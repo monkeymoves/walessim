@@ -29,3 +29,6 @@ export function startOffer(saved: SavedGame | null, freshNumber: number): StartO
     fresh: { gameNumber: gameNo(freshNumber), main: !running },
   };
 }
+
+/** A fresh game number for a new game: the start screen and Play again on the end screen. */
+export const freshNumber = (): number => 1000 + Math.floor(Math.random() * 9000);

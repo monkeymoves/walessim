@@ -11,12 +11,13 @@
  *
  * Cold playtest 11 ("a wall of about 28 cards"): "Best here" leads with at most three builds and
  * why (bestHere.ts). Every other build sits below under its branch, folded behind one button.
+ * A build that starts is confirmed under the coins line: what, where and when it works.
  */
 import { createMemo, createSignal, For, Show, type JSX } from "solid-js";
 import { lang, Pair, t, tn } from "./lang";
 import { CloseButton } from "../../ui/parts";
 import { keystoneLastStep, type Action, type ActionOption, type ProjectDef } from "../engine/api";
-import { blockerWords } from "./blockers";
+import { blockerWords, buildBlockWords, startedWords } from "./blockers";
 import { BranchRoad } from "./BranchRoad";
 import { branchPath } from "./branchPath";
 import { bestHere } from "./bestHere";
@@ -72,16 +73,24 @@ export function BuildMenu(props: { code: string }): JSX.Element {
     const q = quietAt();
     if (q && Math.hypot(e.clientX - q[0], e.clientY - q[1]) > 6) setQuietAt(null);
   };
+  /** What the last press of a build button did: what it started, or why this ticket could not start. */
+  const [started, setStarted] = createSignal("");
+  const [refused, setRefused] = createSignal<{ id: string; why: string } | null>(null);
   const build = (o: ActionOption) => {
-    if (game.act(o.action)) { setQuietAt(lastPointer); setOpen(null); game.setHover(null); }
+    const s = game.state();
+    if (game.act(o.action)) { setStarted(startedWords(model, o, props.code)); setRefused(null); setQuietAt(lastPointer); setOpen(null); game.setHover(null); return; }
+    // said beside the button, not in a strip at the foot of the menu or on the board after it closes
+    setRefused({ id: key(o.action), why: (s && buildBlockWords(model, s, props.code, o.action)) || game.error() || t("boardui.block.notOffered") });
+    game.setError(null);
   };
   const Tickets = (p: { list: ActionOption[]; label: string; why?: (o: ActionOption) => string }) => (
     <ol class="bw-tickets" aria-label={p.label} onPointerLeave={() => !open() && game.setHover(null)}>
       <For each={p.list}>
         {(o) => {
           const id = key(o.action);
-          const toggle = () => { const next = open() === id ? null : id; setOpen(next); game.setHover(next ? o.action : null); };
-          return <BuildTicket o={o} def={def(o)} here={props.code} best={p.why?.(o)} stock={p.why ? stockOf(o) : undefined} open={open() === id} quiet={quietAt() !== null} onToggle={toggle} onBuild={() => build(o)} />;
+          // a second click keeps the ticket open (playtest 11 final check: it closed under a slow second click); another ticket or Close closes it
+          const toggle = () => { setOpen(id); game.setHover(o.action); };
+          return <BuildTicket o={o} def={def(o)} here={props.code} best={p.why?.(o)} stock={p.why ? stockOf(o) : undefined} open={open() === id} refused={refused()?.id === id ? refused()!.why : undefined} quiet={quietAt() !== null} onToggle={toggle} onBuild={() => build(o)} />;
         }}
       </For>
     </ol>
@@ -95,6 +104,7 @@ export function BuildMenu(props: { code: string }): JSX.Element {
       </header>
       <p class="small bw-build-coins">{tn("boardui.build.coins", wholeCoins(game.state()?.coins ?? 0))} {t("boardui.build.anyTime")}</p>
       {/* starter, bigger and keystone in one plain line where the player first meets them (playtest 10, should-fix 2) */}
+      <Show when={started()}><p class="small bw-build-started" role="status" data-testid="bw-build-started">{started()}</p></Show>
       <p class="small bw-build-words">{t("boardui.build.words")}</p>
       <Show when={view()?.freshStart}><p class="small bw-fresh">{t("boardui.build.freshHead")}</p></Show>
       <div class="bw-build-scroll">
@@ -135,9 +145,6 @@ export function BuildMenu(props: { code: string }): JSX.Element {
           </Show>
         </div>
       </div>
-      <Show when={game.error()}>
-        <p class="warnstrip small" role="alert"><span>{game.error()}</span></p>
-      </Show>
     </aside>
   );
 }

@@ -1,7 +1,7 @@
 /**
  * The quiet ticker by the time line (16.2.6): when a year closes, at most `year_lines_max` lines,
  * each with Why?, and the latest thing that happened. It changes only when a step runs, so it is
- * still while the clock is paused. Before the first season it says what will show here (the clock
+ * still while the clock is paused. A build that starts working warms its line once (styles/motion.css). Before the first season it says what will show here (the clock
  * and the needs-you outline already say time waits for Start time).
  */
 import { createMemo, For, Show, type JSX } from "solid-js";
@@ -13,6 +13,7 @@ import { useGame } from "./game";
 import { Tinted } from "./Tinted";
 import { changeMarks } from "./measureColours";
 import { councilName, measureName, say, signed, whenWords } from "./words";
+import { payoffWords } from "./payoff";
 
 const NEWS_SHOWN = 1;
 
@@ -28,7 +29,9 @@ export function Ticker(): JSX.Element {
     return [...news, ...yearLines];
   });
   const fresh = () => (game.state()?.step ?? 0) === 0 && !c.playing();
-  const text = (l: TickerLine) => (l.kind === "news" ? say(l.say) : say(l.line.say) || t("boardui.report.line", { council: councilName(model, l.line.council), measure: measureName(model, l.line.quantity), d: signed(l.line.delta) }));
+  /** A build that has started working says what it did for backing there (payoff.ts). */
+  const payoff = (l: TickerLine) => l.kind === "news" && l.stop?.kind === "finished";
+  const text = (l: TickerLine) => (l.kind === "news" ? [say(l.say), payoff(l) ? payoffWords(model, game.state(), l.council) : ""].filter(Boolean).join(" ") : say(l.line.say) || t("boardui.report.line", { council: councilName(model, l.line.council), measure: measureName(model, l.line.quantity), d: signed(l.line.delta) }));
   const whyOf = (l: TickerLine) => {
     if (l.kind !== "year") return;
     const to = l.step;
@@ -41,7 +44,7 @@ export function Ticker(): JSX.Element {
           <ul>
             <For each={lines()}>
               {(l) => (
-                <li class="bw-ticker-line" classList={{ news: l.kind === "news" }}>
+                <li class="bw-ticker-line" classList={{ news: l.kind === "news", payoff: payoff(l) }}>
                   <span class="bw-ticker-when small data">{l.kind === "year" ? t("boardui.ticker.year", { year: l.year, next: l.year + 1 }) : whenWords(model, stopStep(l.step, l.stop?.kind), true)}</span>
                   <span class="bw-ticker-text"><Tinted text={text(l)} marks={l.kind === "year" ? changeMarks(model, l.line.quantity, l.line.delta) : []} /></span>
                   <Show when={l.kind === "year"}><ThreadButton class="bw-why" onClick={() => whyOf(l)}>{t("boardui.why.button")}</ThreadButton></Show>

@@ -5,10 +5,10 @@
  * condition in the real model has a reason of its own.
  */
 import { t, tn } from "./lang";
-import type { Blocker, BoardModel, BoardState, Condition, Tier } from "../engine/api";
+import type { Action, ActionOption, Blocker, BoardModel, BoardState, Condition, CouncilCode, Tier } from "../engine/api";
 import { tierCount } from "./branchPath";
 import { options } from "./engine";
-import { branchName, measureName, num, projectName, tx, wholeCoins, whenWords } from "./words";
+import { branchName, councilName, measureName, num, projectName, tx, wholeCoins, whenWords } from "./words";
 
 type TierGate = Extract<Condition, { kind: "project" }> & { branch: string; tier: Tier };
 
@@ -85,6 +85,12 @@ export function blockerWords(model: BoardModel, b: Blocker, state?: BoardState):
   }
 }
 
+/** Why an offered action cannot be taken, or null when it can: its blockers, or "not offered". */
+function blockWords(model: BoardModel, state: BoardState, o: ActionOption | undefined): string | null {
+  if (!o) return t("boardui.block.notOffered");
+  return o.allowed ? null : o.blockers.map((b) => blockerWords(model, b, state)).join(" ");
+}
+
 /**
  * Why a place visit cannot be made now, or null when it can. The stop card, the council panel and
  * the place sheet all ask here, so no button leads to a refusal the player was not told about
@@ -92,10 +98,27 @@ export function blockerWords(model: BoardModel, b: Blocker, state?: BoardState):
  */
 export function visitBlockWords(model: BoardModel, state: BoardState, place: string): string | null {
   try {
-    const o = options(model, state).find((x) => x.action.kind === "visit" && x.action.place === place);
-    if (!o) return t("boardui.block.notOffered");
-    return o.allowed ? null : o.blockers.map((b) => blockerWords(model, b, state)).join(" ");
+    return blockWords(model, state, options(model, state).find((x) => x.action.kind === "visit" && x.action.place === place));
   } catch {
     return null;
   }
+}
+
+/** Why a build or upgrade in this council cannot start now, or null when it can: said beside its button. */
+export function buildBlockWords(model: BoardModel, state: BoardState, code: CouncilCode, action: Action): string | null {
+  const k = JSON.stringify(action);
+  try {
+    return blockWords(model, state, options(model, state, code).find((x) => JSON.stringify(x.action) === k));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What a pressed build button started, said in the build menu at once (playtest 11 final check:
+ * nothing confirmed a build): "Station quarter in Denbighshire, working from spring 2031."
+ */
+export function startedWords(model: BoardModel, o: ActionOption, code: CouncilCode): string {
+  const name = projectName(model, o.project ?? "");
+  return t("boardui.timeline.build", { name: o.action.kind === "upgrade" ? t("boardui.build.upgradeName", { name }) : name, place: councilName(model, code), when: whenWords(model, (o.readyStep ?? 0) + 1) });
 }

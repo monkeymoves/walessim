@@ -33,3 +33,9 @@
 /* the widest offcut is 60px (atlas.css), so the key keeps the atlas's column and no swatch touches its words */
 .bw-offcuts li { height: 18px; }
 .bw-colour-note { color: var(--ink-2); }
+
+/* a build that has just started working: its mark ripples out once in stitch blue (the player's
+   own doing), its slip wears a stitch edge; the motion is in motion.css */
+.bw-wmark.finished > circle:first-child { stroke: var(--stitch-deep); }
+.bw-wmark .bw-payoff-ring { fill: none; stroke: var(--stitch); stroke-width: 2.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.bw-news.payoff { box-shadow: var(--shadow-flat), inset 3px 0 0 var(--stitch); }

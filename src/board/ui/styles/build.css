@@ -69,3 +69,6 @@
 .bw-build-all::after { content: " \25BE"; }
 .bw-build-all[aria-expanded="true"]::after { content: " \25B4"; }
 .bw-build-all:hover { background-color: var(--paper-2); }
+
+/* The line that confirms a build has started (BuildMenu.tsx), so a press never seems to do nothing. */
+.bw-build-started { margin: 0 16px 8px; padding: 4px 8px; background: var(--paper-2); color: var(--ink); }

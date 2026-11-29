@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { clipToScrollers, needsSelector } from "./needsDom";
+import { clipToScrollers, needsSelector, scrollerBoxes } from "./needsDom";
 import type { NeedsTarget } from "./waiting";
 
 const UI = join(__dirname, "..");
@@ -26,6 +26,13 @@ describe("needs-you targets", () => {
       expect(written, `${JSON.stringify(t)} -> ${needsSelector(t)}`).toBe(true);
     }
   });
+  it("names the target in the chip only once its card is drawn (check to 2034, blocker 2)", () => {
+    const src = readFileSync(join(__dirname, "NeedsYou.tsx"), "utf8");
+    const chip = src.slice(src.indexOf("export function NeedsChip"));
+    expect(chip).toMatch(/<Show when=\{props\.needs\.shown\(\)\}>/);
+    // shown only once the frame loop finds the element (findTarget), never from the clock alone
+    expect(src).toMatch(/if \(r && born === null\) \{[^}]*setFoundFor\(name\)/);
+  });
   it("tells the three groups of answers apart", () => {
     const sel = new Set(TARGETS.filter((t) => t.kind === "answers").map(needsSelector));
     expect(sel.size).toBe(3);
@@ -39,6 +46,11 @@ describe("the ring keeps to what a scrolling sheet shows", () => {
     expect(clipToScrollers({ left: 120, top: 150, right: 300, bottom: 200 }, [sheet])).toEqual({ left: 120, top: 150, right: 300, bottom: 200 });
     expect(clipToScrollers({ left: 120, top: 350, right: 300, bottom: 480 }, [sheet])).toEqual({ left: 120, top: 350, right: 300, bottom: 400 });
     expect(clipToScrollers({ left: 120, top: 40, right: 300, bottom: 160 }, [sheet])).toEqual({ left: 120, top: 100, right: 300, bottom: 160 });
+  });
+
+  it("clips only by scrolling ancestors that have more to show now", () => {
+    const el = (more: boolean, top: number) => ({ scrollHeight: more ? 900 : 300, clientHeight: 300, scrollWidth: 100, clientWidth: 100, getBoundingClientRect: () => ({ left: 0, top, right: 100, bottom: top + 300 }) }) as unknown as HTMLElement;
+    expect(scrollerBoxes([el(false, 0), el(true, 50)])).toEqual([{ left: 0, top: 50, right: 100, bottom: 350 }]);
   });
 
   it("keeps a line at the sheet's edge for a target scrolled wholly away, and clips by every scroller", () => {

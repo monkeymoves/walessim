@@ -9,6 +9,7 @@
 import type { AreaId, BoardModel, BoardState, CouncilCode, MeasureId, Text } from "../engine/api";
 import { MEASURE_IDS } from "../engine/api";
 import { backersNow } from "./electionTargets";
+import type { NeedsTarget } from "./clock/waiting";
 
 export interface MapGroup {
   id: AreaId;
@@ -37,15 +38,20 @@ export function siteCouncilOf(model: BoardModel, site: { council?: CouncilCode; 
   return model.game.councils.includes(l.from) ? l.from : model.game.councils.includes(l.to) ? l.to : null;
 }
 
-/** Councils something on the board waits on the player for: an event to answer, a visit on offer, a deal to pick, a stop card. */
-export function waitingCouncils(state: BoardState, stopCouncil: CouncilCode | null = null): CouncilCode[] {
+/**
+ * Councils the clock waits on the player for now: only what the needs-you outline names
+ * (./clock/waiting.ts `waitingOn`), so a visit or deal left pending while time runs marks nothing
+ * (check to 2034, blocker 3). An event names its councils, the deals theirs, a card or visit its council.
+ */
+export function waitingCouncils(state: BoardState, target: NeedsTarget | null, stopCouncil: CouncilCode | null = null): CouncilCode[] {
+  if (!target) return [];
   const out = new Set<CouncilCode>();
+  const want = target.kind === "answers" ? target.of : target.kind;
   for (const p of state.pending) {
-    if (p.kind === "respond") p.councils.forEach((c) => out.add(c));
-    else if (p.kind === "visit") out.add(p.council);
-    else if (p.kind === "deal") p.choices.forEach((c) => out.add(c.council));
+    if (p.kind === "respond" && want === "event") p.councils.forEach((c) => out.add(c));
+    else if (p.kind === "deal" && want === "deal") p.choices.forEach((c) => out.add(c.council));
   }
-  if (stopCouncil) out.add(stopCouncil);
+  if (stopCouncil && (want === "visit" || want === "carryOn")) out.add(stopCouncil);
   return [...out];
 }
 
@@ -58,7 +64,7 @@ export interface GroupChip {
   lowest: { measure: MeasureId; value: number };
   /** Builds under way in the group. */
   building: number;
-  /** Something in the group waits for the player. */
+  /** The thing the clock waits on the player for is in the group. */
   waiting: boolean;
 }
 
@@ -75,9 +81,9 @@ function groupMean(state: BoardState, councils: CouncilCode[], m: MeasureId): nu
 }
 
 /** What each chip in the group strip says, in group order. */
-export function groupChips(model: BoardModel, state: BoardState, stopCouncil: CouncilCode | null = null): GroupChip[] {
+export function groupChips(model: BoardModel, state: BoardState, target: NeedsTarget | null = null, stopCouncil: CouncilCode | null = null): GroupChip[] {
   const backers = new Set(backersNow(model, state).backers);
-  const waiting = new Set(waitingCouncils(state, stopCouncil));
+  const waiting = new Set(waitingCouncils(state, target, stopCouncil));
   const building = state.projects.filter((p) => p.status === "building").map((p) => siteCouncilOf(model, p.site));
   return groupsOf(model).map((group) => {
     const lowest = MEASURE_IDS.map((measure) => ({ measure, value: groupMean(state, group.councils, measure) }))

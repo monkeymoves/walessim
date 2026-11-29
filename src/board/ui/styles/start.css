@@ -22,6 +22,7 @@
 .bw-how { display: grid; gap: 3px; margin: 0; padding: 2px 0 2px 12px; list-style: none; border-left: 3px solid var(--ink); color: var(--ink); font-size: 14px; line-height: 1.4; }
 .bw-how b { font-weight: var(--wght-grot-strong); }
 @media (max-height: 860px) { .bw-how { font-size: 13px; line-height: 1.3; gap: 2px; } .bw-start-pitch { font-size: 16px; } }
+.bw-start-win { margin: 0; padding: 6px 10px; background: var(--ticket-buff); color: var(--ink); font-size: 14px; font-weight: var(--wght-grot-strong); }
 .bw-fixture { background: var(--warn-paper); color: var(--ink); padding: 5px 10px 5px 26px; position: relative; }
 .bw-fixture::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 16px; background: var(--warn-hatch); }
 .bw-start-resume { display: flex; align-items: center; gap: 14px; }

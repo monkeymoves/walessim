@@ -1,6 +1,6 @@
 /* The Next line (NextLine.tsx): under the top strip, centred in the lane between the left column
-   and the right panel (frame.css), so it covers neither. A card in the lane sits over it while it
-   waits; the Next line is back when the card goes. */
+   and the right panel (frame.css), so it covers neither. While a card waits in the lane the Next line hides (cards.css); it is
+   back when the card goes. */
 .bw-stage .bw-next {
   position: absolute; top: 10px; z-index: 11;
   left: calc(var(--bw-left-col) + var(--bw-lane-gap)); right: calc(var(--bw-right-col) + var(--bw-lane-gap));

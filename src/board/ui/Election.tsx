@@ -4,8 +4,9 @@
  * yours marked (playtest 8, should-fix 2: "elections change nothing visible"). No parties, no
  * polls. Shown inside the term report, first, before the term's lines.
  *
- * Under the count, the councils lost since the count before, one line each saying why (check to
- * 2034, blocker 1: passed over tipped councils and nothing said so).
+ * Under whom to win next, the councils lost since the count before, one line each saying why (check
+ * to 2034, blocker 1: passed over tipped councils and nothing said so; lostWords.ts). They follow
+ * the targets so "To win" is in sight at 1440 by 900 (final check after the clear round, item 5).
  *
  * On a board in groups (All Wales, v3-wales.md section 2) the councils are listed by group
  * ("North West: 2 of 3"), never 22 rows; each group opens to its councils.
@@ -16,6 +17,7 @@ import { TabButton } from "../../ui/parts";
 import type { ElectionResult, ElectionView } from "../engine/api";
 import { electionCounts, electionTargets } from "./electionTargets";
 import { lostAt } from "./clock/headway";
+import { lostLine } from "./lostWords";
 import { useGame } from "./game";
 import { byGroup } from "./groups";
 import { ruleParamOf } from "./rules";
@@ -58,7 +60,8 @@ export function Election(props: { view: ElectionView; latest?: boolean; onLeave?
   const lost = () => {
     const s = game.state();
     const l = s ? lostAt(model, s, v().year) : null;
-    return l && l.councils.some((c) => c.cause) ? { from: l.from, councils: l.councils.filter((c) => c.cause) } : null;
+    const step = s?.election.records.find((r) => r.year === v().year)?.step ?? 0;
+    return l && l.councils.some((c) => c.cause) ? { from: l.from, step, councils: l.councils.filter((c) => c.cause) } : null;
   };
   const lawsLeft = () => game.state()?.lawChangesLeft ?? 0;
   const chooseLaw = () => { props.onLeave?.(); game.setSheet("laws"); };
@@ -84,16 +87,6 @@ export function Election(props: { view: ElectionView; latest?: boolean; onLeave?
       <Show when={counts()?.differs}>
         <p class="small" data-testid="bw-election-now">{t("boardui.election.nowCount", { n: counts()!.now, of: v().councilCount })}</p>
       </Show>
-      <Show when={lost()}>
-        {(l) => (
-          <div class="small" data-testid="bw-election-lost">
-            <p class="label">{t("boardclock.lost.title", { year: l().from })}</p>
-            <ul>
-              <For each={l().councils}>{(c) => <li>{t(`boardclock.lost.${c.cause}`, { council: councilName(model, c.code) })}</li>}</For>
-            </ul>
-          </div>
-        )}
-      </Show>
       <Show when={props.latest && won()}>
         <div class="bw-election-law" data-testid="bw-election-law">
           <Show when={lawsLeft() > 0} fallback={<p class="small">{t("boardui.election.law.used")}</p>}>
@@ -117,6 +110,17 @@ export function Election(props: { view: ElectionView; latest?: boolean; onLeave?
         <p class="small">{t("boardui.election.means.note")}</p>
       </div>
       <Show when={targets()}>{(tg) => <TargetsCard targets={tg()} onLook={props.onLeave} />}</Show>
+      {/* after whom to win next, so "To win" is in sight above "More below" (final check, item 5) */}
+      <Show when={lost()}>
+        {(l) => (
+          <div class="small bw-election-lost" data-testid="bw-election-lost">
+            <p class="label">{t("boardclock.lost.title", { year: l().from })}</p>
+            <ul>
+              <For each={l().councils}>{(c) => <li>{lostLine(model, game.state()!, c.code, c.cause!, l().step)}</li>}</For>
+            </ul>
+          </div>
+        )}
+      </Show>
       <Show when={byGroup(model, v().councils)} keyed>
         {(groups) => (
           <Show when={groups[0]?.group} fallback={<CouncilRows rows={groups[0]?.rows ?? []} />}>

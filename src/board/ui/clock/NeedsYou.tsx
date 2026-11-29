@@ -12,13 +12,13 @@
  * The ring is drawn in a layer of its own over the board, following its target's box each frame,
  * so no card's overflow can clip it and no screen needs its own outline code.
  */
-import { createEffect, createMemo, createSignal, on, onCleanup, Show, untrack, type JSX } from "solid-js";
+import { createContext, createEffect, createMemo, createSignal, on, onCleanup, Show, untrack, useContext, type JSX } from "solid-js";
 import { Portal } from "solid-js/web";
 import { t } from "../lang";
 import { councilName } from "../words";
 import type { Game } from "../game";
 import { guideNow } from "../Guide";
-import { clipToScrollers, findTarget, goToTarget, scrollerBoxes } from "./needsDom";
+import { clipToScrollers, findTarget, goToTarget, scrollerBoxes, scrollingAncestors } from "./needsDom";
 import { ringMoves, ringStrength } from "./pulse";
 import { IDLE_MS, targetName, waitingOn, type NeedsTarget, type WaitingSession } from "./waiting";
 import "./needs.css";
@@ -74,6 +74,9 @@ export function createNeeds(game: Game) {
       : tg.kind === "answers" && respond?.kind === "respond" ? `${respond.event}@${s!.step}` : "";
     return `${targetName(tg)}:${card}`;
   });
+  /** The target's name once its element is drawn: the chip and the ring wait for the card they point at (check to 2034, blocker 2). */
+  const [foundFor, setFoundFor] = createSignal<string | null>(null);
+  const shown = (): boolean => name() !== null && foundFor() === name();
   const fresh = () => !c.started() && (game.state()?.step ?? 0) === 0;
   /** What to do, in a few words ("choose one"): the chip's second line. */
   const action = (): string => {
@@ -104,13 +107,17 @@ export function createNeeds(game: Game) {
     return line();
   };
   return {
-    target, name, action, line, said,
+    target, name, action, line, said, shown, setFoundFor,
     flashing: () => c.prefs().flashingOutline,
     go: () => { const tg = target(); if (tg) goToTarget(tg); },
   };
 }
 
 export type Needs = ReturnType<typeof createNeeds>;
+
+/** The board's one needs, for screens drawn deep in it (the group strip marks the part of Wales it points at). */
+export const NeedsContext = createContext<Needs>();
+export const useNeeds = (): Needs | undefined => useContext(NeedsContext);
 
 /** The ring's box; `cut` when a scrolling sheet hides the target's top, so there is no room of its own above it. */
 interface Box { x: number; y: number; w: number; h: number; cut: boolean }
@@ -131,17 +138,23 @@ export function NeedsYou(props: { needs: Needs }): JSX.Element {
     setStrength(1);
     setAnnounce("");
     if (!name || !tg) return;
-    // said once, after a beat, so a reader hears it as new even when the words match the last ones
-    const say = window.setTimeout(() => setAnnounce(untrack(props.needs.said)), 120);
+    let say = 0;
     let born: number | null = null;
     let raf = 0;
+    let seen: HTMLElement | null = null, ancestors: HTMLElement[] = [];
     const frame = (now: number) => {
       const el = findTarget(tg);
+      if (el !== seen) { seen = el; ancestors = el ? scrollingAncestors(el) : []; }
       const raw = el?.getBoundingClientRect();
       // only the part a scrolling sheet shows, so the ring never sits over the strip or the time line
-      const r = el && raw ? clipToScrollers({ left: raw.left, top: raw.top, right: raw.right, bottom: raw.bottom }, scrollerBoxes(el)) : null;
+      const r = el && raw ? clipToScrollers({ left: raw.left, top: raw.top, right: raw.right, bottom: raw.bottom }, scrollerBoxes(ancestors)) : null;
       setBox(r && raw ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.right - r.left), h: Math.round(r.bottom - r.top), cut: r.top > raw.top + 1 } : null);
-      if (r && born === null) born = now;
+      if (r && born === null) {
+        born = now;
+        props.needs.setFoundFor(name);
+        // said once the card is drawn, after a beat, so a reader hears it as new even when the words match the last ones
+        say = window.setTimeout(() => setAnnounce(untrack(props.needs.said)), 120);
+      }
       setStrength(born === null ? 1 : ringStrength(now - born, ringMoves(reducedMotion(), untrack(props.needs.flashing))));
       raf = requestAnimationFrame(frame);
     };
@@ -186,7 +199,7 @@ export function NeedsYou(props: { needs: Needs }): JSX.Element {
 /** The chip in the top strip: the same words; a click presses a one-button target or takes the focus to a choice (./needsDom.ts `goToTarget`). */
 export function NeedsChip(props: { needs: Needs }): JSX.Element {
   return (
-    <Show when={props.needs.target()}>
+    <Show when={props.needs.shown()}>
       <button type="button" class="bw-needs-chip" title={t("boardclock.needs.chipTip")} onClick={() => props.needs.go()} data-testid="bw-needs-chip">
         <span class="bw-needs-dot" aria-hidden="true" />
         <span class="bw-needs-chip-words">

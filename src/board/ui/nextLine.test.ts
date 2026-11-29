@@ -13,9 +13,11 @@ import { act, advance, newBoard, options, stepsOf } from "../engine/api";
 import { acceptBoardModel } from "../model";
 import { branchPath, gateLeft, nextGate, strongestRoad } from "./branchPath";
 import { defaultPrefs } from "./clock/prefs";
-import { behindCouncil, coinsIdle, nextWords } from "./nextWords";
+import { behindCouncil, coinsIdle, nextMove } from "./nextWords";
 import { statesForTest } from "./testStates";
-import { nameIdsFrom } from "./words";
+import { winLever } from "./backingHolds";
+import { nextElectionYear } from "./electionTargets";
+import { nameIdsFrom, projectName } from "./words";
 
 const root = join(__dirname, "..", "..", "..");
 const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
@@ -55,12 +57,26 @@ describe.each(BOARDS)("the Next line, on %s", (board) => {
     const purse = model.rules.find((r) => r.id === "B1")!.params["purse_max"]!.default;
     let idle = 0;
     for (const s of states) {
-      const line = nextWords(model, s), coins = Math.floor(s.coins);
+      const line = nextMove(model, s).words, coins = Math.floor(s.coins);
       expect(coinsIdle(model, s.coins)).toBe(coins >= purse / 2);
       if (coinsIdle(model, s.coins)) { idle++; expect(line.startsWith(`${coins} coins idle: build now`), line).toBe(true); }
       else expect(line).not.toContain("idle");
     }
     expect(idle).toBeGreaterThan(0);
+  });
+
+  it("leads with the build that wins the next election whenever you would lose it now (the hour round)", () => {
+    setLang("en");
+    let levers = 0;
+    for (const s of states) {
+      const lever = nextElectionYear(model, s) === null ? null : winLever(model, s);
+      const move = nextMove(model, s);
+      if (!lever) { expect(move.words).not.toContain("To win the"); continue; }
+      levers++;
+      expect(move.words.toLowerCase()).toContain(`to win the ${nextElectionYear(model, s)} election, build ${projectName(model, lever.build.project)} in `.toLowerCase());
+      expect(move.council).toBe(lever.code);
+    }
+    expect(levers).toBeGreaterThan(0);
   });
 
   it("picks an open keystone first, else the most started road with a gate still to start, else nothing", () => {
@@ -89,7 +105,7 @@ describe.each(BOARDS)("the Next line, on %s", (board) => {
     for (const lang of ["en", "cy"] as const) {
       setLang(lang);
       for (const s of states) {
-        const line = nextWords(model, s);
+        const line = nextMove(model, s).words;
         expect(line).not.toMatch(/\{\w+\}|undefined|null|NaN/);
         expect(line).not.toMatch(/[\u2013\u2014]/);
         for (const sentence of line.split(/(?<=\.)\s+/)) expect(sentence.split(/\s+/).length, sentence).toBeLessThan(18);

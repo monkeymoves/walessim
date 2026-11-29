@@ -11,6 +11,8 @@
 .bw-note-map { right: 48px; bottom: 22px; }
 .bw-note-council { right: 400px; bottom: 22px; }
 .bw-note-build { left: 462px; bottom: 22px; }
+/* the small win after the first build sits just above Start time, the click it names */
+.bw-note-built { left: 24px; bottom: 132px; --pin-x: 40px; }
 
 /* 1280 x 800 */
 @media (max-width: 1360px) {

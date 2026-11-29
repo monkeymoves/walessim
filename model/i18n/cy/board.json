@@ -82,6 +82,8 @@
  "stop.purse_full": "Mae eich pwrs yn llawn ar {n} darn arian. Gwariwch rai, neu bydd darnau newydd yn cael eu colli.",
  "stop.finished": "Mae {project} yn gweithio nawr yn {council}.",
  "stop.finished_link": "Mae {project} yn gweithio nawr rhwng {from} a {to}.",
+ "payoff.backs": "Y gefnogaeth yno nawr yw {backing}: mae'n eich cefnogi chi.",
+ "payoff.short": "Y gefnogaeth yno nawr yw {backing}, {gap} yn brin o'ch cefnogi.",
  "stop.year": "Mae {year} drosodd.",
  "timeline.warning": "Yn dod: {event}",
  "timeline.promise": "Mae eich addewid yn ddyledus",

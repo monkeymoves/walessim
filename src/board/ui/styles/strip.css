@@ -4,7 +4,8 @@
    nothing in the strip grows past its share, so the language switch keeps its place (the Welsh
    pass, fix round 2). */
 
-.bw-strip { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 8px var(--margin) 8px; min-width: 0; max-width: 100%; }
+/* A fixed height, so a note that wraps never moves the map under it (final check: clicks missed by 12 px). */
+.bw-strip { display: flex; align-items: center; gap: 14px; height: 66px; padding: 8px var(--margin) 8px; min-width: 0; max-width: 100%; }
 .bw-home { display: grid; place-items: center; width: 34px; height: 34px; color: var(--ink-2); flex: none; }
 .bw-home:hover { color: var(--ink); background: rgba(245, 243, 234, 0.45); }
 .bw-year { display: flex; align-items: center; gap: 12px; flex: none; }
@@ -50,10 +51,9 @@
 /* the councils backing you: a slate chip */
 .bw-backers { display: flex; align-items: center; gap: 8px; flex: none; border: 0; background: var(--slate) var(--grain); background-blend-mode: overlay; color: var(--on-slate); padding: 6px 12px 6px 10px; box-shadow: var(--shadow-slate); text-align: left; }
 .bw-backers .figure-big { color: var(--on-slate); font-size: 24px; }
-.bw-backers-word { display: grid; font-size: var(--size-label); font-stretch: var(--wdth-label); line-height: 1.2; max-width: 92px; color: var(--on-slate-2); text-wrap: balance; }
-/* the first fall in backing says why (cold playtest 11, must fix 9) */
+.bw-backers-word { display: grid; font-size: var(--size-label); font-stretch: var(--wdth-label); line-height: 1.2; max-width: 11em; color: var(--on-slate-2); text-wrap: balance; }
+/* the next count and how it would go held now; a count you would lose is underlined in warn (the hour round) */
 .bw-backers.fell { box-shadow: var(--shadow-slate), inset 0 -3px 0 var(--warn); }
-.bw-backers.fell .bw-backers-word { max-width: 12em; }
 .bw-backers-why { color: var(--on-slate); font-weight: var(--wght-grot-strong); }
 .bw-lang { flex: none; }
 
@@ -68,14 +68,13 @@
 
 /* 1280 x 800 */
 @media (max-width: 1360px) {
-  .bw-strip { gap: 8px; min-height: 60px; }
+  .bw-strip { gap: 8px; height: 60px; }
   .bw-strip .t-year { font-size: 34px; }
   .bw-scores { gap: 8px; }
   .bw-yearnote { max-width: 8.5em; }
-  .bw-backers-word { max-width: 74px; }
+  .bw-backers-word { max-width: 9.5em; }
   .bw-score-n { font-size: 21px; }
   .bw-score { padding: 4px 9px 4px 8px; }
-  .bw-backers.fell .bw-backers-word { max-width: 10.5em; }
   .bw-coins-note, .bw-coins-why { max-width: 10em; }
   .bw-lang .langtoggle-tab { padding-left: 6px; padding-right: 6px; }
 }

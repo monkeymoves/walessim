@@ -1,14 +1,15 @@
 /**
  * The group strip by the map (v3-wales.md section 2): on a board with map groups (All Wales), one
  * chip for each part of Wales, so the player watches five things, not 22. Each says who backs you
- * there ("2 of 3"), the measure it is lowest on, the builds under way, and a mark when something
- * there waits for you. A chip zooms the map to its part; the sea, Escape or the chip again comes
+ * there ("2 of 3"), the measure it is lowest on, the builds under way, and a mark when the thing
+ * the clock waits on you for is there. A chip zooms the map to its part; the sea, Escape or the chip again comes
  * back. Nothing shows on a board without groups. Pure figures from ./groups.ts.
  */
 import { createMemo, For, Show, type JSX } from "solid-js";
 import { t, tn } from "./lang";
 import { useGame } from "./game";
 import { groupChips } from "./groups";
+import { useNeeds } from "./clock/NeedsYou";
 import { Tinted } from "./Tinted";
 import { changeMarks } from "./measureColours";
 import { measureName, num, tx } from "./words";
@@ -16,9 +17,11 @@ import { measureName, num, tx } from "./words";
 export function GroupStrip(): JSX.Element {
   const game = useGame();
   const model = game.model;
+  const needs = useNeeds();
+  // marked only once the outline is drawn, so chip, ring and top strip agree
   const chips = createMemo(() => {
     const s = game.state();
-    return s ? groupChips(model, s, game.clock.queue()[0]?.stop.council ?? null) : [];
+    return s ? groupChips(model, s, needs?.shown() ? needs.target() : null, game.clock.queue()[0]?.stop.council ?? null) : [];
   });
   const toggle = (id: string) => {
     game.setSelected(null);

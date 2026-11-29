@@ -60,18 +60,22 @@ export function clipToScrollers(box: ScreenBox, scrollers: readonly ScreenBox[])
   return b;
 }
 
-/** The boxes of the element's ancestors that scroll (overflow auto or scroll, with more to show). */
-export function scrollerBoxes(el: Element): ScreenBox[] {
-  const out: ScreenBox[] = [];
+/** The element's ancestors that may scroll (overflow auto or scroll). Read once per target, as style reads each frame cost a forced restyle. */
+export function scrollingAncestors(el: Element): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  const scrolls = (o: string) => o === "auto" || o === "scroll";
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
     const { overflowY, overflowX } = getComputedStyle(p);
-    const scrolls = (o: string) => o === "auto" || o === "scroll";
-    if ((scrolls(overflowY) && p.scrollHeight > p.clientHeight) || (scrolls(overflowX) && p.scrollWidth > p.clientWidth)) {
-      const r = p.getBoundingClientRect();
-      out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
-    }
+    if (scrolls(overflowY) || scrolls(overflowX)) out.push(p);
   }
   return out;
+}
+
+/** The boxes of those ancestors that have more to show now. */
+export function scrollerBoxes(ancestors: readonly HTMLElement[]): ScreenBox[] {
+  return ancestors
+    .filter((p) => p.scrollHeight > p.clientHeight || p.scrollWidth > p.clientWidth)
+    .map((p) => { const r = p.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; });
 }
 
 /**

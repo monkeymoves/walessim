@@ -81,6 +81,8 @@
  "stop.purse_full": "Your purse is full at {n} coins. Spend some, or new coins are lost.",
  "stop.finished": "{project} is working now in {council}.",
  "stop.finished_link": "{project} is working now between {from} and {to}.",
+ "payoff.backs": "Backing there is now {backing}: it backs you.",
+ "payoff.short": "Backing there is now {backing}, {gap} short of backing you.",
  "stop.year": "{year} is over.",
  "timeline.warning": "Coming: {event}",
  "timeline.promise": "Your promise is due",

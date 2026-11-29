@@ -4,6 +4,16 @@
 @keyframes bw-in { from { translate: 0 -24px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 @keyframes bw-slide { from { translate: 0 -24px; } to { translate: 0 0; } }
 
+/* the payoff (MapMarks.tsx, Ticker.tsx): a working build's mark ripples out once and its slip and
+   ticker line warm once, about a second, never holding the clock */
+@keyframes bw-payoff-ring { 0% { scale: 1; opacity: 0.9; } 100% { scale: 3.4; opacity: 0; } }
+@keyframes bw-payoff-warm { 0%, 35% { background-color: var(--stitch-tint, #DCE6F7); } 100% { background-color: var(--paper-2); } }
+@keyframes bw-payoff-lift { 0% { scale: 1.12; } 100% { scale: 1; } }
+.bw-wmark .bw-payoff-ring { animation: bw-payoff-ring 1.4s ease-out 1 both; }
+.bw-ticker-line.payoff { animation: bw-payoff-warm 1.8s ease-out 1 both; }
+.bw-news.payoff { animation: bw-payoff-lift 0.5s ease-out 1 both; }
+
 @media (prefers-reduced-motion: reduce) {
+  .bw-wmark .bw-payoff-ring, .bw-ticker-line.payoff, .bw-news.payoff { animation: none; }
   .bw-slip, .bw-respond, .bw-build, .bw-note, .bw-slip-line, .bw-tree, .bw-laws, .bw-why-panel, .bw-settings, .bw-stop, .bw-term { animation: none; }
 }

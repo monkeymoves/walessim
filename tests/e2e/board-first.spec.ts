@@ -1,5 +1,6 @@
 // A newcomer's first minute on All Wales (first-impressions round, docs/design/luke-notes.md): one
-// short hint at a time: the map, the council and the build menu, each moved on by doing it (no read
+// short hint at a time: the map, the council and the build menu, each moved on by doing it, then
+// the first build's small win, gone once time starts (no read
 // notes that wait for Got it, the fun round); the clock's lesson the first time time runs. Every
 // hint is under 18 words, has Got it, and never shows again once done.
 import { expect, test, type Page } from "@playwright/test";
@@ -32,10 +33,11 @@ for (const lang of ["en", "cy"] as const) {
     await oneHint(page);
     await page.locator(".bw-ticket:not(.locked) [data-testid^=bw-opt-]").first().click();
     await page.locator("[data-testid=bw-build-it]:not([disabled])").first().click();
-    await expect(page.locator(HINTS)).toHaveCount(0);
 
-    // close the menu and the council, then start time: the clock's lesson, alone
+    // close the menu: the first build's small win names the next click, Start time
     await page.keyboard.press("Escape");
+    await expect(note).toHaveAttribute("data-note", "built");
+    await oneHint(page);
     await page.keyboard.press("Escape");
     await page.getByTestId("bw-play").click();
     await expect(page.getByTestId("bw-clock-lesson")).toBeVisible();

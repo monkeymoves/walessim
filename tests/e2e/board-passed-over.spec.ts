@@ -1,5 +1,5 @@
 // Check to 2034, blocker 1: rule P3 (passed over) tipped councils in the election year unseen. A
-// year ahead the backers note names the councils it will tip and a build that stops it; at the
+// year ahead the Next line names the councils it will tip and a build that stops it; at the
 // count the election card says why each council was lost. All Wales, a game that builds the
 // cheapest project every other year. SHOT=<path prefix> also saves screenshots.
 import { expect, test } from "@playwright/test";
@@ -28,11 +28,13 @@ test.describe("passed over is seen before and after the 2034 count", () => {
   test.setTimeout(120_000);
   const model = walesModel();
 
-  test("a year ahead, the backers note names the councils and a build", async ({ page }) => {
+  test("a year ahead, the Next line names the councils and a build, or what wins the count", async ({ page }) => {
     await resumeBoard(page, encodeRun(playTo(model, 28)), { prefs: { stepByStep: true, stops: STOPS_OFF } });
     await page.waitForTimeout(600);
     if (process.env["SHOT"]) await page.screenshot({ path: `${process.env["SHOT"]}-strip.png` });
-    await expect(page.getByTestId("bw-backers-passed")).toContainText("2034");
+    // the hour round: the advice moved to the Next line; the backers chip says how 2034 would go
+    await expect(page.getByTestId("bw-next-line")).toContainText("2034");
+    await expect(page.getByTestId("bw-backers-vote")).toContainText("2034");
   });
 
   test("the election card says a council was passed over", async ({ page }) => {

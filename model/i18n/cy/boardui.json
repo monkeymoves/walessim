@@ -45,6 +45,7 @@
   "strip.coinsAfter": "{n} ar ôl os adeiladwch",
   "strip.backers": "o {of} cyngor yn eich cefnogi",
   "strip.backersTip": "Lliwio'r map yn ôl pwy sy'n eich cefnogi",
+  "strip.vote": "Etholiad {year}: {would}",
   "score.about": "tua {n} allan o 10",
   "score.exact": "{n} allan o 10",
   "map.aria": "Map o'r rhanbarth. Cliciwch gyngor i'w weld.",
@@ -690,5 +691,10 @@
   "next.keystone": "Mae {keystone} ar agor. Dechreuwch ef erbyn {when}.",
   "next.behind": "Adeiladwch yn {council}, y cyngor sydd bellaf ar ôl.",
   "next.open": "Agor y ddewislen adeiladu yn {council}",
+  "next.toWin": "I ennill etholiad {year}, adeiladwch {project} yn {council}.",
+  "next.passed": "Mae {list} yn llithro dan y llinell erbyn {year}.",
+  "next.passedBuild": "Adeiladwch {project} yn {council} i atal hynny.",
+  "next.passedNear": "Adeiladwch ynddynt neu'n agos atynt.",
+  "next.andMore": "{list} a {n} arall",
   "block.lawsClosed": "Mae'r cyfreithiau'n agor ar ôl yr etholiad cyntaf, yn {year}."
 }

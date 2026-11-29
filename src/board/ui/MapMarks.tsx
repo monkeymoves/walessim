@@ -2,7 +2,8 @@
  * Marks drawn over the paper map (16.2.3 and 16.3.3), so the map carries the story: one ring for
  * each site with builds under way, filling a quarter turn for each quarter of the soonest build, a
  * count when there are more, and the season it opens beside it; an up or down mark on a council
- * on the rise or slipping; what finished or landed in the step that has just run; and the year's
+ * on the rise or slipping; what finished or landed in the step that has just run (a finished build
+ * ripples once, so the payoff is felt); and the year's
  * biggest changes (the ticker's year lines) on the councils they happened in, for a year.
  * Positions come from the map's own projection and follow it when it zooms or resizes; the words
  * are laid out so none print over another (markLayout.ts). Marks change only when a step runs.
@@ -22,6 +23,7 @@ import { groupBy, HEIGHT, layoutSlips, widthOf, type Slip } from "./markLayout";
 import { clearSpots } from "../../map/clearSpots";
 import { isMeasure } from "./measureColours";
 import { councilName, measureName, projectName, signed, tx, whenWords } from "./words";
+import { payoffWords } from "./payoff";
 
 const RING_R = 9;
 /** A momentum mark's box, in px (its triangle is 16 across). */
@@ -157,7 +159,7 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
         const p = s.projects.find((x) => x.id === id);
         const code = p ? (p.site.council ?? model.links.find((l) => l.id === p.site.link)?.from) : undefined;
         const xy = at(code);
-        if (p && code && xy) out.push({ council: code, kind: "finished", x: xy[0], y: xy[1] + 12, title: t("boardui.map.finished", { project: projectName(model, p.project) }) });
+        if (p && code && xy) out.push({ council: code, kind: "finished", x: xy[0], y: xy[1] + 12, title: `${t("boardui.map.finished", { project: projectName(model, p.project) })} ${payoffWords(model, s, code)}`.trim() });
       }
       for (const e of r.events) {
         const xy = at(e.councils[0]);
@@ -199,6 +201,8 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
             <g transform={`translate(${w.x} ${w.y})`} class={`bw-wmark ${w.kind}`} data-council={w.council}>
               <title>{w.title}</title>
               <circle r={MARK_PX / 2} />
+              {/* a build that has started working ripples out once (styles/marks.css, still under reduced motion) */}
+              <Show when={w.kind === "finished"}><circle r={MARK_PX / 2} class="bw-payoff-ring" /></Show>
               <path d={w.kind === "up" ? "M-4 2.5 0 -3.5 4 2.5Z" : w.kind === "down" ? "M-4 -2.5 0 3.5 4 -2.5Z" : w.kind === "event" ? "M-0.9 -4h1.8v4.6h-1.8zM-0.9 2h1.8v1.8h-1.8z" : "M-3.5 0h7M0 -3.5v7"} />
             </g>
           )}
@@ -216,7 +220,7 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
         {(n) => (
           <span
             class={n.kind === "ring" ? "bw-ring-year small data" : `bw-news bw-news-${n.kind} small`}
-            classList={{ event: n.kind === "event", "m-ink": isMeasure(n.measure) }}
+            classList={{ event: n.kind === "event", payoff: n.key.startsWith("f"), "m-ink": isMeasure(n.measure) }}
             data-measure={isMeasure(n.measure) ? n.measure : undefined}
             style={{ left: `${n.box[0]}px`, top: `${n.box[1]}px` }}
           >{n.text}</span>

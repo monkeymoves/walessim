@@ -190,12 +190,6 @@ Then a waiting.test.ts case (a term card with `lawWaiting` targets `answers-law`
 - Notice: All Wales now stops the clock once a game for a full purse (boards/wales/board.yaml `stops.purse_full: { on: true }`; the session's `purseOnce` keeps it to one card). The South East is unchanged. Specs that need no purse card already pass `STOPS_OFF`.
 - Notice: the Next line leads with "12 coins idle: build now, time is running." once coins reach half the purse (nextWords.ts `coinsIdle`, `IDLE_SHARE`; `boardui.next.idle.*`). The term report shows the targets for the next election before what each result means (styles/term.css `order`), checked by tests/e2e/board-term-fold.spec.ts at 1440 by 900 and 1280 by 800.
 
-## [clear balance] The South East's own coast wetlands  (for the owner of model/board/boards/southeast/branch.yaml)  (open)
-After the coast fix the South East's landscape bot ends 15.2 above 2026, over the good play mark of 15 (Luke's note 5). Wetlands on the coast is now buildable in Bridgend and Monmouthshire too.
-1. Add `coast-wetlands` to boards/southeast/branch.yaml as a replacement by id (as All Wales replaces `valleys-park`), the same as the shared entry but with nature `points: 0.85` (shared stays 0.976).
-2. Measured (full run, 200 game numbers): landscape 15.2 to 14.6, South East 36 to 38 of 43, every note 5 mark met. Do not change the shared entry: on All Wales the same trim takes Skilled's best kind-future tenth from +20.5 to +18.7 and no run reaches +20 ("The best is high and rare" fails).
-3. Then run `npx tsx scripts/board-balance.ts --board southeast` and note it in docs/design/board-balance-log.md.
-
 ## Done
 
 Closed entries, one line each: the heading says what was done and where.
@@ -372,3 +366,9 @@ Closed entries, one line each: the heading says what was done and where.
 
 - [clear election] Target rows use boardclock.targets.*, the win rule has one home (boardclock.vote.how, also in TopStrip), old boardui keys deleted, one phrase "in every 100 people" (done in the clear join)
 - [clear build-menu] showAllBuilds in the e2e that click a named ticket; runOn in board-play.ts answers what the clock waits on (done in the clear join)
+- [clear balance] Not done, on purpose: a South East copy of coast-wetlands only to trim nature 0.976 to 0.85 would be a second home for the project, for a bot mark 0.2 over (landscape 15.2 against 15). Revisit if a partial per-board override seam is added.
+- [check 5 and 1b] lost.passedStarted added; lost list ordered under the targets (term.css). api.ts export of neighbours left as is: lostWords.ts keeps its small copy (done in the hour join)
+- [check item4] Strip has a fixed height so wrapping never moves the map; .bw-build-started styled (done in the hour join)
+- [hour again] freshNumber has one home in startOffer.ts (done in the hour join)
+- [hour layout] next.css comment reworded; the Welsh answer card title spacing at 1280x800 is unchecked (done in the hour join, second half open)
+- [hour strip] Five unread backers.* keys deleted from boardclock.json (done in the hour join)
