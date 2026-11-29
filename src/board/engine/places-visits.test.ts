@@ -75,12 +75,12 @@ describe.each(BOARDS)("place visits on %s", (board, games) => {
     return { g, end, offers, visits };
   }));
 
-  it("the game rule: four visits a game, and at least four places on the board", () => {
-    expect(model.game.visits_max).toBe(4);
-    expect(new Set(model.places.map((p) => p.council)).size).toBeGreaterThanOrEqual(model.game.visits_max);
+  it("the game rule: six visits a game, and at least four places on the board (a board with fewer places than six visits them all)", () => {
+    expect(model.game.visits_max).toBe(6);
+    expect(new Set(model.places.map((p) => p.council)).size).toBeGreaterThanOrEqual(4);
   });
 
-  it("whole games: no place twice, never more than four visits, and never more than four offered, each place once", () => {
+  it("whole games: no place twice, never more than the visits a game, and never more offered, each place once", () => {
     for (const { g, end, offers } of playedByReactive()) {
       expect(placesVisited(end).length, `game ${g}`).toBeLessThanOrEqual(model.game.visits_max);
       expect(offers.length, `game ${g}: offers ${offers.join(", ")}`).toBeLessThanOrEqual(model.game.visits_max);
@@ -88,7 +88,7 @@ describe.each(BOARDS)("place visits on %s", (board, games) => {
     }
   }, 300_000);
 
-  it("whole games where no visit is taken: the offers stay open, four at most, each place once", () => {
+  it("whole games where no visit is taken: the offers stay open, the visits a game at most, each place once", () => {
     for (let g = 1; g <= Math.min(games, 4); g++) {
       const offers: PlaceId[] = [];
       const end = playGame(model, random, g, startFor(model, g), watched(model, offers));
@@ -130,9 +130,9 @@ describe.each(BOARDS)("place visits on %s", (board, games) => {
     expect(checked).toBeGreaterThan(0);
   }, 300_000);
 
-  // the fun round: the first two years are for building, so no place is offered before 2028
+  // the fun round: the first year is for building, so no place is offered before 2027 (plateau round)
   it("offers no place before visits_from_year, and the same place from then on", () => {
-    expect(model.game.visits_from_year).toBe(2028);
+    expect(model.game.visits_from_year).toBe(2027);
     const fresh = realEngine.newBoard(model, 1, startFor(model, 1));
     const place = model.places[0]!;
     const opens = stepOfYear(model, model.game.visits_from_year);

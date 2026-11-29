@@ -1,5 +1,5 @@
 // Saved All Wales games for specs that need a board past the opening: laws open only after the first
-// election and visits only from 2028 (model/board/game.yaml `law_changes_first_term`, `visits_from_year`),
+// election and visits only from 2027 (model/board/game.yaml `law_changes_first_term`, `visits_from_year`),
 // so a spec about either starts from a run code the engine plays here, not from 2026.
 import { existsSync, readFileSync } from "fs";
 import { expect, type Page } from "@playwright/test";
