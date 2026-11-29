@@ -1,7 +1,7 @@
 # Machynlleth (Powys): T3 "one hard choice" (docs/design/v2-board.md section 9, v3-wales.md section
 # 3). Owner: content (package 17). Facts and pitfalls: docs/research/v3-places.md section 3 (the
 # line splits at Dovey Junction, not here; the town serves people from Gwynedd and Ceredigion too).
-# On All Wales only. Which builds and events offer it: `offered_by` below.
+# On All Wales and the Mid and West. Which builds and events offer it: `offered_by` below.
 # Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
 id: machynlleth
 council: W06000023

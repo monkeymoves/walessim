@@ -1,0 +1,63 @@
+# The Mid and West's starts: what you were elected on (docs/design/v2-board.md section 7.2,
+# next-boards.md section 2). This board's own list, in the order the bots take them (game number
+# modulo four). `area: core` and `area: edge` are board.yaml's: Carmarthenshire and Pembrokeshire,
+# and Gwynedd, Ceredigion and Powys; `area: heartland` is the councils where most people speak Welsh.
+# The start is always the real Mid and West Wales of 2026. A start sets one promise to keep by 2034,
+# one free tier 1 project (placed at any time) and which councils back you first. Backing nudges
+# and the promise year are GAME RULES (tune).
+note: "Backing nudges and the promise year are game rules (tune). The 2026 board is never changed."
+starts:
+  # The young people start: kept when the hill and far councils hold their young adults (the same
+  # test as the ending The towns that kept their young). Its free project is this board's lever.
+  - id: young-stay
+    name: { en: "Young people stay", cy: "Pobl ifanc yn aros", cy_review: true }
+    pitch: { en: "You promised that young people can build a life without leaving.", cy: "Fe wnaethoch addo y gall pobl ifanc greu bywyd heb adael.", cy_review: true }
+    promise:
+      text: { en: "Gwynedd, Ceredigion and Powys keep their young adults through to 2034.", cy: "Gwynedd, Ceredigion a Phowys yn cadw eu hoedolion ifanc hyd at 2034.", cy_review: true }
+      by_year: 2034
+      kept_when:
+        - { kind: young_adults, area: edge, vs_2026: held }
+    free_project: trunk-road-buses
+    backing:
+      - { area: edge, points: 1 }
+      - { area: core, points: -0.5 }
+
+  - id: work-close
+    name: { en: "Work close to home", cy: "Gwaith yn agos at adref", cy_review: true }
+    pitch: { en: "You promised work people can reach without a long drive.", cy: "Fe wnaethoch addo gwaith y gall pobl ei gyrraedd heb daith hir yn y car.", cy_review: true }
+    promise:
+      text: { en: "Work and pay goes up across the region by 2034.", cy: "Gwaith a chyflog yn codi ar draws y rhanbarth erbyn 2034.", cy_review: true }
+      by_year: 2034
+      kept_when:
+        - { kind: measure, measure: work, vs_2026: up }
+    free_project: skills-college
+    backing:
+      - { area: core, points: 1 }
+      - { flag: off_gas, points: -0.5 }
+
+  - id: ready-weather
+    name: { en: "Ready for the weather", cy: "Yn barod am y tywydd", cy_review: true }
+    pitch: { en: "You promised to keep homes and farms safe from floods and storms.", cy: "Fe wnaethoch addo cadw cartrefi a ffermydd yn ddiogel rhag llifogydd a stormydd.", cy_review: true }
+    promise:
+      text: { en: "Nature and floods goes up across the region by 2034.", cy: "Natur a llifogydd yn codi ar draws y rhanbarth erbyn 2034.", cy_review: true }
+      by_year: 2034
+      kept_when:
+        - { kind: measure, measure: nature, vs_2026: up }
+    free_project: slow-the-water
+    backing:
+      - { flag: coast, points: 0.5 }
+      - { flag: off_gas, points: 0.5 }
+      - { area: core, points: -0.5 }
+
+  - id: living-language
+    name: { en: "A living language", cy: "Iaith fyw", cy_review: true }
+    pitch: { en: "You promised that Welsh stays the language of the street where most people speak it.", cy: "Fe wnaethoch addo cadw'r Gymraeg yn iaith y stryd lle mae'r mwyafrif yn ei siarad.", cy_review: true }
+    promise:
+      text: { en: "Welsh and culture goes up where most people speak Welsh, by 2034.", cy: "Y Gymraeg a diwylliant yn codi lle mae'r rhan fwyaf yn siarad Cymraeg, erbyn 2034.", cy_review: true }
+      by_year: 2034
+      kept_when:
+        - { kind: measure, measure: welsh, area: heartland, vs_2026: up }
+    free_project: welsh-school
+    backing:
+      - { area: heartland, points: 1 }
+      - { flag: port, points: -0.5 }

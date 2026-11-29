@@ -410,8 +410,8 @@ events:
     size: []
     prepared_by: [social-homes]
     responses:
-      - { id: accept, name: { en: "Let the city grow", cy: "Gadael i'r ddinas dyfu", cy_review: true }, what: { en: "More people commute in from further away.", cy: "Mae mwy o bobl yn cymudo o bellach i ffwrdd.", cy_review: true }, cost: 0, effects: [], handled_well: false }
-      - { id: key-workers, name: { en: "Homes for key workers", cy: "Cartrefi i weithwyr allweddol", cy_review: true }, what: { en: "Build homes at a fair rent for the people the city runs on.", cy: "Codi cartrefi am rent teg i'r bobl sy'n cadw'r ddinas i fynd.", cy_review: true }, cost: 2, effects: [{ kind: measure, measure: homes, points: 0.3 }], handled_well: true }
+      - { id: accept, name: { en: "Let the boom run", cy: "Gadael i'r ffyniant redeg", cy_review: true }, what: { en: "More people commute in from further away.", cy: "Mae mwy o bobl yn cymudo o bellach i ffwrdd.", cy_review: true }, cost: 0, effects: [], handled_well: false }
+      - { id: key-workers, name: { en: "Homes for key workers", cy: "Cartrefi i weithwyr allweddol", cy_review: true }, what: { en: "Build homes at a fair rent for nurses, carers and other key workers.", cy: "Codi cartrefi am rent teg i nyrsys, gofalwyr a gweithwyr allweddol eraill.", cy_review: true }, cost: 2, effects: [{ kind: measure, measure: homes, points: 0.3 }], handled_well: true }
     sources: [ons_affordability, housing-elasticity]
 
   - id: fewer-hear-welsh

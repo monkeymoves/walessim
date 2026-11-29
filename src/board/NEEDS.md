@@ -194,6 +194,7 @@ Then a waiting.test.ts case (a term card with `lawWaiting` targets `answers-law`
 
 Closed entries, one line each: the heading says what was done and where.
 
+- [Board midwest] Shared text said "the city" on a board with no city, and two tests named the board list (done at the regions join: endings.yaml gap lines say "the busiest places", city-rents answers are board neutral; tests as for the north)
 - [Board southwest] Three shared tests named the first two boards (done at the regions join: the board list and Cardiff as for the north; endings-truth/letters.ts asks for a game ending in The gamble only on a board of ten councils or more, as on the South West its conditions hold but a higher-priority ending always wins)
 - [Board north] Two shared tests named the board list and Cardiff (done at the regions join: assemble.test.ts checks wales comes first; event-words.test.ts asks for Cardiff only where the board holds it)
 

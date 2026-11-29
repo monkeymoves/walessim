@@ -122,7 +122,7 @@ endings:
         up: { en: "Offices opened in {town}, in {year}. The morning trains now fill both ways.", cy: "Agorodd swyddfeydd yn {town}, yn {year}. Mae trenau'r bore'n llenwi'r ddwy ffordd nawr.", cy_review: true }
         down: { en: "Nothing you built is working in {council}.", cy: "Does dim byd a adeiladwyd gennych yn gweithio yn {council}.", cy_review: true }
       - kind: gap_change
-        up: { en: "The gap between the cities and the towns beyond them has closed a little.", cy: "Mae'r bwlch rhwng y dinasoedd a'r trefi y tu hwnt iddyn nhw wedi cau ychydig.", cy_review: true }
+        up: { en: "The gap between the busiest places and the towns far from them has closed a little.", cy: "Mae'r bwlch rhwng y llefydd prysuraf a'r trefi pell oddi wrthyn nhw wedi cau ychydig.", cy_review: true }
         down: { en: "The gap between places is still wider than in 2026.", cy: "Mae'r bwlch rhwng llefydd yn dal yn lletach nag yn 2026.", cy_review: true }
     not_built: { en: "Take Joined-up valleys to its keystone, Work comes up the line. Keep young people in the valleys too.", cy: "Ewch â Chymoedd cysylltiedig yr holl ffordd at y maen clo, Gwaith yn dod i fyny'r lein. Cadwch bobl ifanc yn y cymoedd hefyd.", cy_review: true }
 
@@ -209,7 +209,7 @@ endings:
         down: { en: "Homes in {council} are dearer and harder to find than in 2026.", cy: "Mae cartrefi yn {council} yn ddrutach ac yn anoddach dod o hyd iddyn nhw nag yn 2026.", cy_review: true }
       - kind: gap_change
         up: { en: "The gap between places closed a little, all the same.", cy: "Caeodd y bwlch rhwng llefydd ychydig, er hynny.", cy_review: true }
-        down: { en: "The gap between the cities and the towns beyond them has grown.", cy: "Mae'r bwlch rhwng y dinasoedd a'r trefi y tu hwnt iddyn nhw wedi tyfu.", cy_review: true }
+        down: { en: "The gap between the busiest places and the towns far from them has grown.", cy: "Mae'r bwlch rhwng y llefydd prysuraf a'r trefi pell oddi wrthyn nhw wedi tyfu.", cy_review: true }
     not_built: { en: "It takes faster lines with nothing at the valley end, so young people leave for the cities.", cy: "Mae'n dod o linellau cyflymach heb ddim ym mhen y cwm. Mae pobl ifanc yn gadael am y dinasoedd.", cy_review: true }
 
   - id: patchwork

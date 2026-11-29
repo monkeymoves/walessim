@@ -1,0 +1,61 @@
+# Solva (Pembrokeshire): T3 "one hard choice" (docs/design/v2-board.md section 9, next-boards.md
+# section 2). A harbour village on St Brides Bay, in the Pembrokeshire Coast National Park
+# (nrw_protected_landscapes). Pembrokeshire has 6.8 second homes in every 100 homes, Wales 1.8
+# (statswales_ct1, 2026 to 2027, via la-indicators.json): the prompt shows them rounded. On every
+# board that holds Pembrokeshire. Which builds and events offer it: `offered_by` below.
+# Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
+id: solva
+council: W06000009
+template: T3
+scales: social-homes
+name: { en: "Solva", cy: "Solfach", cy_review: true }
+prompt: { en: "Pembrokeshire has nearly 7 second homes in every 100. Wales has under 2. Who is Solva for?", cy: "Mae gan Sir Benfro bron i 7 ail gartref ym mhob 100. Mae gan Gymru lai na 2. I bwy mae Solfach?", cy_review: true }
+why_hard: { en: "Visitors pay for the shops and the boats. Local homes keep the school open. Each answer costs the other.", cy: "Mae ymwelwyr yn talu am y siopau a'r cychod. Mae cartrefi lleol yn cadw'r ysgol ar agor. Mae pob ateb yn costio'r llall.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`).
+offered_by:
+  projects: [social-homes, repairs-team, back-local-firms, health-hub, coast-wetlands]
+  events: [second-homes, seaside-season]
+options:
+  - id: homes-lived-in
+    branch: homes
+    name: { en: "Homes lived in all year", cy: "Cartrefi i fyw ynddyn nhw drwy'r flwyddyn", cy_review: true }
+    gain: { en: "New homes for people who live and work here, kept that way. Young families stay, and the school keeps its classes.", cy: "Cartrefi newydd i bobl sy'n byw ac yn gweithio yma, a'u cadw felly. Mae teuluoedd ifanc yn aros, ac mae'r ysgol yn cadw'i dosbarthiadau.", cy_review: true }
+    loss: { en: "Few homes, slow to build. Holiday trade spends a little less.", cy: "Ychydig o gartrefi, yn araf i'w codi. Mae masnach yr ymwelwyr yn gwario ychydig yn llai.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.4 }
+      - { kind: young_adults, points: 0.1 }
+      - { kind: measure, measure: work, points: -0.1 }
+    grades:
+      - when: [{ kind: project, project: social-homes, where: here }]
+        grade: very_well
+      - when: [{ kind: project, tag: homes, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: winter-work
+    branch: made_here
+    name: { en: "Work all year round", cy: "Gwaith drwy'r flwyddyn", cy_review: true }
+    gain: { en: "Help the harbour firms, boat yards and makers trade through the winter. Young locals find work at home.", cy: "Helpu cwmnïau'r harbwr, iardiau cychod a gwneuthurwyr i fasnachu drwy'r gaeaf. Mae pobl ifanc leol yn cael gwaith gartref.", cy_review: true }
+    loss: { en: "Homes still go to buyers from away. Work without a home does not keep anyone.", cy: "Mae cartrefi'n dal i fynd i brynwyr o bell. Dydy gwaith heb gartref ddim yn cadw neb.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.3, jobs: true }
+      - { kind: young_adults, points: 0.1 }
+    grades:
+      - when: [{ kind: project, project: back-local-firms, where: here }]
+        grade: very_well
+      - when: [{ kind: measure, measure: work, op: at_least, value: 5 }]
+        grade: well
+    default_grade: adequately
+  - id: guard-the-coast
+    branch: landscape
+    name: { en: "Fewer holiday lets, more rangers", cy: "Llai o dai gwyliau, mwy o wardeiniaid", cy_review: true }
+    gain: { en: "Cap new holiday lets in the park and pay rangers for the coast path. The village stops draining away.", cy: "Cyfyngu ar dai gwyliau newydd yn y parc a thalu wardeiniaid ar gyfer llwybr yr arfordir. Mae'r pentref yn peidio â gwagio.", cy_review: true }
+    loss: { en: "Little new work comes. Owners who hoped to sell object loudly.", cy: "Ychydig o waith newydd sy'n dod. Mae perchnogion a oedd yn gobeithio gwerthu'n gwrthwynebu'n uchel.", cy_review: true }
+    effects:
+      - { kind: measure, measure: nature, points: 0.3 }
+      - { kind: measure, measure: homes, points: 0.1 }
+    grades:
+      - when: [{ kind: project, project: coast-wetlands, where: here }]
+        grade: well
+    default_grade: adequately
+sources: [statswales_ct1, nrw_protected_landscapes, language-housing, ons-internal-migration]
+confidence: low

@@ -301,3 +301,11 @@ sources:
     year: 2025
     accessed: '2026-11-29'
     note: Three project development areas in the Celtic Sea, about 1,000 square km of seabed, up to 4.5 GW in all; preferred bidders named in 2025. Used only for the fact that floating wind leasing in the Celtic Sea is under way; no figure is shown.
+  - id: nomis_census_ts068
+    title: Census 2021 TS068 Schoolchildren and full-time students via Nomis
+    publisher: Office for National Statistics, via Nomis
+    url: https://www.nomisweb.co.uk/census/2021/ts068
+    year: 2022
+    licence: Open Government Licence v3.0 (ONS Crown copyright)
+    licence_url: https://www.nomisweb.co.uk/home/copyright.asp
+    note: Cited for the place Aberystwyth (model/board/places/aberystwyth.yaml), that full-time students are a large part of the town in term. No figure is shown.
