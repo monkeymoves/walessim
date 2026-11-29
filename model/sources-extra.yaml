@@ -269,3 +269,28 @@ sources:
     licence: NRW website. No licence stated on the page; facts only, no text copied. to check
     accessed: '2026-11-28'
     note: Development in SAC river catchments has been on hold since the 2021 report; NRW is reviewing 171 water company permits for wastewater treatment works in SAC rivers.
+  # The North Wales board's places, Holyhead and Deeside (model/board/places/). Checked 29 November 2026.
+  - id: wg-holyhead-closure
+    title: "Written Statement: Port of Holyhead closure"
+    publisher: Welsh Government
+    url: https://www.gov.wales/written-statement-port-holyhead-closure
+    year: 2024
+    licence: Open Government Licence v3.0 (via the gov.wales copyright statement)
+    accessed: '2026-11-29'
+    note: Storm Darragh damaged the ferry berths at Holyhead in December 2024 and all sailings stopped. sea-transport-2024 (wg_sea_transport) says the port was not fully reopened until 19 July 2025.
+  - id: wg-holyhead-reopening
+    title: "Written Statement: Welsh Government statement following the reopening of the Port of Holyhead"
+    publisher: Welsh Government
+    url: https://www.gov.wales/written-statement-welsh-government-statement-following-reopening-port-holyhead
+    year: 2025
+    licence: Open Government Licence v3.0 (via the gov.wales copyright statement)
+    accessed: '2026-11-29'
+    note: The port partly reopened in January 2025 after the storm damage. Facts only, no text copied.
+  - id: airbus-uk
+    title: Airbus commercial aircraft in the United Kingdom
+    publisher: Airbus
+    url: https://www.airbus.com/en/about-us/our-worldwide-presence/airbus-in-europe/airbus-in-the-united-kingdom/airbus-commercial-aircraft-in-the-united-kingdom
+    year: 2025
+    licence: Airbus website. No open licence; facts only, no text copied.
+    accessed: '2026-11-29'
+    note: Wings for Airbus commercial aircraft are built at Broughton, Flintshire. No workforce figure is shown in the game (sources differ).

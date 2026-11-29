@@ -1,0 +1,63 @@
+# The North Wales board (docs/design/next-boards.md section 1, ADR 0009): six councils from
+# Anglesey to Wrexham. Its own branch is branch.yaml, its starts starts.yaml, its names words.yaml.
+# Everything else is shared, in model/board/, or taken from model/board/optional.yaml by `uses`.
+note: The North Wales board. Councils and flags are real (model/authorities.yaml); stub centres are real positions.
+name: { en: North Wales, cy: Gogledd Cymru, cy_review: true }
+# The picker's two lines about the board.
+about: { en: "Six councils from Anglesey to Wrexham. Work pulls east to the border, and the west must keep its young.", cy: "Chwe chyngor o Ynys Môn i Wrecsam. Mae gwaith yn tynnu i'r dwyrain at y ffin, a rhaid i'r gorllewin gadw'i bobl ifanc.", cy_review: true }
+# The six councils in play, in display order west to east: Isle of Anglesey, Gwynedd, Conwy,
+# Denbighshire, Flintshire, Wrexham.
+councils:
+  - W06000001
+  - W06000002
+  - W06000003
+  - W06000004
+  - W06000005
+  - W06000006
+# The areas shared content names, each as the flags that put a council in it (any one of them).
+# core: the city, Wrexham. edge: the rural and slate councils the border can leave behind
+# (Anglesey, Gwynedd, Conwy, Denbighshire). Flintshire is neither: it is where the work is.
+# heartland: the councils where most people speak Welsh (Anglesey, Gwynedd), for the start
+# A living language and the event Young people come home.
+areas:
+  core: [city]
+  edge: [rural, slate]
+  heartland: [heartland]
+# Six councils read whole on the map, so this board has no map groups.
+map_groups: []
+# No `stops`: like the South East, a small board keeps game.yaml's stop budget.
+# Content this board takes from model/board/optional.yaml (ADR 0009). Each event's trigger holds
+# for at least one council here: second homes, the seaside and the farms (coast and rural:
+# Anglesey, Gwynedd, Denbighshire), the ferry, the bridge and the port's new trade (Anglesey, and
+# Flintshire for the port), young people coming home (Anglesey, Gwynedd), the last bank (rural).
+# The trunk road buses give the A55 and the A5 a lever where the line does not reach.
+uses: [trunk-road-buses, second-homes, ferry-trade, farm-incomes, last-bank, bridge-closes, seaside-season, port-new-trade, young-come-home]
+# Places off the board, shown at the map edge (scripts/board/commute-cut.ts). Shared stubs are
+# named by id alone: their names, centres and the authorities they fold are in
+# model/data/board-commute-wales.json. Cheshire West and Chester takes about 1 in 10 of
+# Flintshire's workers (Census 2021, nomis_census_odwp01ew); Shropshire about 1 in 26 of
+# Wrexham's. Powys and Ceredigion are this board's own stubs, centred on their main towns in the
+# km frame of CLAUDE.md: Newtown (52.512 N, 3.313 W) and Aberystwyth (52.415 N, 4.083 W). Under
+# 1 in 100 of any council in play work in either, so they carry no commute link; they show
+# where the board meets the rest of Wales, and the Dee and the Cambrian line run that way.
+stubs:
+  - id: "stub:cheshire-west"
+  - id: "stub:wirral"
+  - id: "stub:shropshire"
+  - id: "stub:powys"
+    name: { en: "Powys", cy: "Powys", cy_review: true }
+    centre: [141.7, 109.8]
+    folds: [W06000023]
+  - id: "stub:ceredigion"
+    name: { en: "Ceredigion", cy: "Ceredigion", cy_review: true }
+    centre: [89.5, 120.6]
+    folds: [W06000008]
+# No `rules`: the board keeps the shared rule cards' defaults. Tried on the quick bot table
+# (scripts/board-balance.ts --board north --quick, 29 Nov 2026), defaults met 32 of 43 marks:
+# - B1 3 coins a year, 6 opening, with E3 heavier: 33 of 43, but Skilled rarely reached two
+#   keystones and branch bots missed their own (Keystones can be reached failed).
+# - B1 3.5 or 3.75 a year, B1 growth 0.25, E3 heavier alone, S1 quality step 0.25: 28 to 31.
+# What no setting fixed: the joined-up branch leads the next by about 7 (mark: 6 at most), and
+# good play gains up to +20 (mark: 8 to 15). Six councils on one coast line make each build
+# reach about a sixth of the people, and every council is on the line. A content fix (a narrower
+# `edge`, or a weaker keystone here) is the next thing to try.

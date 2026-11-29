@@ -190,6 +190,11 @@ Then a waiting.test.ts case (a term card with `lawWaiting` targets `answers-law`
 - Notice: All Wales now stops the clock once a game for a full purse (boards/wales/board.yaml `stops.purse_full: { on: true }`; the session's `purseOnce` keeps it to one card). The South East is unchanged. Specs that need no purse card already pass `STOPS_OFF`.
 - Notice: the Next line leads with "12 coins idle: open a council and press Build. Time stops while you choose." once coins reach half the purse (nextWords.ts `coinsIdle`, `IDLE_SHARE`; `boardui.next.idle.*`). The term report shows the targets for the next election before what each result means (styles/term.css `order`), checked by tests/e2e/board-term-fold.spec.ts at 1440 by 900 and 1280 by 800.
 
+## [Board north] Two shared tests name the board list and Cardiff  (for the owners of scripts/board/assemble.test.ts and src/board/engine/event-words.test.ts)  (open)
+- `scripts/board/assemble.test.ts` line 25 expects `boardIds(inputs)` to equal `["wales", "southeast"]`. With North Wales in game.yaml it is `["wales", "southeast", "north"]`. Read the list from game.yaml, or check only that `wales` comes first.
+- `src/board/engine/event-words.test.ts` (the river event test, about line 81) asks `riverAt(model, "W06000015")`, Cardiff, on every board. North Wales has no Cardiff, so it fails there. Pick the last council on a river from the board's own river links instead.
+- Both fail only because a third board exists; the North Wales data builds strict and every other board test passes on it.
+
 ## Done
 
 Closed entries, one line each: the heading says what was done and where.
