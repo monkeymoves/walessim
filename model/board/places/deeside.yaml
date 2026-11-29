@@ -1,0 +1,65 @@
+# Deeside (Flintshire): T3 "one hard choice", work that crosses the border (docs/design/v2-board.md
+# section 9, next-boards.md section 1). On every board that holds Flintshire (North Wales, All Wales).
+# Facts: in Census 2021, 7,533 of Flintshire's 73,825 resident workers had a fixed workplace in
+# Cheshire West and Chester, about 1 in 10, more than from any other Welsh council to England
+# (nomis_census_odwp01ew, model/data/board-commute-wales.json). Airliner wings are built at
+# Broughton (airbus-uk). Land by the Dee estuary is at risk of flooding (nrw-flood-risk).
+# Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
+id: deeside
+council: W06000005
+template: T3
+scales: skills-college
+name: { en: "Deeside", cy: "Glannau Dyfrdwy", cy_review: true }
+prompt: { en: "Airliner wings are built at Broughton. About one in ten Flintshire workers cross the border to Cheshire West. What should Deeside build on?", cy: "Mae adenydd awyrennau'n cael eu hadeiladu ym Mrychdyn. Mae tua un o bob deg o weithwyr Sir y Fflint yn croesi'r ffin i Orllewin Swydd Gaer. Ar beth ddylai Glannau Dyfrdwy adeiladu?", cy_review: true }
+why_hard: { en: "Work here leans on a few large firms and on Chester. Each choice ties it down a different way.", cy: "Mae gwaith yma'n dibynnu ar ychydig o gwmnïau mawr ac ar Gaer. Mae pob dewis yn ei glymu mewn ffordd wahanol.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`).
+# Every id is on the North Wales board and on All Wales.
+offered_by:
+  projects: [skills-college, big-employer, back-local-firms, cluster-roots, firms-train-own, frequent-trains, station-quarter, social-homes]
+  events: [employer-leaves, firm-grows, port-new-trade]
+options:
+  - id: grow-supply-firms
+    branch: made_here
+    name: { en: "Grow the supply firms", cy: "Tyfu'r cwmnïau cyflenwi", cy_review: true }
+    gain: { en: "Small local firms win work from the big factories, so the jobs are spread wider.", cy: "Mae cwmnïau bach lleol yn ennill gwaith gan y ffatrïoedd mawr, felly mae'r swyddi'n lledu.", cy_review: true }
+    loss: { en: "Slow to show, and it needs the big firms to stay.", cy: "Araf i'w weld, ac mae angen i'r cwmnïau mawr aros.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.3, jobs: true }
+      - { kind: risk, risk: employer, steps: -1 }
+    grades:
+      - when: [{ kind: project, project: cluster-roots, where: within_link }]
+        grade: very_well
+      - when: [{ kind: project, tag: college, where: within_link }]
+        grade: well
+    default_grade: adequately
+  - id: trains-over-border
+    branch: valleys
+    name: { en: "Trains to the work", cy: "Trenau at y gwaith", cy_review: true }
+    gain: { en: "Faster trains from Wrexham and the coast to Deeside and Chester. More people reach the work.", cy: "Trenau cyflymach o Wrecsam a'r arfordir i Lannau Dyfrdwy a Chaer. Mae mwy o bobl yn cyrraedd y gwaith.", cy_review: true }
+    loss: { en: "Lines run both ways. Some young people move over the border to live.", cy: "Mae llinellau'n rhedeg y ddwy ffordd. Mae rhai pobl ifanc yn symud dros y ffin i fyw.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.3, jobs: true }
+      - { kind: young_adults, points: -0.1 }
+    grades:
+      - when: [{ kind: link_quality, at_least: 2 }]
+        grade: very_well
+      - when: [{ kind: project, project: buses-meet-trains, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: homes-near-work
+    branch: homes
+    name: { en: "Homes near the work", cy: "Cartrefi ger y gwaith", cy_review: true }
+    gain: { en: "Homes on old works land by the river, close to the factories.", cy: "Cartrefi ar hen dir diwydiannol wrth yr afon, yn agos at y ffatrïoedd.", cy_review: true }
+    loss: { en: "Land by the estuary floods. Homes there need defending for ever.", cy: "Mae tir wrth yr aber yn gorlifo. Mae angen amddiffyn cartrefi yno am byth.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.4 }
+      - { kind: young_adults, points: 0.1 }
+      - { kind: measure, measure: nature, points: -0.1 }
+    grades:
+      - when: [{ kind: project, project: coast-wetlands, where: within_link }]
+        grade: very_well
+      - when: [{ kind: project, tag: homes, where: here }]
+        grade: well
+    default_grade: adequately
+sources: [nomis_census_odwp01ew, airbus-uk, nrw-flood-risk, transport-labour]
+confidence: low

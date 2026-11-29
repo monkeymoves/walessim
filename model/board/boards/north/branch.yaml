@@ -1,0 +1,21 @@
+# North Wales's first branch, The coast road and the line (docs/design/next-boards.md section 1,
+# ADR 0009). The same tree shape as the South East's Joined-up valleys, and the same projects: they
+# are shared, in model/board/projects.yaml (branch 1), and this board renames them in words.yaml
+# (the keystone is "Work moves west"). The fast buses on the trunk road come from
+# model/board/optional.yaml (board.yaml `uses`). The id `valleys` is the one the shared projects
+# name; the screen shows this board's name. The tier gates are game rules (tune), as the South
+# East's. Welsh is a draft (cy_review: true).
+note: "North Wales's first branch. Its projects are shared, in model/board/projects.yaml and optional.yaml."
+branch:
+  id: valleys
+  name: { en: "The coast road and the line", cy: "Ffordd yr arfordir a'r lein", cy_review: true }
+  note: { en: "Trains, buses and towns. Work can move west from the border, if the line runs both ways.", cy: "Trenau, bysiau a threfi. Gall gwaith symud i'r gorllewin o'r ffin, os yw'r lein yn rhedeg y ddwy ffordd.", cy_review: true }
+  tiers:
+    - { tier: 1, opens: [] }
+    - tier: 2
+      opens:
+        - { kind: project, branch: valleys, tier: 1, where: anywhere, at_least: 3 }
+    - tier: 3
+      opens:
+        - { kind: project, project: station-quarter, branch: valleys, tier: 2, where: anywhere, at_least: 2 }
+projects: []

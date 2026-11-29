@@ -1,0 +1,65 @@
+# Holyhead (Isle of Anglesey): T3 "one hard choice", what the port is for (docs/design/v2-board.md
+# section 9, next-boards.md section 1). On every board that holds Anglesey (North Wales, All Wales).
+# Facts: about 78 in 100 sea passengers between Wales and Ireland in 2024 passed through Holyhead,
+# and it handled the most freight between Ireland and Wales (wg_sea_transport). Storm Darragh shut
+# the port in December 2024; it partly reopened in January 2025 and fully in July 2025
+# (wg-holyhead-closure, wg-holyhead-reopening, wg_sea_transport). Some of the island's most
+# deprived small areas are in the town (wimd_2025). No figure is shown on screen.
+# Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
+id: holyhead
+council: W06000001
+template: T3
+scales: back-local-firms
+name: { en: "Holyhead", cy: "Caergybi", cy_review: true }
+prompt: { en: "Most ferry passengers between Wales and Ireland pass through Holyhead. What should the port do for the town?", cy: "Mae'r rhan fwyaf o deithwyr fferi rhwng Cymru ac Iwerddon yn pasio drwy Gaergybi. Beth ddylai'r porthladd ei wneud i'r dref?", cy_review: true }
+why_hard: { en: "A storm shut the port for weeks in 2024. Stronger, busier and more local each pull a different way.", cy: "Caeodd storm y porthladd am wythnosau yn 2024. Mae cryfach, prysurach a mwy lleol yn tynnu i gyfeiriadau gwahanol.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`).
+# Every id is on the North Wales board and on All Wales (trunk-road-buses through `uses`).
+offered_by:
+  projects: [back-local-firms, big-employer, skills-college, coast-wetlands, social-homes, health-hub, trunk-road-buses]
+  events: [ferry-trade, port-new-trade, storm-winter, coastal-surge]
+options:
+  - id: storm-proof-berths
+    branch: landscape
+    name: { en: "Storm-proof the berths", cy: "Diogelu'r angorfeydd rhag stormydd", cy_review: true }
+    gain: { en: "A stronger breakwater and berths, so the next storm does not stop the ferries.", cy: "Morglawdd ac angorfeydd cryfach, fel nad yw'r storm nesaf yn atal y fferïau.", cy_review: true }
+    loss: { en: "Costly concrete that brings no new jobs to town. It only pays when storms come.", cy: "Concrit drud nad yw'n dod â swyddi newydd i'r dref. Dim ond pan ddaw stormydd y mae'n talu.", cy_review: true }
+    effects:
+      - { kind: risk, risk: flood, steps: -1 }
+      - { kind: measure, measure: work, points: 0.1 }
+    grades:
+      - when: [{ kind: risk, risk: flood, at_least: 3 }]
+        grade: very_well
+      - when: [{ kind: project, project: coast-wetlands, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: land-behind-quay
+    branch: made_here
+    name: { en: "Work on the land behind the quay", cy: "Gwaith ar y tir y tu ôl i'r cei", cy_review: true }
+    gain: { en: "Firms take the empty land by the port, with training at the college in Llangefni.", cy: "Mae cwmnïau'n cymryd y tir gwag wrth y porthladd, gyda hyfforddiant yn y coleg yn Llangefni.", cy_review: true }
+    loss: { en: "Firms rise and fall with the ferry trade. Few jobs go to locals at first.", cy: "Mae cwmnïau'n codi ac yn disgyn gyda masnach y fferi. Ychydig o swyddi sy'n mynd i bobl leol i ddechrau.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.3, jobs: true }
+      - { kind: young_adults, points: 0.1 }
+    grades:
+      - when: [{ kind: project, tag: college, where: within_link }]
+        grade: very_well
+      - when: [{ kind: project, project: back-local-firms, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: town-by-the-port
+    branch: homes
+    name: { en: "Mend the town by the port", cy: "Trwsio'r dref wrth y porthladd", cy_review: true }
+    gain: { en: "Empty shops near the port become homes, with a health team on the street.", cy: "Mae siopau gwag ger y porthladd yn troi'n gartrefi, gyda thîm iechyd ar y stryd.", cy_review: true }
+    loss: { en: "The port stays as open to storms as it is. Port work does not grow.", cy: "Mae'r porthladd yr un mor agored i stormydd ag y mae. Dydy gwaith y porthladd ddim yn tyfu.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.3 }
+      - { kind: measure, measure: health, points: 0.2 }
+    grades:
+      - when: [{ kind: project, project: health-hub, where: within_link }]
+        grade: very_well
+      - when: [{ kind: project, tag: homes, where: here }]
+        grade: well
+    default_grade: adequately
+sources: [wg_sea_transport, wg-holyhead-closure, wg-holyhead-reopening, wimd_2025, inward-investment]
+confidence: low
