@@ -1,0 +1,59 @@
+/* The build menu: projects as railway tickets on their branch's stock (--stock), a stub with the
+   step, the name and site, the fare. A ticket opened shows what it would do and the Build stamp. */
+
+.bw-build {
+  position: absolute; left: 14px; top: 14px; bottom: 14px; width: 432px; z-index: 14;
+  display: flex; flex-direction: column; min-height: 0;
+  animation: bw-in var(--dur-slide) var(--ease-paper);
+}
+.bw-build-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 12px 2px 16px; }
+.bw-build-coins { padding: 0 16px 8px; color: var(--ink); }
+.bw-build-scroll { flex: 1; min-height: 0; overflow: auto; padding: 4px 16px 16px; border-top: 1.5px solid var(--ink); }
+.bw-build-group { margin: 10px 0 4px; }
+.bw-build-groupnote { margin: 0 0 6px; color: var(--ink-2); }
+.bw-branch { padding: 12px 0 6px; border-bottom: 1px solid var(--rule); }
+.bw-branch-name { display: block; }
+.bw-branch-note { margin-bottom: 8px; }
+
+/* ---------- a ticket ---------- */
+.bw-tickets { display: grid; gap: 7px; margin-bottom: 7px; }
+.bw-ticket { background: var(--stock) var(--grain); border-radius: var(--radius-worn); box-shadow: var(--shadow-sheet); }
+.bw-ticket.keystone { box-shadow: var(--shadow-sheet), inset 0 0 0 2px var(--ink); }
+/* an upgrade of a project already built is plain paper, cut out along a dashed line */
+.bw-ticket.upgrade { background-image: none; background-color: var(--paper-2); box-shadow: var(--shadow-flat); outline: 1.5px dashed var(--ink-2); outline-offset: -4px; }
+.bw-ticket-face { display: grid; grid-template-columns: 62px 1fr auto; width: 100%; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); min-height: 58px; }
+.bw-ticket-face:hover, .bw-ticket.open .bw-ticket-face { background: rgba(255, 255, 255, 0.22); }
+.bw-ticket-stub { display: grid; justify-items: center; align-content: center; gap: 3px; border-right: var(--perforation); padding: 6px 0; }
+.bw-ticket-stub .furniture { font-size: 10px; letter-spacing: 0.04em; max-width: 58px; overflow-wrap: anywhere; text-align: center; }
+.bw-ticket-body { display: grid; align-content: center; gap: 2px; padding: 7px 10px; min-width: 0; }
+.bw-ticket-name { font-family: var(--font-print); font-stretch: normal; font-weight: 600; font-size: 15px; line-height: 1.2; }
+.bw-keystone { display: block; font-family: var(--font-grot); font-stretch: var(--wdth-label); font-weight: var(--wght-grot-strong); color: var(--ink); }
+.bw-ticket-up { color: var(--ink-2); }
+.bw-ticket-site { color: var(--ink-2); }
+.bw-ticket-site:empty { display: none; }
+.bw-ticket-why { color: var(--warn-on-stock); font-weight: var(--wght-grot-strong); }
+.bw-ticket-deal { font-weight: var(--wght-grot-strong); color: var(--ink); }
+.bw-ticket-off { color: var(--ink); font-weight: var(--wght-grot-strong); }
+
+/* the fare, short of coins on a hatched edge */
+.bw-ticket-fare { display: grid; justify-items: end; align-content: center; gap: 2px; padding: 6px 10px 6px 4px; text-align: right; }
+.bw-fare-n { font-family: var(--font-print); font-stretch: normal; font-weight: 700; font-size: 18px; line-height: 1; }
+.bw-fare-n.short { background: var(--warn-paper); padding: 2px 6px 1px 14px; position: relative; color: var(--warn); }
+.bw-fare-n.short::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 9px; background: var(--warn-hatch); }
+.bw-fare-unit { display: block; text-align: right; }
+.bw-ticket.locked .bw-ticket-face { color: var(--ink); }
+.bw-ticket.locked .bw-ticket-stub { opacity: 0.55; }
+
+/* ---------- opened: what it would do, and Build ---------- */
+.bw-ticket-more { display: grid; gap: 7px; padding: 10px 12px 12px 14px; border-top: var(--perforation); }
+.bw-ticket-act { display: grid; gap: 4px; justify-items: start; scroll-margin: 12px; }
+.bw-ticket-act .btn-stamp { width: 100%; }
+.bw-preview { display: grid; gap: 3px; padding: 8px 10px; background: var(--paper) var(--grain); box-shadow: var(--shadow-flat); }
+.bw-preview li { padding-left: 14px; position: relative; color: var(--ink); }
+.bw-preview li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 8px; border-top: 2px dashed var(--stitch); }
+.bw-preview-links { color: var(--stitch-deep); }
+
+/* 1280 x 800 */
+@media (max-width: 1360px) {
+  .bw-build { width: 392px; }
+}

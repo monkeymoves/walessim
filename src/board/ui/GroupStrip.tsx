@@ -9,7 +9,8 @@ import { createMemo, For, Show, type JSX } from "solid-js";
 import { t, tn } from "./lang";
 import { useGame } from "./game";
 import { groupChips } from "./groups";
-import { MEASURE_YARN } from "./mapLinks";
+import { Tinted } from "./Tinted";
+import { changeMarks } from "./measureColours";
 import { measureName, num, tx } from "./words";
 
 export function GroupStrip(): JSX.Element {
@@ -46,9 +47,9 @@ export function GroupStrip(): JSX.Element {
                 <span class="bw-group-backs" classList={{ most: c.backing * 2 > c.of }}>{t("boardui.groups.backing", { n: c.backing, of: c.of })}</span>
                 <Show when={c.building}><span class="bw-group-build">{tn("boardui.groups.building", c.building)}</span></Show>
               </span>
-              <span class="small bw-group-low">
-                <i class="bw-group-yarn" style={{ "--yarn": `var(--yarn-${MEASURE_YARN[c.lowest.measure]})` }} aria-hidden="true" />
-                {t("boardui.groups.lowest", { measure: measureName(model, c.lowest.measure), value: num(c.lowest.value) })}
+              <span class="small bw-group-low" data-measure={c.lowest.measure}>
+                <i class="bw-group-yarn" aria-hidden="true" />
+                <Tinted text={t("boardui.groups.lowest", { measure: measureName(model, c.lowest.measure), value: num(c.lowest.value) })} marks={changeMarks(model, c.lowest.measure)} />
               </span>
             </button>
           )}

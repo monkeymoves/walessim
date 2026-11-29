@@ -1,0 +1,18 @@
+/* The guide (clock/guide.ts, Guide.tsx): one pinned note at a time. The two read notes sit under
+   their score on the top strip (Guide.tsx sets left and the pin); the others by what they name. */
+
+.bw-note { position: absolute; z-index: 26; width: 290px; padding: 11px 14px 12px; display: grid; gap: 6px; box-shadow: var(--lit-edge), var(--shadow-lifted); animation: bw-in var(--dur-slide) var(--ease-paper); }
+.bw-note::before { content: ""; position: absolute; top: -5px; left: var(--pin-x, 22px); width: 10px; height: 10px; border-radius: var(--radius-round); background: var(--brass); box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.28), 1px 2px 0 rgba(20, 24, 26, 0.45); }
+.bw-note-n { color: var(--ink-2); }
+.bw-note-row { display: flex; align-items: center; gap: 14px; }
+.bw-note-skip { background: none; border: 0; padding: 0; color: var(--ink); }
+.bw-note-map { right: 400px; top: 22px; }
+.bw-note-council { right: 400px; top: 120px; }
+.bw-note-build { left: 462px; bottom: 22px; }
+.bw-note-goal, .bw-note-life { top: 12px; left: 300px; }
+
+/* 1280 x 800 */
+@media (max-width: 1360px) {
+  .bw-note-map, .bw-note-council { right: 360px; }
+  .bw-note-build { left: 420px; }
+}

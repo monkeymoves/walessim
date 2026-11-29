@@ -894,3 +894,31 @@ Stub meanwhile: none needed.
 
 ## [Luke 4] Docs: visits once each, four a game  (for the docs owner: docs/design/v2-board.md section 9, GLOSSARY.md "visit")  (done at the Luke 1 join: v2-board.md section 9 rule and the Usk valley; GLOSSARY "Place visit" on the board)
 Need: say the rules in the notice above: once per place, `visits_max` a game, offers stay open, the result card's three parts.
+
+## [First impressions, home] One home for the board's save keys  (for the board UI owner: src/board/ui/game.ts, boards.ts)  (done at the first-impressions join: src/board/ui/saveKeys.ts, which imports nothing, holds `PICKED_KEY`, `SAVE_PREFIX`, `boardPrefix`, `runKey` and `endedKey`; game.ts, boards.ts, saves.ts, warm.ts and the e2e read them, and the title asks its `savedBoard` through App.tsx (`TitleBoard.saved`), the one seam; saveKeys.test.ts pins the prefix to every built model and replaces titleSaves.test.ts)
+File: src/ui/shell/saves.ts copies `PICKED_KEY` ("etifeddiaeth.board.picked") and the run key `<save_key>run` with the shared prefix "etifeddiaeth.board.v2.", so the title can offer Carry on without loading the board's code. src/board/ui/titleSaves.test.ts (new, a test only) pins the copies to game.ts and the built models. src/board/ui/warm.ts (new) is the title's view of the board, reached only through App.tsx: a saved board's name and the warm-up (ADR 0012).
+Need: move `PICKED_KEY` and a `runKey(prefix, board)` helper into a small module with no engine imports (boards.ts would do), and have the shell import them, so the keys have one home.
+Stub meanwhile: the copies and the pinning test.
+
+## [First impressions, home] Carry on for a game that has ended  (for the board UI owner)  (done at the join: every save writes or removes `<prefix>ended` (game.ts `save`), so the title offers no Carry on for a game that reached 2050; Play opens the start, which offers to see how it ended. src/ui/shell/saves.test.ts covers it)
+File: src/ui/shell/saves.ts `savedBoard`
+Need: a board's run code stays saved after its game ends (so the start can offer "See how game n ended"), and the title cannot tell an ended game from one in play without the board's model, so it says "Carry on your game on the map" for both. Either drop the run key at the end and keep the end another way, or write a small `<save_key>ended` flag the title can read.
+Stub meanwhile: Carry on opens the start, which offers the end.
+
+## [First impressions, home] Strings by screen  (for the owner of src/i18n/index.ts)  (done at the join: index.ts loads shell, parts and play2; src/i18n/strings.ts holds every other area and App.tsx `withStrings` fetches it beside each lazy screen, warm.ts with the board; tests load it through src/i18n/test-setup.ts. The first script fell from 173 KB to 65 KB compressed. ADR 0012)
+File: src/i18n/index.ts (`import.meta.glob(..., { eager: true })`)
+Need: every screen's strings, both languages, ride in the first script: about 100 KB of its 172 KB compressed, about 0.6 seconds on Fast 3G before the title can draw. Load the shell, parts and play2 areas eagerly and the rest with each lazy screen (App.tsx's lazy loaders can await them), and fill the review list as areas arrive. Tests would need a setup file that loads every area.
+Stub meanwhile: all strings load with the title.
+
+## [First impressions, home] The two games' names on the title  (for the docs owner: GLOSSARY.md)  (done at the join: GLOSSARY rows for Yfory and the Board give the title's and the top bar's names; the top bar now has both games, "Play on the map" and "Four-year turns"; the rule book's tab is "The map game"; Luke's notes 6 to 9 are marked done)
+Need: the title now names the board "Play on the map" ("Chwarae ar y map") and v1 "Play in four-year turns" ("Chwarae mewn tymhorau pedair blynedd"), with Carry on forms for each (model/i18n/*/shell.json `title.*`; the old `boardclock.title.*` keys are gone). Add these as the player words for the Board and for v1 in GLOSSARY.md. Luke's notes 6 and 9 can be marked done with the commit that carries ADR 0012.
+
+## [First impressions: instructions] Docs: the guide's five notes, the one-line clock lesson, the empty ticker  (for the docs owner: GLOSSARY.md, docs/design/v2-board.md section 16.2)  (done at the join: GLOSSARY rows Guide, Ticker and How to play, the Clock row's words; v2-board.md 16.2.3 "The first minute")
+File: GLOSSARY.md row "Clock" (player sees "Nothing moves until you press play."); v2-board.md where it describes the first-minute guide (three notes) and the clock lesson.
+Need: the guide is now five notes (src/board/ui/clock/guide.ts): two read notes pinned under the top strip's scores (the aim: Left for 2050 is your result; Life in the region scores life now), which wait for Got it, then the map, the council and the build menu as before. The clock's lesson is one sentence (`boardclock.lesson.text`). Every hint is under 18 words (guide.test.ts). Before time first runs the ticker says "What happens each season will show here." (the clock, its status line and the needs-you chip already say time waits for Start time). How to play is four lines in one home, src/ui/book/board/HowToPlay.tsx, shown on the start sheet and at the head of the rule book's board page. A stop card and its ticker line name their season through `stopStep` (clock/stops.ts): a called-off event names the season it was due, as its slip and the time line do.
+Stub meanwhile: the docs describe three notes and the old ticker line.
+
+## [First impressions: instructions] The region list's "does not, 4.5"  (for the owner of src/board/ui/RegionPanel.tsx and its keys `region.backsN`, `region.backsNotN`)  (done at the join: "not yet, 4.5", Welsh "ddim eto, 4.5" for review; it fits the row at 1280 wide)
+File: model/i18n/{en,cy}/boardui.json `region.backsNotN` ("does not, {n}")
+Need: in the list a newcomer reads first, "does not, 4.5" does not say what it is; the note that explains it sits below the fold. Something like "no backing, 4.5" or a column head ("Backs you") if the row has room at 1280 wide. `region.mean` now reads "{n} out of 10", the same words as everywhere else.
+Stub meanwhile: the words stay.

@@ -8,12 +8,15 @@ import { lensColour } from "./lens";
 import { rampColours, rgbCss, type Palette } from "./palette";
 import { grainOver, grainTile, haloText, multiPolygonPath, newCanvas, ringsPath, setShadow, sheet, type Ctx, type View } from "./paper";
 import type { NationalRelief } from "./relief";
-import { house, peak, pinHead, siteDisc, stitchRing, stitchSign, tipMound, warningCircle, withAlpha } from "./glyphs";
+import { clearSpots } from "./clearSpots";
+import { countBadge, house, peak, pinHead, siteDisc, stitchRing, stitchSign, tipMound, warningCircle, withAlpha } from "./glyphs";
 import type { LaCode, Lang, Layers, LensSpec, Marker, Padding, Pt, Stitch, WalesGeo } from "./types";
 
 export interface NationalView extends View { W: number; H: number; dpr: number }
 
 interface Cached { key: string; canvas: HTMLCanvasElement }
+/** A stitch's box, in px: its ring of cross-stitches is about this wide. */
+const STITCH_PX = 30;
 
 export class NationalSheet {
   view: NationalView = { W: 1, H: 1, dpr: 1, s: 1, ox: 0, oy: 0 };
@@ -33,7 +36,8 @@ export class NationalSheet {
   private landNatural: Cached | null = null;
   private landNeutral: Cached | null = null;
   private landLens: Cached | null = null;
-  private labels: Cached | null = null;
+  private labels: (Cached & { taken: Box[] }) | null = null;
+  private stitchCache: { key: string; stitches: Stitch[]; spots: { st: Stitch; base: Pt; x: number; y: number; box: Box }[] } | null = null;
   private lensVersion = 0;
   private laPaths = new Map<LaCode, Path2D>();
   private walesPath: Path2D | null = null;
@@ -52,6 +56,11 @@ export class NationalSheet {
     for (const e of index.entries) { b[0] = Math.min(b[0], e.bbox[0]); b[1] = Math.min(b[1], e.bbox[1]); b[2] = Math.max(b[2], e.bbox[2]); b[3] = Math.max(b[3], e.bbox[3]); }
     this.bbox = b;
   }
+
+  /** The host's padding (panels over the map's edges), from the last fit. */
+  pad: Padding = { left: 0, right: 0, top: 0, bottom: 0 };
+  /** The part of the host clear of the padding, in px: marks on it stay inside it. */
+  clearBox(): Box { const v = this.view, p = this.pad; return [p.left, p.top, v.W - p.right, v.H - p.bottom]; }
 
   /** A km box to fit instead of the whole of Wales (a zoom to an area or region), or null. */
   focus: [number, number, number, number] | null = null;
@@ -74,6 +83,7 @@ export class NationalSheet {
 
   /** Fits Wales (or the focus box) inside the host, keeping the padding clear. */
   fit(W: number, H: number, dpr: number, pad: Padding): void {
+    this.pad = pad;
     this.view = this.viewFor(W, H, dpr, pad);
   }
 
@@ -278,7 +288,7 @@ export class NationalSheet {
         haloText(ctx, nm(t), x + dx, y + dy, { font: townFont(c), fill: pal.ink, halo: pal.halo, haloW: 3, align: anchor(a) });
       });
     }
-    this.labels = { key, canvas: cv };
+    this.labels = { key, canvas: cv, taken: taken.map((t) => t.box) };
     return cv;
   }
   fontsVersion = 0;
@@ -422,20 +432,40 @@ export class NationalSheet {
     }
   }
 
+  /**
+   * Where each stitch sits: on its authority's point, or as near as it fits, clear of the names,
+   * the towns' houses and the other stitches (src/map/clearSpots.ts, Luke's notes item 7).
+   */
+  stitchSpots(): { st: Stitch; base: Pt; x: number; y: number; box: Box }[] {
+    this.getLabels();
+    const key = `${this.sizeKey()}|${this.selected}|${this.labels?.key}|${this.clearBox().join(",")}`;
+    if (this.stitchCache?.key === key && this.stitchCache.stitches === this.stitches) return this.stitchCache.spots;
+    const placed = this.stitches.flatMap((st) => {
+      const base = "la" in st.at ? this.anchorOf(st.at.la) : this.project(st.at.x, st.at.y);
+      return base ? [{ st, base }] : [];
+    });
+    const spots = clearSpots(placed.map(({ base }) => ({ x: base[0], y: base[1], w: STITCH_PX, h: STITCH_PX })), this.labels?.taken ?? [], { gap: 2, within: this.clearBox() });
+    const out = placed.map((p, i) => ({ ...p, x: spots[i]!.x, y: spots[i]!.y, box: spots[i]!.box }));
+    this.stitchCache = { key, stitches: this.stitches, spots: out };
+    return out;
+  }
+
+  /** What is printed on the sheet, in host px: the names and houses kept, and the stitches, for marks drawn over it to keep clear of. */
+  takenBoxes(): Box[] {
+    return [...(this.labels?.taken ?? []), ...(this.layers.stitches ? this.stitchSpots().map((s) => s.box) : [])];
+  }
+
   private drawStitches(ctx: Ctx): void {
-    const pal = this.pal, seen = new Map<string, number>();
-    for (const st of this.stitches) {
-      let base: Pt | null;
-      let key: string;
-      if ("la" in st.at) { base = this.anchorOf(st.at.la); key = st.at.la; }
-      else { base = this.project(st.at.x, st.at.y); key = `${st.at.x.toFixed(1)},${st.at.y.toFixed(1)}`; }
-      if (!base) continue;
-      const i = seen.get(key) ?? 0;
-      seen.set(key, i + 1);
-      const a = i * 2.4, r = i ? 26 * Math.sqrt(i) : 0;
-      const x = base[0] + Math.cos(a) * r, y = base[1] + Math.sin(a) * r;
+    const pal = this.pal;
+    for (const { st, base, x, y } of this.stitchSpots()) {
+      if (Math.hypot(x - base[0], y - base[1]) > STITCH_PX / 2) {
+        // moved off its point to keep clear: a fine thread back to where it belongs
+        ctx.save(); ctx.strokeStyle = pal.threadStitchDark; ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
+        ctx.beginPath(); ctx.moveTo(base[0], base[1]); ctx.lineTo(x, y); ctx.stroke(); ctx.restore();
+      }
       stitchRing(ctx, x, y, 13, 12, pal);
       stitchSign(ctx, x, y, st.kind, pal);
+      if (st.count && st.count > 1) countBadge(ctx, x + 12, y - 12, String(st.count), pal);
       if (st.label) haloText(ctx, st.label, x, y + 27, { font: `600 11px ${pal.fontSans}`, fill: pal.threadStitchDark, halo: pal.halo, haloW: 3, align: "center" });
     }
   }

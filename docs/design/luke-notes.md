@@ -29,18 +29,9 @@ Fixed in the round of 28 November 2026 (commit df08b82).
 - **3. Protection "does nothing".** A protection working in a council when the event is due now calls it off there (no halving); a grown event is checked again when due. The build card says before you pay whether it is in time and which councils it covers; a "Called off" clock stop, tab and slip, a hollow pip on the time line, a "Trouble called off" row on the end record and the book say what was stopped and by what. Responses read as clean-up. ADR 0011.
 - **4. Place visits repeat.** Each place is visited once a game, four visits a game at most, offers stay open, and a fourth South East place (the Usk valley) is in play. A result card says how it went, why, and what changed (the project's strength and backing there). All Wales now stops the clock for a visit.
 
-## Open for the first-impressions round (28 Nov 2026, overnight)
+Fixed in the first-impressions round of 29 November 2026 (not yet committed).
 
-Luke: "improve this game, the graphics, the gameplay, the instructions, and improve the codebase for future edits ... first impressions count ... follow clean code practice, KISS".
-
-### 6. The home page hides its own timeline
-Screen: https://etifeddiaeth.web.app/#/ at 1440 wide. The title panel sits over the left of the time strip at the foot of the map, so the strip's first words are cut off ("To..."). Fix so nothing on the home page is covered at any common size (1280x800, 1440x900, 1920x1080, a phone).
-
-### 7. Place visit maps: icons too small to tell apart
-Screen: a place visit (Luke's shot is Bethesda in the four-year turns game, #/yfory; the board reuses the same place maps). Numbered squares and icons are small and crowded around the town; hard to see what is what. Make every marker on a place map readable and tell-apart-able at 1280x800: bigger targets, labels or a key, no overlaps. Luke asked for this on the four-year turns game too, so this one visual change to the shared place map is allowed in v1, with v1 tests green.
-
-### 8. Colour the data
-Luke: "can we maybe colour some of the text and number data too?" Give each measure its colour (the colours its bars already use) on its numbers, changes ("+0.3 Work") and names across the board, the end screen and cards, so a player can follow one measure by colour. Text colours must reach 4.5 to 1 on their background (use darker text shades of each measure colour), and colour is never the only cue (keep the word or icon). One home for the colours (design tokens), no copies.
-
-### 9. Which game is which on the home page
-The home page offers "Play: run Wales, council by council" (the board, now with All Wales and the South East), "Carry on your game of the first version", and "Play the first game: all of Wales" (four-year turns). Two of them say "Wales" and a newcomer cannot tell which to pick. One clear first choice for a newcomer; the older game plainly named as the other way to play.
+- **6. The home page hides its own timeline.** The title, map, time strip and credits sit in one grid, so nothing covers the strip at 1280x800, 1440x900, 1920x1080 or on a phone; the title also loads in about half the time (ADR 0012).
+- **7. Place visit maps: icons too small to tell apart.** Every mark keeps clear of names and other marks by one rule (src/map/clearSpots.ts, ADR 0013), tip marks are 24 px discs with leader lines, both games' place maps have a key, and names the frame would cut are dropped.
+- **8. Colour the data.** Each measure's name, figures and changes wear its colour (tokens.css 6a, one home), in text shades of 4.6:1 or better on every ground, always beside the word.
+- **9. Which game is which on the home page.** One main button, "Play on the map"; the older game is "Play in four-year turns"; the top bar names both the same way, and Carry on shows only for a game still in play.

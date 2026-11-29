@@ -8,16 +8,8 @@ import { STRAND_RAMPS } from "../../ui/atlas/ramps";
 import type { BoardModel, BoardState, CouncilCode, LinkDef, MeasureId, NodeId } from "../engine/api";
 import { MEASURE_IDS } from "../engine/api";
 import type { ColourBy } from "./game";
+import { MEASURE_GOAL } from "./measureColours";
 import { walesLinks } from "./mapDensity";
-
-/** Each measure is drawn in the colour of the v1 goal it grew from (plain-wales.md section 1.2). */
-export const MEASURE_RAMP: Record<MeasureId, keyof typeof STRAND_RAMPS> = {
-  work: "prosperous", homes: "cohesive", health: "healthier", nature: "resilient", welsh: "culture", climate: "global",
-};
-/** The yarn token behind each measure, for bars (docs/design/tokens.css section 6). */
-export const MEASURE_YARN: Record<MeasureId, string> = {
-  work: "prosperous", homes: "cohesive", health: "healthier", nature: "resilient", welsh: "culture", climate: "global",
-};
 
 /** Line weight 1 to 3: rail quality, or a commuting share step (under 7 in 100, under 15, more). */
 export function linkWeight(l: LinkDef, quality?: number): number {
@@ -91,7 +83,7 @@ export function lensFor(model: BoardModel, state: BoardState, by: ColourBy, back
     return { values, domain: [mid - span, mid + span], ramp: "diverging", higherIsBetter: true, centre: mid };
   }
   for (const code of model.game.councils) values[code] = state.councils[code]?.measures[by] ?? 0;
-  return { values, domain: [0, 10], ramp: "sequential", higherIsBetter: true, stops: [...STRAND_RAMPS[MEASURE_RAMP[by]]] };
+  return { values, domain: [0, 10], ramp: "sequential", higherIsBetter: true, stops: [...STRAND_RAMPS[MEASURE_GOAL[by]]] };
 }
 
 /** A backing threshold from the P4 rule card (default 5, the design's starting value). */

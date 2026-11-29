@@ -1,6 +1,6 @@
 /* v3 (docs/design/v3-wales.md sections 1 and 2): the board picker on the start, the group strip by
    the map, the one mark a council at Wales zoom, councils by group on the cards, and the changed
-   rules note. Paper and ink as board.css; the thread red only for what waits for the player. */
+   rules note. Paper and ink as styles/; the thread red only for what waits for the player. */
 
 /* ---------- the board picker: paper tabs down the right of the map ---------- */
 .bw-picker {
@@ -54,7 +54,7 @@
 .bw-group-chip.waiting { box-shadow: var(--lit-edge), var(--shadow-flat), inset 0 0 0 2px var(--thread); }
 .bw-group-backs.most { font-weight: var(--wght-grot-strong); }
 .bw-group-low { display: flex; align-items: center; gap: 5px; color: var(--ink-2); }
-.bw-group-yarn { flex: none; width: 14px; height: 6px; background: var(--yarn); box-shadow: inset 0 0 0 1px rgba(27, 34, 38, 0.35); }
+.bw-group-yarn { flex: none; width: 14px; height: 6px; background: var(--m-twist), var(--m); box-shadow: inset 0 0 0 1px rgba(27, 34, 38, 0.35); }
 .bw-group-row { display: flex; justify-content: space-between; gap: 6px; }
 .bw-group-build { color: var(--ink); white-space: nowrap; }
 

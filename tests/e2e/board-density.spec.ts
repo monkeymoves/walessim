@@ -1,7 +1,9 @@
 // All Wales at 1280 by 800 (v3-wales.md section 2, "Map density"): five group chips by the map,
 // each a target of 24 pixels or more; at Wales zoom no build rings or momentum marks, at most one
-// mark a council, and no two marks overlapping; a chip zooms the map to its group (the panel is
-// that group's) and Escape comes back. Played a few years in, so there are builds and news to draw.
+// mark a council, and no two marks overlapping; each chip zooms the map to its group (the panel is
+// that group's), where no two marks overlap either, and Escape comes back. Played a few years in,
+// so there are builds and news to draw. The canvas's own stitches and names keep clear of each
+// other and of these marks by src/map/clearSpots.ts (unit tested there and in mapDensity.test.ts).
 import { expect, test, type Page } from "@playwright/test";
 import { BOARDS, freshBoard } from "./board-fresh";
 import { enabled, quietWalk, settle } from "./board-play";
@@ -60,16 +62,24 @@ test("All Wales reads at 1280 by 800: five chips, one mark a council, nothing on
   for (let i = 0; i < marks.length; i++) for (let j = i + 1; j < marks.length; j++) {
     expect(shared(marks[i]!.box, marks[j]!.box), `${marks[i]!.council} and ${marks[j]!.council} overlap`).toBeLessThan(4);
   }
-  // a chip zooms to its group: the panel is that group's, with a way back
-  await chips.nth(4).click();
-  await expect(page.getByTestId("bw-group-back")).toBeVisible();
-  await expect(chips.nth(4)).toHaveAttribute("aria-pressed", "true");
-  await page.waitForTimeout(800);
-  await page.screenshot({ path: test.info().outputPath("group-zoom.png") });
-  // a card that opened meanwhile takes the first Escape (Escape closes one thing), so answer it first
-  for (let guard = 0, seen = quietWalk(); guard < 10 && (await settle(page, seen)); guard++);
-  await page.keyboard.press("Escape");
-  await expect(page.getByTestId("bw-group-back")).toHaveCount(0);
+  // each chip zooms to its group: the panel is that group's, with a way back, and the marks there
+  // (build rings, momentum marks, the words) print over none of each other
+  for (let g = 0; g < 5; g++) {
+    await chips.nth(g).click();
+    await expect(page.getByTestId("bw-group-back")).toBeVisible();
+    await expect(chips.nth(g)).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: test.info().outputPath(`group-zoom-${g}.png`) });
+    const boxes = await page.locator(".bw-marks .bw-ring, .bw-marks .bw-tip-mark, .bw-marks .bw-news, .bw-marks .bw-ring-year")
+      .evaluateAll((els) => els.map((e) => ({ what: `${e.getAttribute("class")} ${e.textContent ?? ""}`.trim(), box: e.getBoundingClientRect().toJSON() as Box })));
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      expect(shared(boxes[i]!.box, boxes[j]!.box), `group ${g}: ${boxes[i]!.what} on ${boxes[j]!.what}`).toBeLessThan(4);
+    }
+    // a card that opened meanwhile takes the first Escape (Escape closes one thing), so answer it first
+    for (let guard = 0, seen = quietWalk(); guard < 10 && (await settle(page, seen)); guard++);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("bw-group-back")).toHaveCount(0);
+  }
   // the page never scrolls sideways at this size
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
   expect(errors).toEqual([]);

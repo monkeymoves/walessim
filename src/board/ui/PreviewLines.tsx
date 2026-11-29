@@ -9,6 +9,8 @@ import { For, Show, type JSX } from "solid-js";
 import { t } from "./lang";
 import type { BoardModel, WhyQuantity } from "../engine/api";
 import { useGame } from "./game";
+import { Tinted } from "./Tinted";
+import { changeMarks } from "./measureColours";
 import { councilName, feltStep, listOf, measureName, say, signed, tx, whenWords } from "./words";
 
 export interface PreviewLine { council: string; quantity: WhyQuantity; delta: number; year: number; via: boolean }
@@ -51,7 +53,7 @@ export function PreviewLines(props: { readyStep?: number; readyYear?: number }):
           <For each={lines()}>
             {(l) => (
               <li class="small">
-                {lineWords(l)}
+                <Tinted text={lineWords(l)} marks={changeMarks(model, l.quantity, l.delta)} />
               </li>
             )}
           </For>

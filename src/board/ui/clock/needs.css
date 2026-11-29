@@ -18,7 +18,7 @@
 .bw-needs.end .bw-needs-tab { left: auto; right: 0; }
 .bw-needs.inside .bw-needs-tab { bottom: auto; top: 0; margin: 0; }
 /* room above each group of choices for the tab, so it never covers the card's words or the first
-   choice (Carry on gets its room from .bw-stop-row in clock.css) */
+   choice (Carry on gets its room from .bw-stop-row in ../styles/cards.css) */
 ul[data-needs="answers"], ul[data-needs="deals"] { margin-top: 26px; }
 
 /* the chip in the top strip: the same words, a button that takes the focus to the target */

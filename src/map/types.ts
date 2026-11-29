@@ -58,7 +58,8 @@ export interface LensSpec {
 }
 
 export type StitchKind = "made-safe" | "planted" | "built" | "generic";
-export interface Stitch { id: string; at: { la: LaCode } | { x: number; y: number }; kind: StitchKind; label?: string }
+/** A stitch on the national map. `count`: how many it stands for (one stitch a council at Wales zoom), shown on it when over 1. */
+export interface Stitch { id: string; at: { la: LaCode } | { x: number; y: number }; kind: StitchKind; label?: string; count?: number }
 
 export type MarkerKind = "tip" | "warning" | "site" | "town" | "pin" | "stamp";
 export interface Marker {

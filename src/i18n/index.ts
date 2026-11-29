@@ -2,6 +2,10 @@
 // for example t("shell.nav.heddiw"). The active language is a Solid signal, so any JSX that
 // calls t() updates when it changes. Welsh drafts (cy_review) are used as they are and listed
 // quietly by cyReviewKeys() for a fluent reviewer; nothing on screen marks them.
+//
+// Only the title's areas load here (shell, parts, play2). Every other area arrives with the screen
+// that needs it: each lazily loaded screen imports ./strings, so its strings come in the same
+// download as its code and the title's first script stays small (ADR 0012).
 import { createRoot, createSignal } from "solid-js";
 import type { Text } from "../model/schema";
 
@@ -12,30 +16,37 @@ const LANG_KEY = "etifeddiaeth.v1.lang";
 type Entry = string | { text: string; cy_review?: boolean };
 type FileShape = Record<string, Entry | boolean | string[] | Record<string, unknown>>;
 
-const files = import.meta.glob<FileShape>("../../model/i18n/*/*.json", { eager: true, import: "default" });
+/** The shape of one area's file, by its path. */
+export type StringFiles = Record<string, FileShape>;
 
 const dict: Record<Lang, Map<string, string>> = { en: new Map(), cy: new Map() };
 const review = new Set<string>();
 
-for (const [path, data] of Object.entries(files)) {
-  const m = /i18n\/(en|cy)\/([\w-]+)\.json$/.exec(path);
-  if (!m) continue;
-  const lang = m[1] as Lang;
-  const area = m[2]!;
-  const fileDraft = data["_cy_review"] === true;
-  for (const [k, v] of Object.entries(data)) {
-    if (k.startsWith("_")) continue;
-    const key = `${area}.${k}`;
-    if (typeof v === "string") {
-      dict[lang].set(key, v);
-      if (lang === "cy" && fileDraft) review.add(key);
-    } else if (v && typeof v === "object" && "text" in v && typeof (v as { text: unknown }).text === "string") {
-      const e = v as { text: string; cy_review?: boolean };
-      dict[lang].set(key, e.text);
-      if (lang === "cy" && (fileDraft || e.cy_review)) review.add(key);
+/** Add areas' strings, keyed by file path (model/i18n/<lang>/<area>.json). */
+export function addStrings(files: StringFiles): void {
+  for (const [path, data] of Object.entries(files)) {
+    const m = /i18n\/(en|cy)\/([\w-]+)\.json$/.exec(path);
+    if (!m) continue;
+    const lang = m[1] as Lang;
+    const area = m[2]!;
+    const fileDraft = data["_cy_review"] === true;
+    for (const [k, v] of Object.entries(data)) {
+      if (k.startsWith("_")) continue;
+      const key = `${area}.${k}`;
+      if (typeof v === "string") {
+        dict[lang].set(key, v);
+        if (lang === "cy" && fileDraft) review.add(key);
+      } else if (v && typeof v === "object" && "text" in v && typeof (v as { text: unknown }).text === "string") {
+        const e = v as { text: string; cy_review?: boolean };
+        dict[lang].set(key, e.text);
+        if (lang === "cy" && (fileDraft || e.cy_review)) review.add(key);
+      }
     }
   }
 }
+
+// the title's areas; ./strings must leave these three out of its own list
+addStrings(import.meta.glob<FileShape>("../../model/i18n/*/{shell,parts,play2}.json", { eager: true, import: "default" }));
 
 function initialLang(): Lang {
   try {

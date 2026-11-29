@@ -124,6 +124,9 @@ test("Bethesda and Dyffryn Ogwen: ten options with their flags, three threads, f
   await reach(page, "bethesda");
   await expect(page.locator(".pl-ledger tbody tr")).toHaveCount(10);
   await expect(page.locator(".pl-ledger thead")).toContainText("Welsh on the street");
+  // the map's key says what each mark is, numbers first (Luke's notes, item 7)
+  await expect(page.locator(".pl-key li").first()).toContainText("the same as in the list");
+  await expect(page.locator(".pl-key li")).toHaveCount(10);
   await expect(page.getByTestId("visit-questions").locator("li")).toHaveCount(3);
   await page.locator(".pl-rowbtn").nth(6).click();
   await expect(page.locator(".pl-below")).toContainText("The catch");

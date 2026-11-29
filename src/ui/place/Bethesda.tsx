@@ -55,12 +55,13 @@ function anchors(data: PlaceData): Record<string, Pt> {
 const FIXED = new Set(["cap-holiday-lets", "welsh-youth-centre", "second-hydro", "room-for-river", "park-and-ride"]);
 
 /**
- * Keep the number markers apart. Anchors only place an option "about here" (the board draws no
- * exact sites), so the loose ones are nudged until every pair sits at least `gap` km apart and
- * clear of the town's own name label, which would otherwise be buried under the tags. Real
- * features (Gerlan, the school, the rivers, Llandygai) hold their ground. Deterministic.
+ * Keep the options' points apart. Anchors only place an option "about here" (the board draws no
+ * exact sites), so the loose ones are nudged until every pair sits at least `gap` km apart. Real
+ * features (Gerlan, the school, the rivers, Llandygai) hold their ground. Their number tags are
+ * then laid clear of each other and of the place names by the map (src/map/clearSpots.ts).
+ * Deterministic.
  */
-export function spreadAnchors(at: Record<string, Pt>, town: Pt, gap = 0.72): Record<string, Pt> {
+export function spreadAnchors(at: Record<string, Pt>, gap = 0.72): Record<string, Pt> {
   const ids = Object.keys(at);
   const p: Record<string, Pt> = Object.fromEntries(ids.map((id) => [id, [...at[id]!] as Pt]));
   for (let it = 0; it < 240; it++) {
@@ -75,13 +76,6 @@ export function spreadAnchors(at: Record<string, Pt>, town: Pt, gap = 0.72): Rec
       const wa = fa ? (fb ? 0.5 : 0) : fb ? 1 : 0.5, wb = fb ? (fa ? 0.5 : 0) : fa ? 1 : 0.5;
       A[0] -= dx * k * wa; A[1] -= dy * k * wa;
       B[0] += dx * k * wb; B[1] += dy * k * wb;
-    }
-    // the town's name label is centred on the town point, about 1.2 km wide and drawn 0.1 to 0.33
-    // km above it; each number tag is drawn up and to the right of its point (0.17 km across, 0.25
-    // km up, 0.34 km wide and 0.28 km tall). A point whose tag would land on the label moves clear.
-    for (const id of ids) {
-      const q = p[id]!, dx = q[0] - town[0], dy = q[1] - town[1];
-      if (Math.abs(dx + 0.17) < 0.77 && Math.abs(dy - 0.04) < 0.27) q[1] = town[1] + 0.04 + (dy >= 0.04 ? 0.3 : -0.3);
     }
   }
   return p;
@@ -98,8 +92,7 @@ export function BethesdaBoard(props: { data: PlaceData; api: BoardApi }): JSX.El
   onMount(() => {
     const m = ui.map();
     if (!m) return;
-    const town = (props.data.places?.find((x) => x.en === "Bethesda") as { x: number; y: number } | undefined);
-    const at = spreadAnchors(anchors(props.data), town ? [town.x, town.y] : [(props.data.bbox.x0 + props.data.bbox.x1) / 2, (props.data.bbox.y0 + props.data.bbox.y1) / 2]);
+    const at = spreadAnchors(anchors(props.data));
     m.place.setSelectable(options.map((o) => ({
       id: o.id,
       x: o.x ?? at[o.id]?.[0] ?? props.data.bbox.x0,

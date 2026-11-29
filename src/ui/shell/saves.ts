@@ -1,17 +1,23 @@
-// Saved games. The engine serialises a game with saveGame(); the game screen (UI lead B)
-// stores it under SAVE_KEY. The title screen only asks whether one exists.
+// The first game's save (four-year turns), as the title sees it: the title only reads, so it loads
+// without the game's code. Its prefix is a copy, pinned in saves.test.ts. The board's saved game
+// reaches the title through App.tsx (src/board/ui/saveKeys.ts `savedBoard`).
 
-/** The app's localStorage prefix (the same as the engine's SAVE_PREFIX; kept here so the shell
- * loads without the engine). */
+/** The app's localStorage prefix (the same as the engine's SAVE_PREFIX). */
 export const STORAGE_PREFIX = "etifeddiaeth.v1.";
 
-/** localStorage key for the one saved game in progress. */
+/** localStorage key for the first game's one saved game in progress. */
 export const SAVE_KEY = `${STORAGE_PREFIX}save`;
 
-export function hasSavedGame(): boolean {
+type Get = (key: string) => string | null;
+
+const local: Get = (key) => {
   try {
-    return !!localStorage.getItem(SAVE_KEY);
+    return localStorage.getItem(key);
   } catch {
-    return false;
+    return null;
   }
+};
+
+export function hasSavedGame(get: Get = local): boolean {
+  return !!get(SAVE_KEY);
 }

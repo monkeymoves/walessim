@@ -206,6 +206,10 @@ export class PaperMap {
 
   /** Host px of an authority's anchor (its label point, lifted when selected). */
   anchorOf(code: LaCode): Pt | null { return this.nat.anchorOf(code); }
+  /** Boxes, in host px, of what the national sheet prints (names, houses, stitches), for marks drawn over it to keep clear of. */
+  takenBoxes(): [number, number, number, number][] { return this.mode === "national" ? this.nat.takenBoxes() : []; }
+  /** The part of the host clear of the padding (panels over the map's edges), in px. */
+  clearBox(): [number, number, number, number] { return this.nat.clearBox(); }
   /** km frame to host px in the current view. */
   project(x: number, y: number): Pt { return this.mode === "place" && this.sheet ? this.sheet.project(x, y) : this.nat.project(x, y); }
   unproject(px: number, py: number): Pt { return this.mode === "place" && this.sheet ? this.sheet.unproject(px, py) : this.nat.unproject(px, py); }

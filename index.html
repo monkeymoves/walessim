@@ -7,6 +7,23 @@
     <meta name="description" content="A strategy game and atlas of Wales built on real open data. Gêm strategaeth ac atlas o Gymru wedi’u seilio ar ddata agored go iawn." />
     <meta name="theme-color" content="#C9CBC2" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23353B45'/%3E%3Cpath fill='%23EEF0EA' d='M10 8h18v5H16v5h10v5H16v5h12v5H10z'/%3E%3C/svg%3E" />
+    <!-- sharing: public/share.jpg is a screenshot of the title and its paper map, with no figures (design/scripts/share-image.mjs) -->
+    <link rel="canonical" href="https://etifeddiaeth.web.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Etifeddiaeth" />
+    <meta property="og:url" content="https://etifeddiaeth.web.app/" />
+    <meta property="og:title" content="Etifeddiaeth: Inheritance, a game of Wales" />
+    <meta property="og:description" content="Run Wales from 2026 to 2050 on a paper map built from real open data, and leave it better than you found it. A strategy game and atlas, in English and Welsh." />
+    <meta property="og:image" content="https://etifeddiaeth.web.app/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The word Etifeddiaeth beside a paper relief map of Wales, with its towns, hills and railways." />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale:alternate" content="cy_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- every screen draws the map: fetch its geography beside the code, not after it (src/ui/shell/model.ts) -->
+    <link rel="preload" href="/data/wales-geo.json" as="fetch" crossorigin="anonymous" />
+    <link rel="preload" href="/data/wales-rail.json" as="fetch" crossorigin="anonymous" />
   </head>
   <body>
     <div id="app"></div>

@@ -1,28 +1,50 @@
 // The app shell: loads the model and the map, routes by hash, shows the top bar, the phone
-// notice and the modified rule set badge. Yfory is UI lead B's game (src/ui/game/index.tsx,
-// default export, no props), loaded lazily so the atlas and book do not wait for it.
+// notice and the modified rule set badge. Every screen but the title is loaded lazily, so the
+// first paint carries only the title and its map. The title and the board need only the map's
+// geography; the atlas, the rule book and the first game (Yfory) wait for the model too.
 import { createEffect, ErrorBoundary, lazy, Match, Show, Suspense, Switch, type Component, type JSX } from "solid-js";
 import { t } from "../../i18n";
-import { Atlas } from "../atlas/Atlas";
-import { Book } from "../book/Book";
 import { pruneOverrides } from "../book/overrides";
 import { PaperSheet, StampButton, TabButton } from "../parts";
-import { geo, model, modelError, modelStatus, startLoading } from "./model";
-import { route, navigate } from "./router";
-import { TitleScreen } from "./TitleScreen";
+import { geo, model, modelError, modelStatus, startGeo, startLoading } from "./model";
+import { route, navigate, type RouteName } from "./router";
+import { TitleScreen, type TitleBoard } from "./TitleScreen";
 import { TopBar } from "./TopBar";
 import { useNarrow } from "./viewport";
+// the board's save keys import nothing, so reading them costs the title no board code
+import { savedBoard } from "../../board/ui/saveKeys";
 import "./shell.css";
+
+/**
+ * Every screen but the title brings its strings with it, fetched beside its code and in place
+ * before it draws (src/i18n/strings.ts, ADR 0012). No module reads a string as it loads, so the
+ * two can arrive in either order.
+ */
+function withStrings<T>(load: () => Promise<T>): () => Promise<T> {
+  return () => Promise.all([load(), import("../../i18n/strings")]).then(([m]) => m);
+}
 
 const gameModules = import.meta.glob<{ default: Component }>("../game/index.tsx");
 const gameLoader = gameModules["../game/index.tsx"];
-const Game = gameLoader ? lazy(gameLoader) : null;
+const Game = gameLoader ? lazy(withStrings(gameLoader)) : null;
 // the board (v2), beside v1, loaded only on its own route (docs/design/v2-board.md section 12)
-const Board = lazy(() => import("../../board/ui"));
+const Board = lazy(withStrings(() => import("../../board/ui")));
+const Atlas = lazy(withStrings(() => import("../atlas/Atlas").then((m) => ({ default: m.Atlas }))));
+const Book = lazy(withStrings(() => import("../book/Book").then((m) => ({ default: m.Book }))));
+
+/** The title's one way to the board (ADR 0012): which board holds a game, its name, and getting the board ready while the title is read. */
+const titleBoard: TitleBoard = {
+  name: (id) => import("../../board/ui/warm").then((m) => m.boardName(id)),
+  warm: () => import("../../board/ui/warm").then((m) => m.warmBoard()),
+  saved: () => savedBoard(),
+};
+
+/** Routes that draw only the map and need no model. */
+const GEO_ONLY: ReadonlySet<RouteName> = new Set(["title", "bwrdd"]);
 
 export function App(): JSX.Element {
-  startLoading();
   const narrow = useNarrow();
+  createEffect(() => { if (GEO_ONLY.has(route().name)) void startGeo(); else void startLoading(); });
   createEffect(() => {
     const m = model();
     if (m) pruneOverrides(m);
@@ -35,7 +57,7 @@ export function App(): JSX.Element {
   return (
     <Switch>
       <Match when={route().name === "title"}>
-        <TitleScreen geo={geo()} />
+        <TitleScreen geo={geo()} board={titleBoard} />
       </Match>
       <Match when={route().name === "yfory" && !narrow()}>
         <Ready>
@@ -52,20 +74,27 @@ export function App(): JSX.Element {
         <Framed><PhoneNotice game /></Framed>
       </Match>
       <Match when={route().name === "bwrdd"}>
-        <Ready><Suspense fallback={<Framed><Loading /></Framed>}><Board /></Suspense></Ready>
+        {/* the board loads its own code and data beside the map's, and says when it is waiting */}
+        <Show when={modelStatus() !== "error"} fallback={<Framed><Failed message={modelError() ?? ""} /></Framed>}>
+          <Suspense fallback={<Loading />}><Board /></Suspense>
+        </Show>
       </Match>
       <Match when={route().name === "heddiw"}>
         <Framed atlas slot={<HeddiwSlot />}>
           <Show when={narrow()}><PhoneNotice /></Show>
           <Ready>
-            <Atlas model={model()!} geo={geo()!} selected={route().parts[0] ?? null} />
+            <Suspense fallback={<Loading />}>
+              <Atlas model={model()!} geo={geo()!} selected={route().parts[0] ?? null} />
+            </Suspense>
           </Ready>
         </Framed>
       </Match>
       <Match when={route().name === "llyfr"}>
         <Framed book>
           <Ready>
-            <Book model={model()!} parts={route().parts} />
+            <Suspense fallback={<Loading />}>
+              <Book model={model()!} parts={route().parts} />
+            </Suspense>
           </Ready>
         </Framed>
       </Match>

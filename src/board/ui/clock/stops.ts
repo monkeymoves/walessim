@@ -32,6 +32,14 @@ export type TickerLine =
     live?: "purse_soon";
   };
 
+/**
+ * The step a stop's card and its ticker line name, from the step whose report raised it. A step's
+ * stops are seen once the clock has reached the next step, so most name that season: now. A
+ * called-off event names the season it was due, the record's own step, as its slip and its pip
+ * on the time line do, so card, line, slip and time line all give the same season.
+ */
+export const stopStep = (reportStep: number, kind: string | undefined): number => (kind === "called_off" ? reportStep : reportStep + 1);
+
 /** Soft stops that are written to the ticker too, so nothing is lost when one is passed by. */
 const NEWS_KINDS = new Set(["warning", "called_off", "keystone", "tier_open", "visit", "tipping", "deal_due", "purse_full", "finished"]);
 

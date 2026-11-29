@@ -186,6 +186,10 @@ How this was checked: all nine reserved colours (seven yarns, thread, stitch) we
 - Every yarn fill gets a 1px `--yarn-keyline` so pale dyes (gold, teal, sky) reach 3:1 against paper as graphical objects.
 - The seven yarns are for strands only. Do not borrow them for charts, statuses or decoration. Map lenses have their own ramps.
 
+### 3.4a The board's measures
+
+The board's six measures (GLOSSARY: Measure) each wear the yarn of the goal they grew from: Work and pay gorse gold, Homes and community brick rose, Health lichen teal, Nature and floods bracken green, Welsh and culture woad indigo, Climate sky. The one home is `tokens.css` section 6a, used through `data-measure="<id>"`: `--m` and `--m-twist` for bars and snippets, and the class `.m-ink` for a measure's name, figure or change. `.m-ink` takes `--measure-<id>-ink` on every light ground (paper, the second sheet, tracing paper, warn paper, the board and the four ticket stocks, all 4.6:1 or better) and `--measure-<id>-on-slate` inside `.on-slate`. The word always stays beside the colour. A preview of what the player would do stays cobalt; a sign of change with no measure of its own reads down in `--warn` and up in plain ink (success has no colour, 3.5), so a yarn never stands for "better".
+
 ### 3.5 Trust and warnings
 
 - **Trust** is slate with paper-white bands and needle and a brass pivot. It reads by needle position and by its word ("Trust: Fair"). It has no traffic-light colours.

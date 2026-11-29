@@ -10,16 +10,13 @@ import type {
 } from "../../engine/api";
 import { MEASURE_IDS } from "../../engine/api";
 import { fillCy } from "../cymraeg";
+import { MEASURE_GOAL } from "../measureColours";
 import { fillEn, hasKey } from "../lang";
 
 /** What a small map or the time-lapse is coloured by: one measure, all six together, or young adults. */
 export type EndLens = MeasureId | "all" | "young";
 export const END_LENSES: readonly EndLens[] = ["all", ...MEASURE_IDS, "young"];
 
-/** Each measure keeps the colour of the v1 goal it grew from, as on the board. */
-const MEASURE_RAMP: Record<MeasureId, keyof typeof STRAND_RAMPS> = {
-  work: "prosperous", homes: "cohesive", health: "healthier", nature: "resilient", welsh: "culture", climate: "global",
-};
 /** Peat, the ramp for a quantity with no goal of its own (tokens.css section 8). */
 const PEAT = ["#F1EBD8", "#E0CFA3", "#C9A968", "#A67C3C", "#6E4A1E"];
 
@@ -57,7 +54,7 @@ export function easeValues(model: BoardModel, a: Frame, b: Frame, by: EndLens, t
  * the game reached, so the small changes of a game can be seen.
  */
 export function scaleOf(model: BoardModel, frames: Frame[], by: EndLens): Omit<LensSpec, "values"> {
-  if (by !== "all" && by !== "young") return { domain: [0, 10], ramp: "sequential", higherIsBetter: true, stops: [...STRAND_RAMPS[MEASURE_RAMP[by]]] };
+  if (by !== "all" && by !== "young") return { domain: [0, 10], ramp: "sequential", higherIsBetter: true, stops: [...STRAND_RAMPS[MEASURE_GOAL[by]]] };
   const all = frames.flatMap((f) => Object.values(valuesOf(model, f, by)));
   let lo = Math.min(...all), hi = Math.max(...all);
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) { lo = 0; hi = 10; }

@@ -12,6 +12,8 @@ import { sourceOf } from "./CouncilPanel";
 import { backingHolds, liftWords } from "./backingHolds";
 import { backsAtOf } from "./mapLinks";
 import { useGame } from "./game";
+import { Tinted } from "./Tinted";
+import { changeMarks } from "./measureColours";
 import { councilName, measureName, num, signed, whenWords } from "./words";
 import { isRoughSource, openWhy, ruleHref, ruleLabel, shownReasons, sourceLabels, whySpans } from "./whyWords";
 
@@ -51,7 +53,7 @@ export function WhyPanel(): JSX.Element {
   return (
     <div class="bw-why-panel sheet-held" role="dialog" aria-labelledby="bw-why-title" data-testid="bw-why" data-needs-close="why">
       <header class="bw-tree-head">
-        <h2 class="t-2" id="bw-why-title">{t("boardui.why.title", { measure: measureName(model, target().measure), council: councilName(model, target().council) })}</h2>
+        <h2 class="t-2" id="bw-why-title"><Tinted text={t("boardui.why.title", { measure: measureName(model, target().measure), council: councilName(model, target().council) })} marks={changeMarks(model, target().measure)} /></h2>
         <CloseButton label={t("boardui.close")} onClick={() => game.setWhyAt(null)} />
       </header>
       <div class="bw-why-spans" role="radiogroup" aria-label={t("boardui.why.spanAria")}>

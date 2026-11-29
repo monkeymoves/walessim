@@ -1,6 +1,7 @@
 /**
  * The start (v2-board.md section 11.4, v3-wales.md section 1): the map of Wales with the boards on
- * offer as tabs beside it (./BoardPicker.tsx), one line of pitch, what you were elected on as
+ * offer as tabs beside it (./BoardPicker.tsx), one line of pitch, how to play in four short lines
+ * (src/ui/book/board/HowToPlay.tsx: the aim, building, time, the two scores), what you were elected on as
  * paper cards, and Start. A saved game still running offers Carry on first, with its board's name
  * when there is more than one board; one that has ended is a quiet link to its end. Each button's
  * game number is the number it plays (./startOffer.ts, playtest 8 must fix 15). When the rule book's
@@ -19,6 +20,7 @@ import { BoardPicker } from "./BoardPicker";
 import { useBoards } from "./boards";
 import { StartRulesNote } from "./ChangedRules";
 import { useGame } from "./game";
+import { HowToPlay } from "../../ui/book/board/HowToPlay";
 import { iconFor } from "./icons";
 import { ruleChanges, gameOverrides } from "./ruleChanges";
 import { startOffer } from "./startOffer";
@@ -68,8 +70,7 @@ export function StartScreen(props: { fixture: boolean }): JSX.Element {
         </div>
         <h1 class="t-1 bw-start-title" id="bw-start-title"><Pair single={lang() === "cy"} text={model.game.region} /></h1>
         <p class="bw-start-pitch story">{t("boardui.start.pitch", { region: tx(model.game.region) })}</p>
-        <p class="small bw-start-pitch2">{t("boardui.start.pitch2")}</p>
-        <p class="small bw-start-result"><b>{t("boardui.start.result")}</b></p>
+        <HowToPlay />
         <Show when={props.fixture}>
           <p class="bw-fixture small" role="note">{t("boardui.fixture.note")}</p>
         </Show>

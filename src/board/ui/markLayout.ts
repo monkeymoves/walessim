@@ -2,8 +2,9 @@
  * Where the map's own words sit (playtest 8, must-fix 9: "Sum Sum Summer 2037", "Working:
  * Working:", rings marching into the sea). Builds under way are grouped one ring per site, so a
  * council with five builds shows one ring and a count, not five rings in a row. Every slip of words
- * is then nudged down (or up, for words above a council's name) until it clears the ones already
- * placed, so no two overlap and none slides onto the name below it.
+ * is then nudged a line at a time (down, then up, then further; only up for words above a council's
+ * name) until it clears the ones already placed, so no two overlap, none slides onto the name below
+ * it, and none prints over what the map has there (names, stitches, rings).
  */
 
 /** A slip of words on the map, before and after layout. `x` is its left edge, or its middle when `centre`. */
@@ -26,7 +27,7 @@ export interface Placed extends Slip {
 
 /** A rough width of a line of small text: the map's slips are one short line each. */
 export const widthOf = (text: string): number => text.length * 6.4 + 10;
-const HEIGHT = 17;
+export const HEIGHT = 17;
 
 const boxOf = (s: Slip, y: number): Placed["box"] => {
   const w = widthOf(s.text);
@@ -36,15 +37,18 @@ const boxOf = (s: Slip, y: number): Placed["box"] => {
 
 const overlaps = (a: Placed["box"], b: Placed["box"]): boolean => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
-/** Lay the slips out, most important first; each moves a line at a time until it is clear. */
-export function layoutSlips(slips: Slip[]): Placed[] {
+/**
+ * Lay the slips out, most important first; each moves a line at a time until it is clear of the
+ * others and of `taken` (what the map already prints there: names, stitches, rings).
+ */
+export function layoutSlips(slips: Slip[], taken: readonly Placed["box"][] = []): Placed[] {
   const out: Placed[] = [];
   for (const s of [...slips].sort((a, b) => a.rank - b.rank || a.key.localeCompare(b.key))) {
+    const busy = (b: Placed["box"]) => out.some((p) => overlaps(p.box, b)) || taken.some((t) => overlaps(t, b));
+    // a line at a time: words above a name only upwards; the rest down, then up, then further, so each stays by its place
     let y = s.y;
-    let box = boxOf(s, y);
-    const step = s.up ? -(HEIGHT + 1) : HEIGHT + 1;
-    for (let i = 0; i < 40 && out.some((p) => overlaps(p.box, box)); i++) { y += step; box = boxOf(s, y); }
-    out.push({ ...s, y, box });
+    for (let i = 1; i <= 40 && busy(boxOf(s, y)); i++) y = s.y + (s.up ? -i : i % 2 ? Math.ceil(i / 2) : -i / 2) * (HEIGHT + 1);
+    out.push({ ...s, y, box: boxOf(s, y) });
   }
   return out;
 }

@@ -314,7 +314,7 @@ describe("the board's Welsh words", () => {
 });
 
 /**
- * The top strip's lines do not wrap (clock.css), so a Welsh line much longer than the English
+ * The top strip's lines do not wrap (styles/strip.css), so a Welsh line much longer than the English
  * pushed the strip wider than the screen and hid the language switch at 2050 (cymraeg g1-44).
  * Each strip line in Welsh stays within a quarter of its English length, plus a few letters.
  */

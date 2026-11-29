@@ -9,7 +9,7 @@
  */
 import type { TimelineItem } from "../timelineLayout";
 
-/** Past this share of the strip a label hangs to the left of its mark (clock.css `.late`). */
+/** Past this share of the strip a label hangs to the left of its mark (styles/timeline.css `.late`). */
 export const LATE = 0.86;
 
 type Labelled = Extract<TimelineItem, { kind: "warning" | "mark" }>;

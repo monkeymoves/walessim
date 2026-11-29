@@ -12,6 +12,8 @@ import { blockerWords } from "./blockers";
 import { dealAsk, dealNoteVars } from "./dealWords";
 import { options } from "./engine";
 import { useGame } from "./game";
+import { Tinted } from "./Tinted";
+import { changeMarks } from "./measureColours";
 import { ruleParamOf } from "./rules";
 import { councilName, measureName } from "./words";
 
@@ -40,9 +42,9 @@ export function DealChoice(): JSX.Element {
               return (
                 <li>
                   <TabButton onClick={() => game.act(o.action)} why={o.allowed ? null : o.blockers.map((b) => blockerWords(model, b)).join(" ")} data-testid="bw-deal">
-                    {t("boardui.deal.pick", { council: councilName(model, a?.council), measure: measureName(model, a?.measure ?? "work") })}
+                    <Tinted text={t("boardui.deal.pick", { council: councilName(model, a?.council), measure: measureName(model, a?.measure ?? "work") })} marks={changeMarks(model, a?.measure ?? "work")} />
                   </TabButton>
-                  <p class="small bw-deal-ask">{a ? dealAsk(model, a.council, a.measure, dueStep()) : ""}</p>
+                  <p class="small bw-deal-ask">{a ? <Tinted text={dealAsk(model, a.council, a.measure, dueStep())} marks={changeMarks(model, a.measure)} /> : ""}</p>
                 </li>
               );
             }}

@@ -1,14 +1,17 @@
 /**
  * The quiet ticker by the time line (16.2.6): when a year closes, at most `year_lines_max` lines,
  * each with Why?, and the latest thing that happened. It changes only when a step runs, so it is
- * still while the clock is paused. Before the first season it says the clock waits for you.
+ * still while the clock is paused. Before the first season it says what will show here (the clock
+ * and the needs-you outline already say time waits for Start time).
  */
 import { createMemo, For, Show, type JSX } from "solid-js";
 import { t } from "./lang";
 import { ThreadButton } from "../../ui/parts";
 import { stepsOf } from "../engine/api";
-import type { TickerLine } from "./clock/stops";
+import { stopStep, type TickerLine } from "./clock/stops";
 import { useGame } from "./game";
+import { Tinted } from "./Tinted";
+import { changeMarks } from "./measureColours";
 import { councilName, measureName, say, signed, whenWords } from "./words";
 
 const NEWS_SHOWN = 1;
@@ -33,14 +36,14 @@ export function Ticker(): JSX.Element {
   };
   return (
     <div class="bw-ticker" role="log" aria-live="polite" aria-label={t("boardui.ticker.aria")} data-testid="bw-ticker">
-      <Show when={!fresh()} fallback={<p class="bw-ticker-line bw-ticker-first">{t(c.prefs().stepByStep ? "boardui.ticker.firstStep" : "boardui.ticker.first")}</p>}>
+      <Show when={!fresh()} fallback={<p class="bw-ticker-line bw-ticker-first">{t("boardui.ticker.first")}</p>}>
         <Show when={lines().length} fallback={<p class="bw-ticker-line small">{game.selected() ? t("boardui.map.statusSelected", { name: councilName(model, game.selected()) }) : t("boardui.map.status")}</p>}>
           <ul>
             <For each={lines()}>
               {(l) => (
                 <li class="bw-ticker-line" classList={{ news: l.kind === "news" }}>
-                  <span class="bw-ticker-when small data">{l.kind === "year" ? t("boardui.ticker.year", { year: l.year, next: l.year + 1 }) : whenWords(model, l.step + 1, true)}</span>
-                  <span class="bw-ticker-text">{text(l)}</span>
+                  <span class="bw-ticker-when small data">{l.kind === "year" ? t("boardui.ticker.year", { year: l.year, next: l.year + 1 }) : whenWords(model, stopStep(l.step, l.stop?.kind), true)}</span>
+                  <span class="bw-ticker-text"><Tinted text={text(l)} marks={l.kind === "year" ? changeMarks(model, l.line.quantity, l.line.delta) : []} /></span>
                   <Show when={l.kind === "year"}><ThreadButton class="bw-why" onClick={() => whyOf(l)}>{t("boardui.why.button")}</ThreadButton></Show>
                   <Show when={l.kind === "news" && l.council}>
                     <button type="button" class="inklink small" onClick={() => l.kind === "news" && game.setSelected(l.council)} data-testid="bw-ticker-look">{t("boardui.stop.lookAt", { council: councilName(model, l.kind === "news" ? l.council : null) })}</button>
