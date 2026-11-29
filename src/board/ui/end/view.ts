@@ -203,6 +203,12 @@ export function lapseMsOf(index: number, holds: number[]): number {
 }
 
 /**
+ * The label over the ending's name: "You built", or "What you left" for a result much worse than
+ * 2026 (The lost years: nothing was built that names it). Both keys are in boardend.json.
+ */
+export const nameLabelKey = (band: Ending["scores"]["band"]): string => (band === "much_worse" ? "boardend.name.left" : "boardend.name.built");
+
+/**
  * The plain band key for a result band (boardend.band.*): a board's own sentence when its words
  * have one (`boardend.band.<band>.<board id>`: All Wales says "Wales", not "this part of Wales"),
  * else the shared one. Words only, so a new board needs no code for it.

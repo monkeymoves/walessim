@@ -98,8 +98,30 @@ export function lastReached(model: BoardModel, state: BoardState, code: CouncilC
   return last;
 }
 
-/** Where a mood judgement stands: the step the clock arrives at, and the frame `compare_years` before its year. */
-interface Window { arriving: number; overYears: number }
+/**
+ * Where a mood judgement stands: the step the clock arrives at, and the frame `compare_years` before
+ * its year. `excused` is the part of each council's measure changes over the window that people do
+ * not hold against you (`council|measure`, see `excusedWear`).
+ */
+interface Window { arriving: number; overYears: number; excused?: Map<string, number> }
+
+/**
+ * Rule P1 `wear_blamed`: the share of the years' wear (rule E3) people hold against you. The rest
+ * of it is excused: it is taken out of what they compare. Empty when every bit is blamed (the
+ * default, and a model without the param).
+ */
+function excusedWear(model: BoardModel, state: BoardState, w: Window): Map<string, number> {
+  const out = new Map<string, number>();
+  const excused = 1 - (optParam(model, RULE_IDS.moods, "wear_blamed") ?? 1);
+  if (excused <= 0) return out;
+  const from = yearOfStep(model, w.arriving) - w.overYears;
+  for (const c of state.ledger) {
+    if (c.rule !== RULE_IDS.pressure || c.council === null || c.year < from) continue;
+    const key = `${c.council}|${c.quantity}`;
+    out.set(key, (out.get(key) ?? 0) + excused * c.delta);
+  }
+  return out;
+}
 
 const pastFrame = (model: BoardModel, state: BoardState, w: Window) => frameAtYear(state, yearOfStep(model, w.arriving) - w.overYears);
 
@@ -160,7 +182,7 @@ function signal(model: BoardModel, state: BoardState, code: CouncilCode, care: G
     const m = care as MeasureId;
     const { here, middle } = measureChange(model, state, code, m, over);
     const expected = expectedGain(model, state);
-    const value = here - middleShare(model) * middle - expected;
+    const value = here - (over.excused?.get(`${code}|${m}`) ?? 0) - middleShare(model) * middle - expected;
     // Better, but not by as much as people expect: say so, rather than "got worse".
     const key = value < 0 && here > 0 && expected > 0 ? "board.mood.measure.slow" : `board.mood.measure.${dir(value)}`;
     return { value, reason: { key, vars: { measure: measureName(model, m) } }, expect: -expected };
@@ -169,7 +191,7 @@ function signal(model: BoardModel, state: BoardState, code: CouncilCode, care: G
     let worst: MeasureId = MEASURE_IDS[0]!;
     let worstValue = Infinity;
     for (const m of MEASURE_IDS) {
-      const { here } = measureChange(model, state, code, m, over);
+      const here = measureChange(model, state, code, m, over).here - (over.excused?.get(`${code}|${m}`) ?? 0);
       if (here < worstValue) [worst, worstValue] = [m, here];
     }
     const value = Math.min(0, worstValue);
@@ -216,7 +238,8 @@ export function moveMoods(ctx: StepCtx, years: number): void {
   const memory = Math.pow(param(model, RULE_IDS.moods, "memory_per_year"), years);
   const pull = param(model, RULE_IDS.moods, "pull");
   const base = param(model, RULE_IDS.backingStart, "start");
-  const over: Window = { arriving: ctx.step + 1, overYears: compareYears(model) };
+  const window: Window = { arriving: ctx.step + 1, overYears: compareYears(model) };
+  const over: Window = { ...window, excused: excusedWear(model, draft, window) };
   const passedYears = param(model, RULE_IDS.passedOver, "years");
   const cap = optParam(model, RULE_IDS.passedOver, "max_loss");
   // Signals are read from the board before any mood moves, so the order of councils does not matter.

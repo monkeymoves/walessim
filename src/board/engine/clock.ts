@@ -3,14 +3,15 @@
  * one step (`tick`), many steps (`advance`) and `replay` of a log. Replaces phase 1's turn.ts.
  * The order inside a step is in clock-step.ts.
  *
- * Every state handed out is a fresh copy: the caller's state is never changed. `advance` clones
- * once and steps in place. Speed and pauses live in the UI and never reach the state, so the
+ * Every state handed out is a fresh copy (copy-state.ts): the caller's state is never changed.
+ * `advance` copies once and steps in place. Speed and pauses live in the UI and never reach the state, so the
  * same actions at the same steps give the same game at any speed.
  */
 import { hashSeed } from "../../engine/rng";
 import { applyBuild, applyLaw, applyUpgrade, settleVisit } from "./actions";
 import { openingCoins } from "./budget";
 import { phaseOf, runStep } from "./clock-step";
+import { copyState } from "./copy-state";
 import { makeCtx } from "./ctx";
 import { takeDeal } from "./deals";
 import { BoardActionError, BoardRunError } from "./errors";
@@ -79,7 +80,7 @@ export function act(base: BoardModel, state: BoardState, action: Action): BoardS
   const model = ruledModel(base, state);
   const b = blockers(model, state, action);
   if (b.length > 0) throw new BoardActionError(b);
-  const draft = structuredClone(state);
+  const draft = copyState(state);
   applyAction(model, draft, action);
   return draft;
 }
@@ -93,7 +94,7 @@ function canRun(state: BoardState): void {
 export function tick(base: BoardModel, state: BoardState): { state: BoardState; report: StepReport } {
   canRun(state);
   const model = ruledModel(base, state);
-  const draft = structuredClone(state);
+  const draft = copyState(state);
   const report = runStep(model, draft, false);
   return { state: draft, report };
 }
@@ -115,7 +116,7 @@ export interface AdvanceOptions {
 export function advance(base: BoardModel, state: BoardState, opts: AdvanceOptions): { state: BoardState; reports: StepReport[]; stopped: Stop | null } {
   canRun(state);
   const model = ruledModel(base, state);
-  const draft = structuredClone(state);
+  const draft = copyState(state);
   const reports: StepReport[] = [];
   const wanted = new Set(opts.stopOn ?? []);
   for (let i = 0; i < opts.maxSteps; i++) {

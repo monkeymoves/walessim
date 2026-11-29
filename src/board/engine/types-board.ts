@@ -41,6 +41,12 @@ export interface BoardFile {
   about?: Text;
   /** False keeps a built board off the picker until its bot table passes. Absent means offered. */
   offered?: boolean;
+  /**
+   * The board's own rule numbers, `{ <rule id>: { <param>: value } }`: each sets that param's
+   * default on this board only (a game rule, tuned like the shared one). The build widens the
+   * param's range to hold it and fails on a rule or param that is not there. Dials still override it.
+   */
+  rules?: Record<string, Record<string, number>>;
 }
 
 /**

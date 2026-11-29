@@ -12,6 +12,7 @@ import type { PlaceDef } from "./types-places";
 import type { ElectionResult } from "./types-state";
 import type { BoardRule } from "./types-rules";
 import type { Momentum } from "./types-clock";
+import type { ResultBand } from "./types-views";
 import type { AreaId, BoardGame } from "./types-board";
 
 // ---------------------------------------------------------------------------
@@ -121,7 +122,9 @@ export type EndCondition =
   /** No council's mean of its six measures is lower than in 2026. */
   | { kind: "no_council_lower" }
   /** This event landed at least once. */
-  | { kind: "event_landed"; event: EventId };
+  | { kind: "event_landed"; event: EventId }
+  /** The result against 2026 falls in this plain band (score.ts `resultBand`, rule G1): the collapse and triumph endings. */
+  | { kind: "result"; band: ResultBand };
 
 /** How an evidence line picks its council and fact from the board. */
 export type EvidenceKind = "young_adults_change" | "measure_change" | "no_event_since" | "project_standing" | "gap_change";

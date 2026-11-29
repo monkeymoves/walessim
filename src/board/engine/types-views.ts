@@ -215,6 +215,8 @@ export interface ElectionView {
 // The end
 
 export type ResultBand = "much_worse" | "worse" | "little_worse" | "same" | "little_better" | "better" | "much_better";
+/** Every result band, worst first: one list for the model shapes (an ending's `result` condition) and the type. */
+export const RESULT_BANDS: readonly ResultBand[] = ["much_worse", "worse", "little_worse", "same", "little_better", "better", "much_better"];
 
 export interface Scores {
   /** Life in your years, 0 to 100: the mean over the yearly frames played. */

@@ -1,6 +1,7 @@
 note: >
   Rule cards for people, backing, elections, deals and what councils ask for (P1 to P7), and, because the board has no other
-  file for them, the two scores (G1), the weight of outside trouble (E1), rebuilding after it (E2) and place visits (V1).
+  file for them, the two scores (G1), the weight of outside trouble (E1), rebuilding after it (E2), the wear of the
+  years (E3, Luke's note 5: doing nothing costs, and a hard future costs more than a kind one) and place visits (V1).
   The engine reads them by id (RULE_IDS in src/board/engine/types-model.ts, and
   src/board/engine/rule-defaults.ts for the extra params). Every size here is a design choice
   with no evidence behind it, so every card is a game rule. Params marked tune are set by the
@@ -11,20 +12,21 @@ rules:
     kind: stock
     name: { en: Moods move slowly, cy: Mae hwyliau'n symud yn araf, cy_review: true }
     note:
-      en: Each group compares what it cares about with four years ago, in its own council. People expect things to get better. Each election you win, they expect more. A lost election eases it. Moods remember where they were.
-      cy: Mae pob grŵp yn cymharu'r hyn sy'n bwysig iddo yn ei gyngor â phedair blynedd yn ôl. Mae pobl yn disgwyl i bethau wella. Bob tro y byddwch yn ennill etholiad, maen nhw'n disgwyl mwy. Mae colli etholiad yn lleddfu hynny. Mae hwyliau'n cofio lle'r oedden nhw.
+      en: Each group compares what it cares about with four years ago, in its own council. People expect things to get better. Each election you win, they expect more. A lost election eases it. They blame you for half the wear of the years. Moods remember where they were.
+      cy: Mae pob grŵp yn cymharu'r hyn sy'n bwysig iddo yn ei gyngor â phedair blynedd yn ôl. Mae pobl yn disgwyl i bethau wella. Bob tro y byddwch yn ennill etholiad, maen nhw'n disgwyl mwy. Mae colli etholiad yn lleddfu hynny. Maen nhw'n eich beio am hanner traul y blynyddoedd. Mae hwyliau'n cofio lle'r oedden nhw.
       cy_review: true
     params:
-      memory_per_year: { default: 0.7746, min: 0.5, max: 0.95, unit: { en: share kept each year, cy: cyfran sy'n aros bob blwyddyn, cy_review: true }, adjustable: true, tune: true }
+      memory_per_year: { default: 0.85, min: 0.5, max: 0.95, unit: { en: share kept each year, cy: cyfran sy'n aros bob blwyddyn, cy_review: true }, adjustable: true, tune: true }
       compare_years: { default: 4, min: 2, max: 8, unit: { en: years, cy: blynyddoedd, cy_review: true }, adjustable: false }
       pull: { default: 0.8, min: 0.2, max: 2, unit: { en: points of mood per point better or worse, cy: pwyntiau o hwyliau am bob pwynt yn well neu'n waeth, cy_review: true }, adjustable: true, tune: true }
       middle_share: { default: 0, min: 0, max: 0.5, unit: { en: share of the judgement made against the middle council, cy: cyfran o'r farn sy'n cymharu â'r cyngor canol, cy_review: true }, adjustable: false }
       promise_points: { default: 1, min: 0, max: 3, unit: { en: points, cy: pwyntiau, cy_review: true }, adjustable: true, tune: true }
       crisis_points: { default: 0.5, min: 0, max: 2, unit: { en: points for each crisis, cy: pwyntiau am bob argyfwng, cy_review: true }, adjustable: true, tune: true }
       presence_points: { default: 0.5, min: 0, max: 2, unit: { en: points, cy: pwyntiau, cy_review: true }, adjustable: true, tune: true }
-      expect_points: { default: 0, min: 0, max: 0.5, unit: { en: points better than four years ago that people expect in your first term, cy: pwyntiau yn well na phedair blynedd yn ôl y mae pobl yn eu disgwyl yn eich tymor cyntaf, cy_review: true }, adjustable: true, tune: true }
-      expect_rise: { default: 0.16, min: 0, max: 0.3, unit: { en: points more that people expect for each election you have won, cy: pwyntiau yn fwy y mae pobl yn eu disgwyl am bob etholiad rydych chi wedi'i ennill, cy_review: true }, adjustable: true, tune: true }
-      loss_eases: { default: 1, min: 0, max: 2, unit: { en: elections' worth of that expectation a lost election takes back, cy: "faint o etholiadau o'r disgwyl hwnnw y mae colli etholiad yn ei dynnu'n ôl", cy_review: true }, adjustable: true, tune: true }
+      expect_points: { default: 0.1, min: 0, max: 0.5, unit: { en: points better than four years ago that people expect in your first term, cy: pwyntiau yn well na phedair blynedd yn ôl y mae pobl yn eu disgwyl yn eich tymor cyntaf, cy_review: true }, adjustable: true, tune: true }
+      expect_rise: { default: 0.08, min: 0, max: 0.3, unit: { en: points more that people expect for each election you have won, cy: pwyntiau yn fwy y mae pobl yn eu disgwyl am bob etholiad rydych chi wedi'i ennill, cy_review: true }, adjustable: true, tune: true }
+      loss_eases: { default: 2, min: 0, max: 2, unit: { en: elections' worth of that expectation a lost election takes back, cy: "faint o etholiadau o'r disgwyl hwnnw y mae colli etholiad yn ei dynnu'n ôl", cy_review: true }, adjustable: true, tune: true }
+      wear_blamed: { default: 0.5, min: 0, max: 1, unit: { en: share of the wear of the years that people blame on you, cy: "cyfran o draul y blynyddoedd y mae pobl yn eich beio chi amdani", cy_review: true }, adjustable: true, tune: true }
     sources: []
     confidence: low
     evidence: placeholder
@@ -49,8 +51,8 @@ rules:
     kind: threshold
     name: { en: Passed over, cy: Wedi'u hanwybyddu, cy_review: true }
     note:
-      en: A place with nothing built in or near it for 8 years backs you a little less. The loss stops at 1 point.
-      cy: Mae lle heb ddim wedi'i adeiladu gerllaw am 8 mlynedd yn eich cefnogi llai. Mae'r golled yn stopio ar 1 pwynt.
+      en: A place with nothing built in or near it for years backs you a little less. The loss stops at 1 point.
+      cy: Mae lle heb ddim wedi'i adeiladu gerllaw ers blynyddoedd yn eich cefnogi llai. Mae'r golled yn stopio ar 1 pwynt.
       cy_review: true
     params:
       years: { default: 8, min: 4, max: 12, unit: { en: years, cy: blynyddoedd, cy_review: true }, adjustable: true, tune: true }
@@ -158,7 +160,8 @@ rules:
       future_years: { default: 8, min: 0, max: 8, unit: { en: years after 2050, cy: blynyddoedd ar ôl 2050, cy_review: true }, adjustable: false }
       band_little: { default: 1.5, min: 1, max: 4, unit: { en: points out of 100, cy: pwyntiau allan o 100, cy_review: true }, adjustable: true, tune: true }
       band_some: { default: 5, min: 3, max: 8, unit: { en: "points out of 100 for plainly better or worse, between a little and much", cy: "pwyntiau allan o 100 am well neu waeth yn amlwg, rhwng ychydig a llawer", cy_review: true }, adjustable: true, tune: true }
-      band_much: { default: 10, min: 4, max: 12, unit: { en: points out of 100, cy: pwyntiau allan o 100, cy_review: true }, adjustable: true, tune: true }
+      band_much: { default: 10, min: 4, max: 12, unit: { en: points out of 100 for much worse, cy: pwyntiau allan o 100 am lawer gwaeth, cy_review: true }, adjustable: true, tune: true }
+      band_much_better: { default: 20, min: 10, max: 30, unit: { en: "points out of 100 for much better, rarer than much worse", cy: "pwyntiau allan o 100 am lawer gwell, yn brinnach na llawer gwaeth", cy_review: true }, adjustable: true, tune: true }
       risk_left_points: { default: 0.3, min: 0, max: 1, unit: { en: points out of 10 for each risk left high, cy: pwyntiau allan o 10 am bob perygl sy'n uchel, cy_review: true }, adjustable: true, tune: true }
     sources: []
     confidence: medium
@@ -169,8 +172,8 @@ rules:
     kind: threshold
     name: { en: The same weight of trouble, cy: Yr un pwysau o drafferth, cy_review: true }
     note:
-      en: Every game brings the same amount of trouble from outside. Only the kind and the timing differ. Trouble is called off where something you built is working against it when it is due.
-      cy: Mae pob gêm yn dod â'r un faint o drafferth o'r tu allan. Dim ond y math a'r amseru sy'n wahanol. Caiff trafferth ei chanslo lle mae rhywbeth a adeiladwyd gennych yn gweithio yn ei herbyn pan mae'n ddyledus.
+      en: Every game brings the same weight of storms, downturns and squeezes from outside. Only the kind and the timing differ. The wear of the years does differ. Trouble is called off where something you built is working against it when it is due.
+      cy: Mae pob gêm yn dod â'r un pwysau o stormydd, dirwasgiadau a gwasgfeydd o'r tu allan. Dim ond y math a'r amseru sy'n wahanol. Mae traul y blynyddoedd yn wahanol. Caiff trafferth ei chanslo lle mae rhywbeth a adeiladwyd gennych yn gweithio yn ei herbyn pan mae'n ddyledus.
       cy_review: true
     params:
       min: { default: 9, min: 9, max: 9, unit: { en: severity points, cy: pwyntiau difrifoldeb, cy_review: true }, adjustable: false }
@@ -188,6 +191,28 @@ rules:
       storm_step: { default: 0.5, min: 0.25, max: 0.75, unit: { en: share of a storm left when rivers have room, cy: cyfran o storm sy'n weddill pan fo lle i afonydd, cy_review: true }, adjustable: true, tune: true }
     sources: []
     confidence: high
+    evidence: placeholder
+    game_rule: true
+  - id: E3
+    theme: events
+    kind: stock
+    name: { en: The years press on, cy: Mae'r blynyddoedd yn pwyso, cy_review: true }
+    note:
+      en: From 2030 the future wears at every place. Weather wears homes and nature where flood or tip risk is high. A downturn wears work where one big employer matters. Prices wear homes and health where homes are dear. Age wears health. Places with your projects feel less of it. Quiet years mend a little.
+      cy: O 2030 mae'r dyfodol yn treulio pob lle. Mae'r tywydd yn treulio cartrefi a natur lle mae perygl llifogydd neu domenni'n uchel. Mae dirwasgiad yn treulio gwaith lle mae un cyflogwr mawr yn bwysig. Mae prisiau'n treulio cartrefi ac iechyd lle mae cartrefi'n ddrud. Mae oed yn treulio iechyd. Mae llefydd gyda'ch prosiectau chi'n teimlo llai ohono. Mae blynyddoedd tawel yn trwsio ychydig.
+      cy_review: true
+    params:
+      calm: { default: 0.3, min: 0, max: 0.6, unit: { en: "track value (0 to 1) that wears nothing; below it places mend", cy: "gwerth trac (0 i 1) nad yw'n treulio dim; oddi tano mae llefydd yn trwsio", cy_review: true }, adjustable: true, tune: true }
+      weather_per_year: { default: 0.33, min: 0, max: 0.6, unit: { en: points a year off Homes and Nature at the wettest weather and highest risk, cy: pwyntiau'r flwyddyn oddi ar Gartrefi a Natur ar y tywydd gwlypaf a'r perygl uchaf, cy_review: true }, adjustable: true, tune: true }
+      economy_per_year: { default: 0.28, min: 0, max: 0.6, unit: { en: points a year off Work and pay in the worst economy where one employer matters most, cy: pwyntiau'r flwyddyn oddi ar Waith a chyflog yn yr economi waethaf lle mae un cyflogwr yn bwysicaf, cy_review: true }, adjustable: true, tune: true }
+      prices_per_year: { default: 0.16, min: 0, max: 0.4, unit: { en: "points a year off Homes and Health at top prices, where homes are as dear as average", cy: "pwyntiau'r flwyddyn oddi ar Gartrefi ac Iechyd ar y prisiau uchaf, lle mae cartrefi mor ddrud â'r cyfartaledd", cy_review: true }, adjustable: true, tune: true }
+      age_per_year: { default: 0.04, min: 0, max: 0.1, unit: { en: points a year off Health where the share over 65 is the board's mean, cy: pwyntiau'r flwyddyn oddi ar Iechyd lle mae'r gyfran dros 65 yn gyfartaledd y bwrdd, cy_review: true }, adjustable: true, tune: true }
+      exposed_floor: { default: 0.6, min: 0, max: 1, unit: { en: share of the wear a place feels with its risk at the lowest step, cy: cyfran o'r draul y mae lle'n ei theimlo gyda'i berygl ar y cam isaf, cy_review: true }, adjustable: true, tune: true }
+      held_share: { default: 0.65, min: 0, max: 0.9, unit: { en: share of the wear taken off a place with enough of your projects working, cy: cyfran o'r draul a dynnir oddi ar le gyda digon o'ch prosiectau'n gweithio, cy_review: true }, adjustable: true, tune: true }
+      held_projects: { default: 3, min: 1, max: 5, unit: { en: projects working in a place to take that share off; fewer take less, cy: prosiectau'n gweithio mewn lle i dynnu'r gyfran honno; mae llai yn tynnu llai, cy_review: true }, adjustable: true, tune: true }
+      from_year: { default: 2030, min: 2026, max: 2034, unit: { en: year the wear begins, cy: blwyddyn y mae'r draul yn dechrau, cy_review: true }, adjustable: false }
+    sources: [ons_affordability, nomis_mye, statswales_flood]
+    confidence: low
     evidence: placeholder
     game_rule: true
   - id: V1

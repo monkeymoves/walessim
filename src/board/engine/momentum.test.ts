@@ -94,14 +94,17 @@ describe("rule R2, tipping points", () => {
     expect(momentumPull(model, "rising")).toBe(1);
     expect(momentumPull(model, "slipping")).toBe(-1);
     expect(momentumRootsBonus(model, "rising")).toBe(0.02);
+    // the coin sizes are the card's, tuned by the balance rounds: read them, do not copy them
+    const r2 = model.rules.find((r) => r.id === "R2")!.params;
+    const each = r2.coins_per_year!.default, turn = r2.region_turn_coins_per_year!.default;
     lift(s, merthyr, 1);
     closeYear(model, s, 4);
-    expect(momentumCoinsPerYear(model, s)).toBe(0.5);
+    expect(momentumCoinsPerYear(model, s)).toBeCloseTo(each, 6);
     expect(regionTurned(model, s)).toBe(false);
     lift(s, rct, 1);
     closeYear(model, s, 8);
     expect(regionTurnStep(model, s)).toBe(8);
-    expect(momentumCoinsPerYear(model, s)).toBe(2);
+    expect(momentumCoinsPerYear(model, s)).toBeCloseTo(2 * each + turn, 6);
     lift(s, merthyr, -1);
     lift(s, rct, -1);
     for (let a = 12; a <= 24; a += 4) closeYear(model, s, a);

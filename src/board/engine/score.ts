@@ -38,10 +38,10 @@ export const lowestCount = (model: BoardModel): number => boardCount(model, para
 
 /** Councils in play, lowest mean first (ties by code, so it is stable). */
 export function lowestCouncils(model: BoardModel, board: MeasureBoard, count: number): CouncilCode[] {
-  return model.game.councils
-    .filter((c) => board[c])
-    .sort((a, b) => councilMean(board[a]!) - councilMean(board[b]!) || a.localeCompare(b))
-    .slice(0, count);
+  const codes = model.game.councils.filter((c) => board[c]);
+  // each mean once, not once a comparison: the bots ask this for every build they weigh
+  const means = new Map(codes.map((c) => [c, councilMean(board[c]!)]));
+  return codes.sort((a, b) => means.get(a)! - means.get(b)! || a.localeCompare(b)).slice(0, count);
 }
 
 /**
@@ -171,12 +171,16 @@ export function startBoard(model: BoardModel, state: BoardState): MeasureBoard {
  * The plain result bands, from the change in the result against the 2026 board: about the same,
  * a little, plainly (G1 `band_some`, playtest 10 should-fix 7: +9.2 read "a little better" and
  * +10.0 "much better") and much better or worse. A model without `band_some` keeps five bands.
+ * Much better starts further out than much worse (G1 `band_much_better`, Luke's note 5, ADR 0014):
+ * good play ends 8 to 15 up and the best above 20, while doing nothing in a hard future ends about
+ * 12 down, so each extreme band, and the ending it names, is rare. Without it the bands are even.
  */
 export function resultBand(model: BoardModel, change: number): ResultBand {
   const little = ruleParam(model, RULE_IDS.score, "band_little");
   const much = ruleParam(model, RULE_IDS.score, "band_much");
   const some = optParam(model, RULE_IDS.score, "band_some") ?? much;
-  if (change >= much) return "much_better";
+  const muchBetter = optParam(model, RULE_IDS.score, "band_much_better") ?? much;
+  if (change >= muchBetter) return "much_better";
   if (change >= some) return "better";
   if (change >= little) return "little_better";
   if (change > -little) return "same";

@@ -13,7 +13,7 @@ import { siteCouncils } from "./conditions";
 import { projectGradeFactor } from "./held";
 import { gradeBacking, mayOfferVisit, placesVisited, visitsLeft } from "./places";
 import { visitResult } from "./visit-result";
-import type { BoardModel, BoardState, PlaceId } from "./types";
+import type { Action, BoardModel, BoardState, PlaceId } from "./types";
 
 /** Every board, with how many game numbers each bot plays there (All Wales games take longer). */
 const BOARDS: [string, number][] = [["southeast", 10], ["wales", 3]];
@@ -42,11 +42,35 @@ function watched(model: BoardModel, offers: PlaceId[]): BoardEngine {
   };
 }
 
+/** A visit as the engine made it: the state before, the state after, and the action. */
+interface VisitMade { before: BoardState; after: BoardState; action: Extract<Action, { kind: "visit" }> }
+
 describe.each(BOARDS)("place visits on %s", (board, games) => {
   let model: BoardModel;
   beforeAll(() => {
     model = assembleBoardModel({ ...readBoardInputs(), board }).model;
   });
+
+  /**
+   * Reactive's games 1 to `games`, played once through the watched engine and shared by the tests
+   * that read them: each game's end, its new offers, and every visit it made.
+   */
+  let reactiveGames: { g: number; end: BoardState; offers: PlaceId[]; visits: VisitMade[] }[] | undefined;
+  const playedByReactive = () => (reactiveGames ??= Array.from({ length: games }, (_, i) => {
+    const g = i + 1;
+    const offers: PlaceId[] = [];
+    const visits: VisitMade[] = [];
+    const engine = watched(model, offers);
+    const end = playGame(model, reactive, g, startFor(model, g), {
+      ...engine,
+      act: (m, s, a) => {
+        const after = engine.act(m, s, a);
+        if (a.kind === "visit") visits.push({ before: s, after, action: a });
+        return after;
+      },
+    });
+    return { g, end, offers, visits };
+  }));
 
   it("the game rule: four visits a game, and at least four places on the board", () => {
     expect(model.game.visits_max).toBe(4);
@@ -54,9 +78,7 @@ describe.each(BOARDS)("place visits on %s", (board, games) => {
   });
 
   it("whole games: no place twice, never more than four visits, and never more than four offered, each place once", () => {
-    for (let g = 1; g <= games; g++) {
-      const offers: PlaceId[] = [];
-      const end = playGame(model, reactive, g, startFor(model, g), watched(model, offers));
+    for (const { g, end, offers } of playedByReactive()) {
       expect(placesVisited(end).length, `game ${g}`).toBeLessThanOrEqual(model.game.visits_max);
       expect(offers.length, `game ${g}: offers ${offers.join(", ")}`).toBeLessThanOrEqual(model.game.visits_max);
       expect(new Set(offers).size, `game ${g}: a place offered twice`).toBe(offers.length);
@@ -77,37 +99,30 @@ describe.each(BOARDS)("place visits on %s", (board, games) => {
 
   it("the result card's numbers are the engine's: grade, the project's factor there, and backing in the council", () => {
     let checked = 0;
-    for (let g = 1; g <= games && checked < 3; g++) {
-      let seen = 0;
-      const engine: BoardEngine = {
-        ...realEngine,
-        act: (m, s, a) => {
-          const after = realEngine.act(m, s, a);
-          if (a.kind !== "visit") return after;
-          const r = visitResult(m, s, after, a)!;
-          expect(r, `game ${g}`).not.toBeNull();
-          const place = m.places.find((p) => p.id === a.place)!;
-          const ledger = after.ledger.slice(s.ledger.length).filter((c) => c.cause.kind === "visit");
-          for (const c of ledger) expect(c.cause.kind === "visit" && c.cause.grade).toBe(r.grade);
-          const backingNow = after.councils[place.council]!.backing;
-          expect(r.backing.now).toBe(backingNow);
-          expect(r.backing.delta).toBeCloseTo(backingNow - s.councils[place.council]!.backing, 4);
-          const option = place.options?.find((o) => o.id === a.picks[0]);
-          const optionBacking = option?.effects.some((e) => e.kind === "backing") ?? false;
-          if (!optionBacking && backingNow > 1 && backingNow < 9) expect(r.backing.delta).toBeCloseTo(gradeBacking(m, r.grade), 4);
-          if (r.project) {
-            const p = after.projects.find((x) => x.project === r.project!.id && siteCouncils(m, x).includes(place.council))!;
-            expect(p.grade).toBe(r.grade);
-            expect(r.project.factor).toBe(projectGradeFactor(m, p));
-          }
-          for (const c of r.changes) expect(c.delta).not.toBe(0);
-          expect(mayOfferVisit(m, after, a.place)).toBe(false);
-          seen++;
-          return after;
-        },
-      };
-      playGame(model, reactive, g, startFor(model, g), engine);
-      if (seen > 0) checked++;
+    for (const { g, visits } of playedByReactive()) {
+      if (checked >= 3) break;
+      for (const { before: s, after, action: a } of visits) {
+        const m = model;
+        const r = visitResult(m, s, after, a)!;
+        expect(r, `game ${g}`).not.toBeNull();
+        const place = m.places.find((p) => p.id === a.place)!;
+        const ledger = after.ledger.slice(s.ledger.length).filter((c) => c.cause.kind === "visit");
+        for (const c of ledger) expect(c.cause.kind === "visit" && c.cause.grade).toBe(r.grade);
+        const backingNow = after.councils[place.council]!.backing;
+        expect(r.backing.now).toBe(backingNow);
+        expect(r.backing.delta).toBeCloseTo(backingNow - s.councils[place.council]!.backing, 4);
+        const option = place.options?.find((o) => o.id === a.picks[0]);
+        const optionBacking = option?.effects.some((e) => e.kind === "backing") ?? false;
+        if (!optionBacking && backingNow > 1 && backingNow < 9) expect(r.backing.delta).toBeCloseTo(gradeBacking(m, r.grade), 4);
+        if (r.project) {
+          const p = after.projects.find((x) => x.project === r.project!.id && siteCouncils(m, x).includes(place.council))!;
+          expect(p.grade).toBe(r.grade);
+          expect(r.project.factor).toBe(projectGradeFactor(m, p));
+        }
+        for (const c of r.changes) expect(c.delta).not.toBe(0);
+        expect(mayOfferVisit(m, after, a.place)).toBe(false);
+      }
+      if (visits.length > 0) checked++;
     }
     expect(checked).toBeGreaterThan(0);
   }, 300_000);

@@ -2,7 +2,7 @@
  * Package 10 (content and words) checks the files it owns in model/board against package 7's
  * shape and cross-reference checks, then the content promises of docs/design/v2-board.md
  * sections 5.3, 7.1, 9 and 16.5.3, on every board: four branches to four keystones, 24 shared events
- * (8 outside, 16 grown, 5 good) and a board's own grown ones, twelve endings with letters for both
+ * (8 outside, 16 grown, 5 good) and a board's own grown ones, fourteen endings with letters for both
  * weaker scores, the places on its councils, every Welsh
  * string flagged for review, the same slots in both languages, and every cited source real.
  * The phase 2 project rules are in projects.test.ts, the chapters in story.test.ts and the
@@ -67,13 +67,16 @@ describe("board content (package 10)", () => {
     }
   });
 
-  it.each(boardIds)("board %s has twelve endings with three evidence lines, one fallback, and at least three letters each", (board) => {
+  it.each(boardIds)("board %s has fourteen endings with three evidence lines, one fallback, and at least three letters each", (board) => {
     const m = contentModel(board);
-    expect(m.endings.length).toBe(12);
+    expect(m.endings.length).toBe(14);
     expect(m.endings.filter((e) => e.when.length === 0).map((e) => e.id)).toEqual(["patchwork"]);
-    expect(new Set(m.endings.map((e) => e.priority)).size).toBe(12);
+    expect(new Set(m.endings.map((e) => e.priority)).size).toBe(14);
     for (const id of ["comeback", "long-game", "holding-line", "gamble"]) expect(m.endings.some((e) => e.id === id), id).toBe(true);
-    expect(m.letters.length).toBeGreaterThanOrEqual(36);
+    // Luke's note 5: the extremes, named by the result band before every other ending
+    const first = [...m.endings].sort((a, b) => a.priority - b.priority).slice(0, 2);
+    expect(first.map((e) => e.when)).toEqual([[{ kind: "result", band: "much_worse" }], [{ kind: "result", band: "much_better" }]]);
+    expect(m.letters.length).toBeGreaterThanOrEqual(42);
     for (const e of m.endings) {
       expect(e.evidence.length, e.id).toBe(3);
       for (const lower of ["life", "left", "either"] as const) expect(m.letters.some((l) => l.ending === e.id && l.lower === lower), `${e.id} ${lower}`).toBe(true);

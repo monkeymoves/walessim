@@ -12,14 +12,17 @@ import { boardScore, scores } from "./score";
 import { stepOfYear } from "./time";
 import type { MeasureBoard } from "./score";
 import type { Action, BoardModel, BoardState, CouncilCode, LoggedAction, MeasureId, ProjectDef, ProjectId, Site } from "./types";
-import { MEASURE_IDS } from "./types";
+import { MEASURE_IDS, RULE_IDS } from "./types";
 
 /** A bot that does nothing at all. */
 export const idle: Bot = { id: "idle", careful: false, next: () => null };
 
-/** Nothing slides by itself: the result less 2026 for a game with no actions and no events. */
+/**
+ * Nothing slides by itself: the result less 2026 for a game with no actions, no events and none of
+ * the years' wear (rule E3): what the board does on its own, with every pressure from outside off.
+ */
 export function idleDrift(model: BoardModel, game: number): number {
-  const quiet: BoardModel = { ...model, events: [] };
+  const quiet: BoardModel = { ...model, events: [], rules: model.rules.filter((r) => r.id !== RULE_IDS.pressure) };
   const s = scores(quiet, playGame(quiet, idle, game, startFor(model, game)));
   return s.result - s.start;
 }

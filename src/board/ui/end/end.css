@@ -70,6 +70,21 @@
 
 /* ---------- the name, chapters, then and now ---------- */
 .be-name .t-1 { margin: 0; }
+
+/* ---------- the extremes (Luke's note 5): the rare bands get their own stock ----------
+   The lost years (much worse) is set on aged, smoked stock under a heavy black rule: the worst
+   news is black, never red (tokens.css). The bright years (much better) carries a gorse gold rule
+   and label. Colour is never the only cue: the label and the name say it too. */
+.be-main[data-band="much_worse"] > section.be-verdict,
+.be-main[data-band="much_worse"] > section.be-name { border-top: 8px solid var(--ink); }
+.be-main[data-band="much_worse"] > section.be-name { background: var(--paper-ddoe); color: var(--ink-ddoe); }
+.be-main[data-band="much_worse"] .be-name .t-1 { font-weight: var(--wght-print-heavy); }
+.be-main[data-band="much_worse"] .be-letter { background: var(--paper-ddoe); color: var(--ink-ddoe); }
+.be-main[data-band="much_better"] > section.be-verdict,
+.be-main[data-band="much_better"] > section.be-name { border-top: 8px solid var(--yarn-prosperous); }
+.be-main[data-band="much_better"] .be-name-label { color: var(--yarn-prosperous-deep); }
+.be-main[data-band="much_better"] .be-name .t-1 { font-weight: var(--wght-print-heavy); }
+.be-main[data-band="much_better"] .be-letter { border-top: 4px solid var(--yarn-prosperous); }
 .be-evidence { display: grid; gap: 4px; padding-left: 18px; }
 .be-chapter-list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 0; }
 .be-chapter { display: grid; grid-template-columns: 110px 1fr; column-gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--rule); }

@@ -42,7 +42,8 @@ describe("warnings and the stop budget", () => {
       const plain = base;
       const model = budgeted(base, 1, 2);
       for (const n of [1, 2, 3, 4, 5, 6]) {
-        const before = warnings(playGame(plain, n, "warm-homes").reports);
+        const plainReports = playGame(plain, n, "warm-homes").reports;
+        const before = warnings(plainReports);
         const { reports } = playGame(model, n, "warm-homes");
         const after = warnings(reports);
         // the same warnings, gathered by step
@@ -56,7 +57,7 @@ describe("warnings and the stop budget", () => {
           if (!s.ticker) byYear.set(yearOfStep(model, r.step + 1), (byYear.get(yearOfStep(model, r.step + 1)) ?? 0) + 1);
         }
         for (const [year, count] of byYear) expect(count, `game ${n} ${year}`).toBeLessThanOrEqual(1);
-        expect(pausesOf(model, reports)).toBeLessThanOrEqual(pausesOf(plain, playGame(plain, n, "warm-homes").reports));
+        expect(pausesOf(model, reports)).toBeLessThanOrEqual(pausesOf(plain, plainReports));
       }
     }
   });

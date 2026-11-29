@@ -55,7 +55,7 @@ The risk is attention: a season every 1.5 seconds and 22 places to watch. The an
 
 **Elections.** The rule holds: a council backs you at 5, and you win with more than half the people. No parties, no politicians. Two things change, both data:
 
-- The South East holds 49 in 100 of the people (1,554,000 of 3,151,000 in `authorities.yaml`). South East plus one council wins. That is real and stays, but "won well" on All Wales needs two thirds of the people **and** most councils in at least four of the five groups (game rule, tune).
+- The South East holds 49 in 100 of the people (1,554,000 of 3,151,000 in `authorities.yaml`). South East plus one council wins. That is real and stays, but "won well" on All Wales needs two thirds of the people **and** most councils in at least four of the five groups (game rule, tune). From the first election (29 Nov 2026, ADR 0013): All Wales sets its own P3, so a council with nothing built in or near it since 2026 backs you less by 2030, and the start's nudges no longer carry a strong win alone.
 - The election card and the term report list by group ("North West: 2 of 3"), never 22 rows. Open a group to see its councils.
 
 **Deals.** After a lost election the two councils on offer come from two different groups, and never one whose deal is already broken (playtest 10 should-fix 8).

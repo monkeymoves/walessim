@@ -40,9 +40,9 @@ rules:
       pull_points: { default: 1, min: 0, max: 3, unit: { en: points better or worse when young adults choose where to go, cy: pwyntiau yn well neu'n waeth pan fydd oedolion ifanc yn dewis ble i fynd, cy_review: true }, adjustable: true, tune: true }
       roots_bonus: { default: 0.02, min: 0, max: 0.05, unit: { en: share faster or slower that roots grow each year, cy: cyfran yn gyflymach neu'n arafach y mae gwreiddiau'n tyfu bob blwyddyn, cy_review: true }, adjustable: true, tune: true }
       backing_per_year: { default: 0.15, min: 0, max: 0.5, unit: { en: points of backing a year, cy: pwyntiau o gefnogaeth y flwyddyn, cy_review: true }, adjustable: true, tune: true }
-      coins_per_year: { default: 0.5, min: 0, max: 1, unit: { en: coins a year from each council on the rise, cy: darnau arian y flwyddyn o bob cyngor sydd ar i fyny, cy_review: true }, adjustable: true, tune: true }
+      coins_per_year: { default: 0.2, min: 0, max: 1, unit: { en: coins a year from each council on the rise, cy: darnau arian y flwyddyn o bob cyngor sydd ar i fyny, cy_review: true }, adjustable: true, tune: true }
       region_turn_councils: { default: 5, min: 3, max: 8, unit: { en: councils on the rise at once, cy: cynghorau ar i fyny ar yr un pryd, cy_review: true }, adjustable: true, tune: true }
-      region_turn_coins_per_year: { default: 1, min: 0, max: 2, unit: { en: more coins a year once the region turns, cy: mwy o ddarnau arian y flwyddyn ar ôl i'r rhanbarth droi, cy_review: true }, adjustable: true, tune: true }
+      region_turn_coins_per_year: { default: 0.5, min: 0, max: 2, unit: { en: more coins a year once the region turns, cy: mwy o ddarnau arian y flwyddyn ar ôl i'r rhanbarth droi, cy_review: true }, adjustable: true, tune: true }
     sources: []
     confidence: low
     evidence: placeholder

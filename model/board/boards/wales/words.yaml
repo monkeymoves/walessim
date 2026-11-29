@@ -1,8 +1,8 @@
 # All Wales's own words for shared content (ADR 0009): a rename names a section, an entry id and a
 # text field, and the build fails if the entry or field is not there. Owner: content (package 17).
 # The shared files say "the valleys" where the South East means them; here the same entries speak
-# of all Wales: the first branch's keystone is "Work moves out", the park is a regional park of
-# hills and valleys, and examples name places across Wales. Letters need no rename: they take
+# of all Wales: the first branch's keystone is "Work moves out" and examples name places across
+# Wales. The regional park is this board's own entry, in branch.yaml. Letters need no rename: they take
 # {town} from the council's towns in model/authorities.yaml. Welsh is a draft (cy_review: true).
 note: "All Wales's names for shared entries. Real places in examples; no real body has agreed to any project."
 projects:
@@ -36,10 +36,6 @@ projects:
     example: { en: "The Conwy, Dyfi, Taff and Ebbw headwaters.", cy: "Blaenau afonydd Conwy, Dyfi, Taf ac Ebwy.", cy_review: true }
   coast-wetlands:
     example: { en: "The Gwent Levels, the Dee estuary and the low coast by Rhyl.", cy: "Gwastadeddau Gwent, aber afon Dyfrdwy a'r arfordir isel ger y Rhyl.", cy_review: true }
-  valleys-park:
-    name: { en: "Regional park", cy: "Parc rhanbarthol", cy_review: true }
-    what: { en: "Linked hills, valleys and uplands, with paths from every town. Old quarries, tips and hill farms become places to walk.", cy: "Bryniau, cymoedd ac ucheldiroedd wedi'u cysylltu, gyda llwybrau o bob tref. Mae hen chwareli, tomenni a ffermydd mynydd yn troi'n llefydd i gerdded.", cy_review: true }
-    example: { en: "The valleys from Blaenavon to Maesteg, the Cambrian Mountains, the hills above Bethesda.", cy: "Y cymoedd o Flaenafon i Faesteg, Mynyddoedd Cambria, y bryniau uwchben Bethesda.", cy_review: true }
   rivers-room:
     example: { en: "The Taff to Cardiff, the Usk at Newport, the Conwy at Llanrwst.", cy: "Afon Taf i Gaerdydd, afon Wysg yng Nghasnewydd, afon Conwy yn Llanrwst.", cy_review: true }
   warm-terraces:

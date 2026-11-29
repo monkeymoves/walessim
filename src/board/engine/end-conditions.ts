@@ -4,7 +4,7 @@
  */
 import { metReady } from "./events-protect";
 import { linkQuality } from "./link-sites";
-import { councilMean, fairnessGap, lowestCouncils, lowestCount } from "./score";
+import { councilMean, fairnessGap, lowestCouncils, lowestCount, scores } from "./score";
 import { yearOfStep } from "./time";
 import { inArea } from "./areas";
 import type { BoardModel, BoardState, CouncilCode, EndCondition, MeasureId } from "./types";
@@ -110,6 +110,7 @@ export function endHolds(model: BoardModel, state: BoardState, c: EndCondition):
       return inArea(model).every((x) => !now[x] || !then[x] || councilMean(now[x]!) >= councilMean(then[x]!));
     }
     case "event_landed": return state.events.some((e) => e.event === c.event);
+    case "result": return scores(model, state).band === c.band;
   }
 }
 

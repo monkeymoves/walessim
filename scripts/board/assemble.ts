@@ -15,12 +15,12 @@
 import { checkBoardModel, formatIssues } from "../../src/board/model";
 import { boardFixture, gateRules } from "../../src/board/engine/fixture";
 import { REQUIRED_RULE_IDS, type BoardCalendar, type BoardFile, type BoardGame, type BoardId, type BoardModel, type BoardRule, type ChapterDef, type CouncilFlag, type PlaceDef, type Text } from "../../src/board/engine/types";
-import { applyWords, boardGame, boardPlaces, BoardFolderError, foldBoard, type BoardFolder } from "./board-content";
+import { applyWords, boardGame, boardPlaces, BoardFolderError, foldBoard, withBoardRules, type BoardFolder } from "./board-content";
 import { BoardBuildError } from "./build-error";
 import { checkFiles } from "./check-files";
 import { buildData, type Data, type DataInputs } from "./data";
 import { contentHash, cyReviewPaths } from "./meta";
-import { otherBoardsProjects, withoutOtherBoards } from "./other-boards";
+import { otherBoardsProjects, sharedProjectIds, withoutOtherBoards } from "./other-boards";
 import { pickSources, sourceIdsUsed } from "./sources";
 
 export { BoardBuildError } from "./build-error";
@@ -107,7 +107,17 @@ function assembleOnce(inp: BoardInputs, folder: BoardFolder, data: Data, game: B
   // Tier gates become `requires` rule cards, unless the rules files already carry them.
   const branches = structuredClone(c.branches);
   const made = gateRules(branches, (inp.files["tree.yaml"] as { gate_notes?: Record<string, Text> } | undefined)?.gate_notes);
-  const rules = [...c.rules, ...made.filter((r) => !c.rules.some((x) => x.id === r.id))];
+  const shared = [...c.rules, ...made.filter((r) => !c.rules.some((x) => x.id === r.id))];
+  // The board's own rule numbers (board.yaml `rules`) set its defaults; not on fixture content.
+  const own = (folder["board.yaml"] as BoardFile).rules;
+  if (allFixture && own) toCheck.push(`content: boards/${game.board}/board.yaml rules not used on fixture content`);
+  let rules: BoardRule[];
+  try {
+    rules = allFixture ? shared : withBoardRules(shared, own, game.board);
+  } catch (e) {
+    if (e instanceof BoardFolderError) throw new BoardBuildError(e.message);
+    throw e;
+  }
   for (const b of branches) for (const t of b.tiers) if (t.rule && !rules.some((r) => r.id === t.rule)) t.rule = undefined;
   // The places on this board; T1 and T2 places carry the v1 board they grade against.
   const places = boardPlaces(c.places, game.councils, c.projects, c.events.map((e) => e.id)).map((p): PlaceDef => {
@@ -162,7 +172,7 @@ export function assembleBoardModel(given: BoardInputs): BoardBuild {
     throw e;
   }
   // Lines of shared content that name another board's projects are left out (other-boards.ts).
-  const own = withoutOtherBoards(foldBoard(checked.files, folder), checked.places, otherBoardsProjects(given.boards, id));
+  const own = withoutOtherBoards(foldBoard(checked.files, folder), checked.places, otherBoardsProjects(given.boards, id, sharedProjectIds(checked.files)));
   const inp: BoardInputs = { ...given, ...own, commute: checked.commute };
   const data = buildData(inp, game, boardFile.stubs);
   const warnings = [...checked.warnings, ...data.warnings];

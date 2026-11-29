@@ -14,6 +14,7 @@ import { eventNoun, forecast, riverAt } from "./events";
 import { playGame } from "./test-play";
 import { timeline } from "./timeline";
 import type { BoardModel, Say } from "./types";
+import type { PlayResult } from "./test-play";
 
 const words = (lang: "en" | "cy") => JSON.parse(readFileSync(resolve(__dirname, `../../../model/i18n/${lang}/board.json`), "utf8")) as Record<string, string>;
 const en = words("en");
@@ -28,6 +29,9 @@ describe.each(BOARDS)("on %s", (board) => {
   beforeAll(() => {
     model = assembleBoardModel({ ...readBoardInputs(), board }).model;
   });
+  /** Games 3 and 8 by the test player, played once and read by both whole-game tests. */
+  let played: PlayResult[] | undefined;
+  const games = () => (played ??= [3, 8].map((g) => playGame(model, g, model.starts[g % model.starts.length]!.id)));
 
   describe("events read well inside sentences", () => {
     it("every event has a noun form in English and Welsh, starting in lower case, not a clause", () => {
@@ -59,8 +63,7 @@ describe.each(BOARDS)("on %s", (board) => {
 
     it("in whole games, every {event} the stops and the time line send is a noun key", () => {
       const sent: Say[] = [];
-      for (const g of [3, 8]) {
-        const { state, reports } = playGame(model, g, model.starts[g % model.starts.length]!.id);
+      for (const { state, reports } of games()) {
         for (const r of reports) for (const st of r.stops) sent.push(st.say);
         sent.push(...timeline(model, state).ahead.flatMap((t) => ("say" in t && t.say ? [t.say] : [])));
       }
@@ -76,8 +79,7 @@ describe.each(BOARDS)("on %s", (board) => {
       for (const code of onRivers) expect(riverAt(model, code), code).toBeDefined();
       const cardiff = "W06000015";
       expect(riverAt(model, cardiff)?.en).toBeTruthy();
-      for (const g of [3, 8]) {
-        const { state } = playGame(model, g, model.starts[g % model.starts.length]!.id);
+      for (const { state } of games()) {
         for (const w of forecast(model, state).warnings) {
           if (riverEvents.some((e) => e.id === w.event)) expect(w.say.vars?.river, w.event).toBeDefined();
         }

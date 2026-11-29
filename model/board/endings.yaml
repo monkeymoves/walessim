@@ -1,4 +1,4 @@
-# The twelve named endings (docs/design/v2-board.md sections 5.4, 8 and 16.5.3). Owner: package 10.
+# The fourteen named endings (docs/design/v2-board.md sections 5.4, 8 and 16.5.3). Owner: package 10.
 #
 # The first ending by `priority` (lowest first) whose `when` conditions all hold is the player's.
 # An ending is a name worth having, win or lose: not a grade. Every keystone ending needs only its
@@ -12,10 +12,14 @@
 # Four endings tell a hard game (16.5.3): The comeback, The long game, Holding the line and The
 # gamble. The drift is kept for a game with fewer than six projects. The patchwork is the
 # fallback: many small things and no keystone, better or worse.
-# With two keystones the less common route names the game: The green valleys (4) and The workshop
-# (5) come before The warm country (6). Warm first took 6 of 16 games in playtest 9 and 39 of 100
+# The extremes come first (Luke's note 5, ADR 0014): a result much worse than 2026 is The lost years
+# (1) and much better is The bright years (2), whatever was built, so the rare games at either end
+# read as their own story. They are named by the result band alone (`result`, rule G1 `band_much`
+# and `band_much_better`), so they are never offered as the Wales you did not build.
+# With two keystones the less common route names the game: The green valleys (6) and The workshop
+# (7) come before The warm country (8). Warm first took 6 of 16 games in playtest 9 and 39 of 100
 # branch and Skilled bot runs, since Skilled pairs Heat and homes for all with another keystone.
-# The gamble (7), then The comeback (8), come after every keystone ending: a game that lost an
+# The gamble (9), then The comeback (10), come after every keystone ending: a game that lost an
 # election but built a keystone is told by its keystone (fix round 2 bots: The comeback took 7 to 9
 # of 20 branch bot runs once elections were lost more often, so every route read the same), and a
 # careless gamble is told as The gamble, not The comeback.
@@ -37,8 +41,50 @@
 #   {year} is the year of the last flood there, or the first year when it never flooded.
 note: "Ending conditions are game rules (tune). Evidence lines are filled from the board at the end."
 endings:
-  - id: two-countries
+  # ---------------------------------------------------------------------------
+  # The extremes (Luke's note 5): named by the result alone, before every other ending.
+  # The summary claims only the band; evidence lines read the board either way. The letter comes
+  # from the council that moved most the band's way (endings.ts `letterFrom`).
+  - id: lost-years
     priority: 1
+    name: { en: "The lost years", cy: "Y blynyddoedd coll", cy_review: true }
+    summary: { en: "The years wore places down, and too little held. You leave them much worse off than in 2026.", cy: "Treuliodd y blynyddoedd y llefydd, a phrin y daliodd dim. Rydych chi'n eu gadael yn llawer gwaeth eu byd nag yn 2026.", cy_review: true }
+    route: { en: "Little built to last, in hard years from outside.", cy: "Ychydig wedi'i adeiladu i bara, mewn blynyddoedd caled o'r tu allan.", cy_review: true }
+    when:
+      - { kind: result, band: much_worse }
+    evidence:
+      - kind: measure_change
+        up: { en: "{council} still ended better off than in 2026, against the tide.", cy: "Gorffennodd {council} yn well ei byd nag yn 2026 er hynny, yn erbyn y llif.", cy_review: true }
+        down: { en: "{council} fell furthest. It is worse off than in 2026.", cy: "{council} a syrthiodd bellaf. Mae'n waeth ei byd nag yn 2026.", cy_review: true }
+      - kind: young_adults_change
+        up: { en: "{council} kept its young adults, even so.", cy: "Cadwodd {council} ei oedolion ifanc, er hynny.", cy_review: true }
+        down: { en: "{council} has fewer young adults than in 2026.", cy: "Mae gan {council} lai o oedolion ifanc nag yn 2026.", cy_review: true }
+      - kind: project_standing
+        up: { en: "{project} has worked in {town}, since {year}. It could not hold back the years alone.", cy: "Mae {project} wedi gweithio yn {town}, ers {year}. Allai e ddim dal y blynyddoedd yn ôl ar ei ben ei hun.", cy_review: true }
+        down: { en: "Nothing you built is working in {council}.", cy: "Does dim byd a adeiladwyd gennych yn gweithio yn {council}.", cy_review: true }
+    not_built: { en: "It comes from little built to last, in hard years from outside.", cy: "Mae'n dod o adeiladu ychydig i bara, mewn blynyddoedd caled o'r tu allan.", cy_review: true }
+
+  - id: bright-years
+    priority: 2
+    name: { en: "The bright years", cy: "Y blynyddoedd disglair", cy_review: true }
+    summary: { en: "What you built took root and kept on giving. You leave places much better off than in 2026.", cy: "Gwreiddiodd yr hyn a adeiladoch chi, a daliodd ati i roi. Rydych chi'n gadael llefydd yn llawer gwell eu byd nag yn 2026.", cy_review: true }
+    route: { en: "Build early, join it up, and lift the places furthest behind.", cy: "Adeiladu'n gynnar, cysylltu'r cyfan, a chodi'r llefydd pellaf ar ôl.", cy_review: true }
+    when:
+      - { kind: result, band: much_better }
+    evidence:
+      - kind: measure_change
+        up: { en: "{council} rose furthest. It is better off than in 2026.", cy: "{council} a gododd bellaf. Mae'n well ei byd nag yn 2026.", cy_review: true }
+        down: { en: "{council} still slipped below 2026, even in good years.", cy: "Llithrodd {council} o dan 2026 o hyd, hyd yn oed mewn blynyddoedd da.", cy_review: true }
+      - kind: gap_change
+        up: { en: "The gap between places has closed since 2026.", cy: "Mae'r bwlch rhwng llefydd wedi cau ers 2026.", cy_review: true }
+        down: { en: "The gap between places is wider than in 2026, even so.", cy: "Mae'r bwlch rhwng llefydd yn lletach nag yn 2026, er hynny.", cy_review: true }
+      - kind: project_standing
+        up: { en: "{project} has worked in {town}, since {year}.", cy: "Mae {project} wedi gweithio yn {town}, ers {year}.", cy_review: true }
+        down: { en: "Nothing you built is working in {council}.", cy: "Does dim byd a adeiladwyd gennych yn gweithio yn {council}.", cy_review: true }
+    not_built: { en: "It takes leaving places much better off than in 2026. Build early, join it up, and lift the places furthest behind.", cy: "Mae angen gadael llefydd yn llawer gwell eu byd nag yn 2026. Adeiladu'n gynnar, cysylltu'r cyfan, a chodi'r llefydd pellaf ar ôl.", cy_review: true }
+
+  - id: two-countries
+    priority: 3
     name: { en: "Two countries", cy: "Dwy wlad", cy_review: true }
     summary: { en: "Something big was built, but the places furthest behind fell further back.", cy: "Cafodd rhywbeth mawr ei adeiladu, ond llithrodd y llefydd pellaf ar ôl yn ôl ymhellach.", cy_review: true }
     route: { en: "Any route that builds big but passes over the places furthest behind.", cy: "Unrhyw lwybr sy'n adeiladu'n fawr ond yn anwybyddu'r llefydd pellaf ar ôl.", cy_review: true }
@@ -60,7 +106,7 @@ endings:
     not_built: { en: "It takes a big build that passes over the places furthest behind, so they fall further back.", cy: "Mae'n dod o adeiladu mawr sy'n anwybyddu'r llefydd pellaf ar ôl, felly maen nhw'n llithro ymhellach ar ôl.", cy_review: true }
 
   - id: joined-up-valleys
-    priority: 3
+    priority: 5
     name: { en: "The joined-up valleys", cy: "Y cymoedd cysylltiedig", cy_review: true }
     summary: { en: "Work came up the line. The valley towns are busy, and young people stayed.", cy: "Daeth gwaith i fyny'r lein. Mae trefi'r cymoedd yn brysur, ac arhosodd pobl ifanc.", cy_review: true }
     route: { en: "Joined-up valleys, with Good homes or with Made here.", cy: "Cymoedd cysylltiedig, gyda Chartrefi da neu gyda Diwydiant lleol.", cy_review: true }
@@ -81,7 +127,7 @@ endings:
     not_built: { en: "Take Joined-up valleys to its keystone, Work comes up the line. Keep young people in the valleys too.", cy: "Ewch â Chymoedd cysylltiedig yr holl ffordd at y maen clo, Gwaith yn dod i fyny'r lein. Cadwch bobl ifanc yn y cymoedd hefyd.", cy_review: true }
 
   - id: warm-country
-    priority: 6
+    priority: 8
     name: { en: "The warm country", cy: "Y wlad gynnes", cy_review: true }
     summary: { en: "Cold homes were made warm, street by street, and the bills came down.", cy: "Cafodd cartrefi oer eu gwneud yn gynnes, stryd wrth stryd, a daeth y biliau i lawr.", cy_review: true }
     route: { en: "Good homes, strong communities taken all the way, with a little Living landscape.", cy: "Cartrefi da, cymunedau cryf yr holl ffordd, gydag ychydig o Dirwedd fyw.", cy_review: true }
@@ -102,7 +148,7 @@ endings:
     not_built: { en: "Take Good homes, strong communities all the way to its keystone: Heat and homes for all.", cy: "Ewch â Chartrefi da, cymunedau cryf yr holl ffordd at y maen clo: Gwres a chartrefi i bawb.", cy_review: true }
 
   - id: green-valleys
-    priority: 4
+    priority: 6
     name: { en: "The green valleys", cy: "Y cymoedd gwyrdd", cy_review: true }
     summary: { en: "The rivers got room. Floods do less harm, and the hills are greener.", cy: "Cafodd yr afonydd le. Mae llifogydd yn gwneud llai o ddrwg, ac mae'r bryniau'n wyrddach.", cy_review: true }
     route: { en: "Living landscape, with Good homes, strong communities.", cy: "Tirwedd fyw, gyda Chartrefi da, cymunedau cryf.", cy_review: true }
@@ -123,7 +169,7 @@ endings:
     not_built: { en: "Take Living landscape all the way to its keystone: Rivers given room.", cy: "Ewch â Thirwedd fyw yr holl ffordd at y maen clo: Rhoi lle i afonydd.", cy_review: true }
 
   - id: workshop
-    priority: 5
+    priority: 7
     name: { en: "The workshop", cy: "Y gweithdy", cy_review: true }
     summary: { en: "A cluster of firms took root, and it trains its own people.", cy: "Gwreiddiodd clwstwr o gwmnïau, ac mae'n hyfforddi ei bobl ei hun.", cy_review: true }
     route: { en: "Made here, with Joined-up valleys.", cy: "Diwydiant lleol, gyda Chymoedd cysylltiedig.", cy_review: true }
@@ -144,7 +190,7 @@ endings:
     not_built: { en: "Take Made here all the way to its keystone, A cluster that roots, with a college feeding it.", cy: "Ewch â Diwydiant lleol at y maen clo, Clwstwr sy'n gwreiddio, gyda choleg yn ei fwydo.", cy_review: true }
 
   - id: city-bedrooms
-    priority: 9
+    priority: 11
     name: { en: "The city and its bedrooms", cy: "Y ddinas a'i llofftydd", cy_review: true }
     summary: { en: "The lines got faster. Young people left the valleys to live near work in the cities.", cy: "Aeth y llinellau'n gyflymach. Gadawodd pobl ifanc y cymoedd i fyw ger gwaith yn y dinasoedd.", cy_review: true }
     route: { en: "Faster trains, with no homes or work at the valley end.", cy: "Trenau cyflymach, heb gartrefi na gwaith ym mhen y cwm.", cy_review: true }
@@ -167,7 +213,7 @@ endings:
     not_built: { en: "It takes faster lines with nothing at the valley end, so young people leave for the cities.", cy: "Mae'n dod o linellau cyflymach heb ddim ym mhen y cwm. Mae pobl ifanc yn gadael am y dinasoedd.", cy_review: true }
 
   - id: patchwork
-    priority: 12
+    priority: 14
     name: { en: "The patchwork", cy: "Y clytwaith", cy_review: true }
     summary: { en: "Lots of small things in lots of places. Nothing big tied them together.", cy: "Llawer o bethau bach mewn llawer o lefydd. Doedd dim byd mawr yn eu clymu at ei gilydd.", cy_review: true }
     route: { en: "Going broad: many small projects and no keystone.", cy: "Mynd yn eang: llawer o brosiectau bach a dim maen clo.", cy_review: true }
@@ -185,7 +231,7 @@ endings:
     not_built: { en: "It takes many small projects spread across every council, and no keystone.", cy: "Mae'n dod o lawer o brosiectau bach ar draws pob cyngor, a dim maen clo.", cy_review: true }
 
   - id: drift
-    priority: 11
+    priority: 13
     name: { en: "The drift", cy: "Y drifft", cy_review: true }
     summary: { en: "Little was built to last, so the weather and the markets did the steering. Places held on.", cy: "Ychydig a adeiladwyd i bara, felly'r tywydd a'r farchnad oedd yn llywio. Daliodd llefydd eu tir.", cy_review: true }
     route: { en: "Autopilot, or only answering events as they came.", cy: "Awtobeilot, neu ateb digwyddiadau wrth iddyn nhw ddod yn unig.", cy_review: true }
@@ -206,7 +252,7 @@ endings:
   # ---------------------------------------------------------------------------
   # Four endings for a hard game (16.5.3): each is a story worth having.
   - id: long-game
-    priority: 2
+    priority: 4
     name: { en: "The long game", cy: "Y gêm hir", cy_review: true }
     summary: { en: "Two big projects opened late. The years were hard, but the Wales you leave is about to change.", cy: "Agorodd dau brosiect mawr yn hwyr. Roedd y blynyddoedd yn galed, ond mae'r Gymru a adewch ar fin newid.", cy_review: true }
     route: { en: "Two keystones, both started late and finished after 2044.", cy: "Dau faen clo, y ddau wedi'u dechrau'n hwyr a'u gorffen ar ôl 2044.", cy_review: true }
@@ -225,7 +271,7 @@ endings:
     not_built: { en: "It takes two keystones, both started late and finished after 2044.", cy: "Mae angen dau faen clo, y ddau wedi'u dechrau'n hwyr a'u gorffen ar ôl 2044.", cy_review: true }
 
   - id: comeback
-    priority: 8
+    priority: 10
     name: { en: "The comeback", cy: "Y ffordd yn ôl", cy_review: true }
     summary: { en: "You lost an election, made a deal and kept it. The places furthest behind are better off than in 2026.", cy: "Collwyd etholiad, gwnaethoch fargen a'i chadw. Mae'r llefydd pellaf ar ôl yn well eu byd nag yn 2026.", cy_review: true }
     route: { en: "Lose an election, keep the deal that follows, and lift the places furthest behind.", cy: "Colli etholiad, cadw'r fargen sy'n dilyn, a chodi'r llefydd pellaf ar ôl.", cy_review: true }
@@ -246,7 +292,7 @@ endings:
     not_built: { en: "It takes a lost election, the deal after it kept, and the places furthest behind lifted.", cy: "Mae angen colli etholiad, cadw'r fargen sy'n dilyn, a chodi'r llefydd pellaf ar ôl.", cy_review: true }
 
   - id: gamble
-    priority: 7
+    priority: 9
     name: { en: "The gamble", cy: "Y gambl", cy_review: true }
     # The summary holds whether work came back or not: the first evidence line says which, and the
     # letter's own words must agree ({work_back_in} or {work_fell_in}, endings.ts `workSlots`).
@@ -269,7 +315,7 @@ endings:
     not_built: { en: "It takes a big employer with no college or local firms around it, then a downturn.", cy: "Mae'n dod o gyflogwr mawr heb goleg na chwmnïau lleol o'i gwmpas, yna dirwasgiad.", cy_review: true }
 
   - id: holding-line
-    priority: 10
+    priority: 12
     name: { en: "Holding the line", cy: "Dal y llinell", cy_review: true }
     summary: { en: "Nothing grand was built, and nothing was lost. Every storm found the region ready.", cy: "Ni chafodd dim byd mawreddog ei adeiladu, a chollwyd dim. Roedd y rhanbarth yn barod am bob storm.", cy_review: true }
     route: { en: "No keystone, but ready for every trouble from outside, and no place left worse off.", cy: "Dim maen clo, ond yn barod am bob trafferth o'r tu allan, a dim lle'n waeth ei fyd.", cy_review: true }

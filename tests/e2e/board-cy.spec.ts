@@ -71,7 +71,12 @@ test("no Welsh board screen shows English where Welsh exists, or a broken mutati
     if (await shown(page, "bw-stop")) {
       await scan(page, "stop", found);
       const go = page.getByTestId("bw-stop-visit");
-      if ((await go.isVisible().catch(() => false)) && (await go.isEnabled())) { await go.click(); continue; }
+      if ((await go.isVisible().catch(() => false)) && (await go.isEnabled())) {
+        // the visit sheet opens a moment after the click: wait for it, or a busy run reads the closing stop card again and clicks it under the sheet
+        await go.click();
+        await page.getByTestId("bp-visit").waitFor({ timeout: 10_000 }).catch(() => undefined);
+        continue;
+      }
       await page.getByTestId("bw-stop-on").click();
       continue;
     }

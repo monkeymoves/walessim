@@ -9,7 +9,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
 import { boardPlaces, foldBoard } from "../../../scripts/board/board-content";
-import { otherBoardsProjects, withoutOtherBoards } from "../../../scripts/board/other-boards";
+import { otherBoardsProjects, sharedProjectIds, withoutOtherBoards } from "../../../scripts/board/other-boards";
 import { BOARD_FOLDER_FILES } from "../model";
 import { boardFixture, gateRules } from "../engine/fixture";
 import type { BoardModel, CouncilCode, CouncilDef, EventDef, PlaceDef, ProjectDef, Text } from "../engine/types";
@@ -44,7 +44,7 @@ export const boardFile = (id: string) => read(`boards/${id}/board.yaml`) as { co
 /** The shared content files with one board's folder folded in, as the build does. */
 function folded(id: string): Record<string, Record<string, unknown>> {
   const own = foldBoard(Object.fromEntries(OWNED.map((f) => [f, parsed[f]])), folders[id]!);
-  return withoutOtherBoards(own, {}, otherBoardsProjects(folders, id)).files as Record<string, Record<string, unknown>>;
+  return withoutOtherBoards(own, {}, otherBoardsProjects(folders, id, sharedProjectIds(parsed))).files as Record<string, Record<string, unknown>>;
 }
 
 /**

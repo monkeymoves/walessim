@@ -6,10 +6,11 @@
  * - branch.yaml puts the board's first branch before the shared branches, and its projects in.
  * - starts.yaml and events.yaml add to the shared lists; an entry with a shared id replaces it.
  * - words.yaml renames text fields of entries by section and id, after the model is assembled.
+ * - board.yaml `rules` sets the board's own defaults for shared rule params (`withBoardRules`).
  * - Places come from the shared places/ folder: a board takes every place whose council it holds,
  *   and a project or event on it offers only those.
  */
-import type { BoardCalendar, BoardFile, BoardGame, BoardId, BranchDef, CouncilCode, CouncilFlag, PlaceDef, ProjectDef, Text } from "../../src/board/engine/types";
+import type { BoardCalendar, BoardFile, BoardGame, BoardId, BoardRule, BranchDef, CouncilCode, CouncilFlag, PlaceDef, ProjectDef, Text } from "../../src/board/engine/types";
 import { WORD_SECTIONS } from "../../src/board/model";
 
 type Raw = Record<string, unknown>;
@@ -111,4 +112,24 @@ export function applyWords<M extends Record<string, unknown>>(model: M, words: u
     out[section] = list;
   }
   return out as M;
+}
+
+/**
+ * The rule cards with the board's own defaults (board.yaml `rules`): each named param takes the
+ * board's value as its default, its range widened to hold it. Fails on a rule or param that is
+ * not on the cards, so a stale name is caught.
+ */
+export function withBoardRules(rules: BoardRule[], own: BoardFile["rules"], id: BoardId): BoardRule[] {
+  if (!own) return rules;
+  const out = structuredClone(rules);
+  for (const [ruleId, params] of Object.entries(own)) {
+    const card = out.find((r) => r.id === ruleId);
+    if (!card) throw new BoardFolderError(`boards/${id}/board.yaml rules: no rule card ${ruleId}`);
+    for (const [name, value] of Object.entries(params)) {
+      const p = card.params[name];
+      if (!p) throw new BoardFolderError(`boards/${id}/board.yaml rules: rule ${ruleId} has no param ${name}`);
+      card.params[name] = { ...p, default: value, min: Math.min(p.min, value), max: Math.max(p.max, value) };
+    }
+  }
+  return out;
 }

@@ -136,8 +136,9 @@ export function EventsPage(props: { m: BModel; item?: string } & Nav): JSX.Eleme
   );
 }
 
+/** Endings in the order they are checked, first at the top, as the page's intro says (The lost years first). */
 export function EndingsPage(props: { m: BModel } & Nav): JSX.Element {
-  const sorted = () => [...props.m.endings].sort((a, b) => b.priority - a.priority);
+  const sorted = () => [...props.m.endings].sort((a, b) => a.priority - b.priority);
   return (
     <BookPage title={t("boardend.book.endings.title")} folio={props.folio} prev={props.prev} next={props.next} testid="board-endings" wide>
       <p class="story">{t("boardend.book.endings.intro")}</p>

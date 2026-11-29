@@ -7,6 +7,7 @@ import type { RunResult } from "./bots-balance";
 import { byBot, distance, mean, median, percentile, sameGame } from "./bots-balance";
 import { LAW_COST_YEARS } from "./bots-probes";
 import { LEVER_YEARS } from "./bots-levers";
+import { rangeRows } from "./bots-marks-range";
 
 /** No wipe-out: elections after this year, and the councils that must still back a careless player. */
 export const NO_WIPE_AFTER = 2034;
@@ -70,9 +71,9 @@ export function balanceTable(runs: RunResult[], x: Extras = {}): Row[] {
     return { share: pairs.length ? pairs.filter(([p, q]) => p.result > q.result).length / pairs.length : NaN, gap: median(pairs.map(([p, q]) => p.result - q.result)) };
   };
 
-  if (x.idleDrift !== undefined) row("Nothing slides by itself", "no actions, events off: largest change from 2026", fmt(x.idleDrift), "<= 0.5", ok(x.idleDrift, (v) => v <= 0.5));
-  const drift = median(byBot(runs, "autopilot").map((r) => r.startScore - r.result));
-  row("The drift is mild", "Autopilot median, points below 2026", fmt(drift, 1), "2 to 5", ok(drift, (v) => v >= 2 && v <= 5));
+  if (x.idleDrift !== undefined) row("Nothing slides by itself", "no actions, events and the years' wear (E3) off: largest change from 2026", fmt(x.idleDrift), "<= 0.5", ok(x.idleDrift, (v) => v <= 0.5));
+  // Luke's note 5 replaced "The drift is mild" (2 to 5 below 2026) with the range of results.
+  rows.push(...rangeRows(runs));
   const sa = beats("skilled", "autopilot");
   row("Skill beats autopilot", "Skilled beats Autopilot, same game; median gap", `${fmt(sa.share)}; ${fmt(sa.gap, 1)}`, ">= 0.95; >= 15", both(ok(sa.share, (v) => v >= 0.95), ok(sa.gap, (v) => v >= 15)));
   const sr = beats("skilled", "reactive");

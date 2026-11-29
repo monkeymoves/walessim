@@ -4,23 +4,13 @@ Things Luke noticed while playing the live game. The next fix round reads this f
 
 ## Open
 
-### 5. Results feel "same same but different": too little range (28 Nov 2026)
-Luke: "i think we need more extreme wins and losses maybe? all seems same same but different?"
-What the bots show (docs/design/board-balance-log.md, latest runs; the 2026 start scores about 45):
-- Doing nothing (autopilot) still ends a little better: about 46 to 48. Neglect never costs much.
-- Every strategy ends between about 46 and 76. Almost every game lands "a little better" to "better".
-- Luck barely moves a game: the same bot's 10th to 90th spread is often under 1 point (autopilot on All Wales 47.3 to 48.1), so a hard future and a kind one feel the same.
-- Weak play mostly ends in the same ending (comeback).
-Proposed targets (result less 2026, in points out of 100; all game rules, to tune):
-- Doing nothing: about -6, down to about -12 in a hard future, near level in a kind one.
-- Scattered or careless play: about level, down to about -8 in a hard future.
-- Good play: +8 to +15. Best play in a kind future: +20 or more, rare.
-- The same play in a hard and a kind future differs by 8 to 12 points (keep the "luck does not decide" mark at 12 or under).
-- The extremes get their own endings and letters (a collapse and a triumph), so they feel different, not just bigger numbers.
-Luke's decision (28 Nov): "Yes, use them" (the targets above).
-Do this as its own balance round AFTER items 1 to 4, since the cancel rule (item 3) moves balance too.
+None from the play notes (item 5 is done below; items 6 to 9 are further down).
 
 ## Done
+
+Fixed in the range round of 29 November 2026 (commit: to be added by the coordinator; ADR 0013 and 0014, docs/design/board-balance-log.md "Luke's note 5, the range round").
+
+- **5. Results feel "same same but different".** The years now wear down places where nothing is built (rule E3, hardest in the wet decades and kindest in quiet years), and the rare extremes have their own endings, The lost years and The bright years, so doing nothing ends about 6 down (13 in a hard future), careful play 10 to 13 up and the best above 20 in a few runs in 100, on both boards (the balance script checks Luke's targets every run).
 
 Fixed in the round of 28 November 2026 (commit df08b82).
 

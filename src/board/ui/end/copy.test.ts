@@ -46,7 +46,8 @@ describe("boardend copy", () => {
       ...["linear", "saturating", "stock", "threshold", "spread", "requires"].map((k) => `book.kind.${k}`),
       ...["links", "projects", "events", "endings", "chapters"].flatMap((p) => [`book.${p}.title`, `book.${p}.blurb`]),
       ...["commute", "rail", "river"].map((k) => `book.links.${k}`),
-      "rhondda.risk1", "rhondda.risk2", "rhondda.risk3", "chapter.holding-on",
+      "rhondda.risk1", "rhondda.risk2", "rhondda.risk3", "chapter.holding-on", "name.built", "name.left",
+      ...["much_worse", "worse", "little_worse", "same", "little_better", "better", "much_better"].map((b) => `book.value.${b}`), "book.cond.result",
       ...["ahead", "behind", "level"].flatMap((x) => [`verdict.nothing.${x}`, `verdict.start.${x}`]),
       ...["strong_win", "win", "lost"].map((r) => `record.result.${r}`),
     ];

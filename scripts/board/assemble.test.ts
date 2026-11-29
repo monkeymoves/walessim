@@ -56,6 +56,19 @@ describe("assembleBoardModel", () => {
     expect(assembleBoardModel(flat).model).toEqual(southEast);
   });
 
+  it("sets a board's own rule numbers from its board.yaml, on that board only, and refuses a stale name", () => {
+    const board = folder("southeast")["board.yaml"] as BoardFile;
+    const withRules = (rules: BoardFile["rules"]) => ({ ...inputs, boards: { ...inputs.boards, southeast: { ...folder("southeast"), "board.yaml": { ...board, rules } } } });
+    const own = assembleBoardModel(withRules({ B1: { base_per_year: 9, opening: 3 } })).model;
+    const b1 = (m: BoardModel) => m.rules.find((r) => r.id === "B1")!.params;
+    expect(b1(own).base_per_year).toMatchObject({ default: 9, max: 9, min: b1(southEast).base_per_year!.min });
+    expect(b1(own).opening).toMatchObject({ default: 3, min: 3, max: b1(southEast).opening!.max });
+    expect(b1(own).growth_per_year).toEqual(b1(southEast).growth_per_year);
+    expect(own.meta.hash).not.toBe(southEast.meta.hash);
+    expect(() => assembleBoardModel(withRules({ B9: { base_per_year: 6 } }))).toThrow(/no rule card B9/);
+    expect(() => assembleBoardModel(withRules({ B1: { coins: 6 } }))).toThrow(/B1 has no param coins/);
+  });
+
   it("keeps each branch's projects together in tree order, legacy projects last", () => {
     const at = (p: ProjectDef) => (p.legacy_of ? 10 : 0) + southEast.branches.findIndex((b) => b.id === p.branch);
     const order = southEast.projects.map(at);
@@ -216,6 +229,19 @@ describe("lines naming another board's projects", () => {
     for (const id of VALLEYS) expect(text.includes(`"${id}"`), id).toBe(false);
     expect(Object.keys(places)).not.toContain("ebbw-vale");
     for (const id of ["buses-meet-trains", "station-quarter"]) expect(named(southEast).includes(`"${id}"`), id).toBe(true);
+  });
+
+  it("keeps a shared project's lines on every other board when one board replaces it by id", () => {
+    const se = folder("southeast");
+    const shared = (inputs.files["projects.yaml"] as { projects: ProjectDef[] }).projects;
+    const park = { ...shared.find((p) => p.id === "valleys-park")!, cost: 5 };
+    const replacing = { ...se, "branch.yaml": { ...(se["branch.yaml"] as object), projects: [park] } };
+    const boards = { ...inputs.boards, coast: replacing };
+    expect(otherBoardsProjects(boards, "southeast", shared.map((p) => p.id)).has("valleys-park")).toBe(false);
+    expect(otherBoardsProjects(boards, "southeast").has("valleys-park")).toBe(true);
+    const built = assembleBoardModel({ ...inputs, boards }).model;
+    expect(built.meta.hash).toBe(southEast.meta.hash);
+    expect(built.pairs.some((p) => p.project === "valleys-park" || p.partners.some((x) => "project" in x && x.project === "valleys-park"))).toBe(true);
   });
 
   it("leaves an unknown name that is on no board for the cross check to refuse", () => {

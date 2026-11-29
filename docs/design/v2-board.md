@@ -277,7 +277,7 @@ Three starts times four futures gives twelve set-ups before the player has done 
 Luck is allowed to change the story. It is not allowed to decide the result alone. Five rules, each with a test:
 
 1. **Everything is warned.** No event lands without appearing on the forecast one turn ahead with its place named.
-2. **Every future carries the same weight of trouble.** Each outside event has a severity in points. Every game number draws between 9 and 11 severity points in all (tune). Only the kind and the timing differ.
+2. **Every future carries the same weight of outside events.** Each outside event has a severity in points. Every game number draws between 9 and 11 severity points in all (tune). Only the kind and the timing differ. (Since Luke's note 5, 29 Nov 2026: the futures' tracks also set the wear of the years, rule E3, so a hard future costs more than a kind one on purpose, by 8 to 12 points for the same play. Rule 5 still holds: the luck mark is 12 or under. ADR 0013.)
 3. **Preparation always bites.** Every outside event has at least two tier 1 projects that call it off. One of its `prepared_by` working in a council (or upstream, for a river event) when it is due calls it off there; it lands in full elsewhere. A grown event is also called off where its trigger no longer holds. (Was "cut by half"; Luke's note 3, 28 Nov 2026, "Yes, cancel it". The rule's home is the header of `model/board/events.yaml`.)
 4. **Same game number, same choices, same game.** All chance comes from the game number through the seeded generator.
 5. **The test that matters:** for any one strategy, the spread of results across game numbers (10th to 90th percentile) must be smaller than the gap between a skilled player and autopilot. Section 13 sets the numbers.
@@ -299,7 +299,7 @@ Luck is allowed to change the story. It is not allowed to decide the result alon
 1. **The time-lapse.** The map from 2026 to 2050 in about 15 seconds: projects appearing, lines thickening, young adults flowing as dots along links, storms passing down rivers, councils changing colour. Reduced motion shows six still frames. This is the picture of the Wales the player built.
 2. **The name.** "You built: The city and its bedrooms." Three evidence lines from the board, each with Why?.
 3. **Then and now.** Two small maps side by side, 2026 real and 2050 estimate, with a measure picker. The three most changed councils are called out.
-4. **The result.** One sentence in the five plain bands ("You left this part of Wales a little better than you found it"), the two scores, which was the lower, and the same Wales on autopilot.
+4. **The result.** One sentence in the plain bands ("You left this part of Wales a little better than you found it"), the two scores, which was the lower, and the same Wales on autopilot. Much worse and much better each name their own ending (16.5.3, ADR 0014).
 5. **The letter**, from the council that changed most, naming a project, a year and a place. One letter set per ending, variants by which score was lower.
 6. **The Wales you did not build.** One line and a ghost map from a different ending, chosen as the nearest one the player's branches could have reached: "With homes at the valley end of your lines, this could have been The joined-up valleys." This is the play again hook.
 7. **Run code** and Play again. The code is the game number plus the list of actions, short enough to paste. Opening a code replays the time-lapse for anyone.
@@ -955,6 +955,8 @@ The only downward push on the board is trouble from outside (rule E1, 9 to 11 se
 
 Pass mark (16.6): a game with no actions and no events ends within half a point of 2026. With events it ends 2 to 5 points down: "a little worse", and the player can see which storm did it.
 
+*Revised by Luke's note 5 (29 Nov 2026, ADR 0013):* outside the board, the years now press on (rule E3): from 2030 the future's tracks and age wear at the councils exposed to them, most where nothing is built. Doing nothing ends about 6 points down, about 12 in the hardest future and near level in the kindest. "Nothing slides by itself" now means the board's own rules, with events and the wear both off.
+
 #### 16.3.2 Roots and clusters (things grow, and grow faster together)
 
 **Plain sentence:** "A project is worth more every year it stands, and much more when it has company."
@@ -1150,6 +1152,8 @@ Four endings are added to the eight in 5.4, so that a hard game has a name worth
 
 New `EndCondition` kinds for these: `{ kind: "elections_lost"; at_least }`, `{ kind: "deals_kept"; at_least }`, `{ kind: "keystone_finished_after"; year; at_least }`, `{ kind: "events_prepared"; share }`, `{ kind: "no_council_lower" }`, `{ kind: "event_landed"; event }`. Each new ending has two letters (16 letters become 24). "The drift" is kept for a game with fewer than six projects.
 
+**The extremes (Luke's note 5, ADR 0014).** Two more endings come before all the others, so fourteen in all: **The lost years** for a result much worse than 2026 and **The bright years** for much better. Each is named by the result band alone, `{ kind: "result"; band }`, with three evidence lines and three letters from the council that moved most that way. The label over the name is "What you left" for The lost years, and the end screen sets both on their own stock. Much better starts at G1 `band_much_better` (20 points), much worse at `band_much` (10), so both are rare: the worst of doing nothing in a hard future, and the best of good play in a kind one. Neither is offered as the Wales you did not build.
+
 #### 16.5.4 Honesty, unchanged
 
 - Every new size (R1 to R4, E2, P6, the S3 limits, the purse, chapter thresholds) is a rule card with `game_rule: true`, `evidence: placeholder` and a plain note, and appears in the rule book as a game rule. None has a real figure behind its size and none claims one.
@@ -1167,7 +1171,12 @@ Section 13.1 and 13.3 stand, with five additions to 13.1. Section 13.2 is amende
 | Claim | Measure | Pass mark | Status |
 |---|---|---|---|
 | Nothing slides by itself | A game with no actions, events off | Ends within 0.5 of 2026 | New |
-| The drift is mild | Autopilot median against 2026 | 2 to 5 points lower | New |
+| ~~The drift is mild~~ | Autopilot median against 2026 | 2 to 5 points lower | Retired by Luke's note 5: see the five range marks below |
+| Doing nothing costs (note 5) | Autopilot median less 2026: all; hard future; kind future | -8 to -4; -15 to -9; -3 to 3 | 29 Nov 2026 |
+| Careless play holds about level (note 5) | Random and Scatter together: median less 2026; in the hard future | -3 to 3; -11 to -5 | 29 Nov 2026 |
+| Good play gains (note 5) | Skilled and each branch bot: median less 2026 | 8 to 15 | 29 Nov 2026 |
+| The best is high and rare (note 5) | Skilled's top tenth in the kind future; share of Skilled runs at +20 or more | +20 or more; above 0, 0.15 or less | 29 Nov 2026 |
+| Hard and kind futures part the same play (note 5) | Kind future median less hard future median, median over the bots above | 8 to 12 | 29 Nov 2026 |
 | Skill beats autopilot | Skilled against Autopilot, same game number, on the result | In 95 of 100 or more, median gap 15 or more | Same mark. The result is now Left for 2050 |
 | Strategies end far apart | Highest bot median less lowest, across the twelve | 18 or more | New |
 | Good strategies stay close | Best branch bot median less second best | 6 or less | Same |

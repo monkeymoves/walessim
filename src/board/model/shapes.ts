@@ -3,7 +3,7 @@
  * If a type changes, change its shape here; `check.test.ts` runs the typed fixture through
  * every shape, so a drift between the two fails a test.
  */
-import { COUNCIL_FLAGS, GRADES, LINK_KINDS, MEASURE_IDS, RISK_KINDS, STOP_KINDS } from "../engine/types";
+import { COUNCIL_FLAGS, GRADES, LINK_KINDS, MEASURE_IDS, RESULT_BANDS, RISK_KINDS, STOP_KINDS } from "../engine/types";
 import { anyOf, arr, bool, int, lit, nullable, num, obj, openObj, range, rec, str, tuple, variant, type Shape } from "./shape";
 
 const strs = arr(str);
@@ -92,6 +92,7 @@ export const endCondition: Shape = variant("kind", {
   events_prepared: [{ share: range(0, 1) }],
   no_council_lower: [{}],
   event_landed: [{ event: str }],
+  result: [{ band: lit(...RESULT_BANDS) }],
 });
 
 /** Term conditions (story.yaml chapters, 16.5.1). */
@@ -191,7 +192,7 @@ export const shapes = {
   board: obj({
     name: text, councils: arr(str, { min: 1 }), areas: rec(arr(flag)),
     map_groups: arr(obj({ id: str, name: text, councils: arr(str, { min: 1 }) })), stubs: arr(boardStub),
-  }, { note: str, stops, about: text, offered: bool }),
+  }, { note: str, stops, about: text, offered: bool, rules: rec(rec(num)) }),
   /** model/data/board-commute-wales.json: Census counts, cut per board by scripts/board/commute-cut.ts. */
   commuteFile: obj({
     residents: rec(int(1)), flows: rec(rec(int(1))),

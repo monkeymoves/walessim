@@ -1,8 +1,9 @@
 # Letters from 2050 (docs/design/v2-board.md sections 8 and 16.5.3). Owner: package 10.
-# 37 letters: three for each of the twelve endings, and a fourth for The gamble when work came back.
+# 43 letters: three for each of the fourteen endings, and a fourth for The gamble when work came back.
 # Each is a MADE-UP VOICE, and says so in its sign-off. It comes from the place the ending is about
 # (endings.ts `letterFrom`): the keystone's council, where the event it needs landed, the place
-# furthest behind that moved most the ending's way, else the council that changed most.
+# furthest behind that moved most the ending's way, the council that moved most the result's way
+# (The lost years and The bright years), else the council that changed most.
 # Per ending: one for when Life in your years was the weaker of the two scores ("life"), one for when
 # Left for 2050 was ("left"), and one for either. A game offers the two that fit in an order set by
 # its game number, and the end screen shows the first this device has not read, so a second game
@@ -330,3 +331,55 @@ letters:
     body: { en: "I am on the flood warden rota. Most nights nothing happens, and that is the point. When the warnings came, we were ready, and so was the town. Nobody thanks you for a disaster that never came. I will.", cy: "Dwi ar rota wardeiniaid llifogydd. Does dim yn digwydd y rhan fwyaf o nosweithiau, a dyna'r pwynt. Pan ddaeth y rhybuddion, roedden ni'n barod, ac felly hefyd y dref. Does neb yn diolch i chi am drychineb na ddaeth. Fe wna i.", cy_review: true }
     named: { en: "{project} has worked in {town}, since {year}.", cy: "Mae {project} wedi gweithio yn {town}, ers {year}.", cy_review: true }
     signoff: { en: "A flood warden in {town} (a made-up voice)", cy: "Warden llifogydd yn {town} (llais dychmygol)", cy_review: true }
+
+  # ---------------------------------------------------------------------------
+  # The lost years and The bright years (Luke's note 5): each letter comes from the council that
+  # moved most the band's way, so a voice from The lost years is from a place worse off than in
+  # 2026, and one from The bright years from a place better off (endings-bands.test.ts).
+  - id: lost-years-life
+    ending: lost-years
+    lower: life
+    salutation: { en: "To whoever ran things from 2026,", cy: "At bwy bynnag oedd yn rhedeg pethau o 2026,", cy_review: true }
+    body: { en: "The bus stopped coming up the hill in the end. Then the surgery went, and the bank before it. People stopped saying it would turn. My son works away now, and so do his friends. We are still here. We just stopped expecting anything.", cy: "Rhoddodd y bws y gorau i ddod i fyny'r bryn yn y diwedd. Yna aeth y feddygfa, a'r banc cyn hynny. Peidiodd pobl â dweud y byddai'n troi. Mae fy mab yn gweithio i ffwrdd nawr, a'i ffrindiau hefyd. Rydyn ni yma o hyd. Rydyn ni wedi peidio â disgwyl dim.", cy_review: true }
+    named: { en: "We had {project}, from {year}. It was a good thing, but it was not enough.", cy: "Roedd gennym ni {project}, o {year}. Roedd yn beth da, ond doedd e ddim yn ddigon.", cy_review: true }
+    signoff: { en: "A pensioner in {town} (a made-up voice)", cy: "Pensiynwr yn {town} (llais dychmygol)", cy_review: true }
+
+  - id: lost-years-left
+    ending: lost-years
+    lower: left
+    salutation: { en: "To the one in charge back then,", cy: "At yr un oedd wrth y llyw bryd hynny,", cy_review: true }
+    body: { en: "Each winter here was a little harder than the last. Roofs leaked and nobody came to mend them. The young ones went where the work was, and few came back. I am not angry any more. I only wish someone had built something to last.", cy: "Roedd pob gaeaf yma ychydig yn galetach na'r un cynt. Roedd toeau'n gollwng a ddaeth neb i'w trwsio. Aeth y rhai ifanc lle'r oedd y gwaith, a phrin y daeth neb yn ôl. Dwi ddim yn grac rhagor. Fy unig ddymuniad yw bod rhywun wedi adeiladu rhywbeth i bara.", cy_review: true }
+    named: { en: "{project} opened in {town}, in {year}. We were glad of it. We needed more than one.", cy: "Agorodd {project} yn {town}, yn {year}. Roedden ni'n falch ohono. Roedd angen mwy nag un arnon ni.", cy_review: true }
+    signoff: { en: "A retired builder in {town} (a made-up voice)", cy: "Adeiladwr wedi ymddeol yn {town} (llais dychmygol)", cy_review: true }
+
+  - id: lost-years-either
+    ending: lost-years
+    lower: either
+    salutation: { en: "To whoever reads this,", cy: "At bwy bynnag sy'n darllen hwn,", cy_review: true }
+    body: { en: "My mother kept the shop on the high street for thirty years. I closed it last spring. By then there were more empty windows than lit ones. People here are kind, and they look after each other. They have had to.", cy: "Cadwodd fy mam y siop ar y stryd fawr am ddeng mlynedd ar hugain. Caeais i hi y gwanwyn diwethaf. Erbyn hynny roedd mwy o ffenestri gwag nag o rai â golau. Mae pobl yma'n garedig, ac maen nhw'n gofalu am ei gilydd. Bu'n rhaid iddyn nhw.", cy_review: true }
+    named: { en: "{project} opened in {year}. It helped, a little.", cy: "Agorodd {project} yn {year}. Fe helpodd, ychydig.", cy_review: true }
+    signoff: { en: "A former shopkeeper in {town} (a made-up voice)", cy: "Cyn-siopwr yn {town} (llais dychmygol)", cy_review: true }
+
+  - id: bright-years-life
+    ending: bright-years
+    lower: life
+    salutation: { en: "Dear you, whoever you were,", cy: "Annwyl chi, pwy bynnag oeddech chi,", cy_review: true }
+    body: { en: "The first years were hard, and we said so, loudly. Then, year by year, things began to add up. My daughter came home to raise her children here. I never thought I would write that. Thank you for not giving up on us.", cy: "Roedd y blynyddoedd cyntaf yn galed, a dywedon ni hynny, yn uchel. Yna, flwyddyn ar ôl blwyddyn, dechreuodd pethau dalu. Daeth fy merch adref i fagu ei phlant yma. Feddyliais i erioed y byddwn i'n ysgrifennu hynny. Diolch am beidio â rhoi'r gorau i ni.", cy_review: true }
+    named: { en: "It started to turn with {project} in {town}, in {year}.", cy: "Dechreuodd droi gyda {project} yn {town}, yn {year}.", cy_review: true }
+    signoff: { en: "A grandmother in {town} (a made-up voice)", cy: "Mam-gu yn {town} (llais dychmygol)", cy_review: true }
+
+  - id: bright-years-left
+    ending: bright-years
+    lower: left
+    salutation: { en: "To the one who started all this,", cy: "At yr un a ddechreuodd hyn i gyd,", cy_review: true }
+    body: { en: "My grandad says this place was dying when he was my age. I find that hard to picture. The high street is full on a Saturday. I am staying, and so are most of my friends. Whatever you did, it worked.", cy: "Mae Tad-cu yn dweud bod y lle hwn yn marw pan oedd e'n fy oed i. Mae'n anodd i mi ddychmygu hynny. Mae'r stryd fawr yn llawn ar ddydd Sadwrn. Dwi'n aros, a'r rhan fwyaf o fy ffrindiau hefyd. Beth bynnag wnaethoch chi, fe weithiodd.", cy_review: true }
+    named: { en: "Grandad says it started with {project}, in {year}.", cy: "Mae Tad-cu yn dweud mai gyda {project} y dechreuodd, yn {year}.", cy_review: true }
+    signoff: { en: "A student in {town} (a made-up voice)", cy: "Myfyriwr yn {town} (llais dychmygol)", cy_review: true }
+
+  - id: bright-years-either
+    ending: bright-years
+    lower: either
+    salutation: { en: "To whoever ran things from 2026,", cy: "At bwy bynnag oedd yn rhedeg pethau o 2026,", cy_review: true }
+    body: { en: "We had a street party last summer, the first in forty years. Someone painted a banner that said 'still here, and glad of it'. I teach the youngest class. It is full again, and the children talk about staying. Diolch.", cy: "Cawson ni barti stryd yr haf diwethaf, y cyntaf ers deugain mlynedd. Peintiodd rhywun faner yn dweud 'yma o hyd, ac yn falch o hynny'. Dwi'n dysgu'r dosbarth ieuengaf. Mae'n llawn eto, ac mae'r plant yn sôn am aros. Diolch.", cy_review: true }
+    named: { en: "{project} has worked in {town}, since {year}.", cy: "Mae {project} wedi gweithio yn {town}, ers {year}.", cy_review: true }
+    signoff: { en: "A teacher in {town} (a made-up voice)", cy: "Athrawes yn {town} (llais dychmygol)", cy_review: true }

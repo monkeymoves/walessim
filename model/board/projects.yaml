@@ -62,7 +62,7 @@ projects:
       - { kind: feature, feature: rail }
     effects:
       - { kind: measure, measure: health, points: 0.656 }
-      - { kind: measure, measure: work, points: 0.438 }
+      - { kind: measure, measure: work, points: 0.55 }
       - { kind: measure, measure: climate, points: 0.219 }
     upgrade_costs: [2, 3]
     level_factor: [1, 2.2, 3.5]
@@ -83,12 +83,17 @@ projects:
     catch: { en: "The town centre is a building site for a while.", cy: "Mae canol y dref yn safle adeiladu am gyfnod.", cy_review: true }
     needs:
       - { kind: feature, feature: rail }
+    # Luke's note 5 balance round: homes 0.975 and work 0.78 were the joined-up branch's only
+    # lifts that held a place against the wear of the years (rule E3), and its bot ended below
+    # "good play" on both boards. Offices and shops by the station mean a town leans less on one
+    # big employer, so the employer risk falls a step here. Sizes are game rules (tune).
     effects:
-      - { kind: measure, measure: homes, points: 0.975 }
-      - { kind: measure, measure: work, points: 0.78, jobs: true }
+      - { kind: measure, measure: homes, points: 1.25 }
+      - { kind: measure, measure: work, points: 1.0, jobs: true }
       - { kind: measure, measure: health, points: 0.195 }
       - { kind: block, spread: S2, share: 0.8 }
       - { kind: young_adults, points: 0.1 }
+      - { kind: risk, risk: employer, steps: -1 }
     upgrade_costs: [4, 5]
     level_factor: [1, 2.2, 3.5]
     tags: [homes, jobs]
@@ -114,6 +119,8 @@ projects:
       - { kind: measure, measure: welsh, points: 0.26, after_years: 2 }
       - { kind: special, special: reverse_commute }
       - { kind: special, special: branch_joined }
+      # Work that comes up the line spreads a town's jobs over more employers (note 5 balance round).
+      - { kind: risk, risk: employer, steps: -1 }
     level_factor: [1, 2.2, 3.5]
     tags: [jobs, offices]
     sources: [transport-labour, inward-investment]

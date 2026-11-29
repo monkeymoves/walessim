@@ -10,7 +10,8 @@
  * 4. events whose landing step is s land;
  * 5. spread S1, S2 and S3 along links;
  * then, arriving at step s + 1:
- * 6. when a year closes: momentum (R2), the promise, moods and Backing, deals are judged;
+ * 6. when a year closes: the years press on (E3), momentum (R2), the promise, moods and Backing,
+ *    deals are judged;
  * 7. on an election step: the election is held and deals offered;
  * 8. coins for the step (after the election, as phase 1 settled coins after it);
  * 9. the step and year move on; when a year closes, the yearly frame, year lines and the ledger
@@ -26,6 +27,7 @@ import { makeFrame, mergeFlows } from "./frame";
 import { applyHeld, applyLinkQuality } from "./held";
 import { updateMomentum } from "./momentum";
 import { election as electionView, holdElection, judgePromise, updatePeople } from "./people";
+import { pressOn } from "./pressure";
 import { growRoots } from "./roots";
 import { runSpread } from "./spread";
 import { settleCoins } from "./budget";
@@ -79,6 +81,7 @@ export function runStep(model: BoardModel, draft: BoardState, light: boolean): S
   const next = s + 1;
   const years = yearsClosed(model, next);
   if (years > 0) {
+    pressOn(ctx, years);
     updateMomentum(ctx, years);
     judgePromise(ctx, next);
     updatePeople(ctx, years);

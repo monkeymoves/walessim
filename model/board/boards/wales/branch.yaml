@@ -5,12 +5,13 @@
 # board's name. Owner: content (package 17). The tier gates are game rules (tune). Welsh is a draft
 # (cy_review: true).
 #
-# One project is this board's own: fast buses on the trunk road, a link project that stands on a
+# Two projects are this board's own. The regional park (at the end) replaces the shared park by id,
+# so it lands near where it stands, not on every edge council of Wales. Fast buses on the trunk road, a link project that stands on a
 # commuting link (`link_kinds`, engine/link-sites.ts), so mid Wales, with few railways, has a lever
 # (v3-wales.md section 3). The South East does not have it, so its bot table does not move; shared
 # lines that name it are left out there (scripts/board/other-boards.ts). Costs, times and effect
 # sizes are game rules (tune), as model/board/projects.yaml explains.
-note: "All Wales's first branch. Its other projects are shared, in model/board/projects.yaml. Costs, times and effect sizes are game rules (tune)."
+note: "All Wales's first branch, its trunk road buses and its regional park. Its other projects are shared, in model/board/projects.yaml. Costs, times and effect sizes are game rules (tune)."
 branch:
   id: valleys
   name: { en: "Joined-up Wales", cy: "Cymru gysylltiedig", cy_review: true }
@@ -50,3 +51,32 @@ projects:
     level_factor: [1, 2.2, 3.5]
     tags: [bus]
     sources: [transport-labour, transport-health-access]
+
+  # The regional park, this board's own (an entry with a shared id replaces it here, ADR 0009). The
+  # shared park lands on the whole area `edge`: six valleys on the South East, but fifteen councils
+  # here, so one park in Powys would lift Anglesey and Monmouthshire. Here it lands where it stands
+  # and on the edge councils linked to it. Effect sizes are the shared park's, game rules (tune).
+  - id: valleys-park
+    branch: landscape
+    tier: 2
+    keystone: false
+    site: council
+    cost: 4
+    build_years: 3
+    running: { coins_per_year: 0.125 }
+    name: { en: "Regional park", cy: "Parc rhanbarthol", cy_review: true }
+    what: { en: "Linked hills, valleys and uplands, with paths from every town. Old quarries, tips and hill farms become places to walk.", cy: "Bryniau, cymoedd ac ucheldiroedd wedi'u cysylltu, gyda llwybrau o bob tref. Mae hen chwareli, tomenni a ffermydd mynydd yn troi'n llefydd i gerdded.", cy_review: true }
+    example: { en: "The valleys from Blaenavon to Maesteg, the Cambrian Mountains, the hills above Bethesda.", cy: "Y cymoedd o Flaenafon i Faesteg, Mynyddoedd Cambria, y bryniau uwchben Bethesda.", cy_review: true }
+    catch: { en: "Paths and rangers cost coins to keep up.", cy: "Mae llwybrau a wardeiniaid yn costio darnau arian i'w cynnal.", cy_review: true }
+    needs:
+      - { kind: area, area: edge }
+    effects:
+      - { kind: measure, measure: health, points: 0.914, where: here, only_if: [{ kind: project, branch: landscape, tier: 1, where: here }] }
+      - { kind: measure, measure: health, points: 0.914, where: linked, only_if: [{ kind: area, area: edge }, { kind: project, branch: landscape, tier: 1, where: here }] }
+      - { kind: measure, measure: nature, points: 0.914, where: here }
+      - { kind: measure, measure: nature, points: 0.914, where: linked, only_if: [{ kind: area, area: edge }] }
+      - { kind: measure, measure: work, points: 0.305, jobs: true }
+    upgrade_costs: [4, 5]
+    level_factor: [1, 2.2, 3.5]
+    tags: [nature, health, park]
+    sources: [greenspace-health, nrw_protected_landscapes]

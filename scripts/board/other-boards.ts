@@ -5,7 +5,9 @@
  * is offered only by projects on the board (board-content.ts `boardPlaces`). This keeps one home
  * for each line: a board never copies a shared event to drop one name from it (ADR 0009).
  *
- * Only a project that lives in another board's branch.yaml is left out. Any other unknown name
+ * Only a project that lives in another board's branch.yaml, and is not also a shared project, is
+ * left out: a board's entry with a shared id replaces the shared entry on that board only (ADR
+ * 0009), so every other board keeps the shared one and its lines. Any other unknown name
  * stays in, so a typo still fails the cross check. Lines whose meaning would change without the
  * name (an ending's keystone, a start's free project) are not touched and fail the cross check.
  */
@@ -17,9 +19,16 @@ type Raw = Record<string, unknown>;
 const branchProjects = (folder: BoardFolder | undefined): string[] =>
   ((folder?.["branch.yaml"] as { projects?: ProjectDef[] } | undefined)?.projects ?? []).map((p) => p.id);
 
-/** Projects of other boards' first branches that this board does not have. */
-export function otherBoardsProjects(boards: Record<BoardId, BoardFolder>, id: BoardId): Set<string> {
-  const mine = new Set(branchProjects(boards[id]));
+/** The ids in the shared projects.yaml of a set of content files (for `otherBoardsProjects`). */
+export const sharedProjectIds = (files: Raw): string[] =>
+  ((files["projects.yaml"] as { projects?: { id: string }[] } | undefined)?.projects ?? []).map((p) => p.id);
+
+/**
+ * Projects of other boards' first branches that this board does not have. `shared` is the ids in
+ * the shared projects.yaml: one of them is on every board, even where another board replaces it.
+ */
+export function otherBoardsProjects(boards: Record<BoardId, BoardFolder>, id: BoardId, shared: Iterable<string> = []): Set<string> {
+  const mine = new Set([...branchProjects(boards[id]), ...shared]);
   return new Set(Object.entries(boards).filter(([b]) => b !== id).flatMap(([, f]) => branchProjects(f)).filter((p) => !mine.has(p)));
 }
 

@@ -51,10 +51,11 @@ export function notBuildable(model: BoardModel, state: BoardState, e: EndingDef)
  * (it has a ghost map, and it is a Wales worth trying for: playtest 9 found "you might have had:
  * Two countries" in game after game, since half its conditions hold whenever a keystone stands);
  * then the most of its conditions holding, a keystone's branch counted part way; then by priority.
- * Never the fallback, never one you built.
+ * Never the fallback, never one you built, and never one named by the result alone (the collapse
+ * and the triumph): a band is where a game ends, not a route to take.
  */
 export function nearestNotBuilt(model: BoardModel, state: BoardState, built: EndingDef): EndingDef {
-  const others = model.endings.filter((e) => e.id !== built.id && e.when.length > 0);
+  const others = model.endings.filter((e) => e.id !== built.id && e.when.length > 0 && !e.when.some((c) => c.kind === "result"));
   const open = others.filter((e) => !notBuildable(model, state, e));
   const route = (e: EndingDef) => Number(e.when.some((c) => c.kind === "keystone"));
   const byNear = (xs: EndingDef[]) => [...xs].sort((a, b) => route(b) - route(a) || nearness(model, state, b) - nearness(model, state, a) || a.priority - b.priority)[0];

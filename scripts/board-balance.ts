@@ -1,11 +1,13 @@
 /**
  * The bot gate (docs/design/v2-board.md sections 13.2 and 16.6, the four marks playtest 9 added:
  * careless loses, skill still wins, coins have a use, laws cost, and the two playtest 10 added: a
- * lever exists, no wipe-out; v3-wales.md section 4 for a board with map groups): plays the
+ * lever exists, no wipe-out; v3-wales.md section 4 for a board with map groups; the range of
+ * results of Luke's note 5, bots-marks-range.ts, with each bot's median by hard and kind future): plays the
  * thirteen strategy bots over many game numbers, across every start and future, plus the
  * measures that need games of their own, and prints one board's table. Writes it as that board's
  * section of docs/design/board-balance-log.md (other boards' sections are kept) unless --no-write.
- * Games run in parallel child processes (one per core less one, at most 11).
+ * Games run in parallel worker threads (one per core less one); each job is seeded and its result
+ * kept in its own slot, so the table is the same whatever the number of workers.
  *
  *   npx tsx scripts/board-balance.ts                   200 game numbers on the default board (public/board-model.json)
  *   npx tsx scripts/board-balance.ts --board wales     the same on public/board-model.wales.json
@@ -16,11 +18,10 @@
  * The bots and every measure play the rules' defaults, never the rule book's dials. Exit code 0
  * whether marks pass or fail: the table is the result. Balance is tuned in model/board/ only.
  */
-import { fork, type ChildProcess } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { hashSeed } from "../src/engine/rng";
 import { acceptBoardModel } from "../src/board/model/load";
 import { boardFixture } from "../src/board/engine/fixture";
@@ -29,6 +30,7 @@ import { groupFirst, groupRescue, mostPeopleGroup, spreader } from "../src/board
 import { botSummary, coinWatch, earlyWatch, median, pauseWatch, runResult, type RunResult } from "../src/board/engine/bots-balance";
 import { balanceTable, tableMarkdown } from "../src/board/engine/bots-marks";
 import { groupRows } from "../src/board/engine/bots-marks-groups";
+import { rangeMarkdown } from "../src/board/engine/bots-marks-range";
 import { boardModelUrl } from "../src/board/model/load";
 import { clockExact, compoundRatio, idleDrift, lawCost } from "../src/board/engine/bots-probes";
 import { leverWatch } from "../src/board/engine/bots-levers";
@@ -38,7 +40,8 @@ import { param } from "../src/board/engine/rules";
 import type { BoardModel } from "../src/board/engine/types";
 import { RULE_IDS } from "../src/board/engine/types";
 
-const args = process.argv.slice(2);
+/** The command line; a worker thread is handed its parent's. */
+const args: string[] = isMainThread ? process.argv.slice(2) : (workerData as { args: string[] }).args;
 const flag = (name: string) => args.includes(`--${name}`);
 const num = (name: string, dflt: number) => {
   const i = args.indexOf(`--${name}`);
@@ -144,32 +147,45 @@ function jobs(): Job[] {
   return out;
 }
 
-/** Run the jobs across child processes (this same script with BOARD_BALANCE_WORKER set). */
+/**
+ * About how long a job takes, in seconds of one worker (an All Wales quick run, 29 Nov 2026): only
+ * the order jobs are handed out in, biggest first, so no worker is left with a long one at the end.
+ */
+function size(job: Job): number {
+  if (job.kind === "search") return (job.to - job.from) * 1.1;
+  if (job.kind === "bots") return 25;
+  if (job.kind === "groups") return 19;
+  if (job.kind === "levers" || job.kind === "probe") return 7;
+  return 3;
+}
+
+/** Run the jobs across worker threads (this same script), each result in its job's own slot. */
 async function runAll(model: BoardModel, all: Job[]): Promise<Out[]> {
-  const workers = Math.max(1, Math.min(num("workers", Math.min(11, availableParallelism() - 1)), all.length));
+  const workers = Math.max(1, Math.min(num("workers", availableParallelism() - 1), all.length));
   if (workers === 1) return all.map((j) => runJob(model, j));
   const results: Out[] = new Array(all.length);
+  // a stable sort, so the hand out order is the same every run
+  const order = all.map((j, i) => ({ i, size: size(j) })).sort((a, b) => b.size - a.size).map((x) => x.i);
   let next = 0;
-  const script = fileURLToPath(import.meta.url);
   await Promise.all(Array.from({ length: workers }, () => new Promise<void>((done, fail) => {
-    const child: ChildProcess = fork(script, args, { env: { ...process.env, BOARD_BALANCE_WORKER: "1" } });
+    const worker = new Worker(new URL(import.meta.url), { workerData: { args } });
     let current = -1;
     const send = () => {
-      if (next >= all.length) {
-        child.kill();
+      if (next >= order.length) {
+        void worker.terminate();
         done();
         return;
       }
-      current = next++;
-      child.send(all[current]!);
+      current = order[next++]!;
+      worker.postMessage(all[current]);
     };
-    child.on("message", (m) => {
-      results[current] = m as Out;
+    worker.on("message", (m: Out) => {
+      results[current] = m;
       send();
     });
-    child.on("error", fail);
-    child.on("exit", (code) => {
-      if (current >= 0 && results[current] === undefined && next <= all.length) fail(new Error(`A balance worker stopped (code ${code}) on job ${current}`));
+    worker.on("error", fail);
+    worker.on("exit", (code) => {
+      if (current >= 0 && results[current] === undefined) fail(new Error(`A balance worker stopped (code ${code}) on job ${current}`));
     });
     send();
   })));
@@ -177,7 +193,7 @@ async function runAll(model: BoardModel, all: Job[]): Promise<Out[]> {
 }
 
 function worker(): void {
-  process.on("message", (job) => process.send!(runJob(MODEL.model, job as Job)));
+  parentPort!.on("message", (job: Job) => parentPort!.postMessage(runJob(MODEL.model, job)));
 }
 
 /** The log with this board's section put in place of its old one (or added); other boards' sections are kept. */
@@ -241,6 +257,12 @@ async function main(): Promise<void> {
     ``,
     tableMarkdown(rows),
     ``,
+    `### Range of results (Luke's note 5)`,
+    ``,
+    `Each bot's median result less 2026, in points out of 100: in all its runs, in the hard future and in the kind one.`,
+    ``,
+    rangeMarkdown(runs),
+    ``,
     `### Bots`,
     ``,
     `| Bot | Median result | 10th to 90th | Keystones (mean) | Endings |`,
@@ -253,5 +275,5 @@ async function main(): Promise<void> {
   if (!flag("no-write")) writeFileSync(OUT, withSection(existsSync(OUT) ? readFileSync(OUT, "utf8") : "", model.game.board, section));
 }
 
-if (process.env.BOARD_BALANCE_WORKER) worker();
-else void main();
+if (isMainThread) void main();
+else worker();

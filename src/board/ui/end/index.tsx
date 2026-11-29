@@ -3,6 +3,8 @@
  * verdict, both scores, your record, and in a hard game the turns you could have taken), the
  * time-lapse with its turning points, the name of the Wales you built, your Wales in six chapters,
  * then and now, the letter, the Wales you did not build, the count (folded), and the run code.
+ * The screen carries the result band (`data-band`), so the rare extremes, The lost years and The
+ * bright years (Luke's note 5), are set on their own stock (end.css).
  *
  * Loaded lazily by the board route as a default export with no props. It reads the game with
  * `useGame()`. A run opened from a code is shown in place of the player's own until they go back.
@@ -27,7 +29,7 @@ import { RunCode } from "./RunCode";
 import { ThenNow } from "./ThenNow";
 import { TimeLapse } from "./TimeLapse";
 import { Verdict } from "./Verdict";
-import { termsOf, turningFrames } from "./view";
+import { nameLabelKey, termsOf, turningFrames } from "./view";
 import "./end.css";
 
 /** A game at its end: its state, its ending, and the model with the rules it was played on. */
@@ -93,7 +95,7 @@ function Body(props: { view: View; base: BoardModel; opened: boolean; found: str
   const points = turningFrames(frames, story.turningPoints);
   const terms = termsOf(model, story.chapters).map((x) => ({ ...x, name: chapterName(model, x.rec, x.fromYear, x.toYear) }));
   return (
-    <main class="be-main" aria-labelledby="be-name">
+    <main class="be-main" aria-labelledby="be-name" data-band={ending.scores.band}>
       <Show when={props.opened}>
         <p class="be-opened small" role="status">{t("boardend.code.viewing", { n: String(state.gameNumber) })}</p>
       </Show>
@@ -103,7 +105,7 @@ function Body(props: { view: View; base: BoardModel; opened: boolean; found: str
         <TimeLapse model={model} state={state} frames={frames} points={points} terms={terms} />
       </ErrorBoundary>
       <section class="be-name" data-testid="be-name">
-        <p class="label">{t("boardend.name.built")}</p>
+        <p class="label be-name-label">{t(nameLabelKey(ending.scores.band))}</p>
         <h1 class="t-1" id="be-name"><Pair single={lang() === "cy"} text={ending.name} /></h1>
         <p class="story">{tx(ending.summary)}</p>
         <ul class="be-evidence">

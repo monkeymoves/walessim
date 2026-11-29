@@ -1,0 +1,14 @@
+# 0014: The extremes have their own endings, and much better starts further out
+
+*29 November 2026. Accepted. From Luke's note 5 (`docs/design/luke-notes.md`, the last line of the targets agreed 28 Nov: "The extremes get their own endings and letters (a collapse and a triumph), so they feel different, not just bigger numbers"). Follows ADR 0013. Amends v2-board.md sections 8 and 16.5.3.*
+
+**Context.** After the range round (ADR 0013) results spread from about 12 below 2026 (doing nothing in the wet decades) to about 25 above it (Skilled in quiet years). Every ending was still picked by what was built, so the worst and the best games read as one more Patchwork or Green valleys, with a bigger number. The plain bands of rule G1 were even both ways (much better or worse at 10 points), so much better was a third of all bot games on the South East and the result of most good play: not rare, and not the extreme Luke asked for.
+
+**Decision.**
+
+- **Two endings named by the result band** (`model/board/endings.yaml`): The lost years for a result much worse than 2026, and The bright years for much better. A new end condition, `{ kind: result, band }` (`end-conditions.ts`), reads the band the end screen already shows (`score.ts` `resultBand`). They take priority 1 and 2, before every keystone ending, so the rare games at either end read as their own story whatever was built. Each has three evidence lines, three letters and its own label over the name ("What you left" for The lost years). The end screen carries the band (`data-band`), and `end.css` sets the extremes on their own stock: aged, smoked paper under a black rule, or a gorse gold rule. No other code knows about these two endings.
+- **Much better starts at 20 points (G1 `band_much_better`, a game rule, tune).** Much worse stays at `band_much` 10. Luke's targets put good play 8 to 15 up and the best above 20 and rare, and doing nothing 6 down, about 12 in a hard future. With even bands one side would be common or the other never reached. A model without the param keeps even bands.
+- **The letter comes from the council that moved most the band's way** (`endings.ts` `letterFrom`), so a voice from The lost years is from a place worse off than in 2026, and one from The bright years from a place better off.
+- **Neither is offered as the Wales you did not build** (`endings-not-built.ts`): a band is where a game ends, not a route to take, and it has no ghost map.
+
+**Consequences.** Good games between +10 and +20 now read "better", not "much better". The bands still change no state, so the rule book's dials can move them, and `endings-bands.test.ts` checks over many whole games, as built and with the bands dialled in, that each band maps to the ending the data names. The balance log says how often each board reaches each extreme. Fourteen endings in all; the rule book's endings page now lists them in the order they are checked, The lost years first.

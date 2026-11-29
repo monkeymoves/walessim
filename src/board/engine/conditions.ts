@@ -13,7 +13,15 @@ import type {
 } from "./types";
 
 /** Councils one link away from `code`, over the given kinds (all kinds by default). Stubs are left out. */
-export function neighbours(model: BoardModel, code: CouncilCode, kinds?: LinkKind[]): CouncilCode[] {
+export function neighbours(model: BoardModel, code: CouncilCode, kinds?: LinkKind[]): readonly CouncilCode[] {
+  const memo = lookups(model).neighbours;
+  const key = kinds ? `${code}|${kinds.join(",")}` : code;
+  let out = memo.get(key);
+  if (!out) memo.set(key, (out = findNeighbours(model, code, kinds)));
+  return out;
+}
+
+function findNeighbours(model: BoardModel, code: CouncilCode, kinds?: LinkKind[]): CouncilCode[] {
   const inPlay = new Set(model.game.councils);
   const out = new Set<CouncilCode>();
   for (const l of model.links) {
@@ -38,7 +46,26 @@ export function siteCouncils(model: BoardModel, p: Pick<ProjectState, "site">): 
 export const siteCouncil = (model: BoardModel, p: Pick<ProjectState, "site">): CouncilCode | undefined => siteCouncils(model, p)[0];
 
 export function projectDef(model: BoardModel, id: string): ProjectDef | undefined {
-  return model.projects.find((p) => p.id === id);
+  return lookups(model).projects.get(id);
+}
+
+/**
+ * Lookups on the model's lists, made once and kept while those lists are the same (the model is
+ * not changed in play; a model with dials shares its lists). Conditions are asked many times a
+ * step, so finding a project or a council's neighbours by scanning the lists was a tenth of a
+ * bot game's time on All Wales.
+ */
+interface Lookups { projects: Map<string, ProjectDef>; neighbours: Map<string, readonly CouncilCode[]> }
+const lookupsOf = new WeakMap<BoardModel["projects"], { links: BoardModel["links"]; councils: CouncilCode[]; size: number; lookups: Lookups }>();
+function lookups(model: BoardModel): Lookups {
+  const got = lookupsOf.get(model.projects);
+  if (got && got.links === model.links && got.councils === model.game.councils && got.size === model.projects.length) return got.lookups;
+  const projects = new Map<string, ProjectDef>();
+  // the first of an id wins, as a scan would find it
+  for (const p of model.projects) if (!projects.has(p.id)) projects.set(p.id, p);
+  const lookups: Lookups = { projects, neighbours: new Map() };
+  lookupsOf.set(model.projects, { links: model.links, councils: model.game.councils, size: model.projects.length, lookups });
+  return lookups;
 }
 
 /** A measure in the yearly frame `overYears` before the current step's year, or the 2026 board if the game is younger. */

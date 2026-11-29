@@ -75,8 +75,9 @@ export function endingAbout(model: BoardModel, e: EndingDef): (d: ProjectDef) =>
 /**
  * The council a letter comes from: the place the ending is about. Its keystone's council; where
  * the event it needs landed; the one of the three places furthest behind in 2026 that moved most
- * the ending's way; the flagged council whose young adults moved most the ending's way; the
- * council of the latest keystone. Otherwise the council that changed most.
+ * the ending's way; the flagged council whose young adults moved most the ending's way; for an
+ * ending named by the result (the collapse and the triumph), the council that moved most that way;
+ * the council of the latest keystone. Otherwise the council that changed most.
  */
 export function letterFrom(model: BoardModel, state: BoardState, built: EndingDef): CouncilCode {
   const then = state.history[0]?.councils;
@@ -103,6 +104,10 @@ export function letterFrom(model: BoardModel, state: BoardState, built: EndingDe
     }
     if (c.kind === "young_adults" && then) {
       const at = most(inArea(model, c.area), (x) => (c.vs_2026 === "held" ? 1 : -1) * (state.councils[x]!.young - (then[x]?.young ?? state.councils[x]!.young)));
+      if (at) return at;
+    }
+    if (c.kind === "result" && then) {
+      const at = most(inArea(model), (x) => (c.band.endsWith("worse") ? -1 : 1) * meanChange(state, x));
       if (at) return at;
     }
   }
