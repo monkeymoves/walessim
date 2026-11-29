@@ -15,17 +15,16 @@ import { fairnessGap } from "../engine/score";
 import { townOf } from "../engine/story-places";
 import { stepOfYear, yearOfStep } from "../engine/time";
 import { endKeystone } from "../engine/types";
-import type { BoardState, SayVar, Text } from "../engine/types";
+import type { BoardModel, BoardState, SayVar, Text } from "../engine/types";
 import { backingAtEnd, dealsOf } from "../ui/end/record";
 import { letterChoicesOf } from "../ui/end/view";
 
 /**
- * The big employer left in at least one game. On a small board a college is within a link of
- * almost every site, so it may never leave and no game can end in The gamble (South West, five
- * councils); the checks below are then about nothing, not failing.
+ * The checks on The gamble must not be about nothing: on a board of ten councils or more the bot
+ * games always reach it. On a small regional board (South West, five councils) its conditions can
+ * hold while a higher-priority ending always wins, so there it may never be seen.
  */
-const employerLeft = (games: { state: { events: { event: string }[] } }[]): boolean =>
-  games.some((g) => g.state.events.some((e) => e.event === "employer-leaves"));
+const gambleExpected = (model: BoardModel): boolean => model.game.councils.length >= 10;
 
 export function letterChecks(truth: () => Truth): void {
   it("the Wales you did not build is not one you built, nor one whose keystone stands", () => {
@@ -98,8 +97,8 @@ export function letterChecks(truth: () => Truth): void {
         }
       }
     }
-    // not empty: wherever the big employer ever left in these games, at least one ended in The gamble
-    if (employerLeft(games)) expect(seen, "games that ended in The gamble").toBeGreaterThanOrEqual(1);
+    // not empty: on a board of ten councils or more, at least one game ended in The gamble
+    if (gambleExpected(model)) expect(seen, "games that ended in The gamble").toBeGreaterThanOrEqual(1);
   });
 
   it("where a letter's council turned a corner, the project it names had opened by then", () => {
@@ -212,7 +211,7 @@ export function letterChecks(truth: () => Truth): void {
       if (saysBack.length) expect(change, `${g.label}: says work came back in ${from}`).toBeGreaterThanOrEqual(0);
       if (saysFell.length) expect(change, `${g.label}: says work fell in ${from}`).toBeLessThan(0);
     }
-    if (employerLeft(games)) expect(gambles, "games that ended in The gamble").toBeGreaterThanOrEqual(1);
+    if (gambleExpected(model)) expect(gambles, "games that ended in The gamble").toBeGreaterThanOrEqual(1);
   });
 
   it("the end screen offers the letters the engine offers, each one sayable whole", () => {

@@ -194,7 +194,7 @@ Then a waiting.test.ts case (a term card with `lawWaiting` targets `answers-law`
 
 Closed entries, one line each: the heading says what was done and where.
 
-- [Board southwest] Three shared tests named the first two boards (done at the regions join: the board list and Cardiff as for the north; endings-truth/letters.ts asks for a game ending in The gamble only where the big employer ever left)
+- [Board southwest] Three shared tests named the first two boards (done at the regions join: the board list and Cardiff as for the north; endings-truth/letters.ts asks for a game ending in The gamble only on a board of ten councils or more, as on the South West its conditions hold but a higher-priority ending always wins)
 - [Board north] Two shared tests named the board list and Cardiff (done at the regions join: assemble.test.ts checks wales comes first; event-words.test.ts asks for Cardiff only where the board holds it)
 
 - [P0] Rhondda place board copied into the board model (done by P1: scripts/board/assemble.ts copies the v1 PlaceBoard into places[].board)
