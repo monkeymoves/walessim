@@ -1,0 +1,116 @@
+# Playtest 11: cold round 4 of the board game (All Wales)
+
+*29 November 2026, local build at http://localhost:4193/#/bwrdd, after fix round 3, the range round (Luke's note 5) and the first-impressions round (notes 6 to 9). Eight fresh personas (paradox, student, bangor, cymraeg, economist, pupil, powys, reviewer), two games each, all on All Wales from "Play on the map". Marked against sections 13.1 and 16.6 of `docs/design/v2-board.md` and the v3 marks in `docs/design/v3-wales.md` section 5. Screenshots are in `design/shots-build/bcold4-<persona>/`. The judge read every end screen (`game1-end-*.png`, `game2-end-*.png`, text read by OCR on slices of `game1-end-full.png` and `game2-end-full.png`) and set the key from `model/board/` and `src/board/`. Caveats: cymraeg, pupil and reviewer let a script run parts of their games, so their waits and missed cards after 2030 are thin evidence.*
+
+**Verdict: the round fails.** The difference test passes for the first time (7 of 8 give three true lines). First impressions are good: 5 to 8 seconds to know what to click, 8 of 8 would send it to a friend. But every fun-side mark fell back a little, all 8 said there was a time when nothing they did could matter, and all 8 met a held clock where they did not know what it wanted. Two things drive most of it. First, the headline barely moves for a person: 16 human games ended between 44.1 and 53.6 against 47.8 in 2026, and three players won four or five elections and were told they left Wales worse. Second, the held clock waits on things the player cannot see or reach: a visit's Choose button below the fold, a build menu that eats Play, a laws sheet whose close button scrolls away, a deal that must be picked before Carry on.
+
+## The marks
+
+| Mark | Bar | Result | Pass |
+|---|---|---|---|
+| Fun | Median 8, nobody below 7 | Game 1 median 6.5, low 5 (cymraeg). Game 2 median 6, low 4 (powys, careless) | Fail |
+| Clarity | Median 7, nobody below 6 | Game 1 median 6, low 5. Game 2 median 6, low 5 | Fail |
+| Play again | Median 8, 6 of 8 name a next try | Game 1 median 6, low 6. Game 2 median 6, low 4 (student, careless). All 8 named a third game (the sheet asked) | Fail |
+| Comprehension | 13 of 16 each (here 15.5 of 19), no question wrong for 3 or more | 15.5 to 19 each. Q11 wrong for 3 (student, cymraeg, reviewer) | Fail |
+| Difference test | 6 of 8 three true lines; different endings or a different lowest council | 7 of 8 (economist 2). 7 of 8 got two named endings; economist got The warm country twice, lowest Vale of Glamorgan then Bridgend | Pass |
+| "Is this it?" | Personas 1 and 8 say yes and name it | Paradox yes (the four-year game, Visit mini-games, the Wales you did not build, keystones, run codes). Reviewer was not asked this round | Not proven |
+| The map | 7 of 8 name the map, a council or a link; nobody names the bars | 8 of 8 name the council panel; nobody names the map itself; pupil ("list and bars") and reviewer ("six bars") name the bars | Fail |
+| Sources | 4 of 8 open a source, real figure or rule book unprompted | 7 of 8 (powys only glanced) | Pass |
+| First build | 7 of 8 within 90 seconds | 9 to 13 actions (median 11.5, up from 9.5). Seconds not recorded | Not proven |
+| Welsh | No English left; every stiff phrase logged | Cymraeg played both games in Welsh, no English left; bangor's check agrees. Phrases logged below | Pass |
+| The clock | 6 of 8 pause and change speed untold; nobody rushed | All 8 paused, but all 8 were told by the start screen or the guide. 5 rushed (paradox, bangor, economist, powys, reviewer) | Fail |
+| The retell | 6 of 8 true | 8 of 8 (student half: "won three", the board shows four) | Pass |
+| Not doomed | At most 1 of 8 say yes | 8 of 8 yes, nearly all "the score sat flat whatever I built" | Fail |
+| A losing game | Two careless players rate the ending 7+ and name a change | Powys 7, student 6. Both named a change | Fail |
+| Held clock (v3) | Nobody leaves it untouched over 10 s; 0 of 8 "did not know what it wanted" | 8 of 8 report waits of 15 s to a minute; 8 of 8 did not know what it wanted at least once (3 to 6 times each) | Fail |
+| Local facts (v3) | Every wrong local fact fixed | None wrong reported. Bangor: no North board on the picker, and no letter from the North in two games | Pass |
+| First impressions | Seconds to know what to click; promise kept; send to a friend | 5 to 8 s (median 5.5). Promise kept "mostly" by 8, but 4 of 8 caught that the letter was not from "a young person". 8 of 8 would send it, each to a niche friend | Pass, with the letter fault |
+| Length | 12 to 25 minutes | Not recorded | Not proven |
+
+Fun, clarity, play again, game 1 then game 2: paradox 7/6/7, 8/7/8; student 7/6/6, 5/5/4; bangor 6/6/6, 5/5/5; cymraeg 5/5/6, 6/6/7; economist 6/5/6, 6/6/5; pupil 7/6/6, 8/6/7; powys 7/7/7, 4/5/5; reviewer 6/7/6, 6/6/7. Ending worth reading: paradox 7, 8; student 8, 6; bangor 6, 5; cymraeg 7, 7; economist 6, 6; pupil 6, 7; powys 8, 7; reviewer 6, 7.
+
+Results (Left for 2050, 2026 was 47.8): paradox 44.5, 49.5; student 50.3, 49.9 (careless); bangor 44.4, 47.9; cymraeg 44.9, 49.0; economist 53.6, 53.6; pupil 49.5, 51.3; powys 50.5, 44.1 (careless); reviewer 45.3, 46.6. Against doing nothing: +1.8 to +14.5. The bots' good play is +8 to +15 on 2026; no person reached +6.
+
+## Comprehension, marked
+
+Key: Q1 backing out of 10 (backs at 5) with Why?, six bars with a 2026 tick, Asking for, what holds it under 5, real figures with a source, commute, rail and river links, groups, risks, your projects, Build. Q2 on All Wales 12 coins at the start and 6 a year (B1, `boards/wales/board.yaml`), more as Work and pay grows, 0.2 a year from each council on the rise (R2), less running costs and from 2038 the care bill (B2); purse 24, more is lost. Q3 "Working from" on the card, a ring, then "is working now" and a blue mark. Q4 effects spread along commute, rail and river links; young adults move along commutes. Q5 Pause or Space; Steady, Brisk, Fast. Q7 asks for its two weakest (P7), expects more each term (P1), passed over (P3, All Wales), a law, a broken deal or promise. Q8 three working starters of one branch open its bigger tier; the named bigger project in two councils opens the keystone (`model/board/tree.yaml`). Q10 win with more than half the people; won well needs two thirds and most councils in 4 of 5 groups; won one law, won well two; lost: no law and a deal (P4, P6). Q11 R2: the six together 0.6 better over four years pulls young adults and work in, backs you more, adds 0.2 coin; slipping is the reverse. Q12 Left for 2050 decides. Q18 the home page says "a young person writes": the honest answer is "partly".
+
+H half. Starred: the game made the right answer hard.
+
+| Persona | Not right | Score of 19 |
+|---|---|---|
+| paradox | none | 19 |
+| student | Q4 H, Q11 W*, Q14 H (three wins, the board shows four) | 17 |
+| bangor | Q4 H, Q6 H (no cause), Q8 H (starters from two branches) | 17.5 |
+| cymraeg | Q4 W, Q8 H, Q11 W*, Q13 H, Q17 H | 15.5 |
+| economist | Q8 H (a Welsh school named as a Good homes starter), Q11 H* | 18 |
+| pupil | Q4 H, Q11 H* | 18 |
+| powys | Q4 H, Q11 H* | 18 |
+| reviewer | Q11 W* | 18 |
+
+Q11 is starred because All Wales turns the tipping stop off (`model/board/boards/wales/board.yaml` `stops.tipping`): nobody ever saw "slipping", and "on the rise" appears only as an end chapter or a coin line. Q4 is half for 5 of 8: the dots on lines are not named where they move.
+
+## The difference test
+
+| Persona | Endings | Lowest in 2050 | Lines true |
+|---|---|---|---|
+| paradox | The joined-up country, The green hills | Newport, Bridgend | 3 |
+| student | The workshop, The city and its bedrooms | Vale of Glamorgan, Blaenau Gwent | 3 |
+| bangor | Two countries, The gamble | Bridgend, Vale of Glamorgan | 3 (North West +1.0 then -0.4; won 4 then 1; A cluster that roots in Bethesda, then jobs lost in Ebbw Vale) |
+| cymraeg | Y ddinas a'i llofftydd, Y gambl | Merthyr Tudful, Blaenau Gwent | 3 (the promise is on the board; "the north started stronger" is not, but the line stands on the promise) |
+| economist | The warm country twice | Vale of Glamorgan, Bridgend | 2 ("two keystones and no visits": the board shows one keystone, Heat and homes for all, in both) |
+| pupil | The warm country, The green hills | Denbighshire, Neath Port Talbot | 3 |
+| powys | The warm country, The gamble | Denbighshire, Blaenau Gwent | 3 |
+| reviewer | The comeback, The warm country | Blaenau Gwent, Denbighshire | 3 |
+
+## Must fix (contradictions, bugs, broken trust, stopped play)
+
+1. **The visit's Choose button is below the fold.** 6 of 8 (student `g1-11.png`, `g1-12.png`; bangor `g1-57.png`; economist `g1-visit2.png`; pupil `g1-visit2.png` "Pick one first."; powys `g1-11.png`, `g1-11b.png`; reviewer `g1-12.png`, `g1-13.png`, "about a minute while I hunted"). At 1440x900 "Choose: Workspace for firms" sits under the time line, and the outline says "choose one" while the button that confirms is out of sight. Keep the confirm in view (sticky foot) and move the outline to it once an option is picked. `src/board/ui/place/LightPlace.tsx`, `Threads.tsx`, `Rhondda.tsx`, `src/board/ui/clock/waiting.ts`.
+2. **Play does nothing while a sheet holds the clock.** 3 of 8 stuck 30 to 35 s (paradox `g2-09.png`, bangor `g1-10.png`, powys `g1-14.png`, `g1-15.png`: "Waiting while the build menu is open. Close it and time runs on."). Paradox also saw "Waiting for you: press Play" while the guide covered the council he was told to click (`g1-07.png`, three times). Make Play close the sheet and run, and never point at Play while the guide is up. `src/board/ui/clock/waiting.ts`, `session.ts`, `Guide.tsx`, `BuildMenu.tsx`.
+3. **The laws sheet traps the player.** 3 of 8 (paradox `g1-58.png`, pupil `g1-law2.png`: close X scrolls away, "Waiting while the laws are open"; reviewer `g2-08.png`, `g2-09.png`: Pass has no confirm or undo and cost 5 councils and the 2034 election). Pin Close in the sheet head and add one confirm line with the after count. `src/board/ui/LawsSheet.tsx`.
+4. **"Pick a deal first" outlines the wrong thing.** 4 of 8 (paradox `g2-16.png`, student `g2-06.png`, bangor `g1-38.png`, powys `g1-51.png`, `g2-05.png`). After a lost election Carry on is greyed and the deals sit beside long text. The outline should go on the deals ("choose one"), not Carry on. `src/board/ui/clock/waiting.ts`, `DealChoice.tsx`, `Election.tsx`.
+5. **"Waiting for you" tab covers card text.** 5 of 8 (bangor `g1-27.png`, `g1-62.png`; economist `g1-p5.png`; reviewer `g1-24.png`, `g1-28.png`; powys `g1-42.png`, over the choices; cymraeg `g1-29.png`, mid-fade). Bangor also: WELL and OK stamps over the line below (`g1-15.png`, `g1-58.png`). `src/board/ui/clock/NeedsYou.tsx`, `clock/needs.css`, `src/board/ui/styles/cards.css`.
+6. **The top strip cuts its own words.** 5 of 8: "Life in the regi...", "This counts 0.2 still to c...", "Up 0.5 since ..." (student `g2-07.png`, `g1-44.png`; bangor `g1-44.png`; economist `g1-s41.png`, `g2-el42.png`; powys `g1-30.png`; cymraeg "Bywyd yn y r..."). `src/board/ui/TopStrip.tsx`, `src/board/ui/styles/frame.css`.
+7. **The letter is not from "a young person".** 4 of 8 (student, bangor, economist, pupil): a tutor, grandmother, carer, shop owner, heating engineer, pensioner, farmer. The home page promises "In 2050 a young person writes to tell you how you did" (`model/i18n/en/shell.json` `title.hook`, `play.json` `title.line2`, and the Welsh). Say "someone who lives there" or give each ending a young voice. `model/board/letters.yaml` if the latter.
+8. **The headline does not answer play, so winners are told they failed.** 8 of 8 felt doomed; paradox "flat at 47.5 after about 25 builds", pupil "sat at about 49 whatever I built", reviewer "agency felt thin" (his top-10 blocker), bangor "won four elections yet left Wales 3.4 points worse" (`g1-71.png`), paradox the same (`game1-end-full.png`). Every person ended within 47.8 -3.7 to +5.8, while the bots' good play gains 8 to 15. Either the levers the bots use (concentrate, reach a keystone early) are not legible, or the All Wales wear (E3) and the passed-over loss (P3) eat a person's builds. Check a hand-played careful game against Skilled in `scripts/board-balance.ts`; show "against doing nothing" beside Left for 2050 in play. `model/board/boards/wales/board.yaml` `rules`, `src/board/ui/TopStrip.tsx`.
+9. **Backing slides early with no warning that lands.** 6 of 8 (paradox `g2-03.png` 21 to 14 in a year; student `g1-03.png`; cymraeg `g1-20.png` 18 to 15 in 2027; pupil `g1-y12.png`, `g1-y6.png`; economist `g2-p1.png` 5 of 22 two years in; bangor 18 to 8 and a lost 2030, `g1-38.png`). The start's nudge fades (P2) and passed over (P3) bites from 2029 on 22 councils with 12 coins. Say so on the first fall, not only in Why?. `model/board/rules/people.yaml` P2, P3, `src/board/ui/clock/runup.ts`, `TargetsCard.tsx`.
+10. **A doubled name.** 2 of 8: "Frequent trains on a line on the line from Bridgend" (paradox `g1-53.png`; bangor `g1-33.png`, Anglesey to Gwynedd). `model/board/boards/wales/words.yaml` name against `boardclock.json` `tier.builtOn`.
+11. **The map is cropped again** (round 3 must-fix 13 came back). 2 of 8 (paradox `g1-22.png` mid-zoom; student `g2-03.png`, `g2-05.png` squashed). Paradox: the page also scrolls under the wheel and shifts 14 to 34 px (`g1-29.png`, `g1-72.png`). `src/map/PaperMap.ts`, `src/board/ui/MapStage.tsx`, `src/board/ui/styles/frame.css`.
+12. **End and term text that contradict the board.** Reviewer `game1-end-s3.png`, `game1-end-s5.png`: The comeback says "The places furthest behind are better off" and "The gap between places has closed" beside Blaenau Gwent 3.7 to 3.6 and a verdict of "a little worse" (`lowest_three` is the mean of three; name the councils). Pupil `g1-L2-elec.png`: one term card lists "Cardiff: Climate +2.8" and "Cardiff: Climate -2.1", both credited to Heat and homes for all. Economist: "Work and pay is already good in Wrexham" while "Wrexham is asking for Work and pay" at 4.4. `model/board/endings.yaml` `comeback`, `src/board/engine/endings.ts`, `src/board/ui/Election.tsx`, `TermReport.tsx`, `board.json` `build.preview_need_less`, `src/board/engine/preview.ts`.
+13. **The rule book is the old game's.** Economist `g2-rulebook.png`: "turns" and "seven goals" against seasons and six scores; "How the result is worked out" shows no working (`game1-end-8-method.png`). `model/i18n/en/book.json`, the board's rule book link, `src/board/ui/end/`.
+
+## Should fix
+
+1. **"rule V1" in the visit result.** 6 of 8 (student `g1-13.png`, pupil `g1-visit4.png`, powys `g1-12.png`, reviewer `g1-14.png`, paradox `g1-21.png`, cymraeg "rheol V1"). `model/i18n/{en,cy}/boardend.json` `visit.strength`, `visit.strength.same`.
+2. **Coins pile up.** 8 of 8 hit the cap or left 13 to 19 idle; on All Wales the purse card is off and "Purse nearly full" is ticker only (pupil `g2-L1-elec.png`, student `g1-46.png`). `boards/wales/board.yaml` `stops.purse_full`.
+3. **Space and the guide.** 3 of 8: the first Space did nothing because the tip had focus (paradox, reviewer `g1-02.png`, the tip covers Pause); student's Space started time though the setup says "Pause it any time" (`g1-01.png`). Pupil: the tour vanished after one click. `src/board/ui/clock/keys.ts`, `Guide.tsx`.
+4. **Two figures per council.** 3 of 8: "4.3 out of 10 backs you, 5.3" (economist `g1-el38.png`, powys `g1-17.png`, reviewer `g1-40.png`); "Work and pay about 1 out of 10" beside "4 out of 10" (powys `g1-34.png`). Label each figure where it sits. `RegionPanel.tsx`, `GroupStrip.tsx`.
+5. **The promise falls due unseen.** Cymraeg `g1-end-0.png` (broke it, lost support), economist `g1-s41.png`. Show progress on the top strip. `TopStrip.tsx`.
+6. **Visits hide the risk, then punish.** Student `g1-19.png`, `g1-20.png`: "You will see when you choose", then Newport went badly. Say the risk level before the choice. `src/board/ui/place/`.
+7. **Small faults.** Called off card dated Autumn shown in Winter (bangor `g1-49.png`); fresh-start text after the first build (reviewer `g1-10.png`); "Winter 2026" tabs pile up (pupil); a stale Rhondda card behind the visit (economist `g1-visit.png`); Carry on needs two clicks (economist `g1-p3.png`); locked starters look clickable (powys `g1-22.png`); "Back to the board" (pupil `g1-visit4.png`); won at 71 in 100 but not well, with the group rule unsaid on the card (reviewer `g2-07.png`); 14 of 22 rows with no scroll hint (reviewer); advice that names a different build from what the council asks (paradox `g1-65.png`, round 3 still open).
+8. **The clock still rushes at Fast.** 5 of 8; a year in 6 s (powys, reviewer). Luke chose Fast; keep it, but start each game paused until the first build (economist and paradox saw game 1 run before they read).
+9. **Welsh for the fluent reviewer** (cymraeg): "Yfory" on the title time line came back (`home-cy.png`); "Bylchwr"; "Mae lle yn gofyn i chi ymweld" (`g1-11.png`); "i ffordd niwed" (`g1-34.png`); "ei gryfder" for ysgol, "ei chryfder" (`g1-18.png`); "Cost: 2 ddarn arian"; "Ar ei ben ei hun mae'r dewis hwn yn mynd yn iawn"; "hanner traul y blynyddoedd" (`g2-08.png`); "ym Mhil" in the sign-off beside "Pill" in the date line (`game2-end-*.png`, came back); "Daeth Trenau aml" (capital); judge's own: "gyda Abertawe" should be "ag Abertawe" or "gydag Abertawe" (`game1-end-*.png`).
+
+## Against round 3
+
+| Mark | Round 3 | Round 4 |
+|---|---|---|
+| Fun median (g1, g2) | 7, 7 | 6.5, 6 |
+| Clarity median | 6, 6 | 6, 6 |
+| Play again median | 7, 7 | 6, 6 |
+| Comprehension | 15.5 to 17 of 17, pass | 15.5 to 19 of 19, Q11 fails |
+| Three true differences | 3 of 8 | 7 of 8, pass |
+| The map | 8 of 8, 2 name bars | 8 of 8 name the panel, none the map, 2 the bars |
+| Sources | 7 of 8 | 7 of 8 |
+| Rushed | 7 | 5 |
+| Retell | 8 of 8 | 8 of 8 |
+| Doomed | 5 of 8 | 8 of 8 |
+| Losing game | Pass | Fail (student 6) |
+
+**Really gone:** deals judged broken after building what they asked (every deal on the eight boards reads right, with its years); the law preview count (reviewer's "9 of 22 now, 14 after" is the repeal preview and is true); Why? empty about backing (now it names "People expect a little more after each election" and "What holds it under 5", a best moment for three); the white bar on warning cards; the river and gamble contradictions; placeholder sources; rule book Back; same deal again; won and won well now carry the people share.
+
+**Changed shape:** "backing stuck under 5" became "the headline does not move", so doomed went from 5 to 8. The election run-up card exists (`runup.ts`) but did not land for bangor. The needs-you outline works, but it often points at something off screen or at a button that cannot act yet.
+
+**Came back:** map crop (round 3 must-fix 13); cards and tags over text (must-fix 11, now the "Waiting for you" tab); coins piling up; "Yfory" and Pil/Pill in Welsh; the clock rushing.
+
+**Luke's notes as a newcomer meets them.** 1 Life in the region: fixed in meaning (8 of 8 got Q12), but its chip is cut to "Life in the regi..." for 5 of 8. 2 hatching: no complaint, fixed. 3 protection: fixed, "Called off ... stopped by what you built" was a best moment for paradox, student, pupil and powys. 4 visits repeat: fixed, but the Choose button is now the worst stall. **5 same same but different: not fixed as a person meets it**; endings differ, yet every person's result sat within a few points of 47.8, and the careless student scored 49.9 against her careful 50.3. 6 home page timeline: fixed (only the Welsh "Yfory" label). 7 visit map icons: fixed (the Rhondda tip picker was a best moment). 8 colour the data: no complaint, fixed. 9 which game is which: mostly fixed; pupil was "slightly" confused by two games on one page.
