@@ -62,7 +62,7 @@ describe.each(BOARDS)("the Next line, on %s", (board) => {
       const line = nextMove(model, s).words, coins = Math.floor(s.coins);
       expect(IDLE_SHARE).toBeLessThan(0.5);
       expect(coinsIdle(model, s.coins)).toBe(coins >= purse * IDLE_SHARE);
-      if (coinsIdle(model, s.coins)) { idle++; expect(line.startsWith(`${coins} coins idle: build now`), line).toBe(true); }
+      if (coinsIdle(model, s.coins)) { idle++; expect(line.startsWith(`${coins} coins idle: open a council and press Build`), line).toBe(true); }
       else expect(line).not.toContain("idle");
     }
     expect(idle).toBeGreaterThan(0);

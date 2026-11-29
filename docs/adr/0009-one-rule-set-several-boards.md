@@ -32,3 +32,11 @@ Checked at the v3 A1 join by adding and removing a throwaway board (five Gwent c
 A place on the board needs no step: places live in `model/board/places/`, and a board takes every place on its councils.
 
 **The first branch (v3 Stage A).** The five projects of the first branch (frequent trains up to the keystone and its legacy project) are shared, in `model/board/projects.yaml` with `branch: valleys`, so every board has the same tree shape and the four outside events keep their two tier 1 preparers. A board's `branch.yaml` names that branch (All Wales: "Joined-up Wales") and may add projects of its own (All Wales: the fast buses on the trunk road); its `words.yaml` renames the shared ones. The ending The joined-up valleys names the first branch's keystone (`{ kind: keystone, branch: first }`), so it needs no board's own project.
+
+## Content some boards take, and areas that name councils (29 November 2026)
+
+Adding the North, Mid and West and South West boards showed two seams (`docs/design/next-boards.md`):
+
+- **Optional content.** The trunk road buses and eight events (second homes, the ferry trade and the rest) were All Wales's own, so a region that wanted one would have copied it. They now live once, in `model/board/optional.yaml`. A board takes an entry by naming its id in board.yaml `uses:`, and the build adds it as if it were the board's own (`scripts/board/board-content.ts` `optionalFor`); a board that does not name it never sees it, and shared lines naming an unused optional project are left out there (`scripts/board/other-boards.ts` `awayFrom`). A `uses` id not in the file fails the build. The South East and All Wales compiled models were unchanged by the move.
+- **Areas may name councils.** An area in board.yaml is a list of council flags or council codes, so Mid and West, which has no city, can set `core` to Carmarthenshire and Pembrokeshire.
+- **Tests read the boards.** Tests that check every board import `BOARD_IDS` (`src/board/boardIds.ts`, read from game.yaml `boards:`) instead of naming boards by hand, so a new board is checked the day it is listed.

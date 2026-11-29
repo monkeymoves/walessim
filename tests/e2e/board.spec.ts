@@ -12,24 +12,35 @@ import { axe, checkEnd, enabled, settle, startAndBuild, stepToEnd, visible, type
 
 interface Setup { board: string; lang: "en" | "cy"; stepByStep: boolean; softStops?: boolean }
 
-/** The boards these specs play: All Wales and the South East, where built. */
-const PLAYED = ["wales", "southeast"].filter((b) => BOARDS.includes(b));
-const NAMES: Record<string, string> = { wales: "All Wales", southeast: "the South East" };
+/**
+ * Each board's first build, one that offers a place visit: the council's row and the project.
+ * The South East visits a light place (the Gwent Levels); All Wales and the North the sea front at
+ * Rhyl; Mid and West Machynlleth; the South West Port Talbot. A board built but not named here is
+ * still played, with skills-college in the first council row that matches.
+ */
+const FIRST: Record<string, [RegExp, string]> = {
+  wales: [/Denbighshire/, "coast-wetlands"],
+  southeast: [/Newport/, "coast-wetlands"],
+  north: [/Denbighshire/, "coast-wetlands"],
+  midwest: [/Powys/, "social-homes"],
+  southwest: [/Neath Port Talbot/, "skills-college"],
+};
+/** Every board built is played. */
+const PLAYED = BOARDS;
 
 /** A fresh board: no saved run or endings found, the guide done, the language and clock settings chosen. */
 const fresh = (page: Page, s: Setup): Promise<string[]> =>
   freshBoard(page, { board: s.board, lang: s.lang, forget: ["endings"], prefs: { stepByStep: s.stepByStep, stops: s.softStops ? {} : STOPS_OFF } });
 
 for (const board of PLAYED) {
-  test(`a full board game step by step in English on ${NAMES[board]}`, async ({ page }) => {
+  test(`a full board game step by step in English on ${board}`, async ({ page }) => {
     test.setTimeout(board === "wales" ? 480_000 : 300_000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     const errors = await fresh(page, { board, lang: "en", stepByStep: true, softStops: true });
     await expect(page.getByTestId("bw-go")).toBeVisible();
     await axe(page, "start");
-    // the South East visits a light place (the Gwent Levels); All Wales the sea front at Rhyl
-    if (board === "southeast") await startAndBuild(page, /Newport/, "coast-wetlands");
-    else await startAndBuild(page, /Denbighshire/, "coast-wetlands");
+    const [council, project] = FIRST[board] ?? [/./, "skills-college"];
+    await startAndBuild(page, council, project);
     const seen: Seen = { visit: null, respond: false, term: false, axeBoard: false, axeTerm: false };
     await stepToEnd(page, seen);
     expect(seen.term, "an election term report").toBe(true);
@@ -40,7 +51,7 @@ for (const board of PLAYED) {
     expect(errors).toEqual([]);
   });
 
-  test(`a turn in Cymraeg on ${NAMES[board]}`, async ({ page }) => {
+  test(`a turn in Cymraeg on ${board}`, async ({ page }) => {
     test.setTimeout(180_000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     const errors = await fresh(page, { board, lang: "cy", stepByStep: true, softStops: true });

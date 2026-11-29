@@ -91,7 +91,7 @@ export function Clock(): JSX.Element {
                 <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.6 1.6h2.4v8.8H2.6zM7 1.6h2.4v8.8H7z" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
               </Match>
             </Switch>
-            <span>{face() === "start" ? t("boardclock.start") : face() === "held" ? t("boardclock.held") : c.playing() ? t("boardui.clock.pause") : t("boardui.clock.play")}</span>
+            <span>{face() === "start" ? t("boardclock.start") : face() === "held" ? t(held() === "build" ? "boardclock.heldBuild" : "boardclock.held") : c.playing() ? t("boardui.clock.pause") : t("boardui.clock.play")}</span>
           </button>
           <div class="bw-clock-speeds" role="radiogroup" aria-label={t("boardui.clock.speedAria")}>
             <For each={model.game.speeds}>

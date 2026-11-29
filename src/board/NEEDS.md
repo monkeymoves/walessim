@@ -188,7 +188,7 @@ Check to 2034, blocker 3: after a won election, Carry on is outlined while law c
 Then a waiting.test.ts case (a term card with `lawWaiting` targets `answers-law`, with `dealWaiting` too still `answers-deal`), and in tests/e2e/board-term-fold.spec.ts "after a win" add: `await expect(page.getByTestId("bw-needs")).toHaveAttribute("data-needs-on", "answers")` and the chip saying "choose one". The chip's "choose one" fits; v3-wales.md section 2 (needs-you table) gets the row.
 
 - Notice: All Wales now stops the clock once a game for a full purse (boards/wales/board.yaml `stops.purse_full: { on: true }`; the session's `purseOnce` keeps it to one card). The South East is unchanged. Specs that need no purse card already pass `STOPS_OFF`.
-- Notice: the Next line leads with "12 coins idle: build now, time is running." once coins reach half the purse (nextWords.ts `coinsIdle`, `IDLE_SHARE`; `boardui.next.idle.*`). The term report shows the targets for the next election before what each result means (styles/term.css `order`), checked by tests/e2e/board-term-fold.spec.ts at 1440 by 900 and 1280 by 800.
+- Notice: the Next line leads with "12 coins idle: open a council and press Build. Time stops while you choose." once coins reach half the purse (nextWords.ts `coinsIdle`, `IDLE_SHARE`; `boardui.next.idle.*`). The term report shows the targets for the next election before what each result means (styles/term.css `order`), checked by tests/e2e/board-term-fold.spec.ts at 1440 by 900 and 1280 by 800.
 
 ## Done
 

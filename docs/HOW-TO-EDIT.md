@@ -22,7 +22,9 @@ build names any field that is missing.
 
 1. Create `model/board/boards/<id>/board.yaml`: `name`, `councils` (codes from
    `model/authorities.yaml`, in display order), `areas` (at least `core` and `edge`, as lists of
-   council flags), `map_groups`, `stubs`, optional `about`, `stops` and `offered: false`.
+   council flags or council codes: a board with no city names its core councils outright),
+   `map_groups`, `stubs`, optional `about`, `stops`, `rules`, `offered: false` and `uses` (ids of
+   projects and events in `model/board/optional.yaml` the board takes, as if its own).
 2. Create `branch.yaml` (the board's first branch, and any projects of its own) and `starts.yaml`.
    Optional: `events.yaml` (new events, or a shared one replaced by id) and `words.yaml` (the
    board's own names for shared entries).
@@ -45,8 +47,8 @@ lines for the visit screen go in `model/i18n/{en,cy}/boardend.json` as `<id>.his
 
 ## Add a project
 
-Add an entry to `model/board/projects.yaml` (shared) or to `projects:` in a board's
-`branch.yaml`: `id`, `branch`, `tier`, `site`, `cost` (pips), `build_years`, `name`, `what`,
+Add an entry to `model/board/projects.yaml` (shared), to `model/board/optional.yaml` (some
+boards take it, by `uses` in their board.yaml) or to `projects:` in a board's `branch.yaml`: `id`, `branch`, `tier`, `site`, `cost` (pips), `build_years`, `name`, `what`,
 `example`, `needs`, `effects`, `level_factor` (three numbers, one per level), `tags`, `sources`,
 `keystone` (`false`, or `true` on a tier 3 keystone) and optionally `catch`. Tier gates are in
 `model/board/tree.yaml`. Optional: a pair in `model/board/pairs.yaml`, and the
@@ -55,7 +57,8 @@ project in other entries' `prepared_by` (events) or `offered_by` (places). Check
 
 ## Add an event
 
-Add an entry to `model/board/events.yaml` (shared) or a board's `events.yaml`: `id`, `name`,
+Add an entry to `model/board/events.yaml` (shared), `model/board/optional.yaml` (some boards
+take it, by `uses` in their board.yaml) or a board's `events.yaml`: `id`, `name`,
 `origin` (`outside` events read the future's tracks in their `trigger`, `grown` events a board
 condition), `good`, `severity`, `target`, `warning` and `landed` (the words before and after),
 `effects`, `size`, `responses` (with costs in pips), `prepared_by` (an outside event names two
