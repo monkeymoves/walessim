@@ -9,7 +9,7 @@
 import type {
   BoardModel, BoardState, ChapterRecord, CouncilCode, ElectionResult, EventId, Moment, ProjectId, Say, Site, TimelineMark, TimelineView,
 } from "../engine/api";
-import { stepOfYear } from "../engine/api";
+import { metReady, stepOfYear } from "../engine/api";
 
 export const MAX_BARS = 9;
 export const LANES = 3;
@@ -20,6 +20,8 @@ export type TimelineItem =
   | { kind: "term"; key: string; from: number; to: number; record: ChapterRecord; result: ElectionResult | null }
   | { kind: "election"; key: string; at: number; step: number; year: number; result: ElectionResult; held: boolean }
   | { kind: "event"; key: string; at: number; step: number; event: EventId; council: CouncilCode | null }
+  /** A warning something built called off where it was due (Luke's note 3), at the step it was due. */
+  | { kind: "calledOff"; key: string; at: number; step: number; event: EventId; council: CouncilCode | null }
   | { kind: "moment"; key: string; at: number; step: number; moment: Moment }
   | { kind: "build"; key: string; from: number; to: number; done: number; lane: number; id: string; project: ProjectId; site: Site; keystone: boolean; readyStep: number }
   | { kind: "more"; key: string; at: number; count: number }
@@ -50,6 +52,7 @@ export function layoutTimeline(model: BoardModel, state: BoardState, view: Timel
   }
   for (const r of state.election.records) out.push({ kind: "election", key: `el:${r.year}`, at: f(r.step), step: r.step, year: r.year, result: r.result, held: true });
   for (const e of state.events) out.push({ kind: "event", key: `ev:${e.event}@${e.step}`, at: f(e.step), step: e.step, event: e.event, council: e.councils[0] ?? null });
+  for (const m of metReady(state)) out.push({ kind: "calledOff", key: `off:${m.event}@${m.step}`, at: f(m.step), step: m.step, event: m.event, council: m.councils[0] ?? null });
   view.moments.forEach((m, i) => {
     if (!FROM_STATE.has(m.kind)) out.push({ kind: "moment", key: `mo:${i}`, at: f(m.step), step: m.step, moment: m });
   });
@@ -94,5 +97,5 @@ function aheadItem(m: TimelineMark, f: (s: number) => number): TimelineItem {
 }
 
 /** Bands before what falls inside them; then pips, builds and marks. */
-const RANK: Record<TimelineItem["kind"], number> = { term: 0, election: 1, event: 2, moment: 3, warning: 4, build: 5, more: 6, mark: 7 };
+const RANK: Record<TimelineItem["kind"], number> = { term: 0, election: 1, event: 2, calledOff: 2, moment: 3, warning: 4, build: 5, more: 6, mark: 7 };
 const rank = (i: TimelineItem): number => RANK[i.kind];

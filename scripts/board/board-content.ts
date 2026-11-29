@@ -91,15 +91,6 @@ export function boardPlaces(places: PlaceDef[], councils: CouncilCode[], project
   }));
 }
 
-/** Projects or events with no `visit` to a place that is not on this board. */
-export function withVisitsOn<T extends { visit?: string }>(list: T[], places: Set<string>): T[] {
-  return list.map((x) => {
-    if (x.visit === undefined || places.has(x.visit)) return x;
-    const { visit: _visit, ...rest } = x;
-    return rest as T;
-  });
-}
-
 /** Rename text fields from the board's words.yaml. Fails on an id or field that is not there, so a stale rename is caught. */
 export function applyWords<M extends Record<string, unknown>>(model: M, words: unknown, id: BoardId): M {
   if (!words) return model;

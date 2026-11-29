@@ -244,3 +244,28 @@ sources:
     year: 2024
     licence: Open Government Licence v3.0 (via the gov.wales copyright statement)
     note: The new bridge near Machynlleth opened in February 2024; the old bridge often closed when the Dyfi flooded.
+  - id: nrw-sac-phosphorus-2021
+    title: Compliance Assessment of Welsh River SACs against Phosphorus Targets (NRW Evidence Report 489, Hatton-Ellis and Jones, January 2021)
+    publisher: Natural Resources Wales
+    url: https://naturalresourceswales.gov.uk/evidence-and-data/research-and-reports/water-reports/water-quality/compliance-assessment-of-welsh-river-sacs-against-phosphorus-targets/?lang=en
+    year: 2021
+    licence: Open Government Licence v3.0 for the assessment as published on DataMapWales (layer group inspire-nrw:ComplianceAssessmentOfWelshRiverSacsAgainstPhosphorusTargets, licence field OGL). The report itself states no licence; facts only, no text or maps copied.
+    licence_url: https://datamap.gov.wales/layergroups/inspire-nrw:ComplianceAssessmentOfWelshRiverSacsAgainstPhosphorusTargets
+    accessed: '2026-11-28'
+    note: Data 2017 to 2019. Of 107 water bodies assessed in nine SAC rivers, 42 (39%) passed and 65 (61%) failed. The worst was the Usk, where only 12% passed; Table 12 lists 2 passed and 15 failed of 17 assessed, including both main stem stretches from the Gavenny confluence (Abergavenny) down to New Bridge, below the town of Usk.
+  - id: nrw-phosphate-release-2021
+    title: Tighter phosphate targets change our view of the state of Welsh rivers (news release, 21 January 2021)
+    publisher: Natural Resources Wales
+    url: https://nrw-newsroom.prgloo.com/news/tighter-phosphate-targets-change-our-view-of-the-state-of-welsh-rivers
+    year: 2021
+    licence: NRW news release. No licence stated on the newsroom page; facts only, no text copied. to check
+    accessed: '2026-11-28'
+    note: Over 60% of SAC river water bodies failing; the Usk highest at 88% failing, the Wye 67%. Names land management, sewerage and foul water as human sources of phosphate.
+  - id: nrw-phosphorus-permits-2023
+    title: Review of wastewater permits to reduce phosphorus and support the delivery of affordable housing (news, 14 December 2023)
+    publisher: Natural Resources Wales
+    url: https://www.naturalresourceswales.gov.uk/about-us/news-and-blogs/news/review-of-wastewater-permits-to-reduce-phosphorus-and-support-the-delivery-of-affordable-housing/?lang=en
+    year: 2023
+    licence: NRW website. No licence stated on the page; facts only, no text copied. to check
+    accessed: '2026-11-28'
+    note: Development in SAC river catchments has been on hold since the 2021 report; NRW is reviewing 171 water company permits for wastewater treatment works in SAC rivers.

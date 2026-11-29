@@ -84,7 +84,7 @@ export function RhonddaPlace(props: { model: BoardModel; place: PlaceDef; onChoo
             </StampButton>
             <TabButton onClick={() => props.onLeave()} data-testid="bp-leave">{t("boardend.place.leave")}</TabButton>
           </div>
-          <p class="small">{t("boardend.place.leaveNote")}</p>
+          <p class="small">{t("boardend.visit.leaveNote")}</p>
         </div>
       </Show>
     </div>

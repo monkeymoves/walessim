@@ -121,7 +121,12 @@ export function EventsPage(props: { m: BModel; item?: string } & Nav): JSX.Eleme
             {(e) => (
               <tr id={itemAnchor(e.id)}>
                 <th scope="row">{pick(e.name)}<span class="small"> {t(e.origin === "outside" ? "boardend.book.events.outside" : e.good ? "boardend.book.events.good" : "boardend.book.events.grown")}</span></th>
-                <td><Conds m={props.m} when={e.trigger} /></td>
+                <td>
+                  <Conds m={props.m} when={e.trigger} />
+                  <Show when={!e.good && e.prepared_by.length}>
+                    <p class="small">{t("boardend.book.events.calledOffBy", { list: e.prepared_by.map((id) => nameOf(props.m, id)).join(", ") })}</p>
+                  </Show>
+                </td>
               </tr>
             )}
           </For>

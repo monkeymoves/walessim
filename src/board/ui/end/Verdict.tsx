@@ -3,19 +3,20 @@
  * verdict, then the score that decides it, Left for 2050, first and largest, with 2026 beside it;
  * then, smaller and marked as not deciding, the same Wales on autopilot ("doing nothing") and how
  * the years felt (playtest 9, should-fix 3: the headline led with "better than doing nothing").
- * Every figure is rounded as the top strip rounds it in play (Left for 2050 to a tenth, Life in your
- * years to a whole number), and every gap is worked from the figures shown, so "45.0" and "57.6"
+ * Every figure is rounded as the top strip rounds it in play (Left for 2050 to a tenth, Life in the
+ * region to a whole number), and every gap is worked from the figures shown, so "45.0" and "57.6"
  * never sit beside "about 13 points". Then your record: the promise and whether you kept it, the
- * place furthest behind in 2026 and in 2050, the elections and the deals. In a hard game it ends
+ * place furthest behind in 2026 and in 2050, the elections, the deals and the trouble called off by
+ * what you built. In a hard game it ends
  * on the turns you could have taken, so a loss reads as a story with a fork in it, not a grade.
  */
 import { For, Show, type JSX } from "solid-js";
 import { formatNum, t } from "../lang";
 import * as api from "../../engine/api";
 import type { BoardModel, BoardState, Ending, Frame } from "../../engine/api";
-import { councilName, fill, listOf, measureName, outOf10, projectName, tx } from "../words";
+import { councilList, councilName, fill, listOf, measureName, outOf10, projectName, tx } from "../words";
 import {
-  backingAtEnd, dealsOf, electionShares, electionsOf, shareShown, sharesShown, shownGap, hardGame, littleOf, lowestIn, promiseOf, turnsNotTaken, verdictOf, type Turn,
+  backingAtEnd, calledOffOf, dealsOf, electionShares, electionsOf, shareShown, sharesShown, shownGap, hardGame, littleOf, lowestIn, promiseOf, turnsNotTaken, verdictOf, type Turn,
 } from "./record";
 import { bandKey } from "./view";
 import { byGroupLine, GroupRecord } from "./GroupRecord";
@@ -35,6 +36,7 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
   const now = lowestIn(model, props.frames[props.frames.length - 1]!);
   const elections = electionsOf(model, props.state);
   const deals = dealsOf(model, props.state);
+  const calledOff = calledOffOf(model, props.state);
   const atEnd = backingAtEnd(model, props.state);
   const lines = sharesShown(model);
   const hard = hardGame(props.state, v);
@@ -66,7 +68,7 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
           <p class="small">{t(`boardend.verdict.nothing.${v.vsNothing}`, { d: tenth(gapNothing) })} {t("boardend.verdict.nothingNote", { n: tenth(v.autopilot) })}</p>
         </div>
       </div>
-      <p class="small">{t("boardend.verdict.life", { life: whole(v.life) })}</p>
+      <p class="small">{t("boardend.verdict.life", { name: t("boardui.strip.life"), life: whole(v.life) })}</p>
 
       <dl class="be-record" aria-label={t("boardend.record.title")} data-testid="be-record">
         <Show when={promise}>
@@ -124,6 +126,18 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
             </dd>
           </div>
         </Show>
+        <Show when={calledOff.length}>
+          <div class="be-record-row">
+            <dt class="label">{t("boardend.record.calledOff")}</dt>
+            <dd class="story-small">
+              <ul class="be-record-list" data-testid="be-record-called-off">
+                <For each={calledOff}>{(c) => <li>{t("boardend.record.calledOffLine", {
+                  year: c.year, event: tx(model.events.find((e) => e.id === c.event)?.name ?? c.event), councils: councilList(model, c.councils), projects: listOf(c.projects.map((p) => projectName(model, p))),
+                })}</li>}</For>
+              </ul>
+            </dd>
+          </div>
+        </Show>
       </dl>
 
       <Show when={turns.length}>
@@ -151,7 +165,7 @@ export function turnWords(model: BoardModel, x: Turn): string {
     case "election": {
       const share = formatNum(shareShown(model, x.share, "lost"));
       return x.needed.length
-        ? t("boardend.turns.election", { year: x.year, share, councils: listOf(x.needed.map((c) => councilName(model, c))) })
+        ? t("boardend.turns.election", { year: x.year, share, councils: councilList(model, x.needed) })
         : t("boardend.turns.electionAlone", { year: x.year, share });
     }
     case "event": {

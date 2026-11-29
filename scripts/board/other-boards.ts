@@ -38,6 +38,10 @@ function eventOn(e: EventDef, away: Set<string>): EventDef {
 /** A place is left off when the project it scales is another board's. */
 const placeOn = (p: PlaceDef, away: Set<string>) => p.scales === undefined || !away.has(p.scales);
 
+/** A kept place, offered by none of another board's projects (a place names several since Luke's notes, item 4). */
+const placeWithout = (p: PlaceDef, away: Set<string>): PlaceDef =>
+  p.offered_by.projects ? { ...p, offered_by: { ...p.offered_by, projects: p.offered_by.projects.filter((x) => !away.has(x)) } } : p;
+
 /** The folded files and places with every line naming another board's project left out (see the header). */
 export function withoutOtherBoards(files: Record<string, unknown>, places: Record<string, unknown>, away: Set<string>): { files: Record<string, unknown>; places: Record<string, unknown> } {
   if (away.size === 0) return { files, places };
@@ -46,5 +50,6 @@ export function withoutOtherBoards(files: Record<string, unknown>, places: Recor
   if (pairs) out["pairs.yaml"] = { ...(files["pairs.yaml"] as Raw), pairs: pairs.filter((p) => pairOn(p, away)) };
   const events = (files["events.yaml"] as { events?: EventDef[] } | undefined)?.events;
   if (events) out["events.yaml"] = { ...(files["events.yaml"] as Raw), events: events.map((e) => eventOn(e, away)) };
-  return { files: out, places: Object.fromEntries(Object.entries(places).filter(([, p]) => placeOn(p as PlaceDef, away))) };
+  const kept = Object.entries(places).filter(([, p]) => placeOn(p as PlaceDef, away));
+  return { files: out, places: Object.fromEntries(kept.map(([id, p]) => [id, placeWithout(p as PlaceDef, away)])) };
 }

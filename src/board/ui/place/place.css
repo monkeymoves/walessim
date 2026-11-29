@@ -43,7 +43,12 @@
 .bp-thread-flags { color: var(--ink); }
 .bp-facts { display: grid; gap: 4px; padding-left: 18px; list-style: disc; color: var(--ink-2); }
 
-.bp-graded { display: grid; gap: 8px; justify-items: start; }
+.bp-graded { display: grid; gap: 12px; justify-items: start; }
+.bp-result-how, .bp-result-part { display: grid; gap: 4px; }
+.bp-result-how .label, .bp-result-part .label { margin: 0; color: var(--ink-2); }
+.bp-result-part { border-top: 1px solid var(--rule); padding-top: 8px; width: 100%; }
+.bp-result-list { display: grid; gap: 4px; margin: 0; padding-left: 18px; list-style: disc; }
+.bp-honest { color: var(--ink-2); }
 .bp-stamp { font-size: 22px; padding: 8px 14px 6px; }
 
 @media (max-width: 900px) {
@@ -54,3 +59,5 @@
 /* room above each group of choices for the needs-you tab ("Waiting for you"), so it never covers the
    heading or the count above it (clock/needs.css draws the tab above its target) */
 .bp-options[data-needs], .bp-tips[data-needs] { margin-top: 24px; }
+/* the same room above the result card's Done, so the tab never covers the line above it */
+.bp-graded > [data-needs] { margin-top: 22px; }

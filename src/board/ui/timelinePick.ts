@@ -39,6 +39,7 @@ export function pickTimeline(game: Game, item: TimelineItem): void {
         game.setWhyAt({ council: item.council, measure: measureMovedBy(model, s, item.council, item.event, item.step), fromStep: item.step, toStep: Math.min(s.step, item.step + stepsOf(model, 1)) });
       }
       break;
+    case "calledOff": game.setSelected(item.council); break;
     case "moment": if (item.moment.council) game.setSelected(item.moment.council); break;
     case "build": game.setSelected(item.site.council ?? model.links.find((l) => l.id === item.site.link)?.from ?? null); break;
     case "more": game.setSelected(null); break;

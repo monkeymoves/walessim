@@ -20,7 +20,7 @@ export function handState(model: BoardModel, opts: { start?: StartId; future?: F
     projects: [], coins: 6, freeProject: null, laws: [], lawChangesLeft: 1,
     election: { records: [], hungUntil: null, strongUntil: null },
     promise: { byYear: 2034, kept: null }, forecast: [], pending: [], events: [], severityUsed: 0,
-    openVisitSince: null, history: [], ledger: [], story: { chapters: [], moments: [] }, deals: [],
+    history: [], ledger: [], story: { chapters: [], moments: [] }, deals: [],
   };
   state.history = [makeFrame(model, state, 0)];
   return state;

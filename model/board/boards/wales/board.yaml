@@ -63,13 +63,14 @@ map_groups:
     councils: [W06000013, W06000014, W06000015, W06000016, W06000018, W06000019, W06000020, W06000021, W06000022, W06000024]
 # The stop budget (v3-wales.md section 2): a year's warnings come on one card, a line each, three
 # at most; once one warning card has come in a year, the rest that year go to the ticker. Tipping,
-# a full purse, visits and deals due go to the ticker unless the player turns them on. Keystone,
-# tier, chapter, election and answer stops stay. Game rules (tune).
+# a full purse and deals due go to the ticker unless the player turns them on. A place visit stops
+# the clock: a game offers four at most (game.yaml `visits_max`), so it costs four cards a game at
+# most, and a player should not miss a place waiting (Luke's note 4). Keystone, tier, chapter,
+# election and answer stops stay. Game rules (tune).
 stops:
   warning: { on: true, per_year: 1, lines_max: 3 }
   tipping: { on: false }
   purse_full: { on: false }
-  visit: { on: false }
   deal_due: { on: false }
 # Places off the board, shown at the map edge (package 15). Shared stubs are named by id alone:
 # their names, centres and the authorities they fold are in model/data/board-commute-wales.json.

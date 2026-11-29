@@ -61,8 +61,6 @@ describe("the second fixture board", () => {
     const on = new Set([...two.game.councils, ...two.stubs.map((s) => s.id)]);
     for (const l of two.links) expect(on.has(l.from) && on.has(l.to), l.id).toBe(true);
     expect(two.places.every((p) => two.game.councils.includes(p.council))).toBe(true);
-    const places = new Set(two.places.map((p) => p.id));
-    for (const x of [...two.projects, ...two.events]) if (x.visit) expect(places.has(x.visit)).toBe(true);
     expect(two.game.map_groups.map((g) => g.id)).toEqual(["valleys", "city"]);
   });
 

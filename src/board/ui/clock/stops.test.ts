@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Stop, StepReport, StopKind } from "../../engine/api";
 import { act, boardFixture, newBoard, options, STOP_KINDS, tick } from "../../engine/api";
 import { defaultPrefs, pausesOn, readPrefs, startSpeed, stopOnList } from "./prefs";
-import { keepHard, liveQueue, newsTrue, passedWarnings, perYearOf, purseOnce, purseSoon, runUpStops, stopsToShow, tickerLines, type QueuedStop, type TickerLine } from "./stops";
+import { keepAfterLook, keepHard, liveQueue, newsTrue, passedWarnings, perYearOf, purseOnce, purseSoon, runUpStops, stopsToShow, tickerLines, type QueuedStop, type TickerLine } from "./stops";
 import { opensRunUp } from "./runup";
 
 const model = boardFixture();
@@ -73,6 +73,11 @@ describe("stopsToShow", () => {
     const q = stopsToShow(model, { ...prefs, stops: { ...prefs.stops, warning: true, tipping: true } }, [report(3, [stop("election", true), stop("warning"), stop("tipping")])]);
     expect(keepHard(q.slice(1))).toEqual([]);
     expect(keepHard(q).length).toBe(1);
+  });
+
+  it("keeps a place's visit offer after Look, as well as the hard stops", () => {
+    const q = stopsToShow(model, { ...prefs, stops: { ...prefs.stops, warning: true, visit: true } }, [report(3, [stop("warning"), stop("visit")])]);
+    expect(keepAfterLook(q.slice(1)).map((x) => x.stop.kind)).toEqual(["visit"]);
   });
 });
 

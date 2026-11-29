@@ -49,5 +49,4 @@ projects:
     upgrade_costs: [3, 4]
     level_factor: [1, 2.2, 3.5]
     tags: [bus]
-    visit: machynlleth
     sources: [transport-labour, transport-health-access]

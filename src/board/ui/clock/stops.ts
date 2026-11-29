@@ -33,7 +33,7 @@ export type TickerLine =
   };
 
 /** Soft stops that are written to the ticker too, so nothing is lost when one is passed by. */
-const NEWS_KINDS = new Set(["warning", "keystone", "tier_open", "visit", "tipping", "deal_due", "purse_full", "finished"]);
+const NEWS_KINDS = new Set(["warning", "called_off", "keystone", "tier_open", "visit", "tipping", "deal_due", "purse_full", "finished"]);
 
 /**
  * The stops to show, in order. An answer to an event is shown from the state, not the queue. The
@@ -72,6 +72,9 @@ export function tickerLines(reports: readonly StepReport[]): TickerLine[] {
 
 /** After "Look": keep only the hard stops still waiting, so the player can look at the map. */
 export const keepHard = (queue: readonly QueuedStop[]): QueuedStop[] => queue.filter((q) => q.stop.hard);
+
+/** After "Look" on one card: the hard stops, and any place asking for a visit, a choice not yet made (Luke's note 4). */
+export const keepAfterLook = (queue: readonly QueuedStop[]): QueuedStop[] => queue.filter((q) => q.stop.hard || q.stop.kind === "visit");
 
 /**
  * Is what the stop says still true (cold playtest 9, must fix 8)? A stop waits on screen while the

@@ -1,8 +1,7 @@
 # Machynlleth (Powys): T3 "one hard choice" (docs/design/v2-board.md section 9, v3-wales.md section
 # 3). Owner: content (package 17). Facts and pitfalls: docs/research/v3-places.md section 3 (the
 # line splits at Dovey Junction, not here; the town serves people from Gwynedd and Ceredigion too).
-# On All Wales only. Offered when frequent trains, buses that meet them, fast buses on the trunk road
-# or a Welsh-medium school are built touching Powys, or when young people leave it.
+# On All Wales only. Which builds and events offer it: `offered_by` below.
 # Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
 id: machynlleth
 council: W06000023
@@ -11,9 +10,11 @@ scales: buses-meet-trains
 name: { en: "Machynlleth", cy: "Machynlleth", cy_review: true }
 prompt: { en: "The trains run, the new bridge over the Dyfi stays dry, and the young still go. What would make them stay?", cy: "Mae'r trenau'n rhedeg, mae'r bont newydd dros y Ddyfi'n sych, ac mae'r ifanc yn dal i fynd. Beth fyddai'n eu cadw?", cy_review: true }
 why_hard: { en: "Each answer keeps a different group. Homes keep families but bring no work. Work brings people, not all of them local.", cy: "Mae pob ateb yn cadw grŵp gwahanol. Mae cartrefi'n cadw teuluoedd ond dydyn nhw ddim yn dod â gwaith. Mae gwaith yn dod â phobl, nid pob un ohonyn nhw'n lleol.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`). A
+# game visits each place once at most, and four at most in all (game.yaml `visits_max`).
 offered_by:
-  projects: [frequent-trains, buses-meet-trains, trunk-road-buses, welsh-school]
-  events: [young-leave]
+  projects: [frequent-trains, buses-meet-trains, trunk-road-buses, welsh-school, social-homes, back-local-firms]
+  events: [young-leave, families-return]
 options:
   - id: young-homes
     branch: homes

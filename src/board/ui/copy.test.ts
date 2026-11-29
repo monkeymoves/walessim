@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { STOP_KINDS } from "../engine/api";
 
 const root = join(__dirname, "..", "..", "..");
 const load = (lang: string) => JSON.parse(readFileSync(join(root, "model", "i18n", lang, "boardui.json"), "utf8")) as Record<string, unknown>;
@@ -47,7 +48,7 @@ describe("board screen copy", () => {
   const families: Record<string, readonly string[]> = {
     "season": ["summer", "autumn", "winter", "spring"],
     "clock.speed": ["steady", "brisk", "fast"],
-    "settings.stop": ["respond", "election", "ended", "warning", "keystone", "tier_open", "visit", "tipping", "chapter", "deal_due", "purse_full", "finished", "year"],
+    "settings.stop": STOP_KINDS,
     "timeline.would": ["strong_win", "win", "lost"],
     "timeline.mark": ["promise", "deal", "keystone_last_start", "care_bill", "end"],
     "timeline.markShort": ["promise", "deal", "keystone_last_start", "care_bill", "end"],
@@ -61,7 +62,8 @@ describe("board screen copy", () => {
     "targets.holdHead": ["win", "strong_win"],
     "targets.here.hold": ["win", "strong_win"],
     "cause": ["group", "groupOne", "groupMood", "groupMoodOne", "groupExpect", "groupExpectOne", "groupSettle", "groupSettleOne"],
-    ...Object.fromEntries(["election", "ended", "warning", "keystone", "tier_open", "visit", "tipping", "chapter", "deal_due", "purse_full", "finished", "year"].map((k) => [`stop.${k}`, ["title", "line"]])),
+    // every stop kind but an answer (shown on its own card from the state) has a title and a line
+    ...Object.fromEntries(STOP_KINDS.filter((k) => k !== "respond").map((k) => [`stop.${k}`, ["title", "line"]])),
   };
   for (const [lang, d] of [["en", en], ["cy", cy]] as const) {
     it(`has every key built at run time in ${lang}`, () => {

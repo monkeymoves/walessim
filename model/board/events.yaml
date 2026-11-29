@@ -8,11 +8,26 @@
 #
 # Honesty: severities, effect sizes, size factors, track thresholds and response costs are all
 # GAME RULES (tune). `sources` name the evidence that this kind of thing happens in Wales, not its
-# size. Fairness rule 3: every outside event lists two tier 1 projects in `prepared_by`, and its
-# `size` halves the effect where one of them stands (first match wins).
+# size. Fairness rule 3: every outside event lists two tier 1 projects in `prepared_by`.
+#
+# Protection (Luke's decision, 28 Nov 2026, docs/design/luke-notes.md item 3): a warned event is
+# CALLED OFF in a council where it is protected when it is due, not made smaller. One rule for both
+# kinds, judged in each warned council at the landing step (src/board/engine/events-protect.ts):
+# - `prepared_by` is the protection, for events from outside and grown ones alike: one of these
+#   projects WORKING in the council (or upstream, for an event that `travels: downstream`) calls it
+#   off there. A project still being built protects nothing.
+# - A grown event is also checked against its `trigger` again. Where it no longer holds (a project
+#   the trigger says must be missing, `not: true`, is working there now, or what it grew from has
+#   eased), it is called off there too. So a grown event's `prepared_by` names the projects that
+#   break its trigger, plus any that stop it outright; and it is never warned where it is already
+#   protected.
+# - Good news is never called off.
+# Where several councils were warned, it is called off only where it is protected and lands in
+# full in the rest. `size` scales it only where it lands, so a size rule never names a
+# `prepared_by` project. Responses come after it landed: they clear up and guard against the next.
 # Slots: {council} the target, {councils} the target then those most at risk, {river} on river events.
-# A `visit` names a place to visit where the event lands; on a board without that place the build
-# leaves it out (Rhyl, Port Talbot and Machynlleth are on All Wales only). A board adds its own
+# Which events offer a place visit is written once, in the place's `offered_by` (model/board/places/).
+# A board adds its own
 # events in boards/<id>/events.yaml. `area: edge` and `area: core` are each board's (board.yaml).
 note: "Severities, sizes, thresholds and response costs are game rules (tune)."
 events:
@@ -37,19 +52,14 @@ events:
       - { kind: measure, measure: health, points: -0.2 }
       - { kind: backing, points: -0.2 }
       # Local truth (playtest 9 should-fix 11): a council the river has just flooded never reads
-      # "Flood risk low". The flood shows the risk: a step up where it lands, less where prepared.
+      # "Flood risk low". The flood shows the risk: a step up where it lands.
       - { kind: risk, risk: flood, steps: 1 }
     size:
       - when: [{ kind: project, project: rivers-room, where: within_link, links: [river] }]
         factor: 0.3
-      - when: [{ kind: project, project: slow-the-water, where: within_link, links: [river] }]
-        factor: 0.5
-      - when: [{ kind: project, project: coal-tips-safe, where: here }]
-        factor: 0.5
       - when: [{ kind: risk, risk: flood, at_least: 3 }]
         factor: 1.5
     prepared_by: [slow-the-water, coal-tips-safe]
-    visit: rhyl
     responses:
       - { id: accept, name: { en: "Clear up", cy: "Clirio", cy_review: true }, what: { en: "Clear the mud and carry on.", cy: "Clirio'r mwd a bwrw ymlaen.", cy_review: true }, cost: 0, effects: [], handled_well: false }
       - { id: help-families, name: { en: "Help families home", cy: "Helpu teuluoedd adref", cy_review: true }, what: { en: "Pay for drying out and repairs, so families get home sooner.", cy: "Talu am sychu a thrwsio, fel bod teuluoedd yn mynd adref yn gynt.", cy_review: true }, cost: 1, effects: [{ kind: measure, measure: homes, points: 0.2 }, { kind: backing, points: 0.3 }], handled_well: true }
@@ -72,13 +82,8 @@ events:
       - { kind: measure, measure: homes, points: -0.8 }
       - { kind: measure, measure: nature, points: -0.4 }
       - { kind: measure, measure: work, points: -0.4 }
-    size:
-      - when: [{ kind: project, project: coast-wetlands, where: here }]
-        factor: 0.5
-      - when: [{ kind: project, project: slow-the-water, where: within_link, links: [river] }]
-        factor: 0.5
+    size: []
     prepared_by: [coast-wetlands, slow-the-water]
-    visit: gwent-levels
     responses:
       - { id: accept, name: { en: "Clear up", cy: "Clirio", cy_review: true }, what: { en: "Pump out the water and carry on.", cy: "Pwmpio'r dŵr allan a bwrw ymlaen.", cy_review: true }, cost: 0, effects: [], handled_well: false }
       - { id: raise-banks, name: { en: "Raise the sea banks", cy: "Codi cloddiau'r môr", cy_review: true }, what: { en: "Build the banks higher where the sea came over.", cy: "Codi'r cloddiau'n uwch lle daeth y môr drosodd.", cy_review: true }, cost: 2, effects: [{ kind: measure, measure: homes, points: 0.2 }, { kind: risk, risk: flood, steps: -1 }], handled_well: true }
@@ -100,11 +105,7 @@ events:
       - { kind: measure, measure: health, points: -0.8 }
       - { kind: measure, measure: nature, points: -0.4 }
       - { kind: backing, points: -0.3, group: older }
-    size:
-      - when: [{ kind: project, project: warm-terraces, where: here }]
-        factor: 0.5
-      - when: [{ kind: project, project: buses-meet-trains, where: here }]
-        factor: 0.5
+    size: []
     prepared_by: [warm-terraces, buses-meet-trains]
     responses:
       - { id: accept, name: { en: "Ride it out", cy: "Dal ati", cy_review: true }, what: { en: "Wait for the heat to pass.", cy: "Aros i'r gwres basio.", cy_review: true }, cost: 0, effects: [], handled_well: false }
@@ -130,10 +131,6 @@ events:
       - { kind: young_adults, points: -0.1 }
       - { kind: backing, points: -0.2 }
     size:
-      - when: [{ kind: project, project: back-local-firms, where: here }]
-        factor: 0.5
-      - when: [{ kind: project, project: skills-college, where: here }]
-        factor: 0.5
       - when: [{ kind: risk, risk: employer, at_least: 3 }]
         factor: 1.5
     prepared_by: [back-local-firms, skills-college]
@@ -157,11 +154,7 @@ events:
     effects:
       - { kind: measure, measure: work, points: -0.8 }
       - { kind: young_adults, points: -0.1 }
-    size:
-      - when: [{ kind: project, project: skills-college, where: here }]
-        factor: 0.5
-      - when: [{ kind: project, project: buses-meet-trains, where: here }]
-        factor: 0.5
+    size: []
     prepared_by: [skills-college, buses-meet-trains]
     responses:
       - { id: accept, name: { en: "Ride it out", cy: "Dal ati", cy_review: true }, what: { en: "Let people find their own way.", cy: "Gadael i bobl ffeindio'u ffordd eu hunain.", cy_review: true }, cost: 0, effects: [], handled_well: false }
@@ -185,13 +178,7 @@ events:
       - { kind: measure, measure: homes, points: -1 }
       - { kind: measure, measure: health, points: -0.4 }
       - { kind: backing, points: -0.3, group: low_income }
-    size:
-      - when: [{ kind: project, project: warm-terraces, where: here }]
-        factor: 0.5
-      - when: [{ kind: project, project: social-homes, where: here }]
-        factor: 0.5
-      - when: [{ kind: project, project: repairs-team, where: here }]
-        factor: 0.5
+    size: []
     prepared_by: [warm-terraces, social-homes, repairs-team]
     responses:
       - { id: accept, name: { en: "Hold steady", cy: "Dal yn gyson", cy_review: true }, what: { en: "Wait for prices to settle.", cy: "Aros i brisiau setlo.", cy_review: true }, cost: 0, effects: [], handled_well: false }
@@ -213,11 +200,7 @@ events:
     effects:
       - { kind: measure, measure: homes, points: -0.8 }
       - { kind: young_adults, points: -0.2 }
-    size:
-      - when: [{ kind: project, project: social-homes, where: here }]
-        factor: 0.5
-      - when: [{ kind: project, project: buses-meet-trains, where: here }]
-        factor: 0.5
+    size: []
     prepared_by: [social-homes, buses-meet-trains]
     responses:
       - { id: accept, name: { en: "Let the market settle", cy: "Gadael i'r farchnad setlo", cy_review: true }, what: { en: "Do nothing and hope rents level off.", cy: "Gwneud dim a gobeithio bydd rhenti'n sefydlogi.", cy_review: true }, cost: 0, effects: [], handled_well: false }
@@ -240,11 +223,7 @@ events:
       - { kind: measure, measure: work, points: -0.4 }
       - { kind: measure, measure: homes, points: -0.4 }
       - { kind: backing, points: -0.2 }
-    size:
-      - when: [{ kind: project, project: buses-meet-trains, where: here }]
-        factor: 0.5
-      - when: [{ kind: project, project: frequent-trains, where: here }]
-        factor: 0.5
+    size: []
     prepared_by: [buses-meet-trains, frequent-trains]
     responses:
       - { id: accept, name: { en: "Ride it out", cy: "Dal ati", cy_review: true }, what: { en: "Wait for fuel prices to fall.", cy: "Aros i brisiau tanwydd ostwng.", cy_review: true }, cost: 0, effects: [], handled_well: false }
@@ -272,10 +251,9 @@ events:
       - { kind: backing, points: -0.5 }
     size: []
     prepared_by: [coal-tips-safe]
-    visit: rhondda
     responses:
       - { id: accept, name: { en: "Clear the slip", cy: "Clirio'r llithriad", cy_review: true }, what: { en: "Clear the road and move on.", cy: "Clirio'r ffordd a symud ymlaen.", cy_review: true }, cost: 0, effects: [], handled_well: false }
-      - { id: make-safe-now, name: { en: "Make the worst tips safe now", cy: "Gwneud y tomenni gwaethaf yn ddiogel nawr", cy_review: true }, what: { en: "Drain and watch the riskiest tips above homes, starting today.", cy: "Draenio a gwylio'r tomenni mwyaf peryglus uwchben cartrefi, o heddiw.", cy_review: true }, cost: 3, effects: [{ kind: risk, risk: tip, steps: -1 }, { kind: backing, points: 0.3 }], handled_well: true }
+      - { id: make-safe-now, name: { en: "Clear it and shore up the rest", cy: "Ei chlirio a chryfhau'r gweddill", cy_review: true }, what: { en: "Clear the slip, then drain and watch the other tips above homes, so the next one holds.", cy: "Clirio'r llithriad, yna draenio a gwylio'r tomenni eraill uwchben cartrefi, fel bod yr un nesaf yn dal.", cy_review: true }, cost: 3, effects: [{ kind: risk, risk: tip, steps: -1 }, { kind: backing, points: 0.3 }], handled_well: true }
     sources: [coal-tip-safety, bgs-landslide]
 
   - id: employer-leaves
@@ -297,7 +275,6 @@ events:
       - { kind: backing, points: -0.4 }
     size: []
     prepared_by: [skills-college, back-local-firms]
-    visit: port-talbot
     responses:
       - { id: accept, name: { en: "Let it go", cy: "Gadael iddo fynd", cy_review: true }, what: { en: "The site stands empty for now.", cy: "Mae'r safle'n wag am y tro.", cy_review: true }, cost: 0, effects: [], handled_well: false }
       - { id: new-use, name: { en: "Find a new use for the site", cy: "Dod o hyd i ddefnydd newydd i'r safle", cy_review: true }, what: { en: "Split the site into units for smaller local firms.", cy: "Rhannu'r safle'n unedau i gwmnïau lleol llai.", cy_review: true }, cost: 3, effects: [{ kind: measure, measure: work, points: 0.4, jobs: true }, { kind: risk, risk: employer, steps: -1 }], handled_well: true }
@@ -346,7 +323,7 @@ events:
     prepared_by: [buses-meet-trains]
     responses:
       - { id: accept, name: { en: "Let it close", cy: "Gadael iddi gau", cy_review: true }, what: { en: "Patients move to the next town's surgery.", cy: "Mae cleifion yn symud i feddygfa'r dref nesaf.", cy_review: true }, cost: 0, effects: [], handled_well: false }
-      - { id: keep-open, name: { en: "Keep it open for now", cy: "Ei chadw ar agor am y tro", cy_review: true }, what: { en: "Pay to keep the doors open while you find new doctors.", cy: "Talu i gadw'r drysau ar agor tra byddwch yn chwilio am feddygon newydd.", cy_review: true }, cost: 2, effects: [{ kind: measure, measure: health, points: 0.2 }, { kind: backing, points: 0.3, group: older }], handled_well: true }
+      - { id: keep-open, name: { en: "A stopgap clinic", cy: "Clinig dros dro", cy_review: true }, what: { en: "Pay for a clinic in the old surgery while you find new doctors.", cy: "Talu am glinig yn yr hen feddygfa tra byddwch yn chwilio am feddygon newydd.", cy_review: true }, cost: 2, effects: [{ kind: measure, measure: health, points: 0.2 }, { kind: backing, points: 0.3, group: older }], handled_well: true }
     sources: [prevention-returns, nomis_mye]
 
   - id: young-leave
@@ -366,7 +343,6 @@ events:
       - { kind: measure, measure: welsh, points: -0.1 }
     size: []
     prepared_by: [skills-college]
-    visit: machynlleth
     responses:
       - { id: accept, name: { en: "Wish them well", cy: "Dymuno'n dda iddyn nhw", cy_review: true }, what: { en: "Some will come back one day.", cy: "Bydd rhai'n dod yn ôl ryw ddydd.", cy_review: true }, cost: 0, effects: [], handled_well: false }
       - { id: first-jobs, name: { en: "Fund first jobs", cy: "Ariannu swyddi cyntaf", cy_review: true }, what: { en: "Pay local firms to take on school leavers for their first year.", cy: "Talu cwmnïau lleol i gyflogi pobl sy'n gadael ysgol am eu blwyddyn gyntaf.", cy_review: true }, cost: 2, effects: [{ kind: young_adults, points: 0.2 }, { kind: measure, measure: work, points: 0.1 }], handled_well: true }

@@ -17,6 +17,11 @@
  * v3: while the game waits for the player, a chip after the date says what for, in the outline's
  * words, and takes the focus there (./clock/NeedsYou.tsx). A game started on rules changed in the
  * rule book says so after it, with the changes in its tip (./ChangedRules.tsx).
+ *
+ * Luke's note 1: the second score is named for the region ("Life in the region", not "in your
+ * years"), so it does not read as the player's own score. Its tip says it is today's life averaged
+ * over the years played, why it differs from Left for 2050, and that Left for 2050 decides the
+ * result; elections read each council's backing, not this.
  */
 import { createEffect, createMemo, createSignal, Match, onCleanup, Show, Switch, type JSX } from "solid-js";
 import { formatNum, t, tn } from "./lang";
@@ -213,8 +218,8 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
               </span>
             </span>
           </Tooltip>
-          <Tooltip heading={t("boardui.strip.life")} content={t("boardui.strip.lifeTip")}>
-            <span class="bw-score" tabindex="0">
+          <Tooltip heading={t("boardui.strip.life")} content={t("boardui.strip.lifeTip", { left: t("boardui.strip.left2050") })}>
+            <span class="bw-score" tabindex="0" data-testid="bw-score-life">
               <span class="bw-score-n figure-big">{f0(sc()!.life)}</span>
               <span class="bw-score-word"><b>{t("boardui.strip.life")}</b><span class="small">{t("boardui.strip.outOf100")}</span></span>
             </span>

@@ -5,7 +5,7 @@
 .bw { position: relative; min-height: 100vh; }
 .bw-notice { max-width: 520px; margin: 48px auto; padding: 22px 24px; display: grid; gap: 12px; justify-items: start; }
 .bw-honest { color: var(--ink-2); font-style: italic; }
-.bw-catch { color: var(--warn); }
+.bw-catch { color: var(--warn-on-stock); }
 
 /* ---------- start ---------- */
 .bw-start { position: relative; height: 100vh; min-height: 640px; overflow: hidden; }
@@ -198,7 +198,7 @@
 .bw-keystone { display: block; font-family: var(--font-grot); font-stretch: var(--wdth-label); font-weight: var(--wght-grot-strong); color: var(--ink); }
 .bw-ticket-site { color: var(--ink-2); }
 .bw-ticket-site:empty { display: none; }
-.bw-ticket-why { color: var(--warn); font-weight: var(--wght-grot-strong); }
+.bw-ticket-why { color: var(--warn-on-stock); font-weight: var(--wght-grot-strong); }
 .bw-ticket-fare { display: grid; justify-items: end; align-content: center; gap: 2px; padding: 6px 10px 6px 4px; text-align: right; }
 .bw-fare-n { font-family: var(--font-print); font-stretch: normal; font-weight: 700; font-size: 18px; line-height: 1; }
 .bw-fare-n.short { background: var(--warn-paper); padding: 2px 6px 1px 14px; position: relative; color: var(--warn); }
@@ -221,8 +221,12 @@
 .bw-tree-head .btn-close { position: absolute; right: 10px; top: 10px; }
 .bw-tree-cols { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 14px 18px 0; }
 .bw-tree-col { display: grid; align-content: start; gap: 8px; }
-.bw-tree-tier { background: var(--stock) var(--grain); border-radius: var(--radius-worn); box-shadow: var(--shadow-sheet); padding: 8px 10px 10px; display: grid; gap: 6px; }
-.bw-tree-tier.shut { background-image: var(--pencil); }
+/* Luke's note 2: a plain tint behind every word. A shut step shows its pencil hatch only as a strip
+   down the left edge, the way .bw-fixture::before does, never behind text. Warn text on a ticket
+   stock uses the token --warn-on-stock: --warn itself is 3.9:1 on the pink stock. */
+.bw-tree-tier { position: relative; background: var(--stock) var(--grain); border-radius: var(--radius-worn); box-shadow: var(--shadow-sheet); padding: 8px 10px 10px; display: grid; gap: 6px; }
+.bw-tree-tier.shut { padding-left: 24px; }
+.bw-tree-tier.shut::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; border-radius: var(--radius-worn) 0 0 var(--radius-worn); background: var(--pencil), var(--paper); box-shadow: inset -1px 0 0 rgba(27, 34, 38, 0.35); }
 .bw-tree-gate { color: var(--ink); }
 .bw-tree-node { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 4px 0; border-top: 1px dashed rgba(27, 34, 38, 0.25); }
 .bw-tree-node > span { display: grid; }
@@ -286,7 +290,7 @@
 .bw-road { display: grid; gap: 2px; padding: 6px 8px; background: var(--paper); box-shadow: var(--shadow-flat); border-left: 3px solid var(--ink); }
 .bw-road p { margin: 0; }
 .bw-ticket-off { color: var(--ink); font-weight: var(--wght-grot-strong); }
-.bw-tree-shutwhy { color: var(--warn); font-weight: var(--wght-grot-strong); }
+.bw-tree-shutwhy { color: var(--warn-on-stock); font-weight: var(--wght-grot-strong); }
 .bw-onmap { display: grid; gap: 2px; margin: 0; padding: 6px 0 0; }
 .bw-onmap li { list-style: none; }
 .bw-groups li { flex-wrap: wrap; }

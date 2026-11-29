@@ -180,8 +180,6 @@ export interface ProjectDef {
   level_factor: [number, number, number];
   /** Tags used by pairs, spread blocks and events, e.g. "homes", "jobs", "big_employer", "college". */
   tags: string[];
-  /** Building it here offers this place visit. */
-  visit?: PlaceId;
   /** A small win (16.4): cheap, a year or less, and its first effect shows in the season it opens. */
   quick?: boolean;
   /** A legacy project (16.3.5): only open once this keystone is working. */

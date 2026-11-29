@@ -70,6 +70,7 @@ function itemWords(model: BoardModel, state: BoardState, i: TimelineItem): strin
       ? t("boardui.timeline.held", { year: i.year, result: t(`boardui.election.short.${i.result}`) })
       : t("boardui.timeline.ahead", { year: i.year, result: t(`boardui.timeline.would.${i.result}`) });
     case "event": return t("boardui.timeline.landed", { name: tx(model.events.find((e) => e.id === i.event)?.name), noun: t(eventNoun(i.event)), place: councilName(model, i.council), when: whenWords(model, i.step) });
+    case "calledOff": return t("boardui.timeline.calledOff", { name: tx(model.events.find((e) => e.id === i.event)?.name), place: councilName(model, i.council), when: whenWords(model, i.step) });
     case "moment": return say(i.moment.say) || t("boardui.timeline.moment", { when: whenWords(model, i.step) });
     case "build": return t("boardui.timeline.build", { name: projectName(model, i.project), place: councilName(model, i.site.council ?? model.links.find((l) => l.id === i.site.link)?.from), when: whenWords(model, i.readyStep + 1) });
     case "more": return t("boardui.timeline.more", { n: i.count });
@@ -125,6 +126,9 @@ export function TimelineStrip(props: TimelineStripProps): JSX.Element {
         )}</Match>
         <Match when={i.kind === "event" && i}>{(x) => (
           <button {...common} class="bw-tl-pip bw-tl-pip-event" style={{ left: pct(x().at) }}><i aria-hidden="true" />{sr}</button>
+        )}</Match>
+        <Match when={i.kind === "calledOff" && i}>{(x) => (
+          <button {...common} class="bw-tl-pip bw-tl-pip-calledOff" style={{ left: pct(x().at) }}><i aria-hidden="true" />{sr}</button>
         )}</Match>
         <Match when={i.kind === "moment" && i}>{(x) => (
           <button {...common} class={`bw-tl-pip bw-tl-pip-${x().moment.kind}`} style={{ left: pct(x().at) }}><i aria-hidden="true" />{sr}</button>

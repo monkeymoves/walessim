@@ -62,10 +62,10 @@ export function warnWindow(model: BoardModel, state: BoardState, event: string, 
 /**
  * Plan an event to land in step `landing`: its councils (target first, then those most at risk),
  * judged on the board now, its warned window and its base severity. Null when no council fits a
- * grown event.
+ * grown event. `keep` narrows the candidates (grown events: only councils nothing protects yet).
  */
-export function planEvent(model: BoardModel, state: BoardState, e: EventDef, landing: number = state.step): ForecastedEvent | null {
-  let cands = candidates(model, state, e);
+export function planEvent(model: BoardModel, state: BoardState, e: EventDef, landing: number = state.step, keep?: (code: CouncilCode) => boolean): ForecastedEvent | null {
+  let cands = candidates(model, state, e).filter((c) => !keep || keep(c));
   if (cands.length === 0) {
     if (e.origin === "grown") return null;
     cands = model.game.councils.filter((c) => state.councils[c]);
@@ -84,8 +84,9 @@ function sizeFactor(model: BoardModel, state: BoardState, e: EventDef, code: Cou
 }
 
 /**
- * Standing projects that cut this event at this council (fairness rule 3): its `prepared_by`
- * projects working here, or upstream for an event that travels down a river.
+ * Working projects (state ids) that protect this council from this event (fairness rule 3): its
+ * `prepared_by` projects working here, or upstream for an event that travels down a river. Any
+ * one of them calls the event off here (events-protect.ts).
  */
 export function preparedHere(model: BoardModel, state: BoardState, e: EventDef, code: CouncilCode): string[] {
   if (e.good) return [];
@@ -108,11 +109,13 @@ function clusterHolds(model: BoardModel, state: BoardState, e: EventDef, code: C
     && countProjects(model, state, code, { kind: "project", tag: "college", where: "here" }) > 0;
 }
 
-/** How strongly an event hits one council, 0 and up: its size, preparation, and S4 for storms passing downstream. */
+/**
+ * How strongly an event hits one council it lands in, 0 and up: its size, a cluster's roots, and S4
+ * for storms passing downstream. Preparation is not here: where it is prepared for, it is called off.
+ */
 export function hitFactor(model: BoardModel, state: BoardState, e: EventDef, f: ForecastedEvent, code: CouncilCode): number {
   let factor = sizeFactor(model, state, e, code);
   if (e.good) return factor;
-  factor *= Math.pow(ruleParam(model, RULE_IDS.severity, "prepared_cut"), preparedHere(model, state, e, code).length);
   if (clusterHolds(model, state, e, code)) factor *= ruleParam(model, RULE_IDS.severity, "downturn_cut");
   if (e.travels === "downstream") {
     if (stormStepped(model, state, f.councils)) factor *= ruleParam(model, RULE_IDS.severity, "storm_step");
@@ -124,8 +127,11 @@ export function hitFactor(model: BoardModel, state: BoardState, e: EventDef, f: 
   return factor;
 }
 
-/** Land one forecasted event: effects scaled at each council, the record, and any flows down the river. */
-export function landOne(ctx: StepCtx, f: ForecastedEvent): { record: EventRecord; flows: Flow[] } {
+/**
+ * Land one forecasted event in its councils (those not called off): effects scaled at each, the
+ * record, and any flows down the river. `prepared`: it was called off in some warned councils.
+ */
+export function landOne(ctx: StepCtx, f: ForecastedEvent, prepared = false): { record: EventRecord; flows: Flow[] } {
   const { model, state: draft } = ctx;
   const e = model.events.find((d) => d.id === f.event)!;
   // Sizes are judged on the board before any of it lands, so the order of councils does not matter.
@@ -142,7 +148,6 @@ export function landOne(ctx: StepCtx, f: ForecastedEvent): { record: EventRecord
     }
   }
   const severity = Math.round(f.severity * (factors[f.councils[0]!] ?? 1) * 1e4) / 1e4;
-  const prepared = !e.good && preparedHere(model, draft, e, f.councils[0]!).length > 0;
   // One river for the whole event, named the same in every sentence about it (events.ts `eventRiver`).
   const river = isRiverEvent(model, e.id) ? riverLinkAt(model, f.councils[0]!, f.councils[1])?.id : undefined;
   return { record: { event: e.id, step: draft.step, councils: [...f.councils], severity, ...(e.origin === "outside" ? { prepared } : {}), ...(river ? { river } : {}) }, flows };

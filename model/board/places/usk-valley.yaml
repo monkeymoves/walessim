@@ -1,0 +1,59 @@
+# The Usk valley (Monmouthshire): T3 "one hard choice" (docs/design/v2-board.md section 9). The
+# South East's fourth place (Luke's notes, item 4). Facts and pitfalls: docs/research/usk-valley.md.
+# The river fails its phosphate targets, and new building in its catchment waits on it: homes, the
+# river and the farms pull three ways. On both boards (Monmouthshire is on each). Which builds and
+# events offer it: `offered_by` below.
+# Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
+id: usk-valley
+council: W06000021
+template: T3
+scales: social-homes
+name: { en: "The Usk valley", cy: "Dyffryn Wysg", cy_review: true }
+prompt: { en: "The river fails its health checks, and new homes here wait on it. What comes first?", cy: "Mae'r afon yn methu ei phrofion iechyd, ac mae cartrefi newydd yma'n aros amdani. Beth sy'n dod gyntaf?", cy_review: true }
+why_hard: { en: "In 2021, 15 of the 17 stretches of the Usk that could be checked failed their phosphate target. That is the highest share of any river checked in Wales. New homes, farms and the sewage works all add to it.", cy: "Yn 2021, methodd 15 o'r 17 rhan o afon Wysg y gellid eu profi eu targed ffosffad. Dyna'r gyfran uchaf o unrhyw afon a brofwyd yng Nghymru. Mae cartrefi newydd, ffermydd a'r gwaith carthion i gyd yn ychwanegu ato.", cy_review: true }
+offered_by:
+  projects: [social-homes, homes-pay-bills, heat-and-homes, station-quarter, farms-hold-water, slow-the-water, rivers-room, repairs-team, welsh-school]
+  events: [river-dirty, rents-rise, buying-rush, water-in-new-homes]
+options:
+  - id: clean-first
+    branch: landscape
+    name: { en: "Clean the river first", cy: "Glanhau'r afon yn gyntaf", cy_review: true }
+    gain: { en: "Fix the sewage works and the worst run-off from fields. The river starts to pass its checks.", cy: "Trwsio'r gwaith carthion a'r dŵr ffo gwaethaf o'r caeau. Mae'r afon yn dechrau pasio ei phrofion.", cy_review: true }
+    loss: { en: "New homes wait years more for the works to have room. Rents keep climbing.", cy: "Mae cartrefi newydd yn aros blynyddoedd eto i'r gwaith gael lle. Mae rhenti'n dal i ddringo.", cy_review: true }
+    effects:
+      - { kind: measure, measure: nature, points: 0.5 }
+      - { kind: measure, measure: homes, points: -0.2 }
+    grades:
+      - when: [{ kind: project, project: farms-hold-water, where: here }]
+        grade: very_well
+      - when: [{ kind: project, tag: nature, where: within_link }]
+        grade: well
+    default_grade: adequately
+  - id: homes-now
+    branch: homes
+    name: { en: "Build the homes now", cy: "Codi'r cartrefi nawr", cy_review: true }
+    gain: { en: "Families and young people find homes in the valley again.", cy: "Mae teuluoedd a phobl ifanc yn dod o hyd i gartrefi yn y dyffryn eto.", cy_review: true }
+    loss: { en: "More waste reaches a river that already fails. Its fish lose out, and so do the people who fish it.", cy: "Mae mwy o wastraff yn cyrraedd afon sydd eisoes yn methu. Mae ei physgod ar eu colled, a'r bobl sy'n pysgota ynddi hefyd.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.4 }
+      - { kind: young_adults, points: 0.1 }
+      - { kind: measure, measure: nature, points: -0.4 }
+    grades:
+      - when: [{ kind: measure, measure: nature, op: below, value: 5 }]
+        grade: poorly
+      - when: [{ kind: project, tag: social_homes, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: match-each
+    name: { en: "Each new home matched by a cut", cy: "Toriad i gyfateb i bob cartref newydd", cy_review: true }
+    gain: { en: "Homes come, but only as fast as farms and the works cut what reaches the river.", cy: "Daw cartrefi, ond dim ond mor gyflym ag y mae ffermydd a'r gwaith yn torri llygredd yr afon.", cy_review: true }
+    loss: { en: "Slow and hard to count. Few homes, and the river gets no better.", cy: "Araf ac anodd ei gyfrif. Ychydig o gartrefi, a dydy'r afon ddim yn gwella.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.2 }
+      - { kind: measure, measure: nature, points: 0.1 }
+    grades:
+      - when: [{ kind: project, project: farms-hold-water, where: within_link }]
+        grade: well
+    default_grade: adequately
+sources: [nrw-sac-phosphorus-2021, nrw-phosphate-release-2021, nrw-phosphorus-permits-2023]
+confidence: low

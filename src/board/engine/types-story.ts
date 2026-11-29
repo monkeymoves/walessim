@@ -63,8 +63,6 @@ export interface EventDef {
   /** Fairness rule 3: tier 1 projects that cut it by half or more. Outside events need two. */
   prepared_by: ProjectId[];
   responses: EventResponse[];
-  /** Landing here offers this place visit. */
-  visit?: PlaceId;
   /** At most once a game. */
   once?: boolean;
   sources: SourceId[];

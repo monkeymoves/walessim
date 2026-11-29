@@ -30,7 +30,7 @@ export interface Verdict {
   /** The same game number played on autopilot ("doing nothing"). */
   autopilot: number;
   vsNothing: Against;
-  /** How the years felt (Life in your years). */
+  /** Life in the region, averaged over the years played. */
   life: number;
 }
 
@@ -139,6 +139,13 @@ export function dealsOf(model: BoardModel, state: BoardState): DealLine[] {
   }).sort((a, b) => a.step - b.step).map(({ step: _s, ...line }) => line);
 }
 
+export interface CalledOffLine { year: number; event: string; councils: CouncilCode[]; projects: string[] }
+
+/** Trouble called off by something you built (Luke's note 3), in order of time: when it was due, where, and by what. */
+export function calledOffOf(model: BoardModel, state: BoardState): CalledOffLine[] {
+  return api.metReady(state).map((m) => ({ year: shownYearOf(model, m.step), event: m.event, councils: m.councils, projects: m.by }));
+}
+
 /** A hard game: worse than 2026, behind doing nothing, or an election lost. */
 export function hardGame(state: BoardState, v: Verdict): boolean {
   return v.vsStart === "behind" || v.vsNothing === "behind" || state.election.records.some((r) => r.result === "lost");
@@ -147,7 +154,7 @@ export function hardGame(state: BoardState, v: Verdict): boolean {
 export type Turn =
   /** An election lost, its people share, and the councils that would have carried it, biggest first. */
   | { kind: "election"; year: number; share: number; needed: CouncilCode[] }
-  /** Trouble that landed unprepared, and a project that would have softened it there. */
+  /** Trouble that landed unprepared, and a project that, working there, would have called it off. */
   | { kind: "event"; year: number; event: string; council: CouncilCode; councils: CouncilCode[]; river?: Text; project: string }
   /** The promise, broken. */
   | { kind: "promise"; year: number; text: Text };

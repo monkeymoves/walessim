@@ -63,6 +63,11 @@ type ProjectTest = Extract<Condition, { kind: "project" }>;
 
 /** Projects matching a `project` condition, counted for one council. A `tier` match never counts a legacy project. */
 export function countProjects(model: BoardModel, state: BoardState, code: CouncilCode, c: ProjectTest): number {
+  return projectsMatching(model, state, code, c).length;
+}
+
+/** The projects a `project` condition finds for one council (what `countProjects` counts), ignoring `not`. */
+export function projectsMatching(model: BoardModel, state: BoardState, code: CouncilCode, c: ProjectTest): ProjectState[] {
   const status = c.status ?? "working";
   const reach = new Set<CouncilCode>([code]);
   if (c.where === "within_link") for (const n of neighbours(model, code, c.links)) reach.add(n);
@@ -78,7 +83,7 @@ export function countProjects(model: BoardModel, state: BoardState, code: Counci
     if (c.tier && (def?.tier !== c.tier || !!def.legacy_of)) return false;
     if (c.where === "anywhere") return true;
     return siteCouncils(model, p).some((s) => reach.has(s));
-  }).length;
+  });
 }
 
 

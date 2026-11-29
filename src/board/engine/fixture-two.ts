@@ -33,7 +33,5 @@ export function boardFixtureTwo(): BoardModel {
     return [];
   });
   m.places = m.places.filter((p) => councils.includes(p.council));
-  const on = new Set(m.places.map((p) => p.id));
-  for (const x of [...m.projects, ...m.events]) if (x.visit && !on.has(x.visit)) delete x.visit;
   return m;
 }

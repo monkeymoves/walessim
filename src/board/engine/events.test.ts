@@ -71,6 +71,8 @@ describe("forecast (fairness rule 1: everything is warned)", () => {
     const v = forecast(model, s);
     expect(v.warnings.map((w) => w.event)).toContain(first.event);
     expect(v.warnings[0]!.say.key).toBe("board.forecast.warning");
+    expect(v.warnings[0]!.stoppedIn).toEqual([]);
+    expect(v.calledOff).toEqual([]);
   });
 
   it("a storm on the Taff warns the upstream council with the highest flood risk, then those downstream", () => {
@@ -119,25 +121,12 @@ describe("landing and responses", () => {
     expect(s.forecast).toEqual([]);
   });
 
-  it("preparation cuts an outside event by half for each project ready for it (fairness rule 3)", () => {
-    const hit = (projects: string[]) => {
-      const s = state();
-      s.step = 2;
-      for (const p of projects) s.projects.push(standing(p, { council: rct }));
-      warn(s, { event: "downturn", councils: [rct], severity: 3 });
-      const before = s.councils[rct]!.measures.work;
-      landEvents(ctxOf(model, s));
-      return before - s.councils[rct]!.measures.work;
-    };
-    expect(hit(["back-local-firms"])).toBeCloseTo(hit([]) / 2, 3);
-    expect(hit(["back-local-firms", "skills-college"])).toBeCloseTo(hit([]) / 4, 3);
-  });
-
   it("a storm passes downstream, weaker for flood work upstream, and draws a flow along the river", () => {
     const run = (upstreamWork: boolean, rivers = false) => {
       const s = state();
       s.step = 3;
-      if (upstreamWork) s.projects.push(standing("slow-the-water", { council: merthyr }));
+      // flood work that is not one of the storm's own `prepared_by` (those call it off: events-protect.test.ts)
+      if (upstreamWork) s.projects.push(standing("rivers-room", { council: merthyr }));
       if (rivers) s.projects.push(standing("rivers-room", { council: cardiff }));
       warn(s, { event: "storm-taff", councils: [merthyr, rct], severity: 3 });
       const before = s.councils[rct]!.measures.nature;
@@ -181,6 +170,9 @@ describe("landing and responses", () => {
 
   it("a tip that moves in the Rhondda offers the place visit", () => {
     const s = state();
+    // its trigger still holds when it is due (a wet block, a risky tip), or it is called off
+    s.step = 8;
+    s.councils[rct]!.risks.tip = 3;
     warn(s, { event: "tip-moves", councils: [rct], severity: 0 });
     landEvents(ctxOf(model, s));
     expect(s.pending).toContainEqual({ kind: "visit", place: "rhondda", council: rct, offeredBy: { event: "tip-moves" }, since: s.step + 1 });

@@ -18,10 +18,12 @@ import { trackValue } from "./conditions";
 import type { StepCtx } from "./ctx";
 import { applyOnce } from "./effects";
 import { riverLinkAt } from "./event-river";
-import { landOne, planEvent, preparedHere } from "./events-land";
+import { landOne, planEvent } from "./events-land";
+import { calledOffAt, calledOffRecords, exposed, recentCalledOff, stoppedIn } from "./events-protect";
 
 export { eventRiver, isRiverEvent, riverLinkAt } from "./event-river";
 import { outsideSchedule, repeatLimits } from "./events-schedule";
+import { offerVisits } from "./places";
 import { optParam } from "./rules";
 import { specialStands } from "./specials";
 import { ruleParam } from "./rule-defaults";
@@ -39,7 +41,8 @@ const lead = (model: BoardModel, param: "warn_years" | "grown_warn_years"): numb
 
 /**
  * Grown events that may be warned now: not `once` and already seen, not already warned, not back
- * sooner or more often than E1 allows (`repeatLimits`), and not on a council hit in the last four years.
+ * sooner or more often than E1 allows (`repeatLimits`), and not on a council hit in the last four
+ * years. Only councils nothing protects yet (`exposed`): trouble does not grow where it would be called off.
  */
 function grownChoices(model: BoardModel, draft: BoardState, landing: number) {
   const seen = new Set(draft.events.map((r) => r.event));
@@ -52,7 +55,7 @@ function grownChoices(model: BoardModel, draft: BoardState, landing: number) {
   };
   return model.events
     .filter((e) => e.origin === "grown" && !(e.once && seen.has(e.id)) && !draft.forecast.some((f) => f.event === e.id) && comesBack(e.id))
-    .map((e) => planEvent(model, draft, e, landing))
+    .map((e) => planEvent(model, draft, e, landing, (code) => exposed(model, draft, e, code)))
     .filter((f): f is NonNullable<typeof f> => !!f)
     .filter((f) => !draft.events.some((r) => r.event === f.event && r.step >= recent && r.councils.includes(f.councils[0]!)));
 }
@@ -63,10 +66,10 @@ export function warnedAt(model: BoardModel, x: { event: EventId; step: number })
   return Math.max(0, x.step - lead(model, grown ? "grown_warn_years" : "warn_years") + 1);
 }
 
-/** The step the last grown event was warned, or null. */
+/** The step the last grown event was warned, or null. One called off everywhere was warned too. */
 function lastGrownWarned(model: BoardModel, draft: BoardState): number | null {
   const grown = new Set(model.events.filter((e) => e.origin === "grown").map((e) => e.id));
-  const steps = [...draft.events, ...draft.forecast].filter((x) => grown.has(x.event)).map((x) => warnedAt(model, x));
+  const steps = [...draft.events, ...draft.forecast, ...calledOffRecords(draft)].filter((x) => grown.has(x.event)).map((x) => warnedAt(model, x));
   return steps.length ? Math.max(...steps) : null;
 }
 
@@ -114,26 +117,33 @@ export function forecastNext(ctx: StepCtx): void {
 
 /**
  * Land the warned events whose landing step is this step. Responses left from earlier steps lapse
- * first (a response holds the clock, so in play none is left open). Each landed event may offer a
- * response, and a place visit open from the next step for `game.visit_open_years`.
+ * first (a response holds the clock, so in play none is left open). Each event is first called off
+ * in every warned council where it is protected now (events-protect.ts), leaving a record of what
+ * stopped it; it lands in the rest. Each landed event may offer a response, and a place visit open
+ * from the next step for `game.visit_open_years`.
  */
 export function landEvents(ctx: StepCtx): { records: EventRecord[]; flows: Flow[] } {
   const { model, state: draft } = ctx;
-  // Every response and event visit open now was offered by an earlier event: they lapse.
+  // Every response open now was offered by an earlier event: it lapses. Visits on offer stay.
   const records: EventRecord[] = [];
   const flows: Flow[] = [];
   draft.pending = draft.pending.filter((p) => p.kind !== "respond");
   const due = draft.forecast.filter((x) => x.step === draft.step);
-  for (const f of due) {
-    const e = model.events.find((d) => d.id === f.event);
+  for (const warned of due) {
+    const e = model.events.find((d) => d.id === warned.event);
     if (!e) continue;
-    const out = landOne(ctx, f);
+    // Judged on the board before any of it lands, as the sizes are.
+    const off = warned.councils.map((council) => ({ council, off: calledOffAt(model, draft, e, council) }));
+    const stopped = off.filter((x) => x.off).map((x) => ({ event: e.id, step: draft.step, council: x.council, by: x.off!.by }));
+    if (stopped.length > 0) draft.calledOff = [...(draft.calledOff ?? []), ...stopped];
+    const f = { ...warned, councils: off.filter((x) => !x.off).map((x) => x.council) };
+    if (f.councils.length === 0) continue;
+    const out = landOne(ctx, f, stopped.length > 0);
     records.push(out.record);
     flows.push(...out.flows);
     ctx.flows.push(...out.flows);
     if (e.responses.length > 0) draft.pending.push({ kind: "respond", event: e.id, councils: [...f.councils] });
-    const place = e.visit ? model.places.find((p) => p.id === e.visit) : undefined;
-    if (place && f.councils.includes(place.council)) draft.pending.push({ kind: "visit", place: place.id, council: place.council, offeredBy: { event: e.id }, since: draft.step + 1 });
+    offerVisits(model, draft, { event: e.id }, f.councils, draft.step + 1);
   }
   draft.events = [...draft.events, ...records];
   draft.forecast = draft.forecast.filter((x) => x.step !== draft.step);
@@ -212,7 +222,7 @@ export function forecast(model: BoardModel, state: BoardState): Forecast {
     const river = riverAt(model, f.councils[0]!, f.councils[1]);
     return {
       event: e.id, name: e.name, good: e.good, councils: f.councils, preparedBy: e.prepared_by, fromStep: f.fromStep, toStep: f.toStep,
-      cutBy: preparedHere(model, state, e, f.councils[0]!),
+      stoppedIn: stoppedIn(model, state, e, f.councils),
       say: { key: "board.forecast.warning", vars: { line: e.warning, council: councilName(model, f.councils[0]!), councils: joinNames(f.councils.map((c) => councilName(model, c))), ...(river ? { river } : {}) } },
     };
   });
@@ -224,7 +234,7 @@ export function forecast(model: BoardModel, state: BoardState): Forecast {
     const strongest = tracks.sort((a, b) => trackValue(model, state, b) - trackValue(model, state, a))[0]!;
     future = { key: `board.forecast.future.leaning.${strongest}` };
   }
-  return { step: state.step, year: state.year, warnings, future };
+  return { step: state.step, year: state.year, warnings, calledOff: recentCalledOff(model, state), future };
 }
 
 /**

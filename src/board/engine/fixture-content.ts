@@ -25,13 +25,13 @@ const m = (measure: MeasureId, points: number, more: EffectBase & { jobs?: boole
 interface P {
   id: string; branch: string; tier: Tier; name: Text; what: Text; example: Text; cost: number; years: number;
   effects: Effect[]; tags: string[]; site?: "council" | "link"; needs?: Condition[]; running?: { coins_per_year: number };
-  catch?: Text; visit?: string;
+  catch?: Text;
 }
 const project = (x: P): ProjectDef => ({
   id: x.id, branch: x.branch, tier: x.tier, keystone: x.tier === 3, name: x.name, what: x.what, example: x.example,
   catch: x.catch, site: x.site ?? "council", cost: x.cost, build_years: x.years, running: x.running, needs: x.needs ?? [],
   effects: x.effects, upgrade_costs: x.tier === 3 ? undefined : [x.cost, x.cost + 1], level_factor: [1, 2.2, 3.5],
-  tags: x.tags, visit: x.visit, sources: [],
+  tags: x.tags, sources: [],
 });
 
 export const fixtureProjects: ProjectDef[] = [
@@ -66,7 +66,7 @@ export const fixtureProjects: ProjectDef[] = [
     name: tx("A cluster that roots", "Clwstwr sy'n gwreiddio"), what: tx("Advanced manufacturing that stays if colleges feed it.", "Gweithgynhyrchu uwch sy'n aros os yw colegau'n ei fwydo."),
     example: tx("Advanced manufacturing near Cardiff.", "Gweithgynhyrchu uwch ger Caerdydd."), effects: [m("work", 1.4, { jobs: true }), { kind: "special", special: "cluster_roots" }] }),
 
-  project({ id: "coal-tips-safe", branch: "landscape", tier: 1, cost: 4, years: 4, tags: ["nature", "tips"], needs: [{ kind: "feature", feature: "coal_tips" }], visit: "rhondda",
+  project({ id: "coal-tips-safe", branch: "landscape", tier: 1, cost: 4, years: 4, tags: ["nature", "tips"], needs: [{ kind: "feature", feature: "coal_tips" }],
     name: tx("Make coal tips safe", "Gwneud tomenni glo yn ddiogel"), what: tx("Drain and reshape the tips most at risk.", "Draenio ac ail-lunio'r tomenni sydd fwyaf mewn perygl."),
     example: tx("Tylorstown and Maerdy.", "Pendyrus a Maerdy."), effects: [{ kind: "risk", risk: "tip", steps: -1 }, m("nature", 0.2)] }),
   project({ id: "slow-the-water", branch: "landscape", tier: 1, cost: 2, years: 2, tags: ["nature", "flood"], needs: [{ kind: "feature", feature: "river" }],

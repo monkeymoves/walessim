@@ -1,8 +1,7 @@
 # Port Talbot (Neath Port Talbot): T3 "one hard choice" (docs/design/v2-board.md section 9,
 # v3-wales.md section 3). Owner: content (package 17). Facts and pitfalls: docs/research/v3-places.md
 # section 2: the blast furnaces closed, the works did not; no company, scheme or job count is named.
-# On All Wales only. Offered when a big employer, a cluster or a skills college is built touching
-# Neath Port Talbot, or when the big employer leaves it.
+# On All Wales only. Which builds and events offer it: `offered_by` below.
 # Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
 id: port-talbot
 council: W06000012
@@ -11,9 +10,11 @@ scales: big-employer
 name: { en: "Port Talbot", cy: "Port Talbot", cy_review: true }
 prompt: { en: "The blast furnaces are cold, and the new furnace will need fewer hands. What is the rest of the town's work for?", cy: "Mae'r ffwrneisi chwyth yn oer, a bydd angen llai o ddwylo ar y ffwrnais newydd. I beth mae gweddill gwaith y dref?", cy_review: true }
 why_hard: { en: "Each path backs a different kind of job. The big one pays best but may never come. The small ones come sooner and pay less.", cy: "Mae pob llwybr yn cefnogi math gwahanol o swydd. Y mawr sy'n talu orau ond efallai na ddaw byth. Mae'r rhai bach yn dod yn gynt ac yn talu llai.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`). A
+# game visits each place once at most, and four at most in all (game.yaml `visits_max`).
 offered_by:
-  projects: [big-employer, cluster-roots, skills-college]
-  events: [employer-leaves]
+  projects: [big-employer, cluster-roots, skills-college, back-local-firms, firms-train-own, community-energy]
+  events: [employer-leaves, work-changes, downturn]
 options:
   - id: yard
     branch: made_here

@@ -121,7 +121,8 @@ export function StopCard(props: { item: QueuedStop }): JSX.Element {
   const look = () => {
     const s = stop();
     c.look();
-    if (s.kind === "warning" && s.ref) game.setWarning(s.ref);
+    // a warning or a called-off event opens its slip (WarningSlip.tsx shows the called-off one)
+    if ((s.kind === "warning" || s.kind === "called_off") && s.ref) game.setWarning(s.ref);
   };
   const visitPlace = () => (stop().kind === "visit" ? stop().ref : undefined);
   /** Why the visit cannot be made now, so "Go and visit" never leads to a refusal. */

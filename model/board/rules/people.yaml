@@ -169,8 +169,8 @@ rules:
     kind: threshold
     name: { en: The same weight of trouble, cy: Yr un pwysau o drafferth, cy_review: true }
     note:
-      en: Every game brings the same amount of trouble from outside. Only the kind and the timing differ.
-      cy: Mae pob gêm yn dod â'r un faint o drafferth o'r tu allan. Dim ond y math a'r amseru sy'n wahanol.
+      en: Every game brings the same amount of trouble from outside. Only the kind and the timing differ. Trouble is called off where something you built is working against it when it is due.
+      cy: Mae pob gêm yn dod â'r un faint o drafferth o'r tu allan. Dim ond y math a'r amseru sy'n wahanol. Caiff trafferth ei chanslo lle mae rhywbeth a adeiladwyd gennych yn gweithio yn ei herbyn pan mae'n ddyledus.
       cy_review: true
     params:
       min: { default: 9, min: 9, max: 9, unit: { en: severity points, cy: pwyntiau difrifoldeb, cy_review: true }, adjustable: false }
@@ -184,7 +184,6 @@ rules:
       grown_jitter_years: { default: 0, min: 0, max: 2, unit: { en: "years more at most between them, drawn from the game number", cy: "blynyddoedd yn fwy ar y mwyaf rhyngddynt, wedi'u tynnu o rif y gêm", cy_review: true }, adjustable: true, tune: true }
       repeat_max: { default: 2, min: 1, max: 4, unit: { en: times one event can come in a game, cy: gwaith y gall un digwyddiad ddod mewn gêm, cy_review: true }, adjustable: true, tune: true }
       repeat_gap_years: { default: 8, min: 2, max: 12, unit: { en: years before the same event can come again, cy: blynyddoedd cyn y gall yr un digwyddiad ddod eto, cy_review: true }, adjustable: true, tune: true }
-      prepared_cut: { default: 0.5, min: 0.25, max: 0.5, unit: { en: share left for each project ready for it, cy: cyfran sy'n weddill am bob prosiect sy'n barod amdano, cy_review: true }, adjustable: true, tune: true }
       downturn_cut: { default: 0.5, min: 0.25, max: 0.75, unit: { en: share of a downturn left where a college stands once a cluster has roots, cy: cyfran o ddirwasgiad sy'n weddill lle mae coleg unwaith mae gan glwstwr wreiddiau, cy_review: true }, adjustable: true, tune: true }
       storm_step: { default: 0.5, min: 0.25, max: 0.75, unit: { en: share of a storm left when rivers have room, cy: cyfran o storm sy'n weddill pan fo lle i afonydd, cy_review: true }, adjustable: true, tune: true }
     sources: []

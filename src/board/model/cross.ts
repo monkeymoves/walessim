@@ -138,7 +138,6 @@ export function crossCheck(m: BoardModel): Issue[] {
     if (p.keystone !== (p.tier === 3)) bad(at, "keystone must be true exactly for tier 3");
     conds(p.needs, `${at}.needs`);
     effs(p.effects, `${at}.effects`);
-    need(places, p.visit, `${at}.visit`, "place");
     need(rules, p.rule, `${at}.rule`, "rule");
   });
   m.pairs.forEach((p, i) => {
@@ -164,9 +163,8 @@ export function crossCheck(m: BoardModel): Issue[] {
     e.size.forEach((s, j) => conds(s.when, `${at}.size[${j}].when`));
     e.prepared_by.forEach((p, j) => need(projects, p, `${at}.prepared_by[${j}]`, "project"));
     e.responses.forEach((r, j) => effs(r.effects, `${at}.responses[${j}].effects`));
-    need(places, e.visit, `${at}.visit`, "place");
     if (e.origin === "outside" && !e.track) bad(at, "an outside event needs a track");
-    if (e.origin === "outside" && e.prepared_by.length < 2) bad(at, "fairness rule 3: an outside event needs two tier 1 projects that cut it");
+    if (e.origin === "outside" && e.prepared_by.length < 2) bad(at, "fairness rule 3: an outside event needs two tier 1 projects that call it off");
     if (e.origin === "grown" && e.severity !== 0) bad(at, "grown events have severity 0");
   });
   const blocks = Math.round((g.end_year - g.first_year) / g.track_years);

@@ -156,6 +156,12 @@ describe("the four endings added in 16.5.3", () => {
     expect(pick((s) => s.events.push({ event: "employer-leaves", step: 50, councils: [rct], severity: 0 }))).toBe("gamble");
     expect(pick((s) => { s.events.push({ event: "storm-taff", step: 50, councils: [merthyr], severity: 1.5, prepared: true }); lift(s, 0.1); })).toBe("holding-line");
   });
+
+  it("a storm called off everywhere it was warned counts as met ready; one that landed unready does not (Luke's note 3)", () => {
+    const off = (s: BoardState) => { s.calledOff = [{ event: "storm-taff", step: 50, council: merthyr, by: [`slow-water@${merthyr}`] }]; lift(s, 0.1); };
+    expect(pick(off)).toBe("holding-line");
+    expect(pick((s) => { off(s); s.events.push({ event: "storm-taff", step: 60, councils: [rct], severity: 1.5, prepared: false }); })).not.toBe("holding-line");
+  });
 });
 
 describe("the ghost map of the Wales you did not build", () => {

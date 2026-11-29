@@ -1,15 +1,29 @@
 /**
- * Place visits on the board (docs/design/v2-board.md section 9): a thin adapter to v1's pure
- * `gradeRhondda` for T1 places and `gradeBethesda` for T2, and the grade of a T3 place's one hard choice. A grade scales
- * the project the place is about (`gradeFactor`) and moves Backing there (rule V1). Place counts
- * are never added into Wales figures (ADR 0004).
+ * Place visits on the board (docs/design/v2-board.md section 9): which places a build or a landed
+ * event offers (`offerVisits`, the one door both paths use), a thin adapter to v1's pure
+ * `gradeRhondda` for T1 places and `gradeBethesda` for T2, and the grade of a T3 place's one hard
+ * choice, with the reason for it (`visitReading`). A grade scales the project the visit is about
+ * (`gradeFactor`) and moves Backing there (rule V1). Place counts are never added into Wales
+ * figures (ADR 0004).
+ *
+ * How often a place comes up (Luke's notes, item 4: "we should visit 4 different areas"): each
+ * place is visited at most once a game, and a game holds at most `game.visits_max` visits, each to
+ * a different place. Visits made and visits on offer both count, so a game never offers more than
+ * it has room for. An offer stays open until the player goes (`game.visit_open_years` runs to the
+ * end of the game), so a place is offered once a game at most. Why not let offers lapse: a lapsed
+ * offer either comes back, which is the same place twice (what Luke flagged), or is lost for good,
+ * often unseen on a board whose visit stop goes to the ticker (All Wales). Kept open, it waits on
+ * its council's card. The rule reads only what the state already holds (the visits in the log and
+ * the offers pending), so saves and run codes need no new state. Were `visit_open_years` ever cut
+ * again, a lapsed place could be offered again: never twice at once, never after its visit.
  */
 import { gradeBethesda, gradeRhondda } from "../../engine/places";
 import { allHold, trackValue } from "./conditions";
 import type { StepCtx } from "./ctx";
 import { applyOnce } from "./effects";
 import { ruleParam } from "./rule-defaults";
-import type { Action, BoardModel, BoardState, Grade, Pending, PlaceDef, PlaceOption, PlaceReading } from "./types";
+import { GRADES } from "./types";
+import type { Action, BoardModel, BoardState, Condition, CouncilCode, EventId, Grade, Pending, PlaceDef, PlaceId, PlaceOption, PlaceReading, ProjectId } from "./types";
 
 /** Rule id of the place visit card (grade factors and backing), in model/board/rules/people.yaml. */
 export const VISIT_RULE = "V1";
@@ -32,6 +46,44 @@ export function wetNow(model: BoardModel, state: BoardState): boolean {
   return trackValue(model, state, "weather") >= ruleParam(model, VISIT_RULE, "wet_track");
 }
 
+/** The places visited so far this game, in the order visited, from the log (a visit is an action). */
+export function placesVisited(state: BoardState): PlaceId[] {
+  return state.log.flatMap((e) => (e.action.kind === "visit" ? [e.action.place] : []));
+}
+
+/** Visits this game can still offer: `game.visits_max` less the visits made and the visits on offer now. */
+export function visitsLeft(model: BoardModel, state: BoardState): number {
+  const open = state.pending.filter((p) => p.kind === "visit").length;
+  return Math.max(0, model.game.visits_max - placesVisited(state).length - open);
+}
+
+/** May this place be offered now? Never visited this game, not on offer now, and a visit left. */
+export function mayOfferVisit(model: BoardModel, state: BoardState, place: PlaceId): boolean {
+  if (placesVisited(state).includes(place)) return false;
+  if (state.pending.some((p) => p.kind === "visit" && p.place === place)) return false;
+  return visitsLeft(model, state) > 0;
+}
+
+/** What offers a visit: a build of a project, or an event landing. */
+export type VisitOfferer = { project: ProjectId } | { event: EventId };
+
+/** Does this build or event offer this place? The place's own `offered_by` lists: the one home for it. */
+function offers(place: PlaceDef, by: VisitOfferer): boolean {
+  return "project" in by ? !!place.offered_by.projects?.includes(by.project) : !!place.offered_by.events?.includes(by.event);
+}
+
+/**
+ * Offer the visits a build or a landed event brings, in the councils it stands in or landed on:
+ * each place it offers there that `mayOfferVisit` allows, in model order, open from `since`.
+ * The one door for both paths (actions.ts for a build, events.ts for an event).
+ */
+export function offerVisits(model: BoardModel, state: BoardState, by: VisitOfferer, councils: readonly CouncilCode[], since: number): void {
+  for (const place of model.places) {
+    if (!councils.includes(place.council) || !offers(place, by) || !mayOfferVisit(model, state, place.id)) continue;
+    state.pending.push({ kind: "visit", place: place.id, council: place.council, offeredBy: { ...by }, since });
+  }
+}
+
 /** The T3 option a visit picked, if any. */
 export function pickedOption(place: PlaceDef, picks: string[]): PlaceOption | undefined {
   return place.options?.find((o) => o.id === picks[0]);
@@ -42,25 +94,51 @@ const readNow = (model: BoardModel, state: BoardState, place: PlaceDef, list: Pl
   (list ?? []).filter((x) => allHold(model, state, place.council, x.when)).map((x) => x.id);
 
 /**
- * The grade of a visit, without changing anything. T1 grades the picked tips with v1's
+ * Why a visit got its grade, for the result card: a T3 grade rule that held (`better` when it
+ * lifted the option above its default), the option's default (with the better rules that did not
+ * hold), the tests a T1 or T2 board passed, or no pick or no board.
+ */
+export type VisitBecause =
+  | { kind: "rule"; when: Condition[]; better: boolean }
+  | { kind: "default"; missed: { grade: Grade; when: Condition[] }[] }
+  | { kind: "tests"; passed: number; total: number }
+  | { kind: "no_pick" }
+  | { kind: "no_board" };
+
+export interface VisitReading {
+  grade: Grade;
+  because: VisitBecause;
+}
+
+/**
+ * The grade of a visit and why, without changing anything. T1 grades the picked tips with v1's
  * `gradeRhondda` (adequately while the board is not yet copied into the model). T2 grades the
  * picked threads with v1's `gradeBethesda`, its curveballs and cards read from the board through
  * the place's `reads`, over V1 `runs` seeded runs. T3 takes the first of the option's grades
  * whose conditions hold for the visited council.
  */
-export function visitGrade(model: BoardModel, state: BoardState, place: PlaceDef, picks: string[]): Grade {
+export function visitReading(model: BoardModel, state: BoardState, place: PlaceDef, picks: string[]): VisitReading {
   if (place.template === "T3") {
     const o = pickedOption(place, picks);
-    if (!o) return "poorly";
-    return o.grades.find((g) => allHold(model, state, place.council, g.when))?.grade ?? o.default_grade;
+    if (!o) return { grade: "poorly", because: { kind: "no_pick" } };
+    const held = o.grades.find((g) => allHold(model, state, place.council, g.when));
+    const rank = (g: Grade) => GRADES.indexOf(g);
+    if (held) return { grade: held.grade, because: { kind: "rule", when: held.when, better: rank(held.grade) > rank(o.default_grade) } };
+    return { grade: o.default_grade, because: { kind: "default", missed: o.grades.filter((g) => rank(g.grade) > rank(o.default_grade)) } };
   }
-  if (!place.board) return "adequately";
-  if (place.template === "T2") {
-    const cards = readNow(model, state, place, place.reads?.cards);
-    const active = readNow(model, state, place, place.reads?.curveballs);
-    return gradeBethesda(place.board, picks, { active, inPlay: cards, everPlayed: cards, seed: state.seed, runs: ruleParam(model, VISIT_RULE, "runs") }).grade;
-  }
-  return gradeRhondda(place.board, picks, wetNow(model, state)).grade;
+  if (!place.board) return { grade: "adequately", because: { kind: "no_board" } };
+  const result = place.template === "T2"
+    ? gradeBethesda(place.board, picks, {
+      active: readNow(model, state, place, place.reads?.curveballs), inPlay: readNow(model, state, place, place.reads?.cards),
+      everPlayed: readNow(model, state, place, place.reads?.cards), seed: state.seed, runs: ruleParam(model, VISIT_RULE, "runs"),
+    })
+    : gradeRhondda(place.board, picks, wetNow(model, state));
+  return { grade: result.grade, because: { kind: "tests", passed: result.tests.filter((t) => t.pass).length, total: result.tests.length } };
+}
+
+/** The grade of a visit, without changing anything (`visitReading` without the reason). */
+export function visitGrade(model: BoardModel, state: BoardState, place: PlaceDef, picks: string[]): Grade {
+  return visitReading(model, state, place, picks).grade;
 }
 
 /**

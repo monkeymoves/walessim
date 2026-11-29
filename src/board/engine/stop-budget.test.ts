@@ -25,12 +25,13 @@ describe("warnings and the stop budget", () => {
     const model = boardFixture();
     for (const n of [1, 2, 3, 4, 5]) {
       const { state, reports } = playGame(model, n, "warm-homes");
-      const all = [...state.events];
+      // an event called off where it was protected was warned too (events-protect.ts)
+      const all = [...state.events, ...(state.calledOff ?? [])];
       for (const { r, s } of warnings(reports)) {
         expect(s.lines).toBeUndefined();
         expect(s.ticker).toBeUndefined();
         expect(s.say.key).toBe("board.stop.warning");
-        // the event it warned of landed later, warned in the step the clock moved to
+        // the event it warned of landed (or was called off) later, warned in the step the clock moved to
         expect(all.some((e) => e.event === s.ref && warnedAt(model, e) === r.step + 1), `${s.ref} at ${r.step}`).toBe(true);
       }
     }

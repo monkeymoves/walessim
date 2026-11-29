@@ -8,7 +8,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
-import { boardPlaces, foldBoard, withVisitsOn } from "../../../scripts/board/board-content";
+import { boardPlaces, foldBoard } from "../../../scripts/board/board-content";
 import { otherBoardsProjects, withoutOtherBoards } from "../../../scripts/board/other-boards";
 import { BOARD_FOLDER_FILES } from "../model";
 import { boardFixture, gateRules } from "../engine/fixture";
@@ -70,9 +70,8 @@ export function contentModel(board: string = boardIds[0]!): BoardModel {
   const projects = list<ProjectDef>("projects.yaml", "projects");
   const events = list<EventDef>("events.yaml", "events");
   m.places = boardPlaces(allPlaces, b.councils, projects, events.map((e) => e.id));
-  const on = new Set(m.places.map((p) => p.id));
-  m.projects = withVisitsOn(projects, on);
-  m.events = withVisitsOn(events, on);
+  m.projects = projects;
+  m.events = events;
   for (const a of [...Object.keys(b.areas), ...b.map_groups.map((g) => g.id)]) m.game.areas[a] ??= [];
   // Councils the places name that the three council fixture lacks: same shape, new code.
   const have = new Set(m.councils.map((c) => c.code));

@@ -140,6 +140,7 @@
 
   --warn: #8A5600;            /* text and icon. 5.5:1 on paper, 5.0:1 on --warn-paper */
   --warn-paper: #F4E6C4;
+  --warn-on-stock: #663F00;   /* warn words on a ticket stock: 5.8:1 or better on the four stocks, 8.3:1 on paper */
   --warn-hatch: repeating-linear-gradient(135deg, #8A5600 0 1.5px, transparent 1.5px 5px);
   --severe-ground: var(--ink); /* the worst news is black with paper text, never red */
   --severe-text: var(--paper);

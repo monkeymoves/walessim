@@ -8,6 +8,7 @@
  * `.slipping`, or `.region` when the region turns (rule R2, with `ref: "region"`).
  */
 import { eventNoun, warnedAt } from "./events";
+import { calledOffRecords, metReady } from "./events-protect";
 import { mapGroupOf } from "./map-groups";
 import type { StepFacts } from "./ctx";
 import { holds, siteCouncil, siteCouncils } from "./conditions";
@@ -76,13 +77,21 @@ export function stopsOf(model: BoardModel, was: Before, state: BoardState, facts
   if (facts.election) add("election", { result: facts.election.result });
   if (state.phase === "ended") add("ended");
   out.push(...warningStops(model, was, state));
+  // a warning something built called off this step (Luke's note 3): the player sees protection work
+  for (const m of metReady(state).filter((x) => x.step === facts.step)) {
+    add("called_off", { event: eventNoun(m.event), project: projectName(m.by[0] ?? "") }, m.councils[0], m.event);
+  }
   for (const id of facts.finished) {
     const p = state.projects.find((x) => x.id === id);
     if (p && model.projects.find((d) => d.id === p.project)?.keystone) add("keystone", { project: projectName(p.project) }, siteCouncil(model, p), p.project);
   }
   for (const key of facts.opened) add("tier_open", {}, undefined, key);
   for (const p of state.pending) {
-    if (was.pending.has(pendingKey(p)) || p.kind !== "visit") continue;
+    if (p.kind !== "visit") continue;
+    // new this step (an event offered it), or offered by a build made just before this step: a
+    // build's offer is made between steps, so it is already in `was` (Luke's note 4: never missed)
+    const builtNow = "project" in p.offeredBy && p.since === facts.step;
+    if (was.pending.has(pendingKey(p)) && !builtNow) continue;
     add("visit", { place: model.places.find((x) => x.id === p.place)?.name ?? p.place }, p.council, p.place);
   }
   for (const t of facts.tipped) if (t.to !== "steady") add("tipping", {}, t.council, undefined, `board.stop.tipping.${t.to}`);
@@ -110,7 +119,8 @@ export function stopsOf(model: BoardModel, was: Before, state: BoardState, facts
  * or `per_year`) one stop for each newly warned event, as on the South East. With one, the step's
  * new warnings come on one stop with a line each (council and map group), and once `per_year`
  * warning stops have come this year, later ones go to the ticker (`ticker`). Earlier stops this
- * year are counted from the steps their events were warned (`warnedAt`), so no state is kept.
+ * year are counted from the steps their events were warned (`warnedAt`), called-off ones too, so no
+ * state is kept.
  */
 function warningStops(model: BoardModel, was: Before, state: BoardState): Stop[] {
   const fresh = state.forecast.filter((f) => !was.forecast.has(forecastKey(f)));
@@ -126,7 +136,7 @@ function warningStops(model: BoardModel, was: Before, state: BoardState): Stop[]
     return fresh.map((f) => ({ kind: "warning", hard, ...(f.councils[0] ? { council: f.councils[0] } : {}), ref: f.event, say: sayOf(f, "board.stop.warning", false) }));
   }
   const yearStart = stepOfYear(model, yearOfStep(model, state.step));
-  const earlier = new Set([...state.forecast, ...state.events].map((x) => warnedAt(model, x)).filter((s) => s >= yearStart && s < state.step));
+  const earlier = new Set([...state.forecast, ...state.events, ...calledOffRecords(state)].map((x) => warnedAt(model, x)).filter((s) => s >= yearStart && s < state.step));
   const first = fresh[0]!;
   return [{
     kind: "warning", hard, ...(first.councils[0] ? { council: first.councils[0] } : {}), ref: first.event,

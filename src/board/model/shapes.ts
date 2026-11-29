@@ -117,7 +117,7 @@ const calendar = {
   first_year: int(2000, 2100), end_year: int(2000, 2100),
   years_per_step: range(0.0625, 4), steps: int(1, 400), seasons: tuple(season, season, season, season),
   election_years: arr(int(2000, 2100)), track_years: int(1, 5), keystone_last_start_year: int(2000, 2100),
-  visit_open_years: range(0.25, 4), term_report_lines_max: int(1, 10), year_lines_max: int(0, 10),
+  visit_open_years: range(0.25, 30), visits_max: int(1, 12), term_report_lines_max: int(1, 10), year_lines_max: int(0, 10),
   speeds: arr(obj({ id: str, ms_per_step: int(50, 60000) }), { min: 1 }), default_speed: str,
   stops, save_key: str,
 };
@@ -145,7 +145,7 @@ export const shapes = {
     id: str, branch: str, tier, keystone: bool, name: text, what: text, example: text, site: lit("council", "link"),
     cost: int(0, 20), build_years: years(12), needs: conditions, effects, level_factor: tuple(num, num, num), tags: strs, sources: strs,
   }, {
-    catch: text, running: obj({ coins_per_year: num }), upgrade_costs: tuple(int(0, 20), int(0, 20)), visit: str, rule: str,
+    catch: text, running: obj({ coins_per_year: num }), upgrade_costs: tuple(int(0, 20), int(0, 20)), rule: str,
     quick: bool, legacy_of: str, link_kinds: arr(lit("rail", "commute"), { min: 1 }),
   }),
   pair: obj({
@@ -160,7 +160,7 @@ export const shapes = {
     target: variant("pick", { highest_risk: [{ risk }], lowest_measure: [{ measure }], highest_measure: [{ measure }], any: [{}], all: [{}] }),
     warning: text, landed: text, effects, size: arr(obj({ when: conditions, factor: range(0, 5) })), prepared_by: strs,
     responses: arr(obj({ id: str, name: text, what: text, cost: int(0, 20), effects, handled_well: bool })), sources: strs,
-  }, { track, travels: lit("downstream"), visit: str, once: bool }),
+  }, { track, travels: lit("downstream"), once: bool }),
   future: obj({ id: str, name: text, note: text, tracks: obj({ weather: arr(range(0, 1)), economy: arr(range(0, 1)), prices: arr(range(0, 1)) }) }),
   start: obj({
     id: str, name: text, pitch: text, free_project: str,

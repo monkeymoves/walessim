@@ -1,5 +1,5 @@
 # Ebbw Vale (Blaenau Gwent): T3 "one hard choice" (docs/design/v2-board.md section 9). Owner: package 10.
-# Offered when frequent trains or a station quarter are built touching Blaenau Gwent. Each option
+# Which builds and events offer it: `offered_by` below. Each option
 # feeds a different branch and a different S3 outcome (young adults stay, or ride out).
 # Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
 id: ebbw-vale
@@ -7,10 +7,13 @@ council: W06000019
 template: T3
 scales: frequent-trains
 name: { en: "Ebbw Vale", cy: "Glynebwy", cy_review: true }
-prompt: { en: "The trains to Newport are frequent now. What is the station for?", cy: "Mae'r trenau i Gasnewydd yn aml nawr. Beth yw pwrpas yr orsaf?", cy_review: true }
-why_hard: { en: "There is room by the station for one big thing. Each choice helps one group and costs another.", cy: "Mae lle wrth yr orsaf i un peth mawr. Mae pob dewis yn helpu un grŵp ac yn costio i un arall.", cy_review: true }
+prompt: { en: "There is room by the station for one big thing. What is it for?", cy: "Mae lle wrth yr orsaf i un peth mawr. Beth yw ei bwrpas?", cy_review: true }
+why_hard: { en: "The line down to Newport and Cardiff is the town's way to work. Each choice helps one group and costs another.", cy: "Y lein i lawr i Gasnewydd a Chaerdydd yw ffordd y dref at waith. Mae pob dewis yn helpu un grŵp ac yn costio i un arall.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`). A
+# game visits each place once at most, and four at most in all (game.yaml `visits_max`).
 offered_by:
-  projects: [frequent-trains, station-quarter]
+  projects: [frequent-trains, station-quarter, buses-meet-trains, evening-trains, work-up-the-line, skills-college, back-local-firms, social-homes, homes-pay-bills]
+  events: [young-leave, work-changes, families-return]
 options:
   - id: homes
     branch: homes

@@ -164,7 +164,8 @@ describe("a second board from a folder", () => {
     for (const l of taff.links) expect(on.has(l.from) && on.has(l.to), l.id).toBe(true);
     expect(taff.links.some((l) => l.kind === "river")).toBe(true);
     expect(taff.places.map((p) => p.id)).toEqual(["rhondda"]);
-    for (const x of [...taff.projects, ...taff.events]) if (x.visit) expect(x.visit).toBe("rhondda");
+    const ids = new Set([...taff.projects, ...taff.events].map((x) => x.id));
+    for (const id of [...(taff.places[0]!.offered_by.projects ?? []), ...(taff.places[0]!.offered_by.events ?? [])]) expect(ids.has(id), id).toBe(true);
   });
 
   it("overrides shared content by id and renames words, without touching the South East", () => {

@@ -81,6 +81,7 @@
  "stop.warning.gathered": "Rhybuddion am y flwyddyn i ddod: {n}.",
  "stop.warning.line": "{event}, yn {council}.",
  "stop.warning.line_group": "{group}: {event}, yn {council}.",
+ "stop.called_off": "Wedi'i ganslo yn {council}: {event}. Wedi'i atal gan yr hyn a adeiladwyd gennych yno: {project}.",
  "stop.keystone": "Mae {project} wedi'i orffen yn {council}. Fydd y rhanbarth ddim yr un fath.",
  "stop.tier_open": "Mae prosiectau mwy ar gael i chi nawr.",
  "stop.visit": "Mae {place} yn gofyn i chi ddod draw.",

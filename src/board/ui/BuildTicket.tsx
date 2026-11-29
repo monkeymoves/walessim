@@ -4,17 +4,21 @@
  * One click opens it with its button first, scrolled into view, then what it does and its preview
  * (playtest 9, must-fix 6: Build sat far below an expanded card). An upgrade says it is an upgrade
  * on its face, its stub and its button ("Make it bigger"), never "Build it".
+ *
+ * A build that a live warning names says, beside its button, whether it works before the event is
+ * due and which warned councils it calls it off in (luke-notes.md item 3; protectWords.ts).
  */
-import { onMount, Show, type JSX } from "solid-js";
+import { For, onMount, Show, type JSX } from "solid-js";
 import { t, tn } from "./lang";
 import { Icon, StampButton } from "../../ui/parts";
-import type { ActionOption, BoardModel, ProjectDef } from "../engine/api";
+import { warningCover, type ActionOption, type BoardModel, type ProjectDef } from "../engine/api";
 import { blockerWords } from "./blockers";
 import { dealBuildWords } from "./dealWords";
 import { useGame } from "./game";
 import { iconFor } from "./icons";
 import { PreviewLines } from "./PreviewLines";
 import { fareWords, goWords, offWords, priceOf } from "./price";
+import { coverWords } from "./protectWords";
 import { councilName, num, takesWords, tx, whenWords } from "./words";
 
 /** Where a project would stand, in words: the rail link and the other end, or "" for a council. */
@@ -94,6 +98,8 @@ function More(props: { o: ActionOption; def: ProjectDef | undefined; onBuild: ()
   // in view at once, button first: an expanded keystone at the foot of the list is never cut off
   onMount(() => requestAnimationFrame(() => act?.scrollIntoView?.({ block: "nearest" })));
   const d = () => props.def;
+  const game = useGame();
+  const covers = () => { const s = game.state(); return s ? warningCover(game.model, s, props.o.action).map((c) => coverWords(game.model, c)) : []; };
   return (
     <div class="bw-ticket-more">
       <div ref={act} class="bw-ticket-act">
@@ -105,6 +111,7 @@ function More(props: { o: ActionOption; def: ProjectDef | undefined; onBuild: ()
             ? t("boardui.build.biggerAt", { when: props.opens })
             : `${takesWords(props.o.buildYears ?? 0)} ${t("boardui.build.worksFull", { when: props.opens })}`}
         </p>
+        <For each={covers()}>{(line) => <p class="small bw-ticket-warn" data-testid="bw-ticket-warn">{line}</p>}</For>
       </div>
       <p class="story-small">{tx(d()?.what)}</p>
       <p class="small"><i>{t("boardui.build.example", { text: tx(d()?.example) })}</i></p>

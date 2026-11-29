@@ -1,7 +1,7 @@
 # Rhyl (Denbighshire): T3 "one hard choice" (docs/design/v2-board.md section 9, v3-wales.md section
 # 3). Owner: content (package 17). Facts and pitfalls: docs/research/v3-places.md section 1. On
-# All Wales only (a board takes the places on its councils). Offered when wetlands on the coast or
-# slow the water upstream are built touching Denbighshire, or when a storm winter floods it.
+# All Wales only (a board takes the places on its councils). Which builds and events offer
+# it: `offered_by` below.
 # Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
 id: rhyl
 council: W06000004
@@ -10,9 +10,11 @@ scales: coast-wetlands
 name: { en: "Rhyl", cy: "Y Rhyl", cy_review: true }
 prompt: { en: "A new wall holds the sea on the central front. What does the town behind it need first?", cy: "Mae wal newydd yn dal y môr ar y prom canol. Beth sydd ei angen gyntaf ar y dref y tu ôl iddi?", cy_review: true }
 why_hard: { en: "The streets most at risk from the sea and the poorest streets are close, but not the same. Money for one waits for the other.", cy: "Mae'r strydoedd sydd fwyaf mewn perygl o'r môr a'r strydoedd tlotaf yn agos, ond nid yr un rhai. Mae arian i un yn aros am y llall.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`). A
+# game visits each place once at most, and four at most in all (game.yaml `visits_max`).
 offered_by:
-  projects: [coast-wetlands, slow-the-water]
-  events: [storm-winter]
+  projects: [coast-wetlands, slow-the-water, rivers-room, social-homes, repairs-team, health-hub, back-local-firms]
+  events: [storm-winter, coastal-surge, damp-homes]
 options:
   - id: west-end-homes
     branch: homes

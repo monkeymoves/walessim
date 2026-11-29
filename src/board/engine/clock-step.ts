@@ -37,7 +37,11 @@ import type { BoardModel, BoardState, ChapterRecord, Phase, ReportLine, StepRepo
 export const phaseOf = (model: BoardModel, s: BoardState): Phase =>
   s.step >= model.game.steps ? "ended" : s.pending.some((p) => p.kind === "respond") ? "respond" : "play";
 
-/** Visits whose window (`game.visit_open_years` from `since`) has ended lapse at the start of its last step. */
+/**
+ * Visits whose window (`game.visit_open_years` from `since`) has ended lapse at the start of its
+ * last step. The window is longer than the game (game.yaml), so in play an offer never lapses; the
+ * rule stays so a shorter window is a change of data, not code.
+ */
 function lapseVisits(model: BoardModel, draft: BoardState): void {
   const window = Math.max(1, stepsOf(model, model.game.visit_open_years));
   draft.pending = draft.pending.filter((p) => !(p.kind === "visit" && draft.step >= p.since + window - 1));

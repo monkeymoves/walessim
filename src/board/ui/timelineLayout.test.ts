@@ -2,7 +2,7 @@
 // and never more than nine bars.
 import { describe, expect, it } from "vitest";
 import type { BoardState, TimelineView } from "../engine/api";
-import { boardFixture, timeline } from "../engine/api";
+import { boardFixture, metReady, playPrepper, timeline } from "../engine/api";
 import { playForTest } from "./testPlay";
 import { LANES, layoutTimeline, MAX_BARS, startOf } from "./timelineLayout";
 
@@ -20,6 +20,18 @@ describe("layoutTimeline", () => {
     const starts = items.map(startOf);
     expect([...starts].sort((a, b) => a - b)).toEqual(starts);
     expect(items.some((i) => i.kind === "election" && i.held)).toBe(true);
+  });
+
+  it("marks each warning something built called off, where and when it was due, and never as landed (Luke's note 3)", () => {
+    let seen = 0;
+    for (const n of [1, 2, 3, 4]) {
+      const s = playPrepper(model, n);
+      const off = layoutTimeline(model, s, timeline(model, s)).filter((i) => i.kind === "calledOff");
+      expect(off.map((i) => i.key).sort()).toEqual(metReady(s).map((m) => `off:${m.event}@${m.step}`).sort());
+      for (const i of off) if (i.kind === "calledOff") expect(metReady(s).find((m) => m.event === i.event && m.step === i.step)?.councils).toContain(i.council);
+      seen += off.length;
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 
   it("keeps builds in three lanes, at most nine, and folds the rest into a count", () => {

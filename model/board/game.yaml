@@ -18,7 +18,11 @@ track_years: 2
 # A keystone takes six years: started by May 2044 it opens in the last step, by May 2050 (16.2.4).
 keystone_last_start_year: 2044
 # A visit offered by a build or an event lapses after this. A visit on offer can always be made.
-visit_open_years: 1
+# Game rule: 25, longer than the game, so an offer stays open until the player goes, and a place
+# is offered once a game at most (Luke's notes, item 4; why in src/board/engine/places.ts).
+visit_open_years: 25
+# Game rule (tune): a game holds at most this many place visits, each to a different place (Luke's notes, item 4).
+visits_max: 4
 term_report_lines_max: 3
 year_lines_max: 2
 # Clock speeds for the screens. Never part of the state or the run code.
@@ -34,6 +38,7 @@ stops:
   election: { hard: true }
   ended: { hard: true }
   warning: { on: true }
+  called_off: { on: true }
   keystone: { on: true }
   tier_open: { on: true }
   visit: { on: true }

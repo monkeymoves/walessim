@@ -18,10 +18,10 @@ export type Season = "summer" | "autumn" | "winter" | "spring";
 // Stops and steps
 
 /** Why the clock may pause (16.2.5). The engine reports every stop; the UI pauses from the player's settings. */
-export type StopKind = "respond" | "election" | "ended" | "warning" | "keystone" | "tier_open" | "visit"
+export type StopKind = "respond" | "election" | "ended" | "warning" | "called_off" | "keystone" | "tier_open" | "visit"
   | "tipping" | "chapter" | "deal_due" | "purse_full" | "finished" | "year";
 export const STOP_KINDS: readonly StopKind[] = [
-  "respond", "election", "ended", "warning", "keystone", "tier_open", "visit", "tipping", "chapter", "deal_due", "purse_full", "finished", "year",
+  "respond", "election", "ended", "warning", "called_off", "keystone", "tier_open", "visit", "tipping", "chapter", "deal_due", "purse_full", "finished", "year",
 ];
 
 /** One stop a step raised. `hard` stops cannot be switched off (`game.stops`). Say key `board.stop.<kind>`. */
@@ -183,8 +183,10 @@ export interface BoardCalendar {
   track_years: number;
   /** The last year a keystone can be started and still finish. */
   keystone_last_start_year: number;
-  /** A visit offered by a build lapses after this many years, and one visit is made at most this often. */
+  /** A visit offer lapses after this many years (25 on the board, longer than the game: offers stay open, places.ts). */
   visit_open_years: number;
+  /** Game rule: a game holds at most this many place visits, each to a different place (places.ts `visitsLeft`). */
+  visits_max: number;
   /** Lines in the term report at each election. */
   term_report_lines_max: number;
   /** Lines in the ticker when a year closes. */

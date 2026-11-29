@@ -48,7 +48,7 @@ describe.each(BOARDS)("on %s", (board) => {
       for (const [k, line] of templates) {
         for (const e of model.events) {
           for (const [lang, d] of [["en", en], ["cy", cy]] as const) {
-            const out = fill(d[k]!, { event: d[eventNoun(e.id).slice(6)]!, council: "Newport", year: "2030", group: "South East" });
+            const out = fill(d[k]!, { event: d[eventNoun(e.id).slice(6)]!, council: "Newport", year: "2030", group: "South East", project: "Slow the water upstream" });
             expect(out, `${lang} ${k}`).not.toMatch(/\{\w+\}/);
             expect(out, `${lang} ${k}`).not.toMatch(/\b(The|A) (The|A)\b|\s{2}/);
             if (k !== "cause.event") expect(out, `${lang} ${k}`).not.toContain(e.name[lang]);

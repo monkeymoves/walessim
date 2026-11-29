@@ -278,7 +278,7 @@ Luck is allowed to change the story. It is not allowed to decide the result alon
 
 1. **Everything is warned.** No event lands without appearing on the forecast one turn ahead with its place named.
 2. **Every future carries the same weight of trouble.** Each outside event has a severity in points. Every game number draws between 9 and 11 severity points in all (tune). Only the kind and the timing differ.
-3. **Preparation always bites.** Every outside event has at least two tier 1 projects that cut it by half or more.
+3. **Preparation always bites.** Every outside event has at least two tier 1 projects that call it off. One of its `prepared_by` working in a council (or upstream, for a river event) when it is due calls it off there; it lands in full elsewhere. A grown event is also called off where its trigger no longer holds. (Was "cut by half"; Luke's note 3, 28 Nov 2026, "Yes, cancel it". The rule's home is the header of `model/board/events.yaml`.)
 4. **Same game number, same choices, same game.** All chance comes from the game number through the seeded generator.
 5. **The test that matters:** for any one strategy, the spread of results across game numbers (10th to 90th percentile) must be smaller than the gap between a skilled player and autopilot. Section 13 sets the numbers.
 
@@ -306,7 +306,7 @@ Luck is allowed to change the story. It is not allowed to decide the result alon
 
 ## 9. Places
 
-**The rule:** every council can zoom into one place with one local dilemma. A visit is offered when the player builds a project there that names the place, or when an event lands there. One visit a turn. The result is a grade (badly, OK, well, very well) that scales that project in that council and moves Backing there. Place counts are never added into Wales figures (ADR 0004 stands).
+**The rule:** every council can zoom into one place with one local dilemma. A visit is offered when the player builds a project, or an event lands, that the place's `offered_by` names. Each place is visited at most once a game, and a game holds at most `game.visits_max` visits (4, a game rule), made and on offer counted together, each to a different place. An offer stays open until the player goes (`visit_open_years` is longer than the game). The result is a grade (badly, OK, well, very well) that scales that project in that council and moves Backing there. The result card says how it went, why in one sentence, and what changed (the project's factor, rule V1, and backing there). Place counts are never added into Wales figures (ADR 0004 stands). (Luke's note 4, 28 Nov 2026.)
 
 **Three board templates**, so new places are content, not code:
 
@@ -316,11 +316,12 @@ Luck is allowed to change the story. It is not allowed to decide the result alon
 | **T2 Who is it for** | Ten options with flags, three picks, three tests | Bethesda: who the quarry is for | `src/ui/place/Bethesda.tsx`, `gradeBethesda`. Returns with the North in the full game |
 | **T3 One hard choice** | Two or three options on the zoomed council map, each with a named gain and a named loss. No bespoke map data | New. A light place | New small component, `src/board/ui/place/LightPlace.tsx` |
 
-**Prototype places (three):**
+**Prototype places (four on the South East):**
 
 1. **The Rhondda** (Rhondda Cynon Taf), T1, reused whole. Triggered by Make coal tips safe or by a tip event. The wet turn flag comes from the future's weather track.
 2. **Ebbw Vale** (Blaenau Gwent), T3. "The trains are frequent now. What is the station for?" Homes by the station for local rent, or workspace for firms, or a park and ride for commuters to Newport. Each feeds a different branch and a different S3 outcome.
 3. **The Gwent Levels** (Newport), T3. "Room is short between the city and the sea." Wetland and flood room, or homes and a works on the levels behind a wall, or a split that does each less well.
+4. **The Usk valley** (Monmouthshire), T3, added for Luke's note 4 so a South East game can reach four places. Rests on NRW Evidence Report 489 (phosphate in the Usk); research in `docs/research/usk-valley.md`.
 
 **Later places, in order:** Port Talbot (steel and after), Bethesda (reused), Fairbourne or the Conwy coast, Blaenau Ffestiniog, Cardiff (heat and growth), Ceredigion, Newtown and the Severn headwaters. The aim for the full game is one place in each of the 22 councils, most of them T3.
 
@@ -798,6 +799,7 @@ The engine reports stops. The UI decides whether to pause on them, from the play
 | `election` | An election is held | Pause, show the map and the term report | No |
 | `ended` | May 2050 | Stop | No |
 | `warning` | A new warning appears on the time line | Pause | Yes |
+| `called_off` | Something you built calls a warning off where it was due (Luke's note 3) | Pause; Look opens the called-off slip | Yes |
 | `keystone` | A keystone finishes | Pause, with its moment card | Yes |
 | `tier_open` | A tier or a legacy project opens | Pause | Yes |
 | `visit` | A place asks for a visit | Pause | Yes |
@@ -816,10 +818,10 @@ One strip along the bottom of the board, the full width, 2026 on the left and 20
 
 | Part | What it shows | Click or Enter |
 |---|---|---|
-| **The past** (left of the pin) | A band for each finished term, with the chapter name the game gave it. Pips for moments: events that landed, elections with their result, keystones, councils that tipped | A band opens the term report. A pip opens its Why? |
+| **The past** (left of the pin) | A band for each finished term, with the chapter name the game gave it. Pips for moments: events that landed, warnings called off (a hollow pip), elections with their result, keystones, councils that tipped | A band opens the term report. A pip opens its Why? |
 | **Now** | A red pin that slides as the clock runs, with "Autumn 2031". The play, pause and speed buttons sit at the left end of the strip | |
 | **Under way** | A bar for each build, from the step it started to the step it opens, filled as far as now. Three lanes. Keystones are thicker. More than nine bars fold into a count | A bar selects the council and the project |
-| **Ahead** | Election marks with the result if one were held now. Each warned event as a hatched block two steps wide, with its icon and its council. The promise date. A deal's due date. The last year a keystone can start. The care bill from 2038 | A warning selects its council and lists the projects that would cut it |
+| **Ahead** | Election marks with the result if one were held now. Each warned event as a block two steps wide, with its icon and its council. The promise date. A deal's due date. The last year a keystone can start. The care bill from 2038 | A warning selects its council and lists the projects that would call it off |
 
 Keyboard and screen readers get the strip as one ordered list of buttons, past to future, with "now" announced. Nothing on it relies on colour alone.
 
@@ -1096,7 +1098,7 @@ Eighteen chapters to start (package 10 writes the words, with slots `{river}`, `
 | Chapter | Named when, in the term |
 |---|---|
 | The winter the {river} rose | A storm of severity 2 or more landed unprepared |
-| Hard rain, held | A storm landed and was prepared for |
+| Hard rain, held | A storm was called off by something built, or landed only where nothing was ready |
 | When the work went | A downturn landed and Work and pay fell |
 | The leaving years | Young adults fell by 1 in 100 or more in three or more valley councils |
 | Coming home | Young adults rose in two or more valley councils |

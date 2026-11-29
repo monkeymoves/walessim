@@ -102,6 +102,16 @@ describe("what can be built", () => {
     expect(s.ledger.some((c) => c.quantity === "backing" && c.cause.kind === "law" && c.council === cardiff && c.delta < 0)).toBe(true);
   });
 
+  it("a visit a build offers stops the clock once, at the next step, so it is never missed (Luke's note 4)", () => {
+    let s = fresh(model);
+    s.coins = 10;
+    s = act(model, s, { kind: "build", project: "frequent-trains", site: { link: "rail:merthyr-rct" } });
+    const first = tick(model, s);
+    expect(first.report.stops.filter((x) => x.kind === "visit").map((x) => x.ref)).toEqual(["merthyr-station"]);
+    const second = tick(model, first.state);
+    expect(second.report.stops.filter((x) => x.kind === "visit")).toEqual([]);
+  });
+
   it("offers the place a build names, and the visit closes the offer", () => {
     let s = fresh(model);
     s.coins = 10;
@@ -110,7 +120,6 @@ describe("what can be built", () => {
     const visits = options(model, s, merthyr).filter((o) => o.action.kind === "visit");
     expect(visits.map((o) => (o.action.kind === "visit" ? o.action.picks[0] : ""))).toEqual(["homes", "workspace", "park-ride"]);
     s = act(model, s, visits[0]!.action);
-    expect(s.openVisitSince).toBe(0);
     expect(s.pending).toEqual([]);
     expect(s.projects[0]!.grade).toBeDefined();
   });

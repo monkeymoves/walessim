@@ -56,12 +56,13 @@ describe("board content (package 10)", () => {
     }
   });
 
-  it.each(boardIds)("on board %s every outside event keeps two preparing projects, and is halved where one stands", (board) => {
+  // Luke's decision (28 Nov 2026, luke-notes.md item 3): a preparing project working where the
+  // event is due calls it off there (events-protect.ts), so no `size` rule names one: it would never apply.
+  it.each(boardIds)("on board %s every outside event keeps two preparing projects, and no size rule names one", (board) => {
     for (const e of contentModel(board).events.filter((x) => x.origin === "outside")) {
       expect(e.prepared_by.length, e.id).toBeGreaterThanOrEqual(2);
       for (const p of e.prepared_by) {
-        const cut = e.size.find((s) => s.when.some((c) => c.kind === "project" && c.project === p));
-        expect(cut?.factor, `${e.id} ${p}`).toBeLessThanOrEqual(0.5);
+        expect(e.size.some((s) => s.when.some((c) => c.kind === "project" && c.project === p)), `${e.id} ${p}`).toBe(false);
       }
     }
   });
@@ -95,17 +96,14 @@ describe("board content (package 10)", () => {
     const councils = boardFile(board).councils;
     const here = placeFiles.map((f) => parsed[f] as unknown as BoardModel["places"][number]).filter((p) => councils.includes(p.council));
     expect(m.places.map((p) => p.id).sort()).toEqual(here.map((p) => p.id).sort());
-    // A project or event that names a place on the board is one the place lists, and each place is offered by something.
-    for (const x of [...m.projects, ...m.events]) {
-      if (!x.visit) continue;
-      const p = m.places.find((y) => y.id === x.visit)!;
-      expect([...(p.offered_by.projects ?? []), ...(p.offered_by.events ?? [])], `${x.id} ${x.visit}`).toContain(x.id);
-    }
+    // Each place is offered by something on the board: its `offered_by` is the one home for that (Luke's note 4).
+    const ids = new Set([...m.projects, ...m.events].map((x) => x.id));
+    for (const p of m.places) for (const id of [...(p.offered_by.projects ?? []), ...(p.offered_by.events ?? [])]) expect(ids.has(id), `${p.id} ${id}`).toBe(true);
     for (const p of m.places) expect((p.offered_by.projects?.length ?? 0) + (p.offered_by.events?.length ?? 0), p.id).toBeGreaterThan(0);
   });
 
-  it("keeps the South East's three places", () => {
-    expect(contentModel("southeast").places.map((p) => p.id).sort()).toEqual(["ebbw-vale", "gwent-levels", "rhondda"]);
+  it("keeps the South East's four places (Luke's notes, item 4: the Usk valley is the fourth)", () => {
+    expect(contentModel("southeast").places.map((p) => p.id).sort()).toEqual(["ebbw-vale", "gwent-levels", "rhondda", "usk-valley"]);
   });
 
   it("every text has English and Welsh, Welsh flagged for review, and the same slots in both", () => {

@@ -11,7 +11,8 @@
  * What each condition means:
  * - `event_landed`: an event landed (good or bad) with that track (`trackOf`), a landed severity of at least
  *   `severity_at_least`, and prepared or not as asked (outside events only carry `prepared`); with
- *   `at_most`, no more than that many such events landed.
+ *   `at_most`, no more than that many such events landed. With `prepared: true` and no severity
+ *   asked, a warning called off everywhere by something built counts too: it was met ready.
  * - `election`: an election held in the term had that result.
  * - `keystone`: "started", one was started in the term and is still being built; "finished", one
  *   started working in the term.
@@ -34,6 +35,7 @@
  */
 import { openedNow } from "./clock-stops";
 import { eventRiver, isRiverEvent } from "./events";
+import { metReady } from "./events-protect";
 import type { StepCtx } from "./ctx";
 import { inArea } from "./areas";
 import { siteCouncil } from "./conditions";
@@ -134,7 +136,11 @@ export function trackOf(def: BoardModel["events"][number]): string | undefined {
  */
 function landedMatching(t: Term, c: Extract<TermCondition, { kind: "event_landed" }>, rivers = false): EventRecord[] {
   const grown = (e: EventRecord) => Number(t.model.events.find((d) => d.id === e.event)?.origin === "grown");
-  return t.events.filter((e) => {
+  // a warning called off everywhere is met ready, so "held" chapters tell it (severity 0: it never landed)
+  const metInTerm = c.prepared === true && c.severity_at_least === undefined
+    ? metReady(t.state, true).filter((m) => inTerm(t, m.step)).map((m): EventRecord => ({ event: m.event, step: m.step, councils: m.councils, severity: 0, prepared: true }))
+    : [];
+  return [...t.events, ...metInTerm].filter((e) => {
     const def = t.model.events.find((d) => d.id === e.event);
     return !!def && (!c.track || trackOf(def) === c.track) && e.severity >= (c.severity_at_least ?? 0)
       && (c.prepared === undefined || !!e.prepared === c.prepared) && (!rivers || isRiverEvent(t.model, e.event));

@@ -1,0 +1,128 @@
+/**
+ * Luke's notes, item 4: place visits repeated, and gave no clue how they went. On every board, over
+ * whole games: no place is visited twice, a game never holds more than `game.visits_max` visits
+ * (made and on offer), a careful player who takes every visit is offered at most that many, and a
+ * visit's result card reads the very numbers the engine applied.
+ */
+import { beforeAll, describe, expect, it } from "vitest";
+import { assembleBoardModel } from "../../../scripts/board/assemble";
+import { readBoardInputs } from "../../../scripts/board/read-inputs";
+import { playGame, random, reactive, realEngine, startFor, type BoardEngine } from "./bots";
+import { pickVisit } from "./bots-common";
+import { siteCouncils } from "./conditions";
+import { projectGradeFactor } from "./held";
+import { gradeBacking, mayOfferVisit, placesVisited, visitsLeft } from "./places";
+import { visitResult } from "./visit-result";
+import type { BoardModel, BoardState, PlaceId } from "./types";
+
+/** Every board, with how many game numbers each bot plays there (All Wales games take longer). */
+const BOARDS: [string, number][] = [["southeast", 10], ["wales", 3]];
+
+const openVisits = (s: BoardState): PlaceId[] => s.pending.flatMap((p) => (p.kind === "visit" ? [p.place] : []));
+
+/** The real engine, checking the visit rules on every state it hands back, and counting each new offer. */
+function watched(model: BoardModel, offers: PlaceId[]): BoardEngine {
+  const check = (s: BoardState, was: BoardState | null): BoardState => {
+    const made = placesVisited(s);
+    expect(new Set(made).size, `a place visited twice: ${made.join(", ")}`).toBe(made.length);
+    expect(made.length + openVisits(s).length, "visits made and on offer").toBeLessThanOrEqual(model.game.visits_max);
+    for (const p of openVisits(s)) expect(made, `${p} offered again after its visit`).not.toContain(p);
+    const before = new Set(was ? openVisits(was) : []);
+    offers.push(...openVisits(s).filter((p) => !before.has(p)));
+    return s;
+  };
+  return {
+    newBoard: (m, g, start) => check(realEngine.newBoard(m, g, start), null),
+    options: realEngine.options,
+    act: (m, s, a) => check(realEngine.act(m, s, a), s),
+    advance: (m, s, o) => {
+      const out = realEngine.advance(m, s, o);
+      return { ...out, state: check(out.state, s) };
+    },
+  };
+}
+
+describe.each(BOARDS)("place visits on %s", (board, games) => {
+  let model: BoardModel;
+  beforeAll(() => {
+    model = assembleBoardModel({ ...readBoardInputs(), board }).model;
+  });
+
+  it("the game rule: four visits a game, and at least four places on the board", () => {
+    expect(model.game.visits_max).toBe(4);
+    expect(new Set(model.places.map((p) => p.council)).size).toBeGreaterThanOrEqual(model.game.visits_max);
+  });
+
+  it("whole games: no place twice, never more than four visits, and never more than four offered, each place once", () => {
+    for (let g = 1; g <= games; g++) {
+      const offers: PlaceId[] = [];
+      const end = playGame(model, reactive, g, startFor(model, g), watched(model, offers));
+      expect(placesVisited(end).length, `game ${g}`).toBeLessThanOrEqual(model.game.visits_max);
+      expect(offers.length, `game ${g}: offers ${offers.join(", ")}`).toBeLessThanOrEqual(model.game.visits_max);
+      expect(new Set(offers).size, `game ${g}: a place offered twice`).toBe(offers.length);
+    }
+  }, 300_000);
+
+  it("whole games where no visit is taken: the offers stay open, four at most, each place once", () => {
+    for (let g = 1; g <= Math.min(games, 4); g++) {
+      const offers: PlaceId[] = [];
+      const end = playGame(model, random, g, startFor(model, g), watched(model, offers));
+      expect(placesVisited(end)).toEqual([]);
+      expect(offers.length, `game ${g}`).toBeGreaterThan(0);
+      expect(offers.length, `game ${g}: offers ${offers.join(", ")}`).toBeLessThanOrEqual(model.game.visits_max);
+      expect(new Set(offers).size, `game ${g}: a place offered twice`).toBe(offers.length);
+      expect(openVisits(end), `game ${g}: every offer still open at the end`).toEqual(offers);
+    }
+  }, 300_000);
+
+  it("the result card's numbers are the engine's: grade, the project's factor there, and backing in the council", () => {
+    let checked = 0;
+    for (let g = 1; g <= games && checked < 3; g++) {
+      let seen = 0;
+      const engine: BoardEngine = {
+        ...realEngine,
+        act: (m, s, a) => {
+          const after = realEngine.act(m, s, a);
+          if (a.kind !== "visit") return after;
+          const r = visitResult(m, s, after, a)!;
+          expect(r, `game ${g}`).not.toBeNull();
+          const place = m.places.find((p) => p.id === a.place)!;
+          const ledger = after.ledger.slice(s.ledger.length).filter((c) => c.cause.kind === "visit");
+          for (const c of ledger) expect(c.cause.kind === "visit" && c.cause.grade).toBe(r.grade);
+          const backingNow = after.councils[place.council]!.backing;
+          expect(r.backing.now).toBe(backingNow);
+          expect(r.backing.delta).toBeCloseTo(backingNow - s.councils[place.council]!.backing, 4);
+          const option = place.options?.find((o) => o.id === a.picks[0]);
+          const optionBacking = option?.effects.some((e) => e.kind === "backing") ?? false;
+          if (!optionBacking && backingNow > 1 && backingNow < 9) expect(r.backing.delta).toBeCloseTo(gradeBacking(m, r.grade), 4);
+          if (r.project) {
+            const p = after.projects.find((x) => x.project === r.project!.id && siteCouncils(m, x).includes(place.council))!;
+            expect(p.grade).toBe(r.grade);
+            expect(r.project.factor).toBe(projectGradeFactor(m, p));
+          }
+          for (const c of r.changes) expect(c.delta).not.toBe(0);
+          expect(mayOfferVisit(m, after, a.place)).toBe(false);
+          seen++;
+          return after;
+        },
+      };
+      playGame(model, reactive, g, startFor(model, g), engine);
+      if (seen > 0) checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  }, 300_000);
+
+  it("a visit made, the place is spent: it is never offered again, and one fewer visit is left", () => {
+    const fresh = realEngine.newBoard(model, 1, startFor(model, 1));
+    expect(visitsLeft(model, fresh)).toBe(model.game.visits_max);
+    const place = model.places[0]!;
+    const offered: BoardState = { ...fresh, pending: [{ kind: "visit", place: place.id, council: place.council, offeredBy: { event: "test" }, since: 0 }] };
+    expect(visitsLeft(model, offered)).toBe(model.game.visits_max - 1);
+    expect(mayOfferVisit(model, offered, place.id)).toBe(false);
+    const after = realEngine.act(model, offered, { kind: "visit", place: place.id, picks: pickVisit(model, offered, place.id, true) });
+    expect(placesVisited(after)).toEqual([place.id]);
+    expect(mayOfferVisit(model, after, place.id)).toBe(false);
+    expect(visitsLeft(model, after)).toBe(model.game.visits_max - 1);
+  });
+});
+

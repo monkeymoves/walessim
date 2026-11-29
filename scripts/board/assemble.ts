@@ -15,7 +15,7 @@
 import { checkBoardModel, formatIssues } from "../../src/board/model";
 import { boardFixture, gateRules } from "../../src/board/engine/fixture";
 import { REQUIRED_RULE_IDS, type BoardCalendar, type BoardFile, type BoardGame, type BoardId, type BoardModel, type BoardRule, type ChapterDef, type CouncilFlag, type PlaceDef, type Text } from "../../src/board/engine/types";
-import { applyWords, boardGame, boardPlaces, BoardFolderError, foldBoard, withVisitsOn, type BoardFolder } from "./board-content";
+import { applyWords, boardGame, boardPlaces, BoardFolderError, foldBoard, type BoardFolder } from "./board-content";
 import { BoardBuildError } from "./build-error";
 import { checkFiles } from "./check-files";
 import { buildData, type Data, type DataInputs } from "./data";
@@ -120,7 +120,7 @@ function assembleOnce(inp: BoardInputs, folder: BoardFolder, data: Data, game: B
     game, indicators: data.indicators, measures: list(inp.files["measures.yaml"], "measures")!,
     bands: (inp.files["bands.yaml"] as { bands: BoardModel["bands"] }).bands,
     councils: data.councils, stubs: data.stubs, links: data.links, ...c, rules, branches, places,
-    projects: withVisitsOn(c.projects, placeIds), events: withVisitsOn(c.events, placeIds),
+    projects: c.projects, events: c.events,
   };
   let worded = body;
   try {

@@ -2,6 +2,7 @@
  * `EndCondition` tests on the whole board against the 2026 board (types-story.ts): used by the
  * endings (endings.yaml) and by the promise of each start (starts.yaml).
  */
+import { metReady } from "./events-protect";
 import { linkQuality } from "./link-sites";
 import { councilMean, fairnessGap, lowestCouncils, lowestCount } from "./score";
 import { yearOfStep } from "./time";
@@ -92,13 +93,17 @@ export function endHolds(model: BoardModel, state: BoardState, c: EndCondition):
       return late.length >= c.at_least;
     }
     case "events_prepared": {
-      const outside = state.events.filter((e) => {
-        const def = model.events.find((d) => d.id === e.event);
+      const isOutside = (id: string) => {
+        const def = model.events.find((d) => d.id === id);
         return def?.origin === "outside" && !def.good;
-      });
+      };
+      // Met ready: landed only where it was not called off, or called off everywhere it was warned.
+      const landed = state.events.filter((e) => isOutside(e.event));
+      const calledOff = metReady(state, true).filter((m) => isOutside(m.event)).length;
+      const total = landed.length + calledOff;
       // A game with no outside trouble prepared for nothing: the ending is not earned.
-      if (outside.length === 0) return false;
-      return outside.filter((e) => e.prepared).length / outside.length >= c.share;
+      if (total === 0) return false;
+      return (landed.filter((e) => e.prepared).length + calledOff) / total >= c.share;
     }
     case "no_council_lower": {
       if (!then) return false;

@@ -9,8 +9,10 @@ scales: coal-tips-safe
 name: { en: "The Rhondda", cy: "Y Rhondda", cy_review: true }
 prompt: { en: "There are more old tips than you can make safe at once. Which first?", cy: "Mae mwy o hen domenni nag y gallwch eu gwneud yn ddiogel ar unwaith. Pa rai yn gyntaf?", cy_review: true }
 why_hard: { en: "The tips above the most homes are not the riskiest. The poorest streets sit under others again.", cy: "Nid y tomenni uwchben y nifer fwyaf o gartrefi yw'r rhai mwyaf peryglus. Mae'r strydoedd tlotaf o dan rai eraill eto.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`). A
+# game visits each place once at most, and four at most in all (game.yaml `visits_max`).
 offered_by:
-  projects: [coal-tips-safe]
-  events: [tip-moves]
+  projects: [coal-tips-safe, valleys-park, slow-the-water, rivers-room, farms-hold-water, community-energy, welsh-school, frequent-trains, evening-trains]
+  events: [tip-moves, storm-winter, hill-fire]
 sources: [bgs-landslide, coal-tip-safety]
 confidence: low

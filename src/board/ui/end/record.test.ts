@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import * as api from "../../engine/api";
 import type { BoardState, Ending } from "../../engine/api";
 import { pickLetter } from "./found";
-import { backingAtEnd, dealsOf, electionsOf, hardGame, lowestIn, promiseOf, shareShown, sharesShown, shownGap, shownYearOf, turnsNotTaken, verdictOf } from "./record";
+import { backingAtEnd, calledOffOf, dealsOf, electionsOf, hardGame, lowestIn, promiseOf, shareShown, sharesShown, shownGap, shownYearOf, turnsNotTaken, verdictOf } from "./record";
 import { letterChoicesOf, letterOf } from "./view";
 import { setLang } from "../../../i18n";
 import { whenWords } from "../words";
@@ -118,5 +118,24 @@ describe("letters that need a slot the game cannot fill", () => {
     expect(letterChoicesOf(m, end({ town: name, work_fell_in: name }))).not.toContain("test-back");
     // a letter with no project still fits: only its named line is left out
     expect(letterOf(m, end({ town: name, work_fell_in: name }), "en", "test-fell")!.body).toContain("picking up the pieces in");
+  });
+});
+
+describe("trouble called off on the record (Luke's note 3)", () => {
+  it("lists every warning something built called off, once each, with where and by what, over whole games", () => {
+    let seen = 0;
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      const s = api.playPrepper(model, n);
+      const lines = calledOffOf(model, s);
+      const built = (s.calledOff ?? []).filter((r) => r.by.length > 0);
+      expect(lines.reduce((a, l) => a + l.councils.length, 0), `game ${n}`).toBe(built.length);
+      for (const l of lines) {
+        expect(l.projects.length).toBeGreaterThan(0);
+        for (const p of l.projects) expect(model.projects.some((d) => d.id === p), p).toBe(true);
+        expect(l.year).toBeGreaterThanOrEqual(model.game.first_year);
+      }
+      seen += lines.length;
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 });

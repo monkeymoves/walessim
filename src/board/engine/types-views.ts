@@ -12,6 +12,9 @@ import type { Action, ElectionResult, ProjectState, Say } from "./types-state";
 import type { Cause, Contribution, Frame, WhyQuantity } from "./types-records";
 import type { Deal, Momentum, Story } from "./types-clock";
 
+/** The forecast and protection views live in types-forecast.ts. */
+export * from "./types-forecast";
+
 // ---------------------------------------------------------------------------
 // Options and previews
 
@@ -131,31 +134,6 @@ export interface CoinsReport {
   after: number;
   /** Coins not paid this step because the purse was full (B1 `purse_max`). Always set by the engine. */
   lost?: number;
-}
-
-export interface ForecastWarning {
-  event: EventId;
-  name: Text;
-  say: Say;
-  /** The warned window, inclusive. */
-  fromStep: number;
-  toStep: number;
-  /** Target first, then the others most at risk. */
-  councils: CouncilCode[];
-  good: boolean;
-  /** Tier 1 projects that would cut it by half or more, for "get ready" hints. */
-  preparedBy: ProjectId[];
-  /** Standing projects that already cut it. */
-  cutBy: string[];
-}
-
-export interface Forecast {
-  step: number;
-  year: number;
-  /** Every event warned and not yet landed, soonest first. */
-  warnings: ForecastWarning[];
-  /** A hint at the future, sharper as the game goes, or null at the start. */
-  future: Say | null;
 }
 
 // ---------------------------------------------------------------------------

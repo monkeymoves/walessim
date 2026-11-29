@@ -6,6 +6,10 @@
  *
  * The snapshot games build nothing with a running cost or a coin effect: 16.2.4 changes those
  * from a lump every other turn to a steady charge each step, by design, so they cannot match.
+ *
+ * Since Luke's decision of 28 Nov 2026 (luke-notes.md item 3), an event is called off where it is
+ * protected instead of halved (events-protect.ts), so from the first step an event is called off a
+ * game parts from phase 1 by design: each game is matched up to that step.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -52,6 +56,7 @@ describe("the clock at a two year step matches phase 1", () => {
       for (let step = 0; step < model.game.steps; step++) {
         while (next < game.log.length && game.log[next]!.at === step) s = act(model, s, game.log[next++]!.action);
         s = tick(model, s).state;
+        if ((s.calledOff ?? []).length > 0) return; // parts from phase 1 here, by design
         expectClose(s, game.frames[step + 1]!, `step ${step + 1}`);
       }
       expect(next).toBe(game.log.length);

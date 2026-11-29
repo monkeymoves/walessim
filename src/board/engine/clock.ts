@@ -41,7 +41,7 @@ export function newBoard(base: BoardModel, gameNumber: number | string, start: S
     step: 0, year: model.game.first_year, phase: "play", log: [], councils: seedCouncils(model), linkQuality: {},
     projects: [], coins: 0, freeProject: startDef.free_project, laws: [], lawChangesLeft: 1,
     election: { records: [], hungUntil: null, strongUntil: null }, promise: { byYear: startDef.promise.by_year, kept: null },
-    forecast: [], pending: [], events: [], severityUsed: 0, openVisitSince: null, history: [], ledger: [],
+    forecast: [], pending: [], events: [], severityUsed: 0, history: [], ledger: [],
     story: { chapters: [], moments: [] }, deals: [],
     ...(Object.keys(own).length > 0 ? { rules: own } : {}),
   };

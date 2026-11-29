@@ -80,6 +80,7 @@
  "stop.warning.gathered": "Warnings for the year ahead: {n}.",
  "stop.warning.line": "{event}, in {council}.",
  "stop.warning.line_group": "{group}: {event}, in {council}.",
+ "stop.called_off": "Called off in {council}: {event}. Stopped by what you built there: {project}.",
  "stop.keystone": "{project} is finished in {council}. The region will not be the same.",
  "stop.tier_open": "Bigger projects are open to you now.",
  "stop.visit": "{place} is asking for you.",

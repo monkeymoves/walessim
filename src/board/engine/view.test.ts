@@ -28,7 +28,7 @@ function handState(model: BoardModel): BoardState {
     coins: 6, freeProject: null, laws: [], lawChangesLeft: 1,
     election: { records: [{ year: 2030, step: 16, result: "lost", backers: [cardiff], peopleShare: 0.56 }], hungUntil: 31, strongUntil: null },
     promise: { byYear: 2034, kept: null }, forecast: [], pending: [{ kind: "visit", place: "merthyr-station", council: merthyr, offeredBy: { project: "frequent-trains" }, since: 16 }],
-    events: [], severityUsed: 0, openVisitSince: null, history: [frame(2026, 1), frame(2027, 0.5)], ledger: [],
+    events: [], severityUsed: 0, history: [frame(2026, 1), frame(2027, 0.5)], ledger: [],
     story: { chapters: [], moments: [] }, deals: [{ council: cardiff, measure: "homes", madeStep: 16, dueStep: 32, kept: null }],
   };
 }

@@ -17,6 +17,7 @@
  * | preview     | projects.ts  | 8       |
  * | why         | explain.ts   | 8       |
  * | forecast    | events.ts    | 9       |
+ * | warningCover| events-cover.ts | 3 (luke-notes) |
  * | election    | people.ts    | 9       |
  * | scores      | score.ts     | 9       |
  * | headway     | score.ts     | D       |
@@ -32,6 +33,7 @@
 import * as clockMod from "./clock";
 import * as projectsMod from "./projects";
 import * as eventsMod from "./events";
+import * as coverMod from "./events-cover";
 import * as explainMod from "./explain";
 import * as peopleMod from "./people";
 import * as scoreMod from "./score";
@@ -43,7 +45,7 @@ import { councilView as buildCouncilView } from "./view";
 import { ruledModel } from "./rule-overrides";
 import type {
   Action, ActionOption, BoardId, BoardModel, BoardState, CouncilCode, CouncilView, ElectionView, Ending, Forecast, Frame,
-  Preview, RuleOverrides, Scores, StartId, Stop, StepReport, Story, TimelineView, Why, WhyTarget,
+  Preview, RuleOverrides, Scores, StartId, Stop, StepReport, Story, TimelineView, WarningCover, Why, WhyTarget,
 } from "./types";
 import type { AdvanceOptions } from "./clock";
 
@@ -51,6 +53,8 @@ export * from "./types";
 export type { AdvanceOptions } from "./clock";
 export { BoardActionError, BoardModelError, BoardRunError } from "./errors";
 export { boardFixture, FIXTURE_COUNCILS } from "./fixture";
+/** For tests: a player that builds what the live warnings name, where they warn (test-prepper.ts). */
+export { playPrepper } from "./test-prepper";
 /** Calendar helpers for the screens: the year and season of a step, and steps in a span of years. */
 export { blockOf, closesYear, isElectionStep, keystoneLastStep, perStep, seasonOf, shownYear, stepOfYear, stepsOf, yearOfStep } from "./time";
 /** An event's noun key for the middle of a sentence (board.json `event.<id>`), and the river it names in a council. */
@@ -73,6 +77,16 @@ export { brokenShare, lawBacking, standingParts } from "./standing";
 export { expectedGain } from "./people-moods";
 export type { Headway } from "./score";
 export type { OnTheWay } from "./on-the-way";
+
+/** Luke's note 3: warnings met ready, called off by something built (events-protect.ts), for the end record. */
+export { metReady } from "./events-protect";
+export type { MetReady } from "./events-protect";
+
+/** A place visit's result card (visit-result.ts): its grade and why, the factor its project now works at, and the changes it made. */
+export { visitResult } from "./visit-result";
+export type { VisitResult } from "./visit-result";
+export { placesVisited } from "./places";
+export type { VisitBecause } from "./places";
 
 /**
  * The rule book's dials (rule-overrides.ts). `cleanRules` says what a game would keep of a set of
@@ -125,6 +139,14 @@ export function advance(model: BoardModel, state: BoardState, opts: AdvanceOptio
 /** The warned events, each with its window, and a hint at the future. */
 export function forecast(model: BoardModel, state: BoardState): Forecast {
   return eventsMod.forecast(ruledModel(model, state), state);
+}
+
+/**
+ * What a new build would do for each live warning it bears on (luke-notes.md item 3): the warned
+ * councils it would call the event off in, and whether it works before the event is due.
+ */
+export function warningCover(model: BoardModel, state: BoardState, action: Action): WarningCover[] {
+  return coverMod.warningCover(ruledModel(model, state), state, action);
 }
 
 /** Why did this change? Reasons for one quantity over a span of steps, largest first. */

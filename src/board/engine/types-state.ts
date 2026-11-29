@@ -132,9 +132,13 @@ export interface EventRecord {
   /** The step it landed in. */
   step: number;
   councils: CouncilCode[];
-  /** Severity after preparation cut it. */
+  /** Severity as it landed. */
   severity: number;
-  /** True when a project that cuts it stood at its target when it landed (outside events). */
+  /**
+   * Outside events: true when it was called off in some of the councils it was warned for (its
+   * `prepared_by` working there), so it landed only in the rest. Where it was called off is in
+   * `BoardState.calledOff`; an event called off everywhere leaves no record here.
+   */
   prepared?: boolean;
   response?: string;
   /** The river link a river flood came down, chosen once when it landed, so every sentence names the same river. */
@@ -142,9 +146,23 @@ export interface EventRecord {
 }
 
 /**
+ * A warned event called off in one council because it was protected there when it was due
+ * (events-protect.ts, docs/design/luke-notes.md item 3). It did not land there.
+ */
+export interface CalledOffRecord {
+  event: EventId;
+  /** The step it was due to land in. */
+  step: number;
+  council: CouncilCode;
+  /** The working projects (state ids) that stopped it. Empty when what a grown event grew from had eased. */
+  by: string[];
+}
+
+/**
  * Something the player must or may settle. A `respond` holds the clock (phase "respond") until
- * answered. A visit offered by a build lapses `game.visit_open_years` after `since`; one offered by
- * an event lapses when the next events land. A `deal` is on offer after a lost election (rule P6).
+ * answered. A visit stays on offer `game.visit_open_years` from `since` (longer than the game, so
+ * in play it waits until the player goes; places.ts). A `deal` is on offer after a lost election
+ * (rule P6). Saves from before 28 Nov 2026 carried `openVisitSince`, which nothing read: dropped.
  */
 export type Pending =
   | { kind: "respond"; event: EventId; councils: CouncilCode[] }
@@ -217,10 +235,10 @@ export interface BoardState {
   forecast: ForecastedEvent[];
   pending: Pending[];
   events: EventRecord[];
+  /** Warned events called off where they were protected, oldest first. Absent until the first. */
+  calledOff?: CalledOffRecord[];
   /** Outside event severity points warned or landed so far (rule E1). */
   severityUsed: number;
-  /** The step the last place visit was made, or null. Another visit waits `game.visit_open_years`. */
-  openVisitSince: number | null;
   /** Yearly frames: index 0 is May 2026 (step 0), then one each time a year closes, to May 2050. */
   history: Frame[];
   ledger: Contribution[];

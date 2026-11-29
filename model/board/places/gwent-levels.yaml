@@ -1,7 +1,7 @@
 # The Gwent Levels (Newport): T3 "one hard choice" (docs/design/v2-board.md section 9). Owner: package 10.
 # Low, reclaimed land between Newport, Cardiff and the Severn estuary, much of it protected for its
-# wildlife and drained by old ditches (sources nrw_sssi, statswales_flood). Offered when wetlands
-# are built on the coast in Newport, or a storm surge lands there.
+# wildlife and drained by old ditches (sources nrw_sssi, statswales_flood). Which builds and
+# events offer it: `offered_by` below.
 # Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
 id: gwent-levels
 council: W06000022
@@ -10,9 +10,11 @@ scales: coast-wetlands
 name: { en: "The Gwent Levels", cy: "Gwastadeddau Gwent", cy_review: true }
 prompt: { en: "Room is short between the city and the sea. What is this land for?", cy: "Mae lle'n brin rhwng y ddinas a'r môr. Beth yw pwrpas y tir hwn?", cy_review: true }
 why_hard: { en: "Wet fields hold back the sea and the wildlife. The city wants the same land for homes and work.", cy: "Mae caeau gwlyb yn dal y môr yn ôl ac yn cadw bywyd gwyllt. Mae'r ddinas eisiau'r un tir ar gyfer cartrefi a gwaith.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`). A
+# game visits each place once at most, and four at most in all (game.yaml `visits_max`).
 offered_by:
-  projects: [coast-wetlands]
-  events: [coastal-surge]
+  projects: [coast-wetlands, slow-the-water, rivers-room, farms-hold-water, social-homes, homes-pay-bills, big-employer, back-local-firms, station-quarter]
+  events: [coastal-surge, storm-winter, water-in-new-homes, city-rents]
 options:
   - id: wetland
     branch: landscape

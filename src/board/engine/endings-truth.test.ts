@@ -48,9 +48,13 @@ import { countBacking } from "./people";
 import { fairnessGap } from "./score";
 import { isRiverEvent } from "./story-terms";
 import { stepOfYear, yearOfStep } from "./time";
+import { metReady } from "./events-protect";
 import { backingAtEnd, dealsOf } from "../ui/end/record";
 import { letterChoicesOf } from "../ui/end/view";
-import type { BoardModel, BoardState, ChapterRecord, Ending, SayVar, Text } from "./types";
+import type { BoardModel, BoardState, ChapterRecord, Ending, EventRecord, SayVar, Text } from "./types";
+
+/** Floods a chapter may tell: those that landed, and warnings something built called off (a "held" chapter, Luke's note 3). */
+const toldEvents = (s: BoardState): EventRecord[] => [...s.events, ...metReady(s).map((m) => ({ event: m.event, step: m.step, councils: m.councils, severity: 0, prepared: true }))];
 
 /** Every board: the South East and All Wales. Whole games on 22 councils take longer. */
 const BOARDS = ["southeast", "wales"];
@@ -312,13 +316,13 @@ describe.each(BOARDS)("on %s", (board) => {
       }
     });
 
-    it("a river chapter names a river of the council it names, where a flood landed that term", () => {
+    it("a river chapter names a river of the council it names, where a flood landed (or was called off) that term", () => {
       for (const g of games) {
         for (const c of g.end.story.chapters.filter((x) => x.slots.river !== undefined && /\{river\}/.test(chapterDef(x).line.en))) {
           const where = councilByName(en(c.slots.council))!;
           const rivers = model.links.filter((l) => l.kind === "river" && (l.from === where || l.to === where)).map((l) => l.name?.en);
           expect(rivers, `${g.label}: ${en(c.slots.river)} in ${en(c.slots.council)}`).toContain(en(c.slots.river));
-          const flood = g.state.events.some((e) => isRiverEvent(model, e.event) && e.councils.includes(where)
+          const flood = toldEvents(g.state).some((e) => isRiverEvent(model, e.event) && e.councils.includes(where)
             && e.step >= stepOfYear(model, c.fromYear) && e.step < stepOfYear(model, c.toYear));
           expect(flood, `${g.label}: no river flood in ${en(c.slots.council)} ${c.fromYear} to ${c.toYear}`).toBe(true);
         }
@@ -379,8 +383,8 @@ describe.each(BOARDS)("on %s", (board) => {
     it("one flood is on one river in every telling: chapters, evidence and the turns not taken", () => {
       let told = 0;
       for (const g of games) {
-        const floods = g.state.events.filter((e) => isRiverEvent(model, e.event) && !model.events.find((d) => d.id === e.event)?.good);
-        // a chapter's river is the river of a flood that landed in its council that term
+        const floods = toldEvents(g.state).filter((e) => isRiverEvent(model, e.event) && !model.events.find((d) => d.id === e.event)?.good);
+        // a chapter's river is the river of a flood that landed (or was held) in its council that term
         for (const c of g.end.story.chapters.filter((x) => x.slots.river !== undefined && /\{river\}/.test(`${chapterDef(x).name.en} ${chapterDef(x).line.en}`))) {
           const where = councilByName(en(c.slots.council));
           const term = floods.filter((e) => e.step >= stepOfYear(model, c.fromYear) && e.step < stepOfYear(model, c.toYear));
@@ -392,7 +396,8 @@ describe.each(BOARDS)("on %s", (board) => {
         for (const l of g.end.evidence) {
           const v = l.say.vars!;
           if (v.river === undefined || !l.council || !(v.line as Text).en.includes("{river}")) continue;
-          const there = floods.filter((e) => e.councils.includes(l.council!));
+          // evidence tells floods that landed only
+          const there = floods.filter((e) => g.state.events.includes(e) && e.councils.includes(l.council!));
           const last = there[there.length - 1];
           if (last) expect(en(v.river), `${g.label}: ${fill(v.line as Text, v)}`).toBe(eventRiverAt(model, last, l.council)!.en);
         }

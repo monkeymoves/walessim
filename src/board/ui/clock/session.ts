@@ -35,7 +35,7 @@ import { holdOf, overlays, type HoldReason, type Overlay, type Screenful } from 
 import { msPerStep, readPrefs, startSpeed, stopOnList, type Prefs } from "./prefs";
 import { ruleParamOf } from "../rules";
 import { ClockRunner } from "./runner";
-import { keepHard, liveQueue, newsTrue, passedWarnings, perYearOf, purseOnce, purseSoon, runUpStops, stopsToShow, tickerLines, type QueuedStop, type TickerLine } from "./stops";
+import { keepAfterLook, keepHard, liveQueue, newsTrue, passedWarnings, perYearOf, purseOnce, purseSoon, runUpStops, stopsToShow, tickerLines, type QueuedStop, type TickerLine } from "./stops";
 
 const TICKER_KEEP = 40;
 
@@ -251,14 +251,14 @@ export function createClock(model: BoardModel, deps: ClockDeps) {
     runner.setSpeed(msPerStep(model, startSpeed(model)));
   }
 
-  /** "Look": stay paused with the stop's council selected. Soft stops still waiting are dropped (they are in the ticker). */
+  /** "Look": stay paused with the stop's council selected. Soft stops still waiting are dropped (they are in the ticker), but a visit offer still waits. */
   function look(): void {
     const [head, ...rest] = queue();
     if (!head) return;
     batch(() => {
       setPlaying(false);
       pinUnread(rest.filter((q) => !q.stop.hard));
-      setQueue(keepHard(rest));
+      setQueue(keepAfterLook(rest));
       if (head.stop.council) deps.select(head.stop.council);
     });
   }

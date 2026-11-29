@@ -8,6 +8,9 @@
 # Honesty: severities, effect sizes, thresholds and response costs are GAME RULES (tune). `sources`
 # name the evidence that this kind of thing happens in Wales, not its size. No figure from them is
 # shown. Welsh is a draft (cy_review: true). Slots: {council} the target.
+# Protection follows the shared rule in model/board/events.yaml's header: one of an event's
+# `prepared_by` working in a council when it is due calls it off there, and a grown event is
+# also called off where its trigger no longer holds.
 note: "Severities, sizes, thresholds and response costs are game rules (tune)."
 events:
   - id: second-homes
@@ -29,7 +32,6 @@ events:
       - { kind: measure, measure: welsh, points: -0.1 }
     size: []
     prepared_by: [social-homes]
-    visit: bethesda
     responses:
       - { id: accept, name: { en: "Let the market run", cy: "Gadael i'r farchnad redeg", cy_review: true }, what: { en: "Holiday homes bring visitors and some trade.", cy: "Mae tai haf yn dod ag ymwelwyr a pheth masnach.", cy_review: true }, cost: 0, effects: [], handled_well: false }
       - { id: homes-for-locals, name: { en: "Local homes first", cy: "Cartrefi lleol yn gyntaf", cy_review: true }, what: { en: "Buy empty homes and rent them to people who live and work here.", cy: "Prynu cartrefi gwag a'u rhentu i bobl sy'n byw ac yn gweithio yma.", cy_review: true }, cost: 2, effects: [{ kind: measure, measure: homes, points: 0.3 }, { kind: young_adults, points: 0.1 }], handled_well: true }

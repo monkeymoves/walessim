@@ -86,6 +86,21 @@ describe("chapters (16.5.1)", () => {
     expect(nameChapter(ctxOf(model, s), 3, 2034, 2038).chapter).toBe("holding-on");
   });
 
+  it("a storm called off everywhere by something built is told as held, with its river (Luke's note 3)", () => {
+    const held: BoardModel = { ...model, chapters: [...model.chapters, chapter("rain-held", 0, "Hard rain on the {river}, held", [{ kind: "event_landed", track: "weather", prepared: true }])] };
+    const s = seeded();
+    s.calledOff = [{ event: "storm-taff", step: 10, council: merthyr, by: [`slow-water@${merthyr}`] }, { event: "storm-taff", step: 10, council: rct, by: [`slow-water@${rct}`] }];
+    nextYears(held, s, 4);
+    const c = nameChapter(ctxOf(held, s), 1, 2026, 2030);
+    expect(c.chapter).toBe("rain-held");
+    expect(c.slots.river).toMatchObject({ en: "Taff" });
+    // a grown trouble that only eased (nothing built against it) is not met ready
+    const eased = seeded();
+    eased.calledOff = [{ event: "storm-taff", step: 10, council: merthyr, by: [] }];
+    nextYears(held, eased, 4);
+    expect(nameChapter(ctxOf(held, eased), 1, 2026, 2030).chapter).not.toBe("rain-held");
+  });
+
   it("a finished keystone gives its own name; a model with no chapters says Holding on", () => {
     const s = seeded();
     nextYears(model, s, 4);

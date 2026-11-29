@@ -7,8 +7,9 @@ import { answersOf } from "./asked";
 import { siteCouncils } from "./conditions";
 import type { StepCtx } from "./ctx";
 import { buildDiscounts, buildSteps, costOf, projectDef, projectStateId, reachedBy, readyStepOf, siteOf } from "./projects";
+import { offerVisits, type VisitOfferer } from "./places";
 import { settleStanding } from "./standing";
-import type { Action, Grade, PlaceDef, ProjectState } from "./types";
+import type { Action, BoardModel, BoardState, Grade, PlaceDef, ProjectState } from "./types";
 import { RULE_IDS } from "./types";
 
 type Build = Extract<Action, { kind: "build" }>;
@@ -48,12 +49,7 @@ export function applyBuild(ctx: StepCtx, a: Build): void {
     const c = state.councils[code];
     if (c) c.lastReachedStep = state.step;
   }
-  const here = siteOf(model, a.site);
-  for (const place of model.places) {
-    const offered = place.id === def.visit || !!place.offered_by.projects?.includes(def.id);
-    if (!offered || !here.includes(place.council) || state.pending.some((p) => p.kind === "visit" && p.place === place.id)) continue;
-    state.pending.push({ kind: "visit", place: place.id, council: place.council, offeredBy: { project: def.id }, since: state.step });
-  }
+  offerVisits(model, state, { project: def.id }, siteOf(model, a.site), state.step);
 }
 
 export function applyUpgrade(ctx: StepCtx, a: Upgrade): void {
@@ -73,18 +69,22 @@ export function applyLaw(ctx: StepCtx, a: Law): void {
   settleStanding(ctx, state.step);
 }
 
-/** The project a place visit scales: the place's `scales` project standing in or touching its council. */
-export function scaledProject(ctx: StepCtx, place: PlaceDef): ProjectState | undefined {
-  if (!place.scales) return undefined;
-  return ctx.state.projects.find((p) => p.project === place.scales && siteCouncils(ctx.model, p).includes(place.council));
+/**
+ * The project a place visit scales: the project whose build offered it, standing in or touching
+ * the place's council ("You are building X here: choose how it is done"), else the place's
+ * `scales` project standing there. None when neither stands there yet.
+ */
+export function scaledProject(model: BoardModel, state: BoardState, place: PlaceDef, offeredBy?: VisitOfferer): ProjectState | undefined {
+  const at = (id: string | undefined) => id ? state.projects.find((p) => p.project === id && siteCouncils(model, p).includes(place.council)) : undefined;
+  return at(offeredBy && "project" in offeredBy ? offeredBy.project : undefined) ?? at(place.scales);
 }
 
 /** After a visit is graded: the grade scales its project, the visit is used and the offer closes. */
 export function settleVisit(ctx: StepCtx, a: Visit, grade: Grade): void {
   const { model, state } = ctx;
   const place = model.places.find((p) => p.id === a.place);
-  const p = place ? scaledProject(ctx, place) : undefined;
+  const offer = state.pending.find((x) => x.kind === "visit" && x.place === a.place);
+  const p = place ? scaledProject(model, state, place, offer?.kind === "visit" ? offer.offeredBy : undefined) : undefined;
   if (p) p.grade = grade;
-  state.openVisitSince = state.step;
   state.pending = state.pending.filter((x) => !(x.kind === "visit" && x.place === a.place));
 }

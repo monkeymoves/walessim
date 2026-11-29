@@ -43,7 +43,6 @@ projects:
     upgrade_costs: [4, 5]
     level_factor: [1, 2.2, 3.5]
     tags: [rail]
-    visit: ebbw-vale
     sources: [transport-labour, ons-internal-migration]
 
   - id: buses-meet-trains
@@ -93,7 +92,6 @@ projects:
     upgrade_costs: [4, 5]
     level_factor: [1, 2.2, 3.5]
     tags: [homes, jobs]
-    visit: ebbw-vale
     sources: [housing-elasticity, transport-labour]
 
   - id: work-up-the-line
@@ -252,7 +250,6 @@ projects:
     upgrade_costs: [4, 5]
     level_factor: [1, 2.2, 3.5]
     tags: [nature, tips]
-    visit: rhondda
     sources: [coal-tip-safety, bgs-landslide]
 
   - id: slow-the-water
@@ -297,7 +294,6 @@ projects:
     upgrade_costs: [3, 4]
     level_factor: [1, 2.2, 3.5]
     tags: [nature, flood, coast]
-    visit: gwent-levels
     sources: [nrw_sssi, nrw-flood-risk]
 
   # The regional park: the South East's valleys park, and on All Wales the upland version too,

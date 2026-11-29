@@ -29,7 +29,7 @@ export const fixtureEvents: EventDef[] = [
     warning: tx("Energy and rents are rising. {councils} will feel it first.", "Mae ynni a rhenti'n codi. {councils} fydd yn ei deimlo gyntaf."),
     landed: tx("Homes got colder and dearer in {council}.", "Aeth cartrefi'n oerach ac yn ddrutach yn {council}."), effects: [{ kind: "measure", measure: "homes", points: -0.5 }, { kind: "measure", measure: "health", points: -0.2 }],
     prepared_by: ["warm-terraces", "social-homes"], responses: [accept(tx("Hold steady", "Dal yn gyson"))] }),
-  ev({ id: "tip-moves", name: tx("A tip moves", "Tomen yn symud"), origin: "grown", good: false, severity: 0, once: true, visit: "rhondda",
+  ev({ id: "tip-moves", name: tx("A tip moves", "Tomen yn symud"), origin: "grown", good: false, severity: 0, once: true,
     trigger: [{ kind: "risk", risk: "tip", at_least: 3 }, { kind: "track", track: "weather", at_least: 0.5 }, { kind: "project", project: "coal-tips-safe", where: "here", status: "working", not: true }],
     target: { pick: "any" }, warning: tx("Wet ground above {council}. An unsafe tip could slip.", "Tir gwlyb uwchben {council}. Gallai tomen anniogel lithro."),
     landed: tx("A coal tip slipped above {council}.", "Llithrodd tomen lo uwchben {council}."), effects: [{ kind: "measure", measure: "nature", points: -0.5 }, { kind: "backing", points: -0.5 }] }),

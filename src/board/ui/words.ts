@@ -81,6 +81,9 @@ export function councilName(model: BoardModel, code: NodeId | null | undefined):
   return c ? tx(c.name) : code;
 }
 
+/** Councils by name in a list: "Newport, Torfaen and Cardiff". */
+export const councilList = (model: BoardModel, codes: readonly NodeId[]): string => listOf(codes.map((c) => councilName(model, c)));
+
 export function measureName(model: BoardModel, id: WhyQuantity | MeasureId): string {
   const m = model.measures.find((x) => x.id === id);
   if (m) return tx(m.name);

@@ -32,7 +32,7 @@ export interface BModel {
   rules: BRule[];
   branches: { id: string; name: Text; note: Text; tiers: { tier: number; opens: BCond[]; rule?: string }[] }[];
   projects: { id: string; branch: string; tier: number; keystone: boolean; cost: number; build_years: number; name: Text; what: Text; quick?: boolean; legacy_of?: string }[];
-  events: { id: string; name: Text; origin: string; good: boolean; severity: number; trigger: BCond[]; track?: string; sources: string[] }[];
+  events: { id: string; name: Text; origin: string; good: boolean; severity: number; trigger: BCond[]; track?: string; sources: string[]; prepared_by: string[] }[];
   endings: { id: string; name: Text; summary: Text; priority: number; when: BCond[] }[];
   chapters?: { id: string; name: Text; line: Text; priority: number; when: BCond[] }[];
 }
