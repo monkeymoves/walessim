@@ -182,3 +182,22 @@ Should fix 2 (coins piling up) is **STILL OFF**: "the purse-full stop is on for 
 | gamer (to 2038, 49.3, +2.7) | 6 | 5 | 6 |
 
 Both below the bars (fun 8, clarity 7, play again 8). Both name a next try: the teacher to concentrate builds, the gamer "to figure out the election logic". Best moments: building then seeing the numbers move, and the visits.
+
+## Check to 2034 after the fun and win rounds
+
+*Parent, student, farmer: live build, All Wales, Fast, to 2034. Shots in the scratchpad `check2034/`.*
+
+**Verdict: a clear step up, one hole left.** The one loss came from a rule the screen never showed.
+
+- **Doomed:** 1 of 3 at the end (parent), against 8 of 8. Farmer had a spell in 2031 to 2032 (`s45`) and recovered.
+- **Waits:** each 1 to 3 actions, the red label naming the button, against 15 s to a minute. Causes: Start time, card Carry on, own Space pause kept after a card (farmer `s31`), law confirm below the fold (`s34`).
+- **Elections:** 5 of 6 won; 2030 understood by all. 2034: student partly, farmer not the dip, parent not at all: 17 councils and "would win well" in Summer 2033 (`P/55`), 12 and South West 0 of 4 a year later (`P/62`, `P/63`).
+- **Scores** (fun, clarity, play again): parent 7/6/7, student 7/5/6, farmer 7/6/7. Medians 7, 6, 7 against 6 to 6.5, 5 to 6, 6 to 7. Still under the bars.
+
+### What still blocks a newcomer, worst first
+
+1. **Passed over lands in the election year, unseen.** Rule P3 starts at 2026 + 8 = 2034; councils resting just over 5 with nothing built near tip under. The timeline marker is held now, so cannot see it, and after 2030 the chip blames "people expect more" even when P3 is the cause. `src/board/ui/TopStrip.tsx` `fallWords` (use `fallPassed`), a warning a year ahead naming the councils (`src/board/ui/clock/headway.ts`), why backers fell on `src/board/ui/Election.tsx`. The year is Luke's call (`model/board/rules/people.yaml` P3).
+2. **Coins idle on Fast.** All three sat on 12 to 20. The purse-full stop is still off (`model/board/game.yaml`, not overridden in `model/board/boards/wales/board.yaml` `stops`).
+3. **The term card hides its choices.** Carry on is outlined while two free law changes wait; the student skipped them (`046`). "To win" sits under "More below" (`P/63`, `s59`). `src/board/ui/clock/waiting.ts`, `src/board/ui/Election.tsx`.
+4. **Click targets move.** The All Wales list re-sorts as time runs (`070`: Flintshire gave Powys); the map re-zooms on each click (`s48`, `s50`). `src/board/ui/RegionPanel.tsx`, `src/board/ui/MapStage.tsx`.
+5. **Small contradictions.** Flintshire lacks the `coast` flag, so Wetlands says "Needs a coast here" beside the Dee estuary (`P/60`, `model/authorities.yaml`); "turns a corner" heads a lost term (`P/63`, `model/board/story.yaml`, `TermReport.tsx`); "needs 0.1 more" once met (`s52`, `s53`, `gapShown` in `TargetsCard.tsx`).
