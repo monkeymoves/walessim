@@ -36,22 +36,18 @@ uses: [trunk-road-buses, second-homes, ferry-trade, farm-incomes, last-bank, bri
 # named by id alone: their names, centres and the authorities they fold are in
 # model/data/board-commute-wales.json. Cheshire West and Chester takes about 1 in 10 of
 # Flintshire's workers (Census 2021, nomis_census_odwp01ew); Shropshire about 1 in 26 of
-# Wrexham's. Powys and Ceredigion are this board's own stubs, centred on their main towns in the
-# km frame of CLAUDE.md: Newtown (52.512 N, 3.313 W) and Aberystwyth (52.415 N, 4.083 W). Under
-# 1 in 100 of any council in play work in either, so they carry no commute link; they show
-# where the board meets the rest of Wales, and the Dee and the Cambrian line run that way.
+# Wrexham's. Powys and Ceredigion are folded into one stub of this board's own, Mid Wales,
+# centred on Machynlleth (52.590 N, 3.851 W) in the km frame of CLAUDE.md, where the two meet.
+# Apart, under 1 in 100 of any council in play worked in either, so neither kept a link; together
+# about 1.1 in 100 of Gwynedd's workers do (Census 2021), so the stub keeps one commute link.
 stubs:
   - id: "stub:cheshire-west"
   - id: "stub:wirral"
   - id: "stub:shropshire"
-  - id: "stub:powys"
-    name: { en: "Powys", cy: "Powys", cy_review: true }
-    centre: [141.7, 109.8]
-    folds: [W06000023]
-  - id: "stub:ceredigion"
-    name: { en: "Ceredigion", cy: "Ceredigion", cy_review: true }
-    centre: [89.5, 120.6]
-    folds: [W06000008]
+  - id: "stub:mid-wales"
+    name: { en: "Mid Wales: Powys and Ceredigion", cy: "Canolbarth Cymru: Powys a Cheredigion", cy_review: true }
+    centre: [105.2, 101.2]
+    folds: [W06000023, W06000008]
 # No `rules`: the board keeps the shared rule cards' defaults. Tried on the quick bot table
 # (scripts/board-balance.ts --board north --quick, 29 Nov 2026), defaults met 32 of 43 marks:
 # - B1 3 coins a year, 6 opening, with E3 heavier: 33 of 43, but Skilled rarely reached two

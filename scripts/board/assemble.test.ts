@@ -22,7 +22,8 @@ describe("assembleBoardModel", () => {
   it("builds the South East, passing every check with a stable hash; All Wales is the default board", () => {
     const a = southEast;
     const b = assembleBoardModel(inputs).model;
-    expect(boardIds(inputs)).toEqual(["wales", "southeast"]);
+    expect(boardIds(inputs)[0]).toBe("wales");
+    expect(boardIds(inputs)).toEqual(expect.arrayContaining(["wales", "southeast"]));
     expect(a.meta.hash).toMatch(/^[0-9a-f]{12}$/);
     expect(a.meta.hash).toBe(b.meta.hash);
     expect(a.game.board).toBe("southeast");

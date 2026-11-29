@@ -78,8 +78,9 @@ describe.each(BOARDS)("on %s", (board) => {
       expect(riverEvents.length).toBeGreaterThan(0);
       const onRivers = new Set(model.links.filter((l) => l.kind === "river").flatMap((l) => [l.from, l.to]));
       for (const code of onRivers) expect(riverAt(model, code), code).toBeDefined();
+      // the Taff ends at Cardiff: the last council on a river has one too, where the board holds it
       const cardiff = "W06000015";
-      expect(riverAt(model, cardiff)?.en).toBeTruthy();
+      if (model.game.councils.includes(cardiff)) expect(riverAt(model, cardiff)?.en).toBeTruthy();
       for (const { state } of games()) {
         for (const w of forecast(model, state).warnings) {
           if (riverEvents.some((e) => e.id === w.event)) expect(w.say.vars?.river, w.event).toBeDefined();
