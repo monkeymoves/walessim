@@ -1,9 +1,9 @@
 // The top strip's account of the headline adds up: the change since 2026 is the headline less
 // its start, what is on the way is part of it until it lands, and the words match the sign.
 import { describe, expect, it } from "vitest";
-import { act, advance, boardFixture, newBoard, options, scores, stepsOf, yearOfStep } from "../../engine/api";
+import { act, advance, boardFixture, newBoard, options, RULE_IDS, scores, stepOfYear, stepsOf, yearOfStep } from "../../engine/api";
 import type { BoardState } from "../../engine/api";
-import { backingFall, direction, headlineIf, headway, leadsWithGap, signedTenth, tenths, vsNothing, type Headway } from "./headway";
+import { backingFall, direction, headlineIf, headway, leadsWithGap, lostAt, passedOverAhead, signedTenth, tenths, vsNothing, type Headway } from "./headway";
 import { ruleParamOf } from "../rules";
 
 const model = boardFixture();
@@ -101,7 +101,9 @@ describe("the first fall in backing says why (must fix 9)", () => {
         if (backers(s) >= then) expect(f).toBeNull();
         else {
           if (last) fellSince++; else fell++;
-          expect(f).toEqual({ fewer: then - backers(s), passed: s.year >= passedFrom, passedFrom, since: last?.year ?? null });
+          expect(f).toMatchObject({ fewer: then - backers(s), since: last?.year ?? null });
+          // passed over (rule P3) acts only from its year
+          if (f!.passed) expect(s.year).toBeGreaterThanOrEqual(passedFrom);
         }
         if (s.phase !== "play") break;
         s = advance(model, s, { maxSteps: stepsOf(model, 1) }).state;
@@ -110,5 +112,49 @@ describe("the first fall in backing says why (must fix 9)", () => {
     // doing nothing, backing does fall before the first election in some of these games, and after it
     expect(fell).toBeGreaterThan(0);
     expect(fellSince).toBeGreaterThan(0);
+  });
+});
+
+describe("passed over is named before the count and after it (check to 2034, blocker 1)", () => {
+  const at = ruleParamOf(model, "P4", "backs_at", 5);
+  /** Backing rule P3 took from a council in steps [from, to), from the ledger. */
+  const p3 = (s: BoardState, code: string, from: number, to: number) =>
+    s.ledger.reduce((a, c) => (c.rule === RULE_IDS.passedOver && c.council === code && c.quantity === "backing" && c.step >= from && c.step < to ? a + c.delta : a), 0);
+  const answered = (s: BoardState): BoardState => {
+    for (let o = options(model, s).find((x) => x.allowed && (x.action.kind === "respond" || x.action.kind === "deal")); o; o = options(model, s).find((x) => x.allowed && (x.action.kind === "respond" || x.action.kind === "deal"))) s = act(model, s, o.action);
+    return s;
+  };
+
+  it("warns a year ahead of the councils rule P3 will tip, as the engine then runs it, and says why at the count", () => {
+    let warned = 0, named = 0;
+    for (const g of [1, 8, 23, 57, 99, 140]) {
+      let s = newBoard(model, g, model.starts[g % model.starts.length]!.id);
+      // a build or two early, so some councils are reached and some are passed over
+      const b = options(model, s).filter((o) => o.allowed && o.action.kind === "build").sort((x, y) => x.cost - y.cost)[0];
+      if (b && g % 2) s = act(model, s, b.action);
+      const count = stepOfYear(model, 2034);
+      while (s.step < count - stepsOf(model, 1) && s.phase !== "ended") s = answered(advance(model, answered(s), { maxSteps: 1 }).state);
+      const ahead = passedOverAhead(model, s);
+      const was = s;
+      while (s.step < count && s.phase !== "ended") s = answered(advance(model, answered(s), { maxSteps: 1 }).state);
+      if (!ahead) continue;
+      warned++;
+      expect(ahead.year).toBe(2034);
+      for (const code of ahead.councils) {
+        // the engine took backing from it by P3 before the count, enough alone to take it under
+        const took = p3(s, code, was.step, count);
+        expect(took).toBeLessThan(0);
+        expect(was.councils[code]!.backing + took).toBeLessThan(at);
+      }
+      const lost = lostAt(model, s, 2034)!;
+      for (const c of lost.councils) {
+        const rec = s.election.records.find((r) => r.year === 2034)!;
+        const frame = s.history.find((f) => f.year === 2034)!;
+        // tipped by P3 alone: the card says passed over
+        if (frame.councils[c.code]!.backing - p3(s, c.code, s.election.records.at(-2)?.step ?? 0, rec.step) >= at) { expect(c.cause).toBe("passed"); named++; }
+      }
+    }
+    expect(warned).toBeGreaterThan(0);
+    expect(named).toBeGreaterThan(0);
   });
 });

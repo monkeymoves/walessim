@@ -4,6 +4,9 @@
  * yours marked (playtest 8, should-fix 2: "elections change nothing visible"). No parties, no
  * polls. Shown inside the term report, first, before the term's lines.
  *
+ * Under the count, the councils lost since the count before, one line each saying why (check to
+ * 2034, blocker 1: passed over tipped councils and nothing said so).
+ *
  * On a board in groups (All Wales, v3-wales.md section 2) the councils are listed by group
  * ("North West: 2 of 3"), never 22 rows; each group opens to its councils.
  */
@@ -12,6 +15,7 @@ import { formatNum, t, tn } from "./lang";
 import { TabButton } from "../../ui/parts";
 import type { ElectionResult, ElectionView } from "../engine/api";
 import { electionCounts, electionTargets } from "./electionTargets";
+import { lostAt } from "./clock/headway";
 import { useGame } from "./game";
 import { byGroup } from "./groups";
 import { ruleParamOf } from "./rules";
@@ -50,6 +54,12 @@ export function Election(props: { view: ElectionView; latest?: boolean; onLeave?
   const counts = () => { const s = game.state(); return s && props.latest ? electionCounts(model, s, v()) : null; };
   const targets = () => { const s = game.state(); return s && props.latest ? electionTargets(model, s) : null; };
   const won = () => v().result !== "lost";
+  /** The councils lost since the count before, each with why where the ledger says (check to 2034, blocker 1). */
+  const lost = () => {
+    const s = game.state();
+    const l = s ? lostAt(model, s, v().year) : null;
+    return l && l.councils.some((c) => c.cause) ? { from: l.from, councils: l.councils.filter((c) => c.cause) } : null;
+  };
   const lawsLeft = () => game.state()?.lawChangesLeft ?? 0;
   const chooseLaw = () => { props.onLeave?.(); game.setSheet("laws"); };
   const meansVars = () => ({
@@ -70,11 +80,21 @@ export function Election(props: { view: ElectionView; latest?: boolean; onLeave?
       <Show when={counts()?.differs}>
         <p class="small" data-testid="bw-election-now">{t("boardui.election.nowCount", { n: counts()!.now, of: v().councilCount })}</p>
       </Show>
+      <Show when={lost()}>
+        {(l) => (
+          <div class="small" data-testid="bw-election-lost">
+            <p class="label">{t("boardclock.lost.title", { year: l().from })}</p>
+            <ul>
+              <For each={l().councils}>{(c) => <li>{t(`boardclock.lost.${c.cause}`, { council: councilName(model, c.code) })}</li>}</For>
+            </ul>
+          </div>
+        )}
+      </Show>
       <Show when={props.latest && won()}>
         <div class="bw-election-law" data-testid="bw-election-law">
           <Show when={lawsLeft() > 0} fallback={<p class="small">{t("boardui.election.law.used")}</p>}>
             <p class="small"><b>{tn("boardui.election.law.left", lawsLeft())}</b> {t("boardui.election.law.note")}</p>
-            <TabButton onClick={chooseLaw} data-testid="bw-election-choose-law">{t("boardui.election.law.choose")}</TabButton>
+            <TabButton onClick={chooseLaw} data-testid="bw-election-choose-law" data-needs="law">{t("boardui.election.law.choose")}</TabButton>
           </Show>
         </div>
       </Show>

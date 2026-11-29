@@ -11,17 +11,13 @@ import type { ElectionTargets, TargetCouncil } from "./electionTargets";
 import { p4 } from "./electionTargets";
 import { useGame } from "./game";
 import { bestBuild, type BestBuild } from "./backingHolds";
-import { backingShown, councilName, justUnder, num, projectName } from "./words";
+import { backingShown, councilName, num, projectName } from "./words";
+import { gapShown, targetKey } from "./targetWords";
 import { peopleShown } from "./lawCost";
 
-const pct = (share: number): string => formatNum(share * 100, { maximumFractionDigits: 0 });
+/** CouncilPanel.tsx still imports the gap from here (src/board/NEEDS.md, [polish 4-5]). */
 
-/**
- * A gap to the line at one decimal, so it adds up with the backing shown beside it (`backingShown`
- * cuts down): short of the line rounds up and is never "0"; above the line cuts down.
- */
-export const gapShown = (gap: number, keep = false): number =>
-  keep ? Math.floor(gap * 10 + 1e-6) / 10 : Math.max(0.1, Math.ceil(gap * 10 - 1e-6) / 10);
+const pct = (share: number): string => formatNum(share * 100, { maximumFractionDigits: 0 });
 
 export function TargetsCard(props: { targets: ElectionTargets; onLook?: () => void }): JSX.Element {
   const game = useGame();
@@ -32,14 +28,11 @@ export function TargetsCard(props: { targets: ElectionTargets; onLook?: () => vo
   const at = () => p4(model).backsAt;
   const Row = (p: { c: TargetCouncil; keep?: boolean }) => {
     const best = createMemo((): BestBuild | null => (p.keep ? null : bestBuild(model, game.state()!, p.c.code)));
-    // just under the line, and one working build there would carry it over: say so, not "needs 0.1 more"
-    const tips = () => !!best() && justUnder(p.c.backing, at()) && best()!.points >= p.c.gap;
     const vars = () => ({ council: councilName(model, p.c.code), n: num(backingShown(p.c.backing)), gap: num(gapShown(p.c.gap, p.keep)), people: pct(p.c.share), at: num(at()) });
     return (
       <li>
         <button type="button" class="bw-target-look" onClick={() => look(p.c.code)} data-testid="bw-target">
-          {tips() ? t("boardclock.targets.justUnder", vars())
-            : t(p.keep ? (gapShown(p.c.gap, true) > 0 ? "boardui.targets.keep" : "boardui.targets.keepOn") : "boardui.targets.need", vars())}
+          {t(targetKey(p.c, at(), p.keep), vars())}
         </button>
         <Show when={best()}>
           {(b) => (

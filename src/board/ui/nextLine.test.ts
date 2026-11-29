@@ -2,7 +2,7 @@
  * The Next line (NextLine.tsx and nextWords.ts, playtest 11 fun fix) over whole bot games on every board: it always
  * names one move, in both languages, in short sentences, and the move is the strongest road's
  * nearest gate, an open keystone, or the council furthest behind. The full purse no longer stops
- * the clock by default on any board: the Next line names the idle coins instead.
+ * the clock by default except on All Wales, once a game; the Next line leads with coins piled up.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,7 +13,7 @@ import { act, advance, newBoard, options, stepsOf } from "../engine/api";
 import { acceptBoardModel } from "../model";
 import { branchPath, gateLeft, nextGate, strongestRoad } from "./branchPath";
 import { defaultPrefs } from "./clock/prefs";
-import { behindCouncil, nextWords } from "./nextWords";
+import { behindCouncil, coinsIdle, nextWords } from "./nextWords";
 import { statesForTest } from "./testStates";
 import { nameIdsFrom } from "./words";
 
@@ -46,8 +46,21 @@ describe.each(BOARDS)("the Next line, on %s", (board) => {
   const states = [...statesForTest(model, 2026), ...model.branches.flatMap((b, i) => focused(model, 300 + i, b.id))].filter((s) => s.phase !== "ended");
   afterAll(() => setLang("en"));
 
-  it("does not stop the clock for a full purse by default: the Next line names the coins", () => {
-    expect(defaultPrefs(model, false).stops.purse_full).toBe(false);
+  it("stops the clock for a full purse by default on All Wales only (check to 2034, blocker 2)", () => {
+    expect(defaultPrefs(model, false).stops.purse_full).toBe(board === "wales");
+  });
+
+  it("leads with the idle coins once they reach half the purse, and only then", () => {
+    setLang("en");
+    const purse = model.rules.find((r) => r.id === "B1")!.params["purse_max"]!.default;
+    let idle = 0;
+    for (const s of states) {
+      const line = nextWords(model, s), coins = Math.floor(s.coins);
+      expect(coinsIdle(model, s.coins)).toBe(coins >= purse / 2);
+      if (coinsIdle(model, s.coins)) { idle++; expect(line.startsWith(`${coins} coins idle: build now`), line).toBe(true); }
+      else expect(line).not.toContain("idle");
+    }
+    expect(idle).toBeGreaterThan(0);
   });
 
   it("picks an open keystone first, else the most started road with a gate still to start, else nothing", () => {

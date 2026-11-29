@@ -13,10 +13,13 @@
  * - `built`: whether a build has been started, after which the strip leads with the gap to doing
  *   nothing (fun round: builds move Left for 2050 by tenths, so the gap is the reward to show).
  *
- * Also the strip's other "why it moved": a fall in backing (cold playtest 11, must fix 9).
+ * Also the strip's other "why it moved": a fall in backing (cold playtest 11, must fix 9), why
+ * each council was lost at a count, and passed over (rule P3) coming before the next one.
  */
-import type { Action, BoardModel, BoardState } from "../../engine/api";
-import { act, headway as onTheWay, nothingSoFar, scores } from "../../engine/api";
+import type { Action, BoardModel, BoardState, Contribution, CouncilCode } from "../../engine/api";
+import { act, headway as onTheWay, nothingSoFar, RULE_IDS, scores, stepOfYear, stepsOf, yearOfStep } from "../../engine/api";
+import { bestBuild, type BestBuild } from "../backingHolds";
+import { nextElectionYear } from "../electionTargets";
 import { ruleParamOf } from "../rules";
 import { formatNum } from "../lang";
 
@@ -103,22 +106,122 @@ export const vsNothing = (h: Headway): number | null => (h.nothing === null ? nu
 /** From the first build on, once doing nothing has been played, the strip's big figure is the gap to it, whichever way it goes. */
 export const leadsWithGap = (h: Headway): boolean => h.built && vsNothing(h) !== null;
 
+/** Why a council stopped backing you, as the backers note and the election card name it. */
+export type LostCause = "passed" | "expect" | "moods" | "deal" | "law" | "slipping";
+
+/** The cause a backing record counts towards, or null for one no line names. */
+function causeOf(c: Contribution): LostCause | null {
+  if (c.rule === RULE_IDS.passedOver) return "passed";
+  if (c.cause.kind === "law") return "law";
+  if (c.cause.kind === "deal") return "deal";
+  if (c.rule === RULE_IDS.momentum) return "slipping";
+  if (c.rule === RULE_IDS.moods) return c.cause.kind === "people" && c.cause.expect ? "expect" : "moods";
+  return null;
+}
+
+/**
+ * Why a council's backing went under the line between `fromStep` and `toStep` (not included), from
+ * the engine's ledger. Passed over (rule P3) when the council would still back you without it,
+ * since that is what tipped it; else whichever cause took the most. Null when none took any.
+ */
+export function lostCause(model: BoardModel, state: BoardState, code: CouncilCode, fromStep: number, toStep: number, backing: number): LostCause | null {
+  const sums = new Map<LostCause, number>();
+  for (const c of state.ledger) {
+    if (c.council !== code || c.quantity !== "backing" || c.step < fromStep || c.step >= toStep) continue;
+    const k = causeOf(c);
+    if (k) sums.set(k, (sums.get(k) ?? 0) + c.delta);
+  }
+  const passed = sums.get("passed") ?? 0;
+  if (passed < 0 && backing - passed >= ruleParamOf(model, "P4", "backs_at", 5)) return "passed";
+  const worst = [...sums.entries()].sort((a, b) => a[1] - b[1])[0];
+  return worst && worst[1] < 0 ? worst[0] : null;
+}
+
+/** The councils backing you at 2026's count, before any election. */
+const startBackers = (model: BoardModel, state: BoardState): CouncilCode[] => {
+  const at = ruleParamOf(model, "P4", "backs_at", 5);
+  return model.game.councils.filter((c) => (state.history[0]?.councils[c]?.backing ?? 0) >= at);
+};
+
 /**
  * Why backing has fallen, for the backers chip (cold playtest 11, must fix 9: six of eight saw
  * backing slide from the first year with no warning that landed). Against the start before the
  * first election, and against the last election after it (recheck, blocker 1: the 2034 to 2042
- * falls had no note). Before an election the start's nudge fades as moods move (rule P2), and from
- * `passedFrom` a council with nothing built in or near it backs you less (rule P3); after one,
- * people expect more each term (rule P1). `since` is that election's year, or null. Null when
- * no fewer councils back you.
+ * falls had no note). `passed` when rule P3 tipped a council that has gone (check to 2034,
+ * blocker 1: the note said "people expect more" when passed over did it). `since` is that
+ * election's year, or null. Null when no fewer councils back you.
  */
-export function backingFall(model: BoardModel, state: BoardState, backers: number): { fewer: number; passed: boolean; passedFrom: number; since: number | null } | null {
+export function backingFall(model: BoardModel, state: BoardState, backers: number): { fewer: number; passed: boolean; since: number | null } | null {
   const at = ruleParamOf(model, "P4", "backs_at", 5);
   const last = state.election.records.at(-1);
-  const first = state.history[0];
-  if (!last && !first) return null;
-  const was = last ? last.backers.length : model.game.councils.filter((c) => (first!.councils[c]?.backing ?? 0) >= at).length;
-  if (backers >= was) return null;
-  const passedFrom = model.game.first_year + ruleParamOf(model, "P3", "years", 8);
-  return { fewer: was - backers, passed: state.year >= passedFrom, passedFrom, since: last?.year ?? null };
+  if (!last && !state.history[0]) return null;
+  const was = last ? last.backers : startBackers(model, state);
+  if (backers >= was.length) return null;
+  const gone = was.filter((c) => (state.councils[c]?.backing ?? 0) < at);
+  const passed = gone.some((c) => lostCause(model, state, c, last?.step ?? 0, Infinity, state.councils[c]!.backing) === "passed");
+  return { fewer: was.length - backers, passed, since: last?.year ?? null };
+}
+
+/**
+ * The councils lost at the count of `year` since the count before it (or 2026), each with why,
+ * for the election card (check to 2034, blocker 1). Backing is read at the count from the yearly
+ * frame. `from` is the year compared with.
+ */
+export function lostAt(model: BoardModel, state: BoardState, year: number): { from: number; councils: { code: CouncilCode; cause: LostCause | null }[] } | null {
+  const records = state.election.records;
+  const i = records.findIndex((r) => r.year === year);
+  if (i < 0) return null;
+  const rec = records[i]!, prev = records[i - 1];
+  const was = prev ? prev.backers : startBackers(model, state);
+  const frame = state.history.find((f) => f.year === year);
+  const councils = was.filter((c) => !rec.backers.includes(c)).map((code) => ({
+    code,
+    cause: lostCause(model, state, code, prev?.step ?? 0, rec.step, frame?.councils[code]?.backing ?? state.councils[code]?.backing ?? 0),
+  }));
+  return { from: prev?.year ?? model.game.first_year, councils };
+}
+
+/** How far ahead of an election the backers note warns of passed over (rule P3). */
+const PASSED_WARN_YEARS = 1;
+
+/**
+ * Rule P3 ahead, for the backers note (check to 2034, blocker 1: it tipped councils in the election
+ * year with no warning). Within a year of the next election, the councils that back you now that
+ * its wear alone takes under the line by the count, if nothing is built in or near them, and the
+ * cheapest of their best builds (`bestBuild`), which stops it there. Runs the rule as
+ * people-moods.ts `passedOver` does, from the engine's own `lastReachedStep` and ledger.
+ */
+export function passedOverAhead(model: BoardModel, state: BoardState): { year: number; councils: CouncilCode[]; build: (BestBuild & { code: CouncilCode }) | null } | null {
+  const year = nextElectionYear(model, state);
+  if (year === null || year - state.year > PASSED_WARN_YEARS) return null;
+  const at = ruleParamOf(model, "P4", "backs_at", 5);
+  const steps = Math.max(1, stepsOf(model, ruleParamOf(model, "P3", "years", 8)));
+  const perYear = ruleParamOf(model, "P3", "loss_per_year", 0.1);
+  const cap = ruleParamOf(model, "P3", "max_loss", Infinity);
+  const until = stepOfYear(model, year);
+  const councils = model.game.councils.filter((code) => {
+    const c = state.councils[code];
+    if (!c || c.backing < at) return false;
+    const reached = c.lastReachedStep;
+    let lost = -state.ledger.reduce((a, x) => (x.rule === RULE_IDS.passedOver && x.council === code && x.quantity === "backing" ? a + x.delta : a), 0);
+    let take = 0;
+    // the year closes run between now and the count, each as the engine runs it
+    for (let s = state.step; s < until; s++) {
+      const years = yearOfStep(model, s + 1) - yearOfStep(model, s);
+      if (years <= 0) continue;
+      const passed = cap === Infinity ? s - (reached ?? -1) >= steps : reached === null && s + 1 >= steps && lost < cap - 1e-9;
+      if (!passed) continue;
+      const loss = Math.min(Math.max(0, cap - lost), perYear * years);
+      lost += loss;
+      take += loss;
+    }
+    return take > 0 && c.backing - take < at;
+  });
+  if (!councils.length) return null;
+  let build: (BestBuild & { code: CouncilCode }) | null = null;
+  for (const code of councils) {
+    const b = bestBuild(model, state, code);
+    if (b && (!build || b.cost < build.cost)) build = { ...b, code };
+  }
+  return { year, councils, build };
 }

@@ -9,7 +9,8 @@
  * the term says what happened to it and what that did to backing (must-fix 9).
  *
  * When the report is taller than the screen, a "More below" sign sits at its foot until the reader
- * has scrolled to the end (fix round 2: the election's last "Why?" read as clipped).
+ * has scrolled to the end (fix round 2: the election's last "Why?" read as clipped). Whom to win at
+ * the next election comes before what each result means (styles/term.css), so it sits above it.
  *
  * As a stop it holds the clock until "Carry on". After a lost election Carry on shows only once a
  * deal is picked: until then the foot says to pick one, so the outline and the eye go to the deals,

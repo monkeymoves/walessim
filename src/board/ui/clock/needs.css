@@ -25,6 +25,8 @@
 /* room above each group of choices for the tab, so it never covers the card's words or the first
    choice (Carry on gets its room from .bw-stop-row in ../styles/cards.css) */
 ul[data-needs="answers"], ul[data-needs="deals"] { margin-top: var(--needs-room); }
+/* a won election's law change: the tab sits in the room above the button, clear of the line it follows */
+[data-needs="law"] { margin-top: var(--needs-room); }
 
 /* the chip in the top strip: the same words, a button that takes the focus to the target */
 .bw-needs-chip {

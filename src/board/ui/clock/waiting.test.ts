@@ -25,9 +25,16 @@ function load(board = "southeast"): BoardModel {
 const calm: WaitingSession = {
   phase: "play", answerWaiting: false, queued: 0, hidden: false, holdWhileReading: true,
   sheet: null, selected: false, why: false, visit: false, warning: false, term: false,
-  dealWaiting: false, visitOffer: false, stepByStep: false, playing: true, justOpened: false, idle: false, guide: false,
+  dealWaiting: false, lawWaiting: false, visitOffer: false, stepByStep: false, playing: true, justOpened: false, idle: false, guide: false,
 };
 const on = (over: Partial<WaitingSession>): NeedsTarget | null => waitingOn({ ...calm, ...over });
+
+describe("a won election's law change (check to 2034, blocker 3)", () => {
+  it("outlines the law change, not Carry on; a deal still comes first", () => {
+    expect(on({ term: true, queued: 1, lawWaiting: true })).toEqual({ kind: "answers", of: "law" });
+    expect(on({ term: true, queued: 1, lawWaiting: true, dealWaiting: true })).toEqual({ kind: "answers", of: "deal" });
+  });
+});
 
 describe("the table, row by row", () => {
   it("an event to answer: its answers", () => {
@@ -115,8 +122,8 @@ function judge(sess: WaitingSession): { seen: string | null; fault: string | nul
   if (!held && tg) return fault("outlined while the clock is not waiting for the player");
   if (!tg) return { seen: null, fault: null };
   // the target is drawn
-  const drawn = tg.kind === "answers" ? (tg.of === "event" ? shown.includes("answer") : shown.includes("stop") && (tg.of === "deal" ? sess.dealWaiting : sess.visitOffer && !sess.dealWaiting))
-    : tg.kind === "carryOn" ? shown.includes("stop") && !sess.dealWaiting && !sess.visitOffer
+  const drawn = tg.kind === "answers" ? (tg.of === "event" ? shown.includes("answer") : shown.includes("stop") && (tg.of === "deal" ? sess.dealWaiting : tg.of === "law" ? sess.lawWaiting && !sess.dealWaiting : sess.visitOffer && !sess.dealWaiting))
+    : tg.kind === "carryOn" ? shown.includes("stop") && !sess.dealWaiting && !sess.lawWaiting && !sess.visitOffer
     : tg.kind === "close" ? shown.includes(tg.what)
     : tg.kind === "visit" ? shown.includes("visit")
     : tg.kind === "play" ? play && !sess.stepByStep && !sess.playing
@@ -149,6 +156,7 @@ function playGame(gameNumber: number, v: Variant, model: BoardModel = southeast)
     const sess: WaitingSession = {
       phase: s.phase, answerWaiting: s.phase === "respond", queued: queue.length, hidden, holdWhileReading: v.holdWhileReading, ...open,
       dealWaiting: !!head?.term && head.stop.kind !== "ended" && s.pending.some((p) => p.kind === "deal"),
+      lawWaiting: !!head?.term && head.stop.kind !== "ended" && s.lawChangesLeft > 0,
       visitOffer: head?.stop.kind === "visit" && !!head.stop.ref,
       stepByStep: v.stepByStep, playing, justOpened, idle, guide: false,
     };
@@ -240,7 +248,7 @@ describe("over whole games, a held clock always has exactly one thing to act on"
   }
   it("met every kind of target on the way", () => {
     // the fixture's few projects rarely offer a visit or lose an election; the real model does both
-    const kinds = ["answers-event", "carryOn", "play", "next", "close-why", "close-build", "close-tree", "close-laws", "close-settings", "close-term", ...(real ? ["visit", "answers-deal", "answers-visit"] : [])];
+    const kinds = ["answers-event", "carryOn", "play", "next", "close-why", "close-build", "close-tree", "close-laws", "close-settings", "close-term", ...(real ? ["visit", "answers-deal", "answers-law", "answers-visit"] : [])];
     for (const k of kinds) {
       expect([...all], k).toContain(k);
     }

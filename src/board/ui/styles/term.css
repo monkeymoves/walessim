@@ -39,6 +39,10 @@
 .bw-election-means li.yours { color: var(--ink); background: var(--paper); box-shadow: inset 3px 0 0 var(--ink); font-weight: var(--wght-grot-strong); }
 .bw-election-you { white-space: nowrap; }
 .bw-term .bw-election { gap: 4px; padding-top: 6px; }
+/* the targets for the next election come up before what each result means, so whom to win sits
+   above the fold (check to 2034, blocker 3). The means block holds nothing to focus, so the tab
+   order still follows the eye. */
+.bw-term .bw-election-means, .bw-term .bw-targets ~ * { order: 1; }
 .bw-term .bw-election-means li { padding: 1px 6px; }
 .bw-term .bw-election-list li { padding: 1px 0; }
 

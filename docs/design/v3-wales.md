@@ -44,13 +44,14 @@ The risk is attention: a season every 1.5 seconds and 22 places to watch. The an
 
 - At Wales zoom a council shows its fill (backing, or the chosen measure) and at most one mark. Build rings, pulses and momentum marks show only from group zoom in.
 - A council drawn under 28 pixels across is not a click target at Wales zoom: the click zooms to its group. Every target is 24 pixels or more.
+- Click targets hold still (`src/board/ui/holdStill.ts`). A council selected frames its group, so a click on another council in the group in view never moves the map. The list in the right panel keeps its order while time runs and re-sorts when the clock is paused or held.
 - Links at Wales zoom: rivers and the strongest commuting link from each council only. All links at group zoom.
 - A layout test at 1280 by 800 checks that no two marks overlap.
 
 **Stops and warnings do not scale with councils.** A game must still last 12 to 25 minutes with 30 to 40 stops.
 
 - Outside severity (9 to 11) and the limits on grown events stay per game, not per council.
-- On All Wales, warnings of one year arrive on one card ("This year", up to three lines, each with its group). Tipping, full purse and deal-due lines go to the ticker by default, on every board. A place visit stops the clock (Luke's note 4). Keystone, tier, chapter, election and answer stops stay. There is no run-up card before an election: a standing Next line under the top strip names the move that pays (the nearest gate on the strongest branch, and the idle coins), and the targets card in the council panel and term report names whom to win. Each council to win carries its one best build (the council panel's lever) and opens its build menu; one just under the line reads "just under 5", not "needs 0.1 more". While you would lose, the backers chip on the top strip names the first of those builds; otherwise it says why backing fell since the start or the last election.
+- On All Wales, warnings of one year arrive on one card ("This year", up to three lines, each with its group). Tipping and deal-due lines go to the ticker by default, on every board. A full purse goes to the ticker on the South East; on All Wales it stops the clock once a game (check to 2034: players sat on 12 to 20 coins). A place visit stops the clock (Luke's note 4). Keystone, tier, chapter, election and answer stops stay. There is no run-up card before an election: a standing Next line under the top strip names the move that pays (the nearest gate on the strongest branch, and the idle coins; from half the purse it leads with them: "12 coins idle: build now, time is running."), and the targets card in the council panel and term report names whom to win. In the term report the targets come before what each result means, so they sit above the fold. Each council to win carries its one best build (the council panel's lever) and opens its build menu; one just under the line reads "just under 5", not "needs 0.1 more". While you would lose, the backers chip on the top strip names the first of those builds. Otherwise, within a year of a count, it names the councils passed over (P3) will tip by then and the cheapest build that stops it in one. Otherwise it says why backing fell since the start or the last election, naming passed over when that tipped a council. The election card lists each council lost since the count before, one line each with why (check to 2034, blocker 1).
 - New bot mark: stops in a median Skilled game, 40 or fewer on every board.
 
 **Elections.** The rule holds: a council backs you at 5, and you win with more than half the people. No parties, no politicians. Two things change, both data:
@@ -71,6 +72,7 @@ The risk is attention: a season every 1.5 seconds and 22 places to watch. The an
 | The game is held because | The outline goes on |
 |---|---|
 | An event, a law, a deal or a visit needs an answer | The group of choices ("Waiting for you: choose one") |
+| A won election left law changes to make (term report up) | "Choose your law change" on the election card, not Carry on; Carry on still works (check to 2034, blocker 3) |
 | A card is up (election, keystone, warning, chapter) | Its Carry on button |
 | A sheet or Why? is holding the clock | Its Close button |
 | The game has just opened, or the player paused and touched nothing for 8 seconds | Play |

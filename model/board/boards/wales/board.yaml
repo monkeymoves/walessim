@@ -63,15 +63,17 @@ map_groups:
     councils: [W06000013, W06000014, W06000015, W06000016, W06000018, W06000019, W06000020, W06000021, W06000022, W06000024]
 # The stop budget (v3-wales.md section 2): a year's warnings come on one card, a line each, three
 # at most; once one warning card has come in a year, the rest that year go to the ticker. Tipping
-# and deals due go to the ticker unless the player turns them on. A full purse does not stop the
-# clock (game.yaml): the Next line on the board names the idle coins all game. A place visit stops
-# the clock: a game offers four at most (game.yaml `visits_max`), so it costs four cards a game at
-# most, and a player should not miss a place waiting (Luke's note 4). Keystone, tier, chapter,
-# election and answer stops stay. Game rules (tune).
+# and deals due go to the ticker unless the player turns them on. A full purse stops the clock
+# once a game here (clock/stops.ts `purseOnce`), though game.yaml has it off: three players to 2034
+# sat on 12 to 20 coins on Fast (check to 2034, blocker 2). The Next line names idle coins too.
+# A place visit stops the clock: a game offers four at most (game.yaml `visits_max`), so it costs
+# four cards a game at most, and a player should not miss a place waiting (Luke's note 4).
+# Keystone, tier, chapter, election and answer stops stay. Game rules (tune).
 stops:
   warning: { on: true, per_year: 1, lines_max: 3 }
   tipping: { on: false }
   deal_due: { on: false }
+  purse_full: { on: true }
 # The board's own rule numbers (ADR 0009, board.yaml `rules`): each sets that param's default on
 # All Wales only. Game rules (tune), set by the balance bots (docs/design/board-balance-log.md):
 # - B1 coins: 22 councils on the South East's coins made every gap the marks ask for about half

@@ -2,12 +2,13 @@
 # Population is a fallback only: the engine weights by `pop` from model/data/la-indicators.json when present.
 # Flags: coal_valley and slate are the place types of section 8; heartland is the Welsh-speaking heartland;
 # port lists the port and manufacturing authorities of broken-chains; worst5 is assigned at game start.
+# coast marks a tidal shore, sea or estuary: storm surges, coastal wetlands, seaside trade.
 authorities:
   - { code: W06000001, name: { en: Isle of Anglesey, cy: Ynys Môn }, region: north, population: 69000, flags: [slate, heartland, rural, port, coast, off_gas], towns: [{ en: Holyhead, cy: Caergybi }, { en: Llangefni, cy: Llangefni }] }
   - { code: W06000002, name: { en: Gwynedd, cy: Gwynedd }, region: north, population: 118000, flags: [slate, heartland, rural, coast, off_gas], towns: [{ en: Bethesda, cy: Bethesda }, { en: Blaenau Ffestiniog, cy: Blaenau Ffestiniog }, { en: Dolgellau, cy: Dolgellau }] }
   - { code: W06000003, name: { en: Conwy, cy: Conwy }, region: north, population: 115000, flags: [slate, coast], towns: [{ en: Llandudno, cy: Llandudno }, { en: Abergele, cy: Abergele }] }
   - { code: W06000004, name: { en: Denbighshire, cy: Sir Ddinbych }, region: north, population: 97000, flags: [rural, coast], towns: [{ en: Rhyl, cy: Y Rhyl }, { en: Denbigh, cy: Dinbych }] }
-  - { code: W06000005, name: { en: Flintshire, cy: Sir y Fflint }, region: north, population: 156000, flags: [port], towns: [{ en: Shotton, cy: Shotton }, { en: Mold, cy: Yr Wyddgrug }] }
+  - { code: W06000005, name: { en: Flintshire, cy: Sir y Fflint }, region: north, population: 156000, flags: [port, coast], towns: [{ en: Shotton, cy: Shotton }, { en: Mold, cy: Yr Wyddgrug }] } # coast: the tidal Dee estuary and the port of Mostyn
   - { code: W06000006, name: { en: Wrexham, cy: Wrecsam }, region: north, population: 136000, flags: [port, city], towns: [{ en: Wrexham, cy: Wrecsam }, { en: Rhosllanerchrugog, cy: Rhosllannerchrugog }] }
   - { code: W06000008, name: { en: Ceredigion, cy: Ceredigion }, region: mid, population: 71000, flags: [slate, heartland, rural, coast, off_gas], towns: [{ en: Aberystwyth, cy: Aberystwyth }, { en: Cardigan, cy: Aberteifi }] }
   - { code: W06000023, name: { en: Powys, cy: Powys }, region: mid, population: 134000, flags: [rural, off_gas], towns: [{ en: Newtown, cy: Y Drenewydd }, { en: Brecon, cy: Aberhonddu }, { en: Llanidloes, cy: Llanidloes }, { en: Machynlleth, cy: Machynlleth }] }

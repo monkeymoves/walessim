@@ -28,7 +28,7 @@ export const IDLE_MS = 8000;
 
 export type NeedsTarget =
   /** The group of answers on the event card, the deals on the term report, or Go and visit or Carry on on a visit offer. */
-  | { kind: "answers"; of: "event" | "deal" | "visit" }
+  | { kind: "answers"; of: "event" | "deal" | "law" | "visit" }
   /** The choices of an open place visit (or its Done button once graded). */
   | { kind: "visit" }
   /** The card's Carry on button. */
@@ -44,6 +44,8 @@ export type NeedsTarget =
 export interface WaitingSession extends Screenful {
   /** The card up is a term report with a deal still to pick (its Carry on waits for it). */
   dealWaiting: boolean;
+  /** The card up is a term report whose win left law changes to make (check to 2034, blocker 3): outline them, not Carry on. */
+  lawWaiting: boolean;
   /** The card up offers a place visit: go, or carry on without it. */
   visitOffer: boolean;
   stepByStep: boolean;
@@ -84,6 +86,7 @@ export function waitingOn(s: WaitingSession): NeedsTarget | null {
     if (over) return { kind: "close", what: over };
     if (answer) return { kind: "answers", of: "event" };
     if (s.dealWaiting) return { kind: "answers", of: "deal" };
+    if (s.lawWaiting) return { kind: "answers", of: "law" };
     return s.visitOffer ? { kind: "answers", of: "visit" } : { kind: "carryOn" };
   }
   if (s.stepByStep) return { kind: "next" };

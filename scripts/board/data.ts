@@ -106,7 +106,7 @@ export function buildData(inp: DataInputs, game: BoardGame, stubEntries: BoardSt
     if (inRiver.has(code)) features.push("river");
     if (flags.includes("coal_valley")) features.push("coal_tips");
     for (const x of ["coast", "city", "valley"] as const) if (flags.includes(x)) features.push(x);
-    // the `port` flag also marks inland manufacturing (Wrexham, Flintshire): a sea port needs the coast too
+    // the `port` flag also marks inland manufacturing (Wrexham; Flintshire is coast too, on the tidal Dee): a sea port needs the coast too
     if (flags.includes("port") && flags.includes("coast")) features.push("port");
     const real: Record<string, number> = {};
     for (const id of wanted) {

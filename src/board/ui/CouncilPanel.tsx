@@ -20,7 +20,7 @@ import { boardSource } from "./whyWords";
 import { dealProjectLines, dealWords } from "./dealWords";
 import { backingHolds, liftWords } from "./backingHolds";
 import { electionTargets } from "./electionTargets";
-import { gapShown } from "./TargetsCard";
+import { gapShown } from "./targetWords";
 import { openWhy } from "./whyWords";
 import { backsAtOf } from "./mapLinks";
 import { ruleParamOf } from "./rules";
@@ -86,9 +86,10 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
     if (!s) return "";
     const tg = electionTargets(model, s);
     if (!tg) return "";
-    const find = (list: { code: string; gap: number }[] | null) => list?.find((c) => c.code === props.code);
+    const find = <T extends { code: string }>(list: T[] | null) => list?.find((c) => c.code === props.code);
     const win = find(tg.win), well = find(tg.well), hold = find(tg.hold);
-    if (win) return t("boardui.targets.here.win", { year: tg.year, gap: num(gapShown(win.gap)) });
+    // just under the line: the backing line above already says one working project tips it, so no "needs 0.1 more"
+    if (win) return justUnder(win.backing, backsAtOf(model)) ? t("boardui.targets.here.winJustUnder", { year: tg.year }) : t("boardui.targets.here.win", { year: tg.year, gap: num(gapShown(win.gap)) });
     if (hold) {
       const g = gapShown(hold.gap, true);
       return `${t(`boardui.targets.here.hold.${tg.result === "strong_win" ? "strong_win" : "win"}`, { year: tg.year })} ${g > 0 ? t("boardui.targets.here.above", { gap: num(g) }) : t("boardui.targets.here.onLine")}`;

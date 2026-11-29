@@ -2,14 +2,16 @@
  * The right panel when no council is selected: the region's councils from furthest behind to
  * furthest ahead, who backs you, and what is on its way. Every row opens that council. With the
  * map zoomed to a group (All Wales), the panel is that group's: its name, its councils, and a way
- * back to the whole board.
+ * back to the whole board. The order holds still while time runs, so a click lands on the row it
+ * aimed at (`leagueOrder`); it re-sorts when the clock stops, is held, or the list changes.
  */
-import { For, Show, type JSX } from "solid-js";
+import { createMemo, For, Show, type JSX } from "solid-js";
 import { lang, Pair, t, tn } from "./lang";
 import { TabButton } from "../../ui/parts";
 import type { ProjectState } from "../engine/api";
 import { useGame } from "./game";
 import { groupsOf } from "./groups";
+import { leagueOrder } from "./holdStill";
 import { backsAtOf, councilMean } from "./mapLinks";
 import { backingShown, councilName, num, projectName, tx, whenWords } from "./words";
 
@@ -19,7 +21,8 @@ export function RegionPanel(): JSX.Element {
   const s = () => game.state()!;
   /** The group the map is zoomed to, if any. */
   const group = () => groupsOf(model).find((g) => g.id === game.focusGroup()) ?? null;
-  const rows = () => [...(group()?.councils ?? model.game.councils)].sort((a, b) => councilMean(s(), a) - councilMean(s(), b));
+  // reads the state only when it sorts, so a running clock does not re-run it each step
+  const rows = createMemo<string[]>((last) => leagueOrder(group()?.councils ?? model.game.councils, (c) => councilMean(s(), c), game.clock.running(), last));
   const coming = () => s().projects.filter((p) => p.status === "building");
   const working = () => s().projects.filter((p) => p.status !== "building").length;
   const site = (p: ProjectState) => councilName(model, p.site.council ?? model.links.find((l) => l.id === p.site.link)?.from);

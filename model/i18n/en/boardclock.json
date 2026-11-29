@@ -138,5 +138,17 @@
   "backers.lever": "To win: {project} in {council}",
   "targets.build": "Build {project} here ({cost}): backing +{points} once it works.",
   "targets.justUnder": "{council}: just under {at}. One working project there tips it. {people} in 100 of the people.",
-  "targets.buildFree": "Build {project} here (free): backing +{points} once it works."
+  "targets.buildFree": "Build {project} here (free): backing +{points} once it works.",
+  "backers.fallTermPassed": "{n} fewer than in {year}: nothing built near them",
+  "backers.passedSoon": "Passed over by {year}: {list}. Build in or next to them.",
+  "backers.passedSoonBuild": "Passed over by {year}: {list}. {project} in {council} stops it there.",
+  "backers.passedMore": "{list} and {n} more",
+  "lost.title": "Lost since {year}, and why",
+  "lost.passed": "{council}: passed over, with nothing built in or near it.",
+  "lost.expect": "{council}: people expected more this term.",
+  "lost.moods": "{council}: what people care about fell behind.",
+  "lost.deal": "{council}: a deal was broken.",
+  "lost.law": "{council}: a law people there dislike.",
+  "lost.slipping": "{council}: it was slipping.",
+  "backers.passedTip": "With nothing built in or near them, {list} slip under the line by {year}."
 }

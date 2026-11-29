@@ -4,7 +4,7 @@
  * finds it by what it is, not by its look:
  *
  * - `data-needs="answers"` the event card's answers (Respond.tsx), `"deals"` the deals to pick
- *   (DealChoice.tsx), `"visit-offer"` Go and visit with Carry on on a visit card (StopCard.tsx),
+ *   (DealChoice.tsx), `"law"` a won election's law change (Election.tsx), `"visit-offer"` Go and visit with Carry on on a visit card (StopCard.tsx),
  *   `"visit"` a place visit's choices or its Done (place/), `"carry-on"` a card's
  *   Carry on (StopCard.tsx, TermReport.tsx), `"play"` and `"next"` the clock (Clock.tsx);
  * - `data-needs-close="<reading>"` on a sheet, Why?, a warning or a past term report: its first
@@ -15,7 +15,7 @@
 import type { NeedsTarget } from "./waiting";
 
 /** Each group of answers by what it answers. */
-const ANSWERS = { event: "answers", deal: "deals", visit: "visit-offer" } as const;
+const ANSWERS = { event: "answers", deal: "deals", law: "law", visit: "visit-offer" } as const;
 
 /** The CSS selector of a target's element. */
 export function needsSelector(t: NeedsTarget): string {

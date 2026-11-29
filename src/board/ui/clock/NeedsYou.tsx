@@ -52,6 +52,7 @@ export function createNeeds(game: Game) {
     return {
       ...c.screenful(),
       dealWaiting: !!head?.term && head.stop.kind !== "ended" && !!s?.pending.some((p) => p.kind === "deal"),
+      lawWaiting: !!head?.term && head.stop.kind !== "ended" && (s?.lawChangesLeft ?? 0) > 0,
       visitOffer: head?.stop.kind === "visit" && !!head.stop.ref,
       stepByStep: c.prefs().stepByStep,
       playing: c.playing(),

@@ -22,6 +22,7 @@ import type { BoardModel, ProjectState } from "../engine/api";
 import { ColourKey } from "./ColourKey";
 import { useGame } from "./game";
 import { groupOf, groupsOf } from "./groups";
+import { frameFor } from "./holdStill";
 import { GroupStrip } from "./GroupStrip";
 import { acrossKm, oneStitchEach, tooSmallToPick } from "./mapDensity";
 import { MapMarks } from "./MapMarks";
@@ -39,11 +40,6 @@ function stitchOf(model: BoardModel, p: Pick<ProjectState, "id" | "project" | "s
   return { id: p.id, at: { x: (a.centre[0] + b.centre[0]) / 2, y: (a.centre[1] + b.centre[1]) / 2 }, kind };
 }
 
-/** Councils one link away, for framing a selection; on a board in groups, only those in its group (a river up to Powys would frame all Wales). */
-function neighbours(model: BoardModel, code: string): string[] {
-  const near = groupOf(model, code)?.councils ?? model.game.councils;
-  return [...new Set(model.links.filter((l) => l.from === code || l.to === code).map((l) => (l.from === code ? l.to : l.from)))].filter((c) => near.includes(c));
-}
 
 export function MapStage(): JSX.Element {
   const game = useGame();
@@ -160,10 +156,14 @@ export function MapStage(): JSX.Element {
     m.setLinks(links);
   });
 
-  // keep the selection in view: zoom to it, back out to its group or the board when cleared
+  // keep the selection in view (`frameFor`); a frame already shown is left alone, so the map holds still
   const groupCouncils = () => groupsOf(model).find((g) => g.id === game.focusGroup())?.councils ?? null;
+  let framed = model.game.councils.join();
   createEffect(on(() => [game.selected(), game.focusGroup()] as const, ([code]) => {
-    map()?.focusLas(code ? [code, ...neighbours(model, code)] : groupCouncils() ?? model.game.councils);
+    const m = map(), las = frameFor(model, code, groupCouncils());
+    if (!m || las.join() === framed) return;
+    framed = las.join();
+    m.focusLas(las);
     bumpLater();
   }, { defer: true }));
 

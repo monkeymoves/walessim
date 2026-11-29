@@ -139,5 +139,17 @@
   "backers.lever": "I ennill: {project}, {council}",
   "targets.build": "Adeiladwch {project} yma ({cost}): cefnogaeth +{points} unwaith y bydd yn gweithio.",
   "targets.justUnder": "{council}: ychydig o dan {at}. Mae un prosiect sy'n gweithio yno yn ei droi. Cartref i {people} o bob 100 o bobl.",
-  "targets.buildFree": "Adeiladwch {project} yma (am ddim): cefnogaeth +{points} unwaith y bydd yn gweithio."
+  "targets.buildFree": "Adeiladwch {project} yma (am ddim): cefnogaeth +{points} unwaith y bydd yn gweithio.",
+  "backers.fallTermPassed": "{n} yn llai nag yn {year}: dim wedi'i adeiladu gerllaw",
+  "backers.passedSoon": "Wedi'u hanwybyddu erbyn {year}: {list}. Adeiladwch ynddyn nhw neu gerllaw.",
+  "backers.passedSoonBuild": "Wedi'u hanwybyddu erbyn {year}: {list}. Mae {project} yn {council} yn atal hynny yno.",
+  "backers.passedMore": "{list} a {n} arall",
+  "lost.title": "Wedi'u colli ers {year}, a pham",
+  "lost.passed": "{council}: wedi'i anwybyddu, heb ddim wedi'i adeiladu ynddo nac yn agos.",
+  "lost.expect": "{council}: roedd pobl yn disgwyl mwy y tymor hwn.",
+  "lost.moods": "{council}: aeth yr hyn sy'n bwysig i bobl ar ei hôl hi.",
+  "lost.deal": "{council}: torrwyd bargen.",
+  "lost.law": "{council}: cyfraith nad yw pobl yno yn ei hoffi.",
+  "lost.slipping": "{council}: roedd yn llithro.",
+  "backers.passedTip": "Heb ddim wedi'i adeiladu yno nac yn agos, mae {list} yn llithro dan y llinell erbyn {year}."
 }
