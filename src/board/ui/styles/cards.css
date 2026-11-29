@@ -58,8 +58,6 @@
 .bw-stop-choose { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .bw-stop-note { color: var(--ink-2); }
 .bw-stop-keystone { border-top: 4px solid var(--ink); }
-.bw-stop-runup { border-top: 4px solid var(--slate); }
-.bw-stop-runup .bw-stop-lines .small { color: var(--ink-2); }
 .bw-stop-count { color: var(--ink-2); font-weight: var(--wght-grot-strong); }
 .bw-stop.on-slate .bw-stop-count { color: var(--on-slate-2); }
 .bw-stop-lines { display: grid; gap: 6px; }

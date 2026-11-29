@@ -34,12 +34,6 @@ export interface Verdict {
   life: number;
   /** A hard future: doing nothing ended much worse than 2026 (G1 `band_much` or more below). */
   hardFuture: boolean;
-  /**
-   * Not better than 2026, but plainly ahead of doing nothing (G1 `band_some` or more): the verdict
-   * leads with that (cold playtest 11, must fix 8: players who won four elections were told only
-   * that they left Wales worse).
-   */
-  leadNothing: boolean;
 }
 
 /**
@@ -47,14 +41,13 @@ export interface Verdict {
  * the verdict line; against doing nothing uses the same "a little" line. Gaps are read from the
  * figures as shown, to a tenth.
  */
-export function verdictOf(ending: Ending, lines: Pick<BandLines, "little" | "some" | "much">): Verdict {
+export function verdictOf(ending: Ending, lines: Pick<BandLines, "little" | "much">): Verdict {
   const s = ending.scores;
   const vsStart: Against = s.band.endsWith("better") ? "ahead" : s.band.endsWith("worse") ? "behind" : "level";
   const autopilot = ending.autopilot.result;
   return {
     start: s.start, left: s.result, vsStart, autopilot, vsNothing: against(s.result - autopilot, lines.little), life: s.life,
     hardFuture: tenths(autopilot) - tenths(s.start) <= -lines.much,
-    leadNothing: vsStart !== "ahead" && tenths(s.result) - tenths(autopilot) >= lines.some,
   };
 }
 

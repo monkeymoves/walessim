@@ -34,6 +34,8 @@ export type Blocker =
   | { kind: "still_building"; readyStep: number }
   /** A keystone started now would not be finished by 2050. */
   | { kind: "too_late"; lastStep: number }
+  /** No law change before the first election, in `year` (game.yaml `law_changes_first_term`, the fun round). */
+  | { kind: "laws_closed"; year: number }
   | { kind: "law_changes_used" }
   | { kind: "phase"; phase: string }
   | { kind: "not_offered" };

@@ -79,6 +79,7 @@ export function blockerWords(model: BoardModel, b: Blocker, state?: BoardState):
     case "still_building": return t("boardui.block.stillBuilding", { when: whenWords(model, b.readyStep + 1) });
     case "too_late": return t("boardui.block.tooLate", { when: whenWords(model, b.lastStep) });
     case "law_changes_used": return t("boardui.block.lawUsed");
+    case "laws_closed": return t("boardui.block.lawsClosed", { year: b.year });
     case "phase": return t("boardui.block.phase");
     default: return t("boardui.block.notOffered");
   }

@@ -40,7 +40,7 @@ export function newBoard(base: BoardModel, gameNumber: number | string, start: S
   const state: BoardState = {
     version: 2, modelHash: model.meta.hash, board: model.game.board, gameNumber, seed, start, future: drawFuture(model, seed),
     step: 0, year: model.game.first_year, phase: "play", log: [], councils: seedCouncils(model), linkQuality: {},
-    projects: [], coins: 0, freeProject: startDef.free_project, laws: [], lawChangesLeft: 1,
+    projects: [], coins: 0, freeProject: startDef.free_project, laws: [], lawChangesLeft: model.game.law_changes_first_term,
     election: { records: [], hungUntil: null, strongUntil: null }, promise: { byYear: startDef.promise.by_year, kept: null },
     forecast: [], pending: [], events: [], severityUsed: 0, history: [], ledger: [],
     story: { chapters: [], moments: [] }, deals: [],

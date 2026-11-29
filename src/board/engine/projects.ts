@@ -143,7 +143,10 @@ export function blockers(model: BoardModel, state: BoardState, action: Action): 
     }
     case "law": {
       if (!model.laws.some((l) => l.id === action.law) || state.laws.includes(action.law) === action.pass) return [{ kind: "not_offered" }];
-      return state.lawChangesLeft > 0 ? [] : [{ kind: "law_changes_used" }];
+      if (state.lawChangesLeft > 0) return [];
+      // a first term with no law change (game.yaml `law_changes_first_term: 0`): laws open at the first election
+      const closed = model.game.law_changes_first_term === 0 && state.election.records.length === 0;
+      return [closed ? { kind: "laws_closed", year: model.game.election_years[0]! } : { kind: "law_changes_used" }];
     }
     case "respond": return respondBlockers(model, state, action.event, action.response);
     // A visit on offer can always be made (playtest 8, must-fix 11: a second offer inside a year

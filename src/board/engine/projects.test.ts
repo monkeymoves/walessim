@@ -102,6 +102,16 @@ describe("what can be built", () => {
     expect(s.ledger.some((c) => c.quantity === "backing" && c.cause.kind === "law" && c.council === cardiff && c.delta < 0)).toBe(true);
   });
 
+  // the fun round: the first term is for building, so laws open at the first election
+  it("with no law change in the first term, laws say they open at the first election", () => {
+    const m: BoardModel = { ...model, game: { ...model.game, law_changes_first_term: 0 } };
+    const law = { kind: "law" as const, law: "local-homes-rule", pass: true };
+    const s = fresh(m);
+    expect(s.lawChangesLeft).toBe(0);
+    expect(blockers(m, s, law)).toEqual([{ kind: "laws_closed", year: m.game.election_years[0] }]);
+    expect(blockers(m, { ...s, lawChangesLeft: 1 }, law)).toEqual([]);
+  });
+
   it("a visit a build offers stops the clock once, at the next step, so it is never missed (Luke's note 4)", () => {
     let s = fresh(model);
     s.coins = 10;

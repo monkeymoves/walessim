@@ -270,8 +270,6 @@
   "strip.income": "Tua {n} y flwyddyn",
   "strip.left2050": "Gwaddol 2050",
   "strip.life": "Bywyd yn y rhanbarth",
-  "strip.outOf100": "allan o 100, cyfartaledd hyd yma",
-  "strip.lifeTip": "Pa mor dda yw bywyd ar draws y rhanbarth heddiw, ar gyfartaledd dros y blynyddoedd a chwaraewyd. Mae'n sgorio'r rhanbarth, nid chi. Mae {left} yn wahanol am ei fod yn edrych ymlaen. Mae hefyd yn cyfrif risgiau a'r hyn rydych chi'n ei adeiladu. {left} sy'n penderfynu eich canlyniad. Dim ond y llythyr ar y diwedd y mae hwn yn ei lywio. Amcangyfrif y gêm.",
   "clock.play": "Chwarae",
   "clock.pause": "Oedi",
   "clock.spaceTip": "Chwarae neu oedi. Bysell: y Bylchwr.",
@@ -670,5 +668,17 @@
   "visit.if.measure.falling": "yw {measure} yma yn gwaethygu",
   "visit.if.risk": "yw {risk} yma yn {step} neu'n uwch",
   "visit.if.law": "yw'r gyfraith {law} mewn grym",
-  "visit.if.other": "yw'r hyn sydd yma yn ei siwtio"
+  "visit.if.other": "yw'r hyn sydd yma yn ei siwtio",
+  "next.label": "Nesaf:",
+  "next.many.one": "1 prosiect {tier} {branch} arall ar waith yn agor {opens}.",
+  "next.many.other": "{n} prosiect {tier} {branch} arall ar waith yn agor {opens}.",
+  "next.councils.one": "{project} ar waith mewn 1 cyngor arall yn agor {opens}.",
+  "next.councils.other": "{project} ar waith mewn {n} cyngor arall yn agor {opens}.",
+  "next.lines.one": "{project} ar waith ar 1 lein arall yn agor {opens}.",
+  "next.lines.other": "{project} ar waith ar {n} lein arall yn agor {opens}.",
+  "next.bigger": "prosiectau mwy {branch}",
+  "next.keystone": "Mae {keystone} ar agor. Dechreuwch ef erbyn {when}.",
+  "next.behind": "Adeiladwch yn {council}, y cyngor sydd bellaf ar ôl.",
+  "next.open": "Agor y ddewislen adeiladu yn {council}",
+  "block.lawsClosed": "Mae'r cyfreithiau'n agor ar ôl yr etholiad cyntaf, yn {year}."
 }

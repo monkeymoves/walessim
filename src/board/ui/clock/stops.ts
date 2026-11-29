@@ -5,19 +5,12 @@
  */
 import type { BoardModel, BoardState, CouncilCode, ReportLine, Say, Stop, StepReport, TermReport } from "../../engine/api";
 import { pausesOn, type Prefs } from "./prefs";
-import { nextElectionStep, opensRunUp, runUpCouncil } from "./runup";
-
-/**
- * A card the screen raises itself: the run-up to an election (./runup.ts), a year before it. Its
- * `ref` is the election's step, so the card is dropped once that election is held.
- */
-export interface RunUpStop { kind: "runup"; hard: false; say: Say; ref: string; council?: CouncilCode }
 
 /** One stop waiting on screen. An election and the end carry the term report. */
 export interface QueuedStop {
   id: string;
   step: number;
-  stop: Stop | RunUpStop;
+  stop: Stop;
   term?: TermReport;
 }
 
@@ -95,7 +88,6 @@ export const keepAfterLook = (queue: readonly QueuedStop[]): QueuedStop[] => que
 export function stillTrue(q: Pick<QueuedStop, "stop">, state: BoardState, purse: number): boolean {
   const s = q.stop;
   switch (s.kind) {
-    case "runup": return runUpTrue(s, state);
     case "purse_full": return purse > 0 && state.coins >= purse - 1e-6;
     case "warning": return state.forecast.some((f) => f.event === s.ref);
     case "visit": return state.pending.some((p) => p.kind === "visit" && p.place === s.ref);
@@ -112,27 +104,6 @@ export function stillTrue(q: Pick<QueuedStop, "stop">, state: BoardState, purse:
 /** The stops waiting that are still true now, in order. */
 export const liveQueue = (queue: readonly QueuedStop[], state: BoardState | null, purse: number): QueuedStop[] =>
   state ? queue.filter((q) => stillTrue(q, state, purse)) : [...queue];
-
-/** The run-up card is true until its election is held. */
-function runUpTrue(s: RunUpStop, state: BoardState): boolean {
-  return state.step < Number(s.ref) && state.election.records.every((r) => r.step !== Number(s.ref));
-}
-
-/**
- * The run-up cards for the steps that ran (./runup.ts): one when a step opens the last year before
- * an election. They are soft: Carry on, or Look at the first council to bring round or keep.
- */
-export function runUpStops(model: BoardModel, reports: readonly StepReport[], state: BoardState): QueuedStop[] {
-  const out: QueuedStop[] = [];
-  for (const r of reports) {
-    if (!opensRunUp(model, r.step + 1)) continue;
-    const at = nextElectionStep(model, r.step + 1);
-    if (at === null || nextElectionStep(model, state.step) !== at) continue;
-    const first = runUpCouncil(model, state);
-    out.push({ id: `${r.step}:runup`, step: r.step, stop: { kind: "runup", hard: false, say: { key: "boardclock.runup.title" }, ref: String(at), ...(first ? { council: first } : {}) } });
-  }
-  return out;
-}
 
 /** The share of a year's coins after costs, before the purse cuts it, from one step's coins. */
 export const perYearOf = (c: StepReport["coins"], stepsPerYear: number): number => (c.income + (c.lost ?? 0) - c.running - c.charges) * stepsPerYear;

@@ -8,8 +8,9 @@
  *
  * How often a place comes up (Luke's notes, item 4: "we should visit 4 different areas"): each
  * place is visited at most once a game, and a game holds at most `game.visits_max` visits, each to
- * a different place. Visits made and visits on offer both count, so a game never offers more than
- * it has room for. An offer stays open until the player goes (`game.visit_open_years` runs to the
+ * a different place. None is offered before `game.visits_from_year` (2028): a build or event
+ * before then offers nothing, and later ones offer the same places. Visits made and visits on
+ * offer both count, so a game never offers more than it has room for. An offer stays open until the player goes (`game.visit_open_years` runs to the
  * end of the game), so a place is offered once a game at most. Why not let offers lapse: a lapsed
  * offer either comes back, which is the same place twice (what Luke flagged), or is lost for good,
  * often unseen on a board whose visit stop goes to the ticker (All Wales). Kept open, it waits on
@@ -22,6 +23,7 @@ import { allHold, trackValue } from "./conditions";
 import type { StepCtx } from "./ctx";
 import { applyOnce } from "./effects";
 import { ruleParam } from "./rule-defaults";
+import { yearOfStep } from "./time";
 import { GRADES } from "./types";
 import type { Action, BoardModel, BoardState, Condition, CouncilCode, EventId, Grade, Pending, PlaceDef, PlaceId, PlaceOption, PlaceReading, ProjectId } from "./types";
 
@@ -57,8 +59,9 @@ export function visitsLeft(model: BoardModel, state: BoardState): number {
   return Math.max(0, model.game.visits_max - placesVisited(state).length - open);
 }
 
-/** May this place be offered now? Never visited this game, not on offer now, and a visit left. */
+/** May this place be offered now? From `game.visits_from_year` on, never visited this game, not on offer now, and a visit left. */
 export function mayOfferVisit(model: BoardModel, state: BoardState, place: PlaceId): boolean {
+  if (yearOfStep(model, state.step) < model.game.visits_from_year) return false;
   if (placesVisited(state).includes(place)) return false;
   if (state.pending.some((p) => p.kind === "visit" && p.place === place)) return false;
   return visitsLeft(model, state) > 0;

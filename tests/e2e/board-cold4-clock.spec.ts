@@ -7,40 +7,14 @@
 // - should fix 3: Space with a guide note's button focused works the clock, and the clock lesson
 //   never covers Pause;
 // - should fix 7: the chip's "press Carry on" presses it; locked tickets do not look clickable.
-import { existsSync, readFileSync } from "fs";
 import { expect, test, type Page } from "@playwright/test";
-import { act, encodeRun, newBoard, options, tick, type BoardModel } from "../../src/board/engine/api";
-import { acceptBoardModel } from "../../src/board/model";
 import { BOARDS, freshBoard, keyOf } from "./board-fresh";
+import { firstElection } from "./board-saved";
 
 test.skip(!BOARDS.includes("wales"), "All Wales is not built");
 
 type Box = { x: number; y: number; width: number; height: number };
 const meets = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-
-/** The All Wales model the preview serves (as board-fresh.ts finds the built files). */
-function walesModel(): BoardModel {
-  const dir = process.env["E2E_DIST"] ?? (existsSync(new URL("../../dist/boards.json", import.meta.url)) ? new URL("../../dist/", import.meta.url).pathname : new URL("../../public/", import.meta.url).pathname);
-  return acceptBoardModel(JSON.parse(readFileSync(`${dir.replace(/\/$/, "")}/board-model.wales.json`, "utf8")));
-}
-
-/** A run code one season before a lost first election with nothing built, and no event waiting in that season. */
-function beforeLostElection(): string {
-  const model = walesModel();
-  for (let g = 1; g < 40; g++) {
-    let s = newBoard(model, g, model.starts[0]!.id);
-    for (let i = 0; i < model.game.steps && s.phase !== "ended"; i++) {
-      while (s.phase === "respond") s = act(model, s, options(model, s).find((o) => o.allowed && o.action.kind === "respond")!.action);
-      const r = tick(model, s);
-      if (r.report.stops.some((x) => x.kind === "election")) {
-        if (r.state.phase === "play" && r.state.pending.some((p) => p.kind === "deal")) return encodeRun(s);
-        break;
-      }
-      s = r.state;
-    }
-  }
-  throw new Error("no game loses its first election with nothing built");
-}
 
 /** Every text box on the cards that the needs-you tab meets. */
 const wordsUnderTab = (page: Page): Promise<string[]> => page.evaluate(() => {
@@ -118,7 +92,7 @@ test("no outline on Play while a guide note says what to do; Space with its butt
 test("after a lost election the deals are outlined, with no greyed Carry on; then one Carry on", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await freshBoard(page, { board: "wales", prefs: { stepByStep: true } });
-  await page.evaluate(({ k, run }) => localStorage.setItem(k, run), { k: `${keyOf("wales")}run`, run: beforeLostElection() });
+  await page.evaluate(({ k, run }) => localStorage.setItem(k, run), { k: `${keyOf("wales")}run`, run: firstElection(true) });
   await page.reload();
   await page.getByTestId("bw-resume").click();
   await page.getByTestId("bw-next-season").click();

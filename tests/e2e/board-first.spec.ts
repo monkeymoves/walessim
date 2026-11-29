@@ -1,7 +1,7 @@
 // A newcomer's first minute on All Wales (first-impressions round, docs/design/luke-notes.md): one
-// short hint at a time. The aim and the two scores come first, pinned under their scores; then the
-// map, the council and the build menu, each moved on by doing it; the clock's lesson the first time
-// time runs. Every hint is under 18 words, has Got it, and never shows again once done.
+// short hint at a time: the map, the council and the build menu, each moved on by doing it (no read
+// notes that wait for Got it, the fun round); the clock's lesson the first time time runs. Every
+// hint is under 18 words, has Got it, and never shows again once done.
 import { expect, test, type Page } from "@playwright/test";
 import { freshBoard, STOPS_OFF } from "./board-fresh";
 
@@ -21,17 +21,6 @@ for (const lang of ["en", "cy"] as const) {
     // no stop cards in the first seasons, so the clock's lesson is the only thing to show when time runs
     const errors = await freshBoard(page, { board: "wales", lang, forget: ["guide", "clocktaught"], prefs: { stops: { ...STOPS_OFF, visit: false } }, go: "clock" });
     const note = page.getByTestId("bw-guide");
-
-    for (const [read, score] of [["goal", "bw-score-left"], ["life", "bw-score-life"]] as const) {
-      await expect(note).toHaveAttribute("data-note", read);
-      await oneHint(page);
-      // pinned under its score on the top strip, clear of the panel on the right (once it has slid in)
-      await page.waitForTimeout(600);
-      const n = (await note.boundingBox())!, s = (await page.getByTestId(score).boundingBox())!, right = (await page.locator(".bw-right").boundingBox())!;
-      expect(n.y).toBeGreaterThanOrEqual(s.y + s.height);
-      expect(n.x + n.width).toBeLessThanOrEqual(right.x);
-      await note.getByRole("button", { name: GOT_IT }).click();
-    }
 
     await expect(note).toHaveAttribute("data-note", "map");
     await oneHint(page);

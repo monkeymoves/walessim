@@ -1,4 +1,4 @@
-/* The top strip: the date, the purse, the two scores, the councils backing you, the language.
+/* The top strip: the date, the purse, Left for 2050, the councils backing you, the language.
    No line is ever cut short (cold playtest 11, must fix 6: "Life in the regi...", "This counts 0.2
    still to c...", Welsh too): a line too long for its chip wraps inside the chip's own width, and
    nothing in the strip grows past its share, so the language switch keeps its place (the Welsh
@@ -31,22 +31,19 @@
 .bw-coins-why { display: block; max-width: 12em; color: var(--ink-2); line-height: 1.2; }
 .bw-coins-why.down { color: var(--warn); }
 
-/* the two scores: Left for 2050 (the result, underlined) and Life in the region */
+/* the score: Left for 2050 (the result, underlined); from the first build on its big figure is the gap to doing nothing */
 .bw-scores { flex: 1; min-width: min-content; display: flex; gap: 10px; }
 .bw-scores .tip-host { display: block; min-width: min-content; flex: 0 1 auto; }
 .bw-score { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; background: var(--paper) var(--grain); box-shadow: var(--lit-edge), var(--shadow-flat); min-height: 46px; }
 .bw-score-n { flex: none; font-size: 24px; line-height: 1; min-width: 1.6ch; }
 .bw-score-word { display: grid; line-height: 1.2; }
 .bw-score-word b { font-weight: var(--wght-grot-strong); }
-.bw-score-word .small { color: var(--ink-2); }
 .bw-score-main { box-shadow: var(--lit-edge), var(--shadow-flat), inset 0 -3px 0 var(--ink); }
 .bw-head .bw-score-n { min-width: 2.6ch; transition: color 0.4s; }
 .bw-head-note { display: block; font-size: var(--size-small); line-height: 1.25; color: var(--ink-2); max-width: 14em; }
 /* up and down (design-system 3.5): down is the warn colour; up has no colour of its own, so a yarn never stands for "better" and is never mistaken for a measure */
 .bw-head-up { color: var(--ink); font-weight: var(--wght-grot-strong); }
 .bw-head-down { color: var(--warn); font-weight: var(--wght-grot-strong); }
-/* against doing nothing: the first line when the player is plainly ahead of it (must fix 8) */
-.bw-head-nothing:first-child { font-weight: var(--wght-grot-strong); }
 .bw-head-if { color: var(--stitch-deep); font-weight: var(--wght-grot-strong); }
 .bw-head.down .bw-score-n { color: var(--warn); }
 
@@ -67,7 +64,6 @@
   .bw-strip .t-year { font-size: 38px; }
   .bw-year { gap: 8px; }
   .bw-yearnote { max-width: 8.5em; }
-  .bw-score-word .small { max-width: 8em; }
 }
 
 /* 1280 x 800 */
@@ -79,8 +75,6 @@
   .bw-backers-word { max-width: 74px; }
   .bw-score-n { font-size: 21px; }
   .bw-score { padding: 4px 9px 4px 8px; }
-  .bw-score-word .small { display: none; }
-  .bw-scores .tip-host + .tip-host .bw-score-word b { max-width: 6em; }
   .bw-backers.fell .bw-backers-word { max-width: 10.5em; }
   .bw-coins-note, .bw-coins-why { max-width: 10em; }
   .bw-lang .langtoggle-tab { padding-left: 6px; padding-right: 6px; }

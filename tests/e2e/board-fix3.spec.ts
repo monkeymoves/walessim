@@ -158,7 +158,9 @@ for (const vp of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
       await page.waitForTimeout(100);
     }
     expect(behind).toBe(true);
-    expect(seen.has("runup"), [...seen].join(", ")).toBe(true);
+    // no run-up card (playtest 11 fun fix): the standing Next line names the move instead
+    expect(seen.has("runup"), [...seen].join(", ")).toBe(false);
+    await expect(page.getByTestId("bw-next-line")).toBeVisible();
 
     // Escape closes one thing at a time: Why?, then the build menu, then the council
     await play.click();

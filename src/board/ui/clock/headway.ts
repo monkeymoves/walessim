@@ -9,7 +9,9 @@
  * - `nothing`: doing nothing so far, the same game on autopilot (cold playtest 11, must fix 8:
  *   the years wear Wales down, so a careful player can sit level with 2026 while far ahead of
  *   doing nothing, and was told only the first);
- * - `ifBuilt`: the headline if the project pointed at were built now.
+ * - `ifBuilt`: the headline if the project pointed at were built now;
+ * - `built`: whether a build has been started, after which the strip leads with the gap to doing
+ *   nothing (fun round: builds move Left for 2050 by tenths, so the gap is the reward to show).
  *
  * Also the strip's other "why it moved": the first fall in backing (cold playtest 11, must fix 9).
  */
@@ -31,6 +33,8 @@ export interface Headway {
   buildingBy: number | null;
   /** Left for 2050 of doing nothing so far, or null when not asked for (or not to be had). */
   nothing: number | null;
+  /** A build has been started this game. */
+  built: boolean;
 }
 
 /**
@@ -52,6 +56,7 @@ export function headway(model: BoardModel, state: BoardState, withNothing = fals
     building: way.comingPoints,
     buildingBy: way.comingBy,
     nothing,
+    built: state.log.some((e) => e.action.kind === "build"),
   };
 }
 
@@ -95,8 +100,8 @@ export function bandLinesOf(model: BoardModel): { little: number; some: number; 
 /** The gap to doing nothing as the strip shows it: the two figures to a tenth, one less the other. Null without doing nothing. */
 export const vsNothing = (h: Headway): number | null => (h.nothing === null ? null : tenths(tenths(h.now) - tenths(h.nothing)));
 
-/** The strip leads with doing nothing when the player is plainly ahead of it (G1 `band_some`), so a hard future reads as play that counted. */
-export const leadsWithNothing = (h: Headway, some: number): boolean => (vsNothing(h) ?? -Infinity) >= some;
+/** From the first build on, once doing nothing has been played, the strip's big figure is the gap to it, whichever way it goes. */
+export const leadsWithGap = (h: Headway): boolean => h.built && vsNothing(h) !== null;
 
 /**
  * Why backing has fallen, for the backers chip (cold playtest 11, must fix 9: six of eight saw

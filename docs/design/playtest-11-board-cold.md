@@ -136,3 +136,49 @@ Fixed in four parts, joined by the coordinator. Numbering is this report's must 
 - Left: the South East's name doubling in one line, "here" for the far end of a line in the build menu, Fast still rushing some players (a taste call for Luke), and the Welsh list (needs the fluent reviewer).
 
 One accident in this round: boardui.json was overwritten mid-round with an old copy (it undid Luke's note 1). The coordinator rebuilt it from the committed version plus the parts' new and changed keys.
+
+## Recheck after the fixes
+
+*29 November 2026, live build. Two fresh players on All Wales at Fast: teacher (Carmarthen geography teacher, played to 2050) and gamer (impatient 24 year old, stopped at Spring 2038, year 12 of 24). Screenshots in the session scratchpad `recheck4/teacher/` and `recheck4/gamer/`; the judge looked at every shot cited below and read the code named. Caveat: both let a script run stretches of the game (teacher's `e-*` run to 2038, gamer's `loop*` shots), so purse and wait evidence from those stretches is thin.*
+
+**Verdict: the clock fixes landed; the game still does not show a newcomer how to win an election.** Nobody stalled on a hidden button, a dead Play or a greyed Carry on. Both lost two elections (teacher 2038 and 2042, gamer 2030 and 2034) without knowing why, and both sat on a full purse.
+
+### The must-fix list
+
+| MF | Verdict | Evidence |
+|---|---|---|
+| 1 Visit Choose off screen | FIXED | 6 visits between them; Choose and Leave always in view (teacher `13-visit.png`, `44-visit.png`; gamer `16-state.png`, outline moves to "Choose: Homes for local rent" once picked). The list above it is now the clipped part (new 4). |
+| 2 Play dead with a sheet open | FIXED | Play and Space close the build menu or laws and run (teacher `12-space.png`, `38-laws-play.png`; gamer `23-play-withsheet.png`). The guide's "Time is running" note points at Pause, not a waiting Play (`18-play.png`). |
+| 3 Laws sheet traps | FIXED for Close, NOT SEEN for the confirm | Close sits in the head (`37-law.png`, `47-law.png`). Nobody passed a law, so the ask-once line was never met. The preview now contradicts itself (new 3). |
+| 4 Deal outline on greyed Carry on | FIXED | The outline sits on the two deals, the foot says "Pick a deal first." (teacher `e-end.png`, `i-end.png`; gamer `stuck.png`). Both picked without a stall. |
+| 5 Tab over card text | FIXED | The tab sits above the options box (gamer `30-laws.png`, "tight" but not covering). |
+| 6 Top strip cut off | FIXED | Every strip in both sets wraps whole, including "+n against doing nothing". |
+| 7 "A young person writes" | FIXED | Home page: "someone who lives there writes" (gamer `01-start.png`). |
+| 8 Headline flat for people | FIXED as framing, the gap remains | Strip and end show the gap (teacher `64-final.png`: 51.0, +3.2 on 2026, +6.8 against doing nothing, "a little better"). Gamer +2.7 at year 12. Neither said doomed, but no person passed +7 again. |
+| 9 Backing slides unwarned | FIXED before 2030, STILL OFF after | Gamer `22-spree.png`: "15, 3 fewer: the start's goodwill fades". It says why, not what to do, and it stops after the first election (`src/board/ui/clock/headway.ts` `backingFall` returns null once a record exists), so the 2034 to 2042 falls had no note. Gamer: "building lots did not stop backing falling from 18 to 9". |
+| 10 "on a line on the line" | NOT SEEN | |
+| 11 Map crop and scroll | NOT SEEN | No crop or shift reported; shots look whole. |
+| 12 Text that contradicts the board | NOT SEEN for the cases listed | A new one in the laws preview (new 3). |
+| 13 Rule book and result working | Half seen | End shows both sums (`64-final.png`). Nobody opened the rule book. |
+
+Should fix 2 (coins piling up) is **STILL OFF**: "the purse-full stop is on for All Wales" is not in the data. `model/board/game.yaml` has `purse_full: { on: false }`, `model/board/boards/wales/board.yaml` `stops` does not override it, and its comment still says a full purse does not stop the clock. Both players reached 24 of 24 (teacher `e-end.png`, `63-end.png`; gamer `26-deal.png`) and met it only as a ticker line.
+
+### New blockers for a newcomer, worst first
+
+1. **Lost elections with no lever in sight.** The term card lists "To win, bring these councils round" but never says what to build there; the build that would do it ("Build Buses that meet the trains here: backing +0.6 once it works") lives only in that council's panel. The gamer built five projects in Merthyr Tydfil, which already backed him, and lost 2030 and 2034. Put the one build per target council on the election card and in the backers note, and keep the note past 2030. `src/board/ui/TargetsCard.tsx` (reuse `backingHolds.ts`), `src/board/ui/clock/headway.ts`, `src/board/ui/TopStrip.tsx`.
+2. **Councils settle at "4.9, needs 0.1 more" for years.** Not a fluke: moods relax to `base + pull * s` with base = P2 `start` 5 = P4 `backs_at` 5 (`src/board/engine/people-moods.ts` `moveMoods`), and people expect a little more each term (P1), so an untouched council rests just under the line. The screen floors backing (`src/board/ui/words.ts` `backingShown`) and ceils the gap (`TargetsCard.tsx` `gapShown`), so a council at 4.97 and one at 4.91 read the same and never seem to move (teacher `i-end.png`, five councils at 4.9; gamer `26-deal.png`, `stuck.png`). Say "just under 5, one working project there tips it" and name the project; whether the resting point should sit on the line is a rules call for Luke (`model/board/rules/people.yaml` P1, P2).
+3. **The laws preview contradicts itself.** "Councils that back you: 12 of 22 now, 12 after" above "you would win today, and you would lose after this change" (teacher `37-law.png`, `47-law.png`): the count holds while a big South East council swaps for a small Mid one, so the people share falls. Add the people share now and after to the line. `model/i18n/{en,cy}/boardui.json` `laws.backers`, `laws.result`, `laws.ask.*`; `src/board/ui/LawsSheet.tsx`.
+4. **The visit's options are clipped with no sign of more.** At 1440x900 the list box ends mid card; the third option is half shown (`44-visit.png`, gamer `16-state.png`) or wholly hidden with nothing to say it exists (teacher `13-visit.png`, Ebbw Vale shows two of three). The outline picture and an empty strip right of the sheet take the room. Let the list grow into the sheet, or fade its foot with a "1 more below" line. `src/board/ui/place/place.css`, `LightPlace.tsx`.
+5. **The full purse.** As above: turn on `stops.purse_full` for All Wales in `model/board/boards/wales/board.yaml` (and fix its comment), so the once-a-game card in `src/board/ui/clock/session.ts` `purseOnce` can fire.
+6. **Things over the map.** Guide notes cover the colour key (`18-play.png`, gamer `18-board.png`) and Anglesey and Bangor (`04-g2.png`); event cards and the term card cut map callouts ("Buying rush up th", gamer `26-deal.png`, `12-running.png`). `src/board/ui/Guide.tsx`, `src/board/ui/styles/cards.css`.
+7. **The build menu is a wall** of about 28 cards; the gamer took about 3 actions to learn "card, then Build it" (`09-build.png`). `src/board/ui/BuildMenu.tsx`.
+8. **The end never says what you did best.** Teacher: it lists kept deals and called-off trouble but gives no per-area credit up front (`64-final.png`). `src/board/ui/end/`.
+
+### Scores
+
+| Player | Fun | Clarity | Play again |
+|---|---|---|---|
+| teacher (to 2050, 51.0, +6.8) | 6 | 6 | 7 |
+| gamer (to 2038, 49.3, +2.7) | 6 | 5 | 6 |
+
+Both below the bars (fun 8, clarity 7, play again 8). Both name a next try: the teacher to concentrate builds, the gamer "to figure out the election logic". Best moments: building then seeing the numbers move, and the visits.

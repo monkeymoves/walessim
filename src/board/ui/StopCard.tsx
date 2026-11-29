@@ -20,8 +20,6 @@
  * - The keystone line says "start now" only while one can still be started (./clock/opened.ts
  *   `keystoneOffer`, must fix 12).
  * - "Carry on past all" keeps every warning it passes pinned to the board as a slip to read.
- * - The run-up card, a year before each election: which councils would tip it and how far each is
- *   from backing you, as package C's TargetsCard draws it in the term report (./clock/runup.ts).
  */
 import { onMount, Show, type JSX } from "solid-js";
 import { t } from "./lang";
@@ -33,8 +31,6 @@ import { useGame } from "./game";
 import { Tinted } from "./Tinted";
 import { measureMarks } from "./measureColours";
 import { keystoneOffer, openedBy } from "./clock/opened";
-import { electionTargets } from "./electionTargets";
-import { TargetsCard } from "./TargetsCard";
 import { branchName, councilName, listOf, projectName, say, tx, whenWords } from "./words";
 import { stopStep, type QueuedStop } from "./clock/stops";
 
@@ -109,11 +105,6 @@ export function StopCard(props: { item: QueuedStop }): JSX.Element {
     const s = stop(), st = game.state();
     return s.kind === "tier_open" && s.ref && st ? tierWords(model, st, openedBy(model, st, s.ref)) : null;
   };
-  /** The run-up to an election, read from the board now (package C's electionTargets, as the term report reads it). */
-  const run = () => {
-    const st = game.state();
-    return stop().kind === "runup" && st ? electionTargets(model, st) : null;
-  };
   /** A warning's window, in game time. */
   const window = () => {
     const s = stop();
@@ -145,7 +136,7 @@ export function StopCard(props: { item: QueuedStop }): JSX.Element {
   };
   /** The other choice for after the card: the same as Space or the clock's Pause button. */
   const canFlip = () => stop().kind !== "ended" && !c.prefs().stepByStep;
-  const title = () => (stop().kind === "runup" ? t("boardclock.runup.label") : t(`boardui.stop.${stop().kind}.title`));
+  const title = () => t(`boardui.stop.${stop().kind}.title`);
   let card!: HTMLDivElement;
   // focus lands on the card, never on a button that answers it (cold playtest 10, must fix 10)
   onMount(() => card.focus({ preventScroll: true }));
@@ -159,13 +150,6 @@ export function StopCard(props: { item: QueuedStop }): JSX.Element {
           : `${whenWords(model, stopStep(props.item.step, stop().kind), true)}. ${title()}`}
         <Show when={waiting() > 1}><span class="bw-stop-count" data-testid="bw-stop-count">. {t("boardclock.card.count", { n: 1, of: waiting() })}</span></Show>
       </p>
-      <Show when={run()} keyed>
-        {(r) => <>
-          <h2 class="t-2 bw-stop-title" id="bw-stop-title">{t("boardclock.runup.title", { year: r.year })}</h2>
-          <div id="bw-stop-line" class="bw-stop-lines bw-runup" data-testid="bw-runup"><TargetsCard targets={r} onLook={() => c.look()} /></div>
-        </>}
-      </Show>
-      <Show when={stop().kind !== "runup"}>
       <Show when={tier()} keyed fallback={
         <Show when={said()} fallback={<>
           <h2 class="t-2 bw-stop-title" id="bw-stop-title">{t(`boardui.stop.${stop().kind}.title`)}</h2>
@@ -182,7 +166,6 @@ export function StopCard(props: { item: QueuedStop }): JSX.Element {
           <h2 class="t-2 bw-stop-title" id="bw-stop-title">{w.title}</h2>
           <div id="bw-stop-line" class="bw-stop-lines" data-testid="bw-stop-opened">{w.lines.map((l) => <p class="bw-stop-line">{l}</p>)}</div>
         </>}
-      </Show>
       </Show>
       <Show when={stop().kind === "purse_full" && game.state() ? purseLever(model, game.state()!) : ""}>
         {(line) => <p class="small bw-stop-lever" data-testid="bw-stop-lever"><Tinted text={line()} marks={measureMarks(model)} /></p>}

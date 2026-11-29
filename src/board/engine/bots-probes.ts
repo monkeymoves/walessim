@@ -147,7 +147,9 @@ export function lawCost(model: BoardModel, game: number): { most: number; least:
   const start = startFor(model, game);
   const played = playGame(model, skilled(), game, start);
   const at = stepOfYear(model, model.game.first_year + 1);
-  const base = runTo(model, replay(model, game, start, played.log.filter((e) => e.at < at)), at);
+  const reached = runTo(model, replay(model, game, start, played.log.filter((e) => e.at < at)), at);
+  // judged as if a law change were left: the first term may have none (game.yaml `law_changes_first_term`)
+  const base = { ...reached, lawChangesLeft: Math.max(1, reached.lawChangesLeft) };
   const later = (s: BoardState) => runTo(model, s, Math.min(model.game.steps, at + LAW_COST_YEARS * Math.round(1 / model.game.years_per_step)));
   const without = later(base);
   const costs = model.laws.map((law) => {

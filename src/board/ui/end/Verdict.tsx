@@ -11,8 +11,9 @@
  * on the turns you could have taken, so a loss reads as a story with a fork in it, not a grade.
  *
  * Cold playtest 11, must fix 8: the years wear Wales down, so careful play in a hard future can
- * end level with 2026 or below it while far ahead of doing nothing. Then the verdict line says
- * both in one sentence, the future is named under it, and a hard one is called hard.
+ * end level with 2026 or below it while far ahead of doing nothing. The future is named under the
+ * verdict line, and a hard one is called hard. Fun round: the verdict line always says the gap to
+ * doing nothing first, then how Wales compares with 2026, since the gap is where play shows.
  */
 import { For, Show, type JSX } from "solid-js";
 import { formatNum, t } from "../lang";
@@ -68,7 +69,7 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
         <div class="be-score be-score-side" data-testid="be-vs-nothing">
           <p class="label">{t("boardend.verdict.vsNothing")}</p>
           <p class="be-score-mid" aria-label={t("boardend.verdict.vsNothingAria", { d: signedTenth(dNothing) })}>{signedTenth(dNothing)}</p>
-          <p class="small">{t(`boardend.verdict.nothing.${v.vsNothing}`, { d: tenth(gapNothing) })} {t("boardend.verdict.nothingNote", { n: tenth(v.autopilot) })}</p>
+          <p class="small">{t("boardend.verdict.nothingNote", { n: tenth(v.autopilot) })}</p>
         </div>
       </div>
       <p class="small">{t("boardend.verdict.life", { name: t("boardui.strip.life"), life: whole(v.life) })}</p>
@@ -158,16 +159,15 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
 }
 
 /**
- * The verdict in one line: "A hard 24 years." first in a hard future; then the band, or, when the
- * player is plainly ahead of doing nothing without being better than 2026, the band and that gap
- * in one sentence (`boardend.bandBut.<band>`, a board's own first, as `bandKey` reads them).
+ * The verdict: the gap to doing nothing first, then "A hard 24 years." in a hard future, then the
+ * band against 2026 (a board's own first, as `bandKey` reads it).
  */
 export function verdictLine(model: BoardModel, ending: Ending, v: VerdictView, gapNothing: number): string {
-  const band = ending.scores.band;
-  const body = v.leadNothing
-    ? t(bandKey(band, model.game.board, "bandBut"), { d: tenth(gapNothing) })
-    : t(bandKey(band, model.game.board));
-  return v.hardFuture ? `${t("boardend.verdict.hard", { years: model.game.end_year - model.game.first_year })} ${body}` : body;
+  return [
+    t(`boardend.verdict.nothing.${v.vsNothing}`, { d: tenth(gapNothing) }),
+    v.hardFuture ? t("boardend.verdict.hard", { years: model.game.end_year - model.game.first_year }) : "",
+    t(bandKey(ending.scores.band, model.game.board)),
+  ].filter(Boolean).join(" ");
 }
 
 /** The future the game drew, named plainly, and called hard when doing nothing ended much worse. */

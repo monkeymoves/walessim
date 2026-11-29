@@ -12,6 +12,7 @@ import { pickVisit } from "./bots-common";
 import { siteCouncils } from "./conditions";
 import { projectGradeFactor } from "./held";
 import { gradeBacking, mayOfferVisit, placesVisited, visitsLeft } from "./places";
+import { stepOfYear, yearOfStep } from "./time";
 import { visitResult } from "./visit-result";
 import type { Action, BoardModel, BoardState, PlaceId } from "./types";
 
@@ -28,7 +29,9 @@ function watched(model: BoardModel, offers: PlaceId[]): BoardEngine {
     expect(made.length + openVisits(s).length, "visits made and on offer").toBeLessThanOrEqual(model.game.visits_max);
     for (const p of openVisits(s)) expect(made, `${p} offered again after its visit`).not.toContain(p);
     const before = new Set(was ? openVisits(was) : []);
-    offers.push(...openVisits(s).filter((p) => !before.has(p)));
+    const fresh = openVisits(s).filter((p) => !before.has(p));
+    if (fresh.length > 0) expect(yearOfStep(model, s.step), `${fresh.join(", ")} offered before ${model.game.visits_from_year}`).toBeGreaterThanOrEqual(model.game.visits_from_year);
+    offers.push(...fresh);
     return s;
   };
   return {
@@ -127,8 +130,18 @@ describe.each(BOARDS)("place visits on %s", (board, games) => {
     expect(checked).toBeGreaterThan(0);
   }, 300_000);
 
-  it("a visit made, the place is spent: it is never offered again, and one fewer visit is left", () => {
+  // the fun round: the first two years are for building, so no place is offered before 2028
+  it("offers no place before visits_from_year, and the same place from then on", () => {
+    expect(model.game.visits_from_year).toBe(2028);
     const fresh = realEngine.newBoard(model, 1, startFor(model, 1));
+    const place = model.places[0]!;
+    const opens = stepOfYear(model, model.game.visits_from_year);
+    expect(mayOfferVisit(model, { ...fresh, step: opens - 1 }, place.id)).toBe(false);
+    expect(mayOfferVisit(model, { ...fresh, step: opens }, place.id)).toBe(true);
+  });
+
+  it("a visit made, the place is spent: it is never offered again, and one fewer visit is left", () => {
+    const fresh = { ...realEngine.newBoard(model, 1, startFor(model, 1)), step: stepOfYear(model, model.game.visits_from_year) };
     expect(visitsLeft(model, fresh)).toBe(model.game.visits_max);
     const place = model.places[0]!;
     const offered: BoardState = { ...fresh, pending: [{ kind: "visit", place: place.id, council: place.council, offeredBy: { event: "test" }, since: 0 }] };

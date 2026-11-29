@@ -21,9 +21,9 @@
  *   says which and offers the other (must fix 10, should fix 5).
  * - "Carry on past all" and "Look" never drop a warning unread: each warning passed stays as a
  *   slip pinned to the board until read or landed (`unread`, should fix 5).
- * - The purse card stops time once a game; a ticker line is dropped once its fact is no longer
- *   true; a "purse nearly full" line stays in the ticker while it is so, at any speed (should fix 1).
- * - The run-up card, a year before each election, names the councils that would tip it (./runup.ts).
+ * - The purse card (off by default since playtest 11) stops time once a game; a ticker line is
+ *   dropped once its fact is no longer true; a "purse nearly full" line stays in the ticker while
+ *   it is so, at any speed (should fix 1). There is no run-up card: the board's Next line says it.
  * - The game is saved after every step, so leaving for the rule book and coming back finds the
  *   step you left (must fix 14).
  */
@@ -35,7 +35,7 @@ import { holdOf, overlays, type HoldReason, type Overlay, type Screenful } from 
 import { msPerStep, readPrefs, startSpeed, stopOnList, type Prefs } from "./prefs";
 import { ruleParamOf } from "../rules";
 import { ClockRunner } from "./runner";
-import { keepAfterLook, keepHard, liveQueue, newsTrue, passedWarnings, perYearOf, purseOnce, purseSoon, runUpStops, stopsToShow, tickerLines, type QueuedStop, type TickerLine } from "./stops";
+import { keepAfterLook, keepHard, liveQueue, newsTrue, passedWarnings, perYearOf, purseOnce, purseSoon, stopsToShow, tickerLines, type QueuedStop, type TickerLine } from "./stops";
 
 const TICKER_KEEP = 40;
 
@@ -152,7 +152,7 @@ export function createClock(model: BoardModel, deps: ClockDeps) {
       setLast(lastReport);
       setCoinLog((old) => ({ ...old, ...Object.fromEntries(reports.map((r) => [r.step, r.coins])) }));
       if (show) {
-        const once = purseOnce([...stopsToShow(model, prefs(), reports), ...(now ? runUpStops(model, reports, now) : [])], purseCarded);
+        const once = purseOnce(stopsToShow(model, prefs(), reports), purseCarded);
         purseCarded = once.shown;
         if (once.queue.length) setQueue((old) => [...liveQueue(old, now, purse), ...once.queue].sort((a, b) => Number(b.stop.hard) - Number(a.stop.hard) || a.step - b.step));
       } else if (reports.some((r) => r.stops.some((x) => x.kind === "purse_full"))) {

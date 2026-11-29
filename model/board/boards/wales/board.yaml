@@ -63,16 +63,14 @@ map_groups:
     councils: [W06000013, W06000014, W06000015, W06000016, W06000018, W06000019, W06000020, W06000021, W06000022, W06000024]
 # The stop budget (v3-wales.md section 2): a year's warnings come on one card, a line each, three
 # at most; once one warning card has come in a year, the rest that year go to the ticker. Tipping
-# and deals due go to the ticker unless the player turns them on. A full purse stops the clock once
-# a game (later fills are ticker only, clock/stops.ts `purseOnce`): 8 of 8 cold players hit the cap
-# with the card off (playtest 11, should fix 2). A place visit stops
+# and deals due go to the ticker unless the player turns them on. A full purse does not stop the
+# clock (game.yaml): the Next line on the board names the idle coins all game. A place visit stops
 # the clock: a game offers four at most (game.yaml `visits_max`), so it costs four cards a game at
 # most, and a player should not miss a place waiting (Luke's note 4). Keystone, tier, chapter,
 # election and answer stops stay. Game rules (tune).
 stops:
   warning: { on: true, per_year: 1, lines_max: 3 }
   tipping: { on: false }
-  purse_full: { on: true }
   deal_due: { on: false }
 # The board's own rule numbers (ADR 0009, board.yaml `rules`): each sets that param's default on
 # All Wales only. Game rules (tune), set by the balance bots (docs/design/board-balance-log.md):
@@ -80,12 +78,13 @@ stops:
 #   size, because a build reaches about a twentieth of the people, not a tenth.
 # - E3 the wear of the years: work, prices and age a little lighter than the shared card, since
 #   each build here holds back less of it (Luke's note 5: doing nothing about 6 points down).
-# - P3 passed over: a council with nothing built in or near it from 2029 backs you less, so won
-#   well in 2030 needs a start in four of the five groups (v3-wales.md section 4).
+# - P3 passed over: a council with nothing built in or near it for six years backs you a little
+#   less, from 2032 at the earliest. The fun round moved it from 3 years at 0.3 a year, which lost
+#   the 2030 election for players who built in one branch (v3-wales.md section 4).
 rules:
   B1: { base_per_year: 6, opening: 12 }
   E3: { economy_per_year: 0.22, prices_per_year: 0.13, age_per_year: 0.032 }
-  P3: { years: 3, loss_per_year: 0.3 }
+  P3: { years: 6, loss_per_year: 0.15 }
 # Places off the board, shown at the map edge (package 15). Shared stubs are named by id alone:
 # their names, centres and the authorities they fold are in model/data/board-commute-wales.json.
 stubs:

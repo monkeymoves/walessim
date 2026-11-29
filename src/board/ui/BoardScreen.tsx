@@ -27,6 +27,7 @@ import { useGame } from "./game";
 import { Guide } from "./Guide";
 import { LawsSheet } from "./LawsSheet";
 import { MapStage } from "./MapStage";
+import { NextLine } from "./NextLine";
 import { RegionPanel } from "./RegionPanel";
 import { Respond } from "./Respond";
 import { StopCard } from "./StopCard";
@@ -104,6 +105,7 @@ export function BoardScreen(props: { fixture: boolean }): JSX.Element {
           {(code) => <BuildMenu code={code} />}
         </Show>
         <Ticker />
+        <NextLine />
         <Show when={props.fixture}>
           <p class="bw-standin small" role="note">{t("boardui.fixture.short")}</p>
         </Show>

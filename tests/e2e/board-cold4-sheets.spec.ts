@@ -11,14 +11,21 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { freshBoard } from "./board-fresh";
+import { firstElection, resumeBoard } from "./board-saved";
 
 type Box = { x: number; y: number; width: number; height: number };
 const meets = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
+const STOPS = { warning: false, keystone: false, tier_open: false, tipping: false, visit: true, chapter: false, deal_due: false, purse_full: false, finished: false, year: false };
+
 /** All Wales, step by step, only the visit stop on, started. */
 async function fresh(page: Page): Promise<void> {
-  const stops = { warning: false, keystone: false, tier_open: false, tipping: false, visit: true, chapter: false, deal_due: false, purse_full: false, finished: false, year: false };
-  await freshBoard(page, { board: "wales", prefs: { stepByStep: true, stops }, go: "clock" });
+  await freshBoard(page, { board: "wales", prefs: { stepByStep: true, stops: STOPS }, go: "clock" });
+}
+
+/** The same, resumed just after a won first election: laws are open and visits may be offered. */
+async function pastFirstElection(page: Page): Promise<void> {
+  await resumeBoard(page, firstElection(false), { prefs: { stepByStep: true, stops: STOPS } });
 }
 
 /** Nothing has moved the page or the board: no scroll on the page, the board or its stage. */
@@ -67,7 +74,7 @@ const inView = async (page: Page, testId: string): Promise<boolean> => {
 for (const vp of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
   test(`a visit keeps Choose in view, says the odds and moves the outline at ${vp.width} x ${vp.height}`, async ({ page }) => {
     await page.setViewportSize(vp);
-    await fresh(page);
+    await pastFirstElection(page);
     await openVisit(page);
     await expect(page.getByTestId("bp-light")).toBeVisible();
     // the odds of every choice, before it is made, and no "you will see"
@@ -103,7 +110,7 @@ for (const vp of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
 
 test("the laws sheet keeps Close in view and asks once before a law is passed", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await fresh(page);
+  await pastFirstElection(page);
   await page.getByText("Laws for the whole region").click();
   const sheet = page.locator(".bw-laws");
   await expect(sheet).toBeVisible();

@@ -1,6 +1,6 @@
 /**
  * The top strip (16.2.6): the date as the one loud thing, coins with a ring that fills towards the
- * next one, income a year, the two scores as they stand, and how many councils back you. The map
+ * next one, income a year, Left for 2050 as it stands, and how many councils back you. The map
  * below is the board.
  *
  * After playtest 8: the purse is named on the coin counter and warned before it fills
@@ -18,14 +18,14 @@
  * words, and takes the focus there (./clock/NeedsYou.tsx). A game started on rules changed in the
  * rule book says so after it, with the changes in its tip (./ChangedRules.tsx).
  *
- * Luke's note 1: the second score is named for the region ("Life in the region", not "in your
- * years"), so it does not read as the player's own score. Its tip says it is today's life averaged
- * over the years played, why it differs from Left for 2050, and that Left for 2050 decides the
- * result; elections read each council's backing, not this.
- *
  * Cold playtest 11: Left for 2050 says where it stands against doing nothing, the same game on
- * autopilot, and leads with it when the player is plainly ahead (must fix 8: careful players were
- * level with 2026 in a hard future and felt doomed); what is still being built moved to its tip.
+ * autopilot (must fix 8: careful players were level with 2026 in a hard future and felt doomed);
+ * what is still being built moved to its tip.
+ *
+ * Fun round: from the first build on, the chip's big figure is the gap to doing nothing ("+0.4
+ * against doing nothing"), with Left for 2050 and 2026 on the line under it, since a build moves
+ * Left for 2050 by tenths and the gap is where play shows. Life in the region left the strip (it
+ * decides nothing); the end screen still gives it.
  * The backers chip says why on the first fall in backing (must fix 9). No line is cut short: each
  * wraps in its own width (must fix 6, styles/strip.css).
  */
@@ -34,9 +34,8 @@ import { formatNum, t, tn } from "./lang";
 import { LangToggle, Tooltip } from "../../ui/parts";
 import type { CoinsReport } from "../engine/api";
 import { RULE_IDS, seasonOf, shownYear, stepOfYear, stepsOf, tick, why, yearOfStep } from "../engine/api";
-import { scores } from "./engine";
 import { coinNote, incomeChange, incomeParts, wholeCoins, type CoinNote, type IncomePart } from "./clock/coins";
-import { backingFall, bandLinesOf, direction, headlineIf, headway, leadsWithNothing, signedTenth as signed, tenthText as f1, tenths, vsNothing, type Headway } from "./clock/headway";
+import { backingFall, direction, headlineIf, headway, leadsWithGap, signedTenth as signed, tenthText as f1, tenths, vsNothing, type Headway } from "./clock/headway";
 import { useGame } from "./game";
 import { backersNow, p4 } from "./electionTargets";
 import { ruleParamOf } from "./rules";
@@ -71,12 +70,10 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
   const year = () => shownYear(model, s().step);
   /** Who backs you now: the one count the election card, the laws sheet and the council panel use (playtest 10 must-fix 6). */
   const backers = () => backersNow(model, s()).backers.length;
-  const sc = createMemo(() => { try { return scores(model, s()); } catch (e) { console.warn(e); return null; } });
   // doing nothing plays the game on autopilot once (about half a second), so after the strip has drawn
   const [withNothing, setWithNothing] = createSignal(false);
   onMount(() => { const id = window.setTimeout(() => setWithNothing(true), 400); onCleanup(() => clearTimeout(id)); });
   const head = createMemo<Headway | null>(() => { try { return headway(model, s(), withNothing()); } catch (e) { console.warn(e); return null; } });
-  const lines = bandLinesOf(model);
   const fall = () => backingFall(model, s(), backers());
   /** Coins in and out over one step: the last step run, or (before the first) a step tried on a copy. */
   const step = createMemo<CoinsReport | null>(() => {
@@ -147,7 +144,6 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
   }));
   /** Left for 2050 if the project pointed at were built now. */
   const ifBuilt = createMemo(() => { const p = pointed(); return p ? headlineIf(model, s(), p.action) : null; });
-  const f0 = (n: number) => formatNum(n, { maximumFractionDigits: 0 });
   /** Left for 2050 against 2026. */
   const sinceLine = () => (
     <span class={`bw-head-note bw-head-${direction(head()!.since)}`} data-testid="bw-head-since">
@@ -171,20 +167,22 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
         : t("boardclock.head.building", { n: f1(h.building), year: h.buildingBy })}.` : "",
     h.nothing !== null ? t("boardclock.head.nothingTip", { n: f1(h.nothing) }) : "",
   ].filter(Boolean).join(" ");
-  // the headline flashes when it moves, so a change of a tenth is seen
+  /** The big figure: the gap to doing nothing from the first build on, else Left for 2050. */
+  const gapLeads = () => leadsWithGap(head()!);
+  // the big figure flashes when it moves, so a change of a tenth is seen (not when it first turns into the gap)
   const [moved, setMoved] = createSignal<"up" | "down" | null>(null);
-  let shownTenths: number | null = null;
+  let shown: { gap: boolean; n: number } | null = null;
   let flash = 0;
   createEffect(() => {
     const h = head();
     if (!h) return;
-    const now = tenths(h.now);
-    if (shownTenths !== null && now !== shownTenths) {
-      setMoved(now > shownTenths ? "up" : "down");
+    const next = leadsWithGap(h) ? { gap: true, n: vsNothing(h)! } : { gap: false, n: tenths(h.now) };
+    if (shown && shown.gap === next.gap && next.n !== shown.n) {
+      setMoved(next.n > shown.n ? "up" : "down");
       clearTimeout(flash);
       flash = window.setTimeout(() => setMoved(null), 1600);
     }
-    shownTenths = now;
+    shown = next;
   });
   onCleanup(() => clearTimeout(flash));
   return (
@@ -227,29 +225,25 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
           </span>
         </div>
       </Tooltip>
-      <Show when={sc() && head()}>
+      <Show when={head()}>
         <div class="bw-scores">
           <Tooltip heading={t("boardui.strip.left2050")} content={headTip(head()!)}>
             <span class="bw-score bw-score-main bw-head" classList={{ up: moved() === "up", down: moved() === "down" }} tabindex="0" data-testid="bw-score-left">
-              <span class="bw-score-n figure-big" data-testid="bw-headline">{f1(head()!.now)}</span>
+              <Show when={gapLeads()} fallback={<span class="bw-score-n figure-big" data-testid="bw-headline">{f1(head()!.now)}</span>}>
+                <span class={`bw-score-n figure-big bw-head-gap bw-head-${direction(vsNothing(head()!)!)}`} data-testid="bw-headline">{signed(vsNothing(head()!)!)}</span>
+              </Show>
               <span class="bw-score-word">
-                <b>{t("boardui.strip.left2050")}</b>
+                <b data-testid={gapLeads() ? "bw-head-nothing" : undefined}>{gapLeads() ? t("boardclock.head.against") : t("boardui.strip.left2050")}</b>
                 <Show when={ifBuilt() === null} fallback={
                   <span class="bw-head-note bw-head-if">{tenths(ifBuilt()! - head()!.now) === 0
                     ? t("boardclock.head.ifBuiltTiny", { n: f1(ifBuilt()!) })
                     : t("boardclock.head.ifBuilt", { n: f1(ifBuilt()!), change: signed(ifBuilt()! - head()!.now) })}</span>
                 }>
-                  <Show when={leadsWithNothing(head()!, lines.some)} fallback={<>{sinceLine()}{nothingLine()}</>}>
-                    {nothingLine()}{sinceLine()}
+                  <Show when={gapLeads()} fallback={<>{sinceLine()}{nothingLine()}</>}>
+                    <span class="bw-head-note" data-testid="bw-head-left">{t("boardclock.head.leftWas", { left: t("boardui.strip.left2050"), now: f1(head()!.now), start: f1(head()!.start) })}</span>
                   </Show>
                 </Show>
               </span>
-            </span>
-          </Tooltip>
-          <Tooltip heading={t("boardui.strip.life")} content={t("boardui.strip.lifeTip", { left: t("boardui.strip.left2050") })}>
-            <span class="bw-score" tabindex="0" data-testid="bw-score-life">
-              <span class="bw-score-n figure-big">{f0(sc()!.life)}</span>
-              <span class="bw-score-word"><b>{t("boardui.strip.life")}</b><span class="small">{t("boardui.strip.outOf100")}</span></span>
             </span>
           </Tooltip>
         </div>

@@ -265,8 +265,6 @@
   "strip.income": "About {n} a year",
   "strip.left2050": "Left for 2050",
   "strip.life": "Life in the region",
-  "strip.outOf100": "out of 100, average so far",
-  "strip.lifeTip": "How good life is across the region today, averaged over the years you have played. It scores the region, not you. {left} differs because it looks ahead. It also counts risks and what you are building. {left} decides your result. This one only shapes the letter at the end. A game estimate.",
   "clock.play": "Play",
   "clock.pause": "Pause",
   "clock.spaceTip": "Play or pause. Key: Space.",
@@ -659,5 +657,17 @@
   "visit.if.measure.falling": "{measure} here is getting worse",
   "visit.if.risk": "{risk} here is {step} or higher",
   "visit.if.law": "the law {law} is in force",
-  "visit.if.other": "what stands here fits it"
+  "visit.if.other": "what stands here fits it",
+  "next.label": "Next:",
+  "next.many.one": "Get 1 more {branch} {tier} project working to open {opens}.",
+  "next.many.other": "Get {n} more {branch} {tier} projects working to open {opens}.",
+  "next.councils.one": "Get {project} working in 1 more council to open {opens}.",
+  "next.councils.other": "Get {project} working in {n} more councils to open {opens}.",
+  "next.lines.one": "Get {project} working on 1 more line to open {opens}.",
+  "next.lines.other": "Get {project} working on {n} more lines to open {opens}.",
+  "next.bigger": "the bigger {branch} projects",
+  "next.keystone": "{keystone} is open. Start it by {when}.",
+  "next.behind": "Build in {council}, the council furthest behind.",
+  "next.open": "Open the build menu in {council}",
+  "block.lawsClosed": "Laws open after the first election, in {year}."
 }

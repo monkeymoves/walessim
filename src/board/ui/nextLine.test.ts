@@ -1,0 +1,88 @@
+/**
+ * The Next line (NextLine.tsx and nextWords.ts, playtest 11 fun fix) over whole bot games on every board: it always
+ * names one move, in both languages, in short sentences, and the move is the strongest road's
+ * nearest gate, an open keystone, or the council furthest behind. The full purse no longer stops
+ * the clock by default on any board: the Next line names the idle coins instead.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { setLang } from "../../i18n";
+import type { BoardModel, BoardState } from "../engine/api";
+import { act, advance, newBoard, options, stepsOf } from "../engine/api";
+import { acceptBoardModel } from "../model";
+import { branchPath, gateLeft, nextGate, strongestRoad } from "./branchPath";
+import { defaultPrefs } from "./clock/prefs";
+import { behindCouncil, nextWords } from "./nextWords";
+import { statesForTest } from "./testStates";
+import { nameIdsFrom } from "./words";
+
+const root = join(__dirname, "..", "..", "..");
+const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
+const BOARDS = ["southeast", "wales"].filter((b) => existsSync(realPath(b)));
+
+/** A player who keeps to one branch: builds its cheapest project every other year. */
+function focused(model: BoardModel, gameNumber: number, branch: string): BoardState[] {
+  let s = newBoard(model, gameNumber, model.starts[0]!.id);
+  const out: BoardState[] = [s];
+  for (let year = 0; year < 40 && s.phase !== "ended"; year++) {
+    for (const kind of ["respond", "visit", "deal"] as const) {
+      const o = options(model, s).find((x) => x.allowed && x.action.kind === kind);
+      if (o) s = act(model, s, o.action);
+    }
+    if (year % 2 === 0) {
+      const b = options(model, s).filter((x) => x.allowed && x.action.kind === "build" && x.branch === branch).sort((x, y) => x.cost - y.cost)[0];
+      if (b) s = act(model, s, b.action);
+    }
+    out.push(s);
+    if (s.phase === "play") s = advance(model, s, { maxSteps: stepsOf(model, 1) }).state;
+  }
+  return out;
+}
+
+describe.each(BOARDS)("the Next line, on %s", (board) => {
+  const model: BoardModel = acceptBoardModel(JSON.parse(readFileSync(realPath(board), "utf8")));
+  nameIdsFrom(model);
+  const states = [...statesForTest(model, 2026), ...model.branches.flatMap((b, i) => focused(model, 300 + i, b.id))].filter((s) => s.phase !== "ended");
+  afterAll(() => setLang("en"));
+
+  it("does not stop the clock for a full purse by default: the Next line names the coins", () => {
+    expect(defaultPrefs(model, false).stops.purse_full).toBe(false);
+  });
+
+  it("picks an open keystone first, else the most started road with a gate still to start, else nothing", () => {
+    let gates = 0;
+    for (const s of states) {
+      const road = strongestRoad(model, s);
+      const paths = model.branches.map((b) => branchPath(model, s, b)).filter((p) => p.keystoneAt === "none");
+      if (!road) {
+        expect(paths.every((p) => { const g = nextGate(p); return g ? gateLeft(g) === 0 || g.working + g.building === 0 : s.step > p.lastStart; })).toBe(true);
+        continue;
+      }
+      if (!road.gate) { expect(s.step).toBeLessThanOrEqual(road.path.lastStart); continue; }
+      gates++;
+      expect(gateLeft(road.gate)).toBeGreaterThan(0);
+      const started = road.gate.working + road.gate.building;
+      for (const p of paths) {
+        const g = nextGate(p);
+        if (g && gateLeft(g) > 0) expect(g.working + g.building).toBeLessThanOrEqual(started);
+      }
+    }
+    // the focused players do reach a gate on the way: the line is not always the fallback
+    expect(gates).toBeGreaterThan(10);
+  });
+
+  it("always says one move, with the coins when there are any, in short sentences and both languages", () => {
+    for (const lang of ["en", "cy"] as const) {
+      setLang(lang);
+      for (const s of states) {
+        const line = nextWords(model, s);
+        expect(line).not.toMatch(/\{\w+\}|undefined|null|NaN/);
+        expect(line).not.toMatch(/[\u2013\u2014]/);
+        for (const sentence of line.split(/(?<=\.)\s+/)) expect(sentence.split(/\s+/).length, sentence).toBeLessThan(18);
+        if (Math.floor(s.coins) >= 1) expect(line).toContain(String(Math.floor(s.coins)));
+        if (!strongestRoad(model, s)) expect(behindCouncil(model, s)).not.toBeNull();
+      }
+    }
+  });
+});

@@ -187,6 +187,10 @@ export interface BoardCalendar {
   visit_open_years: number;
   /** Game rule: a game holds at most this many place visits, each to a different place (places.ts `visitsLeft`). */
   visits_max: number;
+  /** Game rule: no place visit is offered before May of this year (places.ts `mayOfferVisit`). */
+  visits_from_year: number;
+  /** Game rule: law changes in the first term, before any election (0: laws open at the first election). */
+  law_changes_first_term: number;
   /** Lines in the term report at each election. */
   term_report_lines_max: number;
   /** Lines in the ticker when a year closes. */

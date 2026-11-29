@@ -131,7 +131,7 @@ Kept small on purpose: one hop only. An effect reaches direct neighbours on a li
 | **Build a project** | Place a project in a council. Costs coins now, takes 1 to 3 turns to build, then works for the rest of the game. | One of each project per council. Some need a feature (a rail line, a river, coal tips, a coast). |
 | **Upgrade a project** | Raise it from level 1 to 2 to 3. | Level 2 needs tier 2 of its branch. Level 3 needs tier 3. |
 | **Upgrade a link** | Raise a rail link's quality. Placed on the line between two councils. | Belongs to the Joined-up valleys branch. |
-| **Pass or change a law** | A Wales wide rule (for example a visitor levy, a local homes rule, a planning rule for flood plains). | One law change per election term. Laws cost backing somewhere, never coins. |
+| **Pass or change a law** | A Wales wide rule (for example a visitor levy, a local homes rule, a planning rule for flood plains). | One law change per election term, from the first election (2030): the first term has none (`game.law_changes_first_term: 0`). Laws cost backing somewhere, never coins. |
 | **Answer an event** | Choose one of two or three responses when an event lands. | Section 7. |
 | **Visit a place** | Zoom into a council's place and settle a local dilemma. | One per turn. Section 9. |
 
@@ -299,14 +299,14 @@ Luck is allowed to change the story. It is not allowed to decide the result alon
 1. **The time-lapse.** The map from 2026 to 2050 in about 15 seconds: projects appearing, lines thickening, young adults flowing as dots along links, storms passing down rivers, councils changing colour. Reduced motion shows six still frames. This is the picture of the Wales the player built.
 2. **The name.** "You built: The city and its bedrooms." Three evidence lines from the board, each with Why?.
 3. **Then and now.** Two small maps side by side, 2026 real and 2050 estimate, with a measure picker. The three most changed councils are called out.
-4. **The result.** One sentence in the plain bands ("You left this part of Wales a little better than you found it"), the two scores, which was the lower, and the same Wales on autopilot. Much worse and much better each name their own ending (16.5.3, ADR 0014).
+4. **The result.** The gap to doing nothing first ("About 3.3 points better than doing nothing."), then one sentence in the plain bands ("You left this part of Wales a little better than you found it"), the two scores, which was the lower, and the same Wales on autopilot. Much worse and much better each name their own ending (16.5.3, ADR 0014).
 5. **The letter**, from the council that changed most, naming a project, a year and a place. One letter set per ending, variants by which score was lower.
 6. **The Wales you did not build.** One line and a ghost map from a different ending, chosen as the nearest one the player's branches could have reached: "With homes at the valley end of your lines, this could have been The joined-up valleys." This is the play again hook.
 7. **Run code** and Play again. The code is the game number plus the list of actions, short enough to paste. Opening a code replays the time-lapse for anyone.
 
 ## 9. Places
 
-**The rule:** every council can zoom into one place with one local dilemma. A visit is offered when the player builds a project, or an event lands, that the place's `offered_by` names. Each place is visited at most once a game, and a game holds at most `game.visits_max` visits (4, a game rule), made and on offer counted together, each to a different place. An offer stays open until the player goes (`visit_open_years` is longer than the game). The result is a grade (badly, OK, well, very well) that scales that project in that council and moves Backing there. The result card says how it went, why in one sentence, and what changed (the project's factor, rule V1, and backing there). Place counts are never added into Wales figures (ADR 0004 stands). (Luke's note 4, 28 Nov 2026.)
+**The rule:** every council can zoom into one place with one local dilemma. A visit is offered when the player builds a project, or an event lands, that the place's `offered_by` names. Each place is visited at most once a game, and a game holds at most `game.visits_max` visits (4, a game rule), made and on offer counted together, each to a different place. No place is offered before `game.visits_from_year` (2028), so the first two years are for building. An offer stays open until the player goes (`visit_open_years` is longer than the game). The result is a grade (badly, OK, well, very well) that scales that project in that council and moves Backing there. The result card says how it went, why in one sentence, and what changed (the project's factor, rule V1, and backing there). Place counts are never added into Wales figures (ADR 0004 stands). (Luke's note 4, 28 Nov 2026.)
 
 **Three board templates**, so new places are content, not code:
 
@@ -706,7 +706,7 @@ stops:                         # see 16.2.5. hard stops cannot be switched off
   tipping: { on: true }
   chapter: { on: true }
   deal_due: { on: true }
-  purse_full: { on: true }
+  purse_full: { on: false }
   finished: { on: false }
   year: { on: false }
 save_key: etifeddiaeth.board.v2.
@@ -747,7 +747,7 @@ Everything in section 5.1 can be done at any time, running or paused. An action 
 
 A build shows on the map as a ring that fills, a quarter turn of the ring for each quarter of its build time, with the year it will open beside it. Effects travel along links as pulses in the step they happen, not in a batch.
 
-**The first minute** (first-impressions round, November 2026). Time starts stopped behind one button, Start time. The start sheet and the head of the rule book's board page carry the same four lines of how to play (src/ui/book/board/HowToPlay.tsx). The guide is five notes, one at a time, each under 18 words, never shown again once done or skipped (src/board/ui/clock/guide.ts): two read notes pinned under the top strip's scores wait for Got it (the aim, Left for 2050; Life in the region scores life now), then the map, the council and the build menu, each moved on by doing what it says. The first time time runs, one sentence on Pause, the Space bar and Steady (`boardclock.lesson.text`). Until then the ticker says where the season's lines will show. A stop card and its ticker line name their season through one helper (clock/stops.ts `stopStep`).
+**The first minute** (first-impressions round, November 2026). Time starts stopped behind one button, Start time. The start sheet and the head of the rule book's board page carry the same four lines of how to play (src/ui/book/board/HowToPlay.tsx). The guide is three notes, one at a time, each under 18 words, never shown again once done or skipped (src/board/ui/clock/guide.ts): the map, the council and the build menu, each moved on by doing what it says. The two read notes that waited for Got it (the aim, Life in the region) went in the fun round: too much to read before the first build. The first time time runs, one sentence on Pause, the Space bar and Steady (`boardclock.lesson.text`). Until then the ticker says where the season's lines will show. A stop card and its ticker line name their season through one helper (clock/stops.ts `stopStep`).
 
 #### 16.2.4 How the two-year turn becomes steps
 
@@ -808,7 +808,7 @@ The engine reports stops. The UI decides whether to pause on them, from the play
 | `tipping` | A council starts to rise or to slip, or the region turns (16.3.3) | Pause | Yes |
 | `chapter` | The game names a chapter (16.5.1) | Shown with the election stop | Yes |
 | `deal_due` | A year is left on a deal (16.4) | Pause | Yes |
-| `purse_full` | Coins have reached the purse limit | Pause, once for each time it fills | Yes |
+| `purse_full` | Coins have reached the purse limit | Off by default (the Next line names idle coins); when on, pause once a game | Yes |
 | `finished` | Any project finishes | Carry on, with a pulse and a line | Yes |
 | `year` | A year closes | Carry on | Yes |
 
@@ -827,7 +827,7 @@ One strip along the bottom of the board, the full width, 2026 on the left and 20
 
 Keyboard and screen readers get the strip as one ordered list of buttons, past to future, with "now" announced. Nothing on it relies on colour alone.
 
-The top strip shows the date, coins with the filling ring, income a year, and the two scores as they stand (the new `scores` call, which closes the package 5 entry in `NEEDS.md`).
+The top strip shows the date, coins with the filling ring, income a year, and Left for 2050 as it stands (the new `scores` call, which closes the package 5 entry in `NEEDS.md`). From the first build on its big figure is the gap to doing nothing ("+0.4 against doing nothing"), with "Left for 2050: x, 2026 was y" under it (fun round). Life in the region is on the end screen only.
 
 **The report is now three small things.** (1) A line on the map when something happens, in the step it happens. (2) When a year closes, at most `year_lines_max` lines in a quiet ticker by the time line, each with Why?. (3) At each election, the **term report**: the old report screen, at most three lines for the four years, each a council and a cause with Why?, plus the chapter name.
 

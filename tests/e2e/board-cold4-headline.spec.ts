@@ -4,19 +4,12 @@
 // a hard future; must fix 9, the first fall in backing says why on the backers chip; must fix 13,
 // "How the result is worked out" shows the working. Each game is made by the engine, saved as a run
 // code and resumed, so the strip is seen at the moment that matters.
-import { existsSync, readFileSync } from "fs";
 import { expect, test, type Page } from "@playwright/test";
 import { act, advance, encodeRun, newBoard, options, scores, stepsOf, type BoardModel, type BoardState } from "../../src/board/engine/api";
-import { acceptBoardModel } from "../../src/board/model";
 import { playForTest } from "../../src/board/ui/testPlay";
 import { BOARDS, freshBoard, keyOf } from "./board-fresh";
+import { walesModel } from "./board-saved";
 
-/** The built All Wales model the preview serves (as board-fresh.ts chooses it: dist/ when built, else public/). */
-function walesModel(): BoardModel {
-  const dist = new URL("../../dist/board-model.wales.json", import.meta.url).pathname;
-  const file = process.env["E2E_DIST"] ? `${process.env["E2E_DIST"].replace(/\/$/, "")}/board-model.wales.json` : existsSync(dist) ? dist : new URL("../../public/board-model.wales.json", import.meta.url).pathname;
-  return acceptBoardModel(JSON.parse(readFileSync(file, "utf8")));
-}
 
 /** A game that builds nothing, run to `year` (events answered with their first answer). */
 function idleTo(model: BoardModel, game: number, year: number): BoardState {
@@ -87,9 +80,10 @@ test.describe("the headline on All Wales (cold playtest 11)", () => {
     const working = page.getByTestId("be-working");
     await expect(working).toContainText(`${left} less ${sc.start.toFixed(1)}`);
     await expect(working.locator("li")).toHaveCount(3);
-    // the verdict line agrees with the boxes under it: a "but" only when ahead of doing nothing
+    // the verdict line leads with the gap to doing nothing, and agrees with the box under it
     const band = (await page.getByTestId("be-band").textContent()) ?? "";
     const vsNothing = (await page.getByTestId("be-vs-nothing").locator(".be-score-mid").textContent()) ?? "";
+    expect(band).toMatch(/^About .* doing nothing\./);
     if (band.includes("better than doing nothing")) expect(vsNothing.startsWith("+")).toBe(true);
   });
 });

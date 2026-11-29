@@ -6,6 +6,8 @@ import type { BoardState, Ending } from "../../engine/api";
 import { pickLetter } from "./found";
 import { backingAtEnd, calledOffOf, dealsOf, electionsOf, hardGame, lowestIn, promiseOf, shareShown, sharesShown, shownGap, shownYearOf, turnsNotTaken, verdictOf } from "./record";
 import { letterChoicesOf, letterOf } from "./view";
+import { verdictLine } from "./Verdict";
+import { t } from "../lang";
 import { setLang } from "../../../i18n";
 import { whenWords } from "../words";
 
@@ -16,8 +18,8 @@ const scores = (start: number, left: number, auto: number): Pick<Ending, "scores
   autopilot: { life: auto, left: auto, lower: "left", result: auto, start, band: "same" },
 });
 const fresh = (): BoardState => api.newBoard(model, 7, model.starts[0]!.id);
-/** Rule G1's lines for these made-up games: a little at 3, plainly at 5, much at 10. */
-const LINES = { little: 3, some: 5, much: 10 };
+/** Rule G1's lines for these made-up games: a little at 3, much at 10. */
+const LINES = { little: 3, much: 10 };
 
 describe("the verdict", () => {
   it("says both comparisons: against 2026 and against doing nothing", () => {
@@ -40,15 +42,16 @@ describe("the verdict", () => {
 });
 
 describe("a hard future, and play that beat doing nothing (cold playtest 11, must fix 8)", () => {
-  it("leads with doing nothing only when not better than 2026 and plainly ahead of it", () => {
-    // the brief's game: a little worse than 2026, about 10 points better than doing nothing
-    expect(verdictOf(scores(47.8, 44.5, 34.4) as Ending, LINES)).toMatchObject({ vsStart: "behind", leadNothing: true, hardFuture: true });
-    // better than 2026: the band says it alone
-    expect(verdictOf(scores(45, 51, 40) as Ending, LINES).leadNothing).toBe(false);
-    // ahead of doing nothing, but not plainly: the band alone
-    expect(verdictOf(scores(45, 44, 39.1) as Ending, LINES).leadNothing).toBe(false);
-    // exactly plainly ahead, as the figures show it
-    expect(verdictOf(scores(45, 44.04, 39.04) as Ending, LINES).leadNothing).toBe(true);
+  it("says the gap to doing nothing first, then a hard future, then 2026 (fun round)", () => {
+    setLang("en");
+    const end = scores(47.8, 44.5, 34.4) as Ending;
+    const line = verdictLine(model, end, verdictOf(end, LINES), 10.1);
+    expect(line.indexOf("10.1 points better than doing nothing")).toBe("About ".length);
+    expect(line.indexOf("A hard")).toBeGreaterThan(line.indexOf("doing nothing"));
+    expect(line.endsWith(t("boardend.band.little_worse"))).toBe(true);
+    // level with doing nothing still leads, and no hard line in a kind future
+    const level = scores(45, 45, 45) as Ending;
+    expect(verdictLine(model, level, verdictOf(level, LINES), 0)).toBe(`${t("boardend.verdict.nothing.level")} ${t("boardend.band.same")}`);
   });
 
   it("calls the future hard only when doing nothing ended much worse than 2026", () => {

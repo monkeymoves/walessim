@@ -50,17 +50,17 @@ The risk is attention: a season every 1.5 seconds and 22 places to watch. The an
 **Stops and warnings do not scale with councils.** A game must still last 12 to 25 minutes with 30 to 40 stops.
 
 - Outside severity (9 to 11) and the limits on grown events stay per game, not per council.
-- On All Wales, warnings of one year arrive on one card ("This year", up to three lines, each with its group). Tipping, full purse, visit and deal-due lines go to the ticker by default. Keystone, tier, chapter, election and answer stops stay.
+- On All Wales, warnings of one year arrive on one card ("This year", up to three lines, each with its group). Tipping, full purse and deal-due lines go to the ticker by default, on every board. A place visit stops the clock (Luke's note 4). Keystone, tier, chapter, election and answer stops stay. There is no run-up card before an election: a standing Next line under the top strip names the move that pays (the nearest gate on the strongest branch, and the idle coins), and the targets card in the council panel and term report names whom to win.
 - New bot mark: stops in a median Skilled game, 40 or fewer on every board.
 
 **Elections.** The rule holds: a council backs you at 5, and you win with more than half the people. No parties, no politicians. Two things change, both data:
 
-- The South East holds 49 in 100 of the people (1,554,000 of 3,151,000 in `authorities.yaml`). South East plus one council wins. That is real and stays, but "won well" on All Wales needs two thirds of the people **and** most councils in at least four of the five groups (game rule, tune). From the first election (29 Nov 2026, ADR 0013): All Wales sets its own P3, so a council with nothing built in or near it since 2026 backs you less by 2030, and the start's nudges no longer carry a strong win alone.
+- The South East holds 49 in 100 of the people (1,554,000 of 3,151,000 in `authorities.yaml`). South East plus one council wins. That is real and stays, but "won well" on All Wales needs two thirds of the people **and** most councils in at least four of the five groups (game rule, tune). From the first election (29 Nov 2026, ADR 0013): All Wales sets its own P3, so a council with nothing built in or near it backs you less. The fun round (playtest 11) softened it to six years at 0.15 a year: it never bites before 2032, so the first term is for building in one branch, and won well later still needs a spread.
 - The election card and the term report list by group ("North West: 2 of 3"), never 22 rows. Open a group to see its councils.
 
 **Deals.** After a lost election the two councils on offer come from two different groups, and never one whose deal is already broken (playtest 10 should-fix 8).
 
-**Laws.** The same three generic laws. The preview shows the count before and after by group, with councils one click down.
+**Laws.** The same three generic laws, open from the first election (2030): the first term has no law change (`game.law_changes_first_term: 0`), so it is for building. The preview shows the count before and after by group, with councils one click down.
 
 **Scores.** As now. `lowest_count` becomes a board size (about a third of councils), so All Wales cannot be won by leaving a region behind.
 

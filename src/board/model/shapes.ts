@@ -118,7 +118,7 @@ const calendar = {
   first_year: int(2000, 2100), end_year: int(2000, 2100),
   years_per_step: range(0.0625, 4), steps: int(1, 400), seasons: tuple(season, season, season, season),
   election_years: arr(int(2000, 2100)), track_years: int(1, 5), keystone_last_start_year: int(2000, 2100),
-  visit_open_years: range(0.25, 30), visits_max: int(1, 12), term_report_lines_max: int(1, 10), year_lines_max: int(0, 10),
+  visit_open_years: range(0.25, 30), visits_max: int(1, 12), visits_from_year: int(2000, 2100), law_changes_first_term: int(0, 2), term_report_lines_max: int(1, 10), year_lines_max: int(0, 10),
   speeds: arr(obj({ id: str, ms_per_step: int(50, 60000) }), { min: 1 }), default_speed: str,
   stops, save_key: str,
 };

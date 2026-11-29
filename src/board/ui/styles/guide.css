@@ -9,7 +9,6 @@
 .bw-note-map { right: 400px; top: 22px; }
 .bw-note-council { right: 400px; top: 120px; }
 .bw-note-build { left: 462px; bottom: 22px; }
-.bw-note-goal, .bw-note-life { top: 12px; left: 300px; }
 
 /* 1280 x 800 */
 @media (max-width: 1360px) {

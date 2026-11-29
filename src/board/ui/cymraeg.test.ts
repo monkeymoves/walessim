@@ -321,7 +321,7 @@ describe("the board's Welsh words", () => {
 const STRIP: Record<string, string[]> = {
   boardclock: ["purse.count", "purse.full", "purse.soon", "head.up", "head.down", "head.same", "head.building", "head.ifBuilt",
     ...["budget", "rising", "earns", "running", "care", "weak"].flatMap((k) => [`income.why.${k}.up`, `income.why.${k}.down`])],
-  boardui: ["strip.left", "strip.left2050", "strip.life", "strip.outOf100", "strip.income", "strip.coinsAfter", "strip.coinsNote", "strip.backers"],
+  boardui: ["strip.left", "strip.left2050", "strip.life", "strip.income", "strip.coinsAfter", "strip.coinsNote", "strip.backers"],
 };
 
 describe("the top strip in Welsh", () => {

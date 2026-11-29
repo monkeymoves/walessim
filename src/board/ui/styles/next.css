@@ -1,0 +1,14 @@
+/* The Next line (NextLine.tsx): under the top strip, centred in the lane between the left column
+   and the right panel (frame.css), so it covers neither. A card in the lane sits over it while it
+   waits; the Next line is back when the card goes. */
+.bw-stage .bw-next {
+  position: absolute; top: 10px; z-index: 11;
+  left: calc(var(--bw-left-col) + var(--bw-lane-gap)); right: calc(var(--bw-right-col) + var(--bw-lane-gap));
+  width: fit-content; max-width: 560px; margin: 0 auto; box-sizing: border-box;
+  border: 0; text-align: left; padding: 5px 12px 6px;
+  background: var(--paper) var(--grain); color: var(--ink); box-shadow: var(--lit-edge), var(--shadow-flat);
+}
+.bw-next-label { color: var(--thread-deep); font-weight: var(--wght-grot-strong); }
+.bw-next:hover .bw-next-label, .bw-next:focus-visible .bw-next-label { text-decoration: underline; }
+/* warnings pinned at the head of the lane (cards.css .bw-unread) start below it, never on it */
+.bw-stage:has(> .bw-next) .bw-unread { top: 58px; }

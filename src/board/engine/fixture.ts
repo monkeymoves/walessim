@@ -72,7 +72,7 @@ export function boardFixture(): BoardModel {
       first_year: 2026, end_year: 2050, years_per_step: 0.25, steps: 96,
       seasons: ["summer", "autumn", "winter", "spring"],
       election_years: [2030, 2034, 2038, 2042, 2046], track_years: 2,
-      keystone_last_start_year: 2042, visit_open_years: 1, visits_max: 4, term_report_lines_max: 3, year_lines_max: 2,
+      keystone_last_start_year: 2042, visit_open_years: 1, visits_max: 4, visits_from_year: 2026, law_changes_first_term: 1, term_report_lines_max: 3, year_lines_max: 2,
       speeds: [{ id: "steady", ms_per_step: 3000 }, { id: "brisk", ms_per_step: 1500 }, { id: "fast", ms_per_step: 750 }],
       default_speed: "steady",
       stops: FIXTURE_STOPS,

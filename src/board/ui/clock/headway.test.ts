@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { act, advance, boardFixture, newBoard, options, scores, stepsOf, yearOfStep } from "../../engine/api";
 import type { BoardState } from "../../engine/api";
-import { backingFall, bandLinesOf, direction, headlineIf, headway, leadsWithNothing, signedTenth, tenths, vsNothing, type Headway } from "./headway";
+import { backingFall, direction, headlineIf, headway, leadsWithGap, signedTenth, tenths, vsNothing, type Headway } from "./headway";
 import { ruleParamOf } from "../rules";
 
 const model = boardFixture();
@@ -22,11 +22,13 @@ describe("headway", () => {
 
   it("counts a build under way until it opens, with the year it opens", () => {
     let s = newBoard(model, 1213, model.starts[0]!.id);
+    expect(headway(model, s).built).toBe(false);
     const build = options(model, s).filter((o) => o.allowed && o.action.kind === "build").sort((a, b) => b.cost - a.cost)[0]!;
     const before = headway(model, s);
     const ifBuilt = headlineIf(model, s, build.action);
     s = act(model, s, build.action);
     const h = headway(model, s);
+    expect(h.built).toBe(true);
     expect(ifBuilt).not.toBeNull();
     expect(ifBuilt!).toBeCloseTo(h.now, 9);
     const p = s.projects.find((x) => x.status === "building");
@@ -62,15 +64,18 @@ describe("headway", () => {
     }
   });
 
-  it("reads doing nothing as the strip shows it, and leads with it only when plainly ahead (must fix 8)", () => {
-    const h = (now: number, nothing: number | null): Headway => ({ now, start: 47.8, since: now - 47.8, building: 0, buildingBy: null, nothing });
-    const { some } = bandLinesOf(model);
+  it("reads doing nothing as the strip shows it, and leads with the gap from the first build on (fun round)", () => {
+    const h = (now: number, nothing: number | null, built = true): Headway => ({ now, start: 47.8, since: now - 47.8, building: 0, buildingBy: null, nothing, built });
     expect(vsNothing(h(44.46, null))).toBeNull();
     // the difference of the two figures shown, never of the raw scores
     expect(vsNothing(h(44.46, 34.44))).toBe(10.1);
-    expect(leadsWithNothing(h(44.5, 34.4), some)).toBe(true);
-    expect(leadsWithNothing(h(44.5, 44.5 - some + 0.1), some)).toBe(false);
-    expect(leadsWithNothing(h(44.5, null), some)).toBe(false);
+    // after a build the gap leads, ahead, level or behind
+    expect(leadsWithGap(h(44.5, 34.4))).toBe(true);
+    expect(leadsWithGap(h(44.5, 44.5))).toBe(true);
+    expect(leadsWithGap(h(44.5, 46))).toBe(true);
+    // before any build, or before doing nothing is played, the 2026 figure leads
+    expect(leadsWithGap(h(44.5, 34.4, false))).toBe(false);
+    expect(leadsWithGap(h(44.5, null))).toBe(false);
     expect(signedTenth(10.06)).toBe("+10.1");
     expect(signedTenth(-3)).toBe("\u22123.0");
     expect(signedTenth(0.04)).toBe("0.0");

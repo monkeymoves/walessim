@@ -11,7 +11,7 @@ import { acceptBoardModel } from "../../model";
 import { ruleParamOf } from "../rules";
 import { holdOf, overlays, type Reading, type SheetKind } from "./hold";
 import { defaultPrefs } from "./prefs";
-import { liveQueue, runUpStops, stopsToShow, type QueuedStop } from "./stops";
+import { liveQueue, stopsToShow, type QueuedStop } from "./stops";
 import { heldForPlayer, targetName, waitingOn, type NeedsTarget, type WaitingSession } from "./waiting";
 
 const realPath = (board: string) => join(__dirname, "..", "..", "..", "..", "public", `board-model.${board}.json`);
@@ -217,7 +217,7 @@ function playGame(gameNumber: number, v: Variant, model: BoardModel = southeast)
     // a season passes
     const t = tick(model, s);
     s = t.state;
-    queue = liveQueue([...queue, ...stopsToShow(model, prefs, [t.report]), ...runUpStops(model, [t.report], s)], s, purse);
+    queue = liveQueue([...queue, ...stopsToShow(model, prefs, [t.report])], s, purse);
   }
   if (s.phase !== "ended") faults.push(`game ${gameNumber} (${v.name}): did not reach 2050`);
   return { seen, faults, moments, whileDeal };

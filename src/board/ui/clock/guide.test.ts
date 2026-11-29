@@ -3,21 +3,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { GUIDE_ANCHOR, GUIDE_DONE, GUIDE_NOTES, guideAfter, guideGotIt, guideNote, type GuideCtx } from "./guide";
+import { GUIDE_DONE, GUIDE_NOTES, guideAfter, guideGotIt, guideNote, type GuideCtx } from "./guide";
 
 const bools = [false, true];
 function* every(): Generator<GuideCtx> {
   for (const selected of bools) for (const buildOpen of bools) for (const otherOpen of bools) for (const built of bools) yield { selected, buildOpen, otherOpen, built };
 }
 const none: GuideCtx = { selected: false, buildOpen: false, otherOpen: false, built: false };
-const READ = GUIDE_NOTES.filter((n) => GUIDE_ANCHOR[n]);
 
 describe("the guide", () => {
-  it("opens on what you are trying to do, then what the two scores mean, before the map", () => {
-    expect(GUIDE_NOTES.slice(0, 3)).toEqual(["goal", "life", "map"]);
-    expect(guideNote(0, none)?.note).toBe("goal");
-    expect(guideNote(guideGotIt(0), none)?.note).toBe("life");
-    expect(guideNote(guideGotIt(1), none)?.note).toBe("map");
+  // the fun round: no read notes that wait for Got it, so the first thing a newcomer meets is the map
+  it("opens on the map, and every note is moved on by doing", () => {
+    expect(GUIDE_NOTES).toEqual(["map", "council", "build"]);
+    expect(guideNote(0, none)?.note).toBe("map");
+    for (const c of every()) if (!c.built && (c.selected || c.buildOpen)) expect(guideAfter(0, c), JSON.stringify(c)).toBeGreaterThan(0);
   });
 
   it("never talks about a council's bars with no council open, nor about the build menu when it is shut", () => {
@@ -31,22 +30,20 @@ describe("the guide", () => {
     }
   });
 
-  it("stays out of the way of anything else open, and shows no doing note once the player has built", () => {
+  it("stays out of the way of anything else open, and shows no note once the player has built", () => {
     for (let n = 0; n < GUIDE_NOTES.length; n++) {
       for (const c of every()) {
         const shown = guideNote(n, c);
         if (c.otherOpen) expect(shown).toBeNull();
-        if (c.built && shown) expect(READ).toContain(shown.note);
+        if (c.built) expect(shown).toBeNull();
       }
     }
   });
 
-  it("keeps the read notes until Got it, whatever the player does first", () => {
-    for (const n of [0, 1]) for (const c of every()) expect(guideAfter(n, c)).toBe(n);
-    // a player who opened a council first still reads the goal, then meets the council note
+  it("meets a player who opened a council first at the council note", () => {
     const open = { ...none, selected: true };
-    expect(guideNote(0, open)?.note).toBe("goal");
-    expect(guideAfter(guideGotIt(1), open)).toBe(GUIDE_NOTES.indexOf("council"));
+    expect(guideNote(0, open)?.note).toBe("council");
+    expect(guideAfter(0, open)).toBe(GUIDE_NOTES.indexOf("council"));
   });
 
   it("skips past doing notes whose subject is not on screen after Got it (cold playtest, business g1-05)", () => {
@@ -79,13 +76,6 @@ describe("the guide's words", () => {
         expect(d[k], k).toBeTypeOf("string");
         expect(words(d[k]!), `${lang} ${k}: ${d[k]}`).toBeLessThan(18);
       }
-    });
-
-    it(`names the two scores by the words on the top strip in ${lang}`, () => {
-      const ui = load(lang, "boardui"), d = load(lang, "boardclock");
-      expect(d["guide.goal"]).toContain(ui["strip.left2050"]);
-      expect(d["guide.life"]).toContain(ui["strip.life"]);
-      expect(d["guide.life"]).toContain(ui["strip.left2050"]);
     });
   }
 });

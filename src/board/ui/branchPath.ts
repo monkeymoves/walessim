@@ -51,3 +51,24 @@ export function branchPath(model: BoardModel, state: BoardState, branch: BranchD
 
 /** The first gate still shut, or null when the keystone's tier is open. */
 export const nextGate = (path: BranchPath): Gate | null => path.gates.find((g) => !g.open) ?? null;
+
+/** Still to start at a gate: the number needed, less those working or being built. */
+export const gateLeft = (g: Gate): number => Math.max(0, g.need - g.working - g.building);
+
+/**
+ * The road that pays now, for the board's Next line (playtest 11: the winning play, concentrate on
+ * one branch, was never said). An open keystone still in time comes first. Otherwise the branch
+ * with the most of its gate's tier working or being built, a tie going to the fewest left; a gate
+ * already all under way is passed over. Null when no branch is started: nothing is near.
+ */
+export function strongestRoad(model: BoardModel, state: BoardState): { path: BranchPath; gate: Gate | null } | null {
+  const paths = model.branches.map((b) => branchPath(model, state, b)).filter((p) => p.keystone && p.keystoneAt === "none");
+  const ready = paths.find((p) => !nextGate(p) && state.step <= p.lastStart);
+  if (ready) return { path: ready, gate: null };
+  const started = (g: Gate) => g.working + g.building;
+  const roads = paths
+    .map((path) => ({ path, gate: nextGate(path) }))
+    .filter((r): r is { path: BranchPath; gate: Gate } => !!r.gate && gateLeft(r.gate) > 0 && started(r.gate) > 0)
+    .sort((a, b) => started(b.gate) - started(a.gate) || gateLeft(a.gate) - gateLeft(b.gate));
+  return roads[0] ?? null;
+}

@@ -23,6 +23,12 @@ keystone_last_start_year: 2044
 visit_open_years: 25
 # Game rule (tune): a game holds at most this many place visits, each to a different place (Luke's notes, item 4).
 visits_max: 4
+# Game rule (tune): no place is offered before May of this year, so the first two years are for
+# building (the fun round: too many stops held the clock before the first build).
+visits_from_year: 2028
+# Game rule (tune): law changes in the first term. 0: laws open at the first election, so the
+# first term is for building (the fun round). Each later term's changes are set by its election.
+law_changes_first_term: 0
 term_report_lines_max: 3
 year_lines_max: 2
 # Clock speeds for the screens. Never part of the state or the run code.
@@ -45,7 +51,8 @@ stops:
   tipping: { on: true }
   chapter: { on: true }
   deal_due: { on: true }
-  purse_full: { on: true }
+  # off on every board (playtest 11 fun fix): the Next line on the board names the idle coins instead
+  purse_full: { on: false }
   finished: { on: false }
   year: { on: false }
 # Saves are set and removed key by key under this prefix, never cleared wholesale. Each board saves

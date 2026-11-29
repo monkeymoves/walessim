@@ -4,8 +4,7 @@ import type { Stop, StepReport, StopKind } from "../../engine/api";
 import { act, boardFixture, forecast, newBoard, options, STOP_KINDS, tick } from "../../engine/api";
 import type { BoardModel, BoardState } from "../../engine/api";
 import { defaultPrefs, pausesOn, readPrefs, startSpeed, stopOnList } from "./prefs";
-import { keepAfterLook, keepHard, liveQueue, newsTrue, passedWarnings, perYearOf, purseOnce, purseSoon, runUpStops, stopStep, stopsToShow, tickerLines, type QueuedStop, type TickerLine } from "./stops";
-import { opensRunUp } from "./runup";
+import { keepAfterLook, keepHard, liveQueue, newsTrue, passedWarnings, perYearOf, purseOnce, purseSoon, stopStep, stopsToShow, tickerLines, type QueuedStop, type TickerLine } from "./stops";
 
 const model = boardFixture();
 const stop = (kind: StopKind, hard = false): Stop => ({ kind, hard, say: { key: `board.stop.${kind}` } });
@@ -164,28 +163,6 @@ describe("cold playtest 10: the purse, the ticker, passed warnings and the run-u
     expect(newsTrue(soon, { ...s, coins: purse - 8 }, purse, 4)).toBe(false);
     expect(purseSoon(purse - 1, purse, 4)).toBe(true);
     expect(perYearOf({ before: 0, income: 1, running: 0.25, charges: 0, after: 0 }, 4)).toBe(3);
-  });
-
-  it("raises the run-up card exactly once a year before each election, over a whole game", () => {
-    let s = newBoard(model, 5, model.starts[0]!.id);
-    const raised: number[] = [];
-    for (let guard = 0; guard < model.game.steps * 2 && s.phase !== "ended"; guard++) {
-      if (s.phase === "respond") {
-        const o = options(model, s).find((x) => x.allowed && x.action.kind === "respond");
-        if (o) s = act(model, s, o.action);
-        continue;
-      }
-      const r = tick(model, s);
-      s = r.state;
-      const cards = runUpStops(model, [r.report], s);
-      for (const c of cards) {
-        raised.push(r.report.step + 1);
-        expect(liveQueue([c], s, purse)).toHaveLength(1);
-        expect(stopsToShow(model, all, [r.report]).some((x) => x.stop.kind === "election")).toBe(false);
-      }
-    }
-    const expected = Array.from({ length: model.game.steps }, (_, k) => k).filter((k) => opensRunUp(model, k));
-    expect(raised).toEqual(expected);
   });
 });
 
