@@ -45,11 +45,11 @@ for (const [w, h] of SIZES) {
   }
 }
 
-test("a newcomer has one stamp, the game on the map, and the four-year turns game below it", async ({ page }) => {
+test("a newcomer has one game, the game on the map; the retired four-year game shows only to carry one on", async ({ page }) => {
   await fresh(page);
   await expect(page.locator(".title-ways .btn-stamp")).toHaveCount(1);
   await expect(page.getByTestId("way-bwrdd")).toHaveText("Play on the map");
-  await expect(page.getByTestId("way-yfory")).toHaveText("Play in four-year turns");
+  await expect(page.getByTestId("way-yfory")).toHaveCount(0);
   await expect(page.getByText(/Carry on/)).toHaveCount(0);
 });
 

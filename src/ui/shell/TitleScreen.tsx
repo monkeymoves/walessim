@@ -1,6 +1,6 @@
 // The title screen. The paper Wales of 2026 settles onto the board; the name in Besley 800;
-// the hook; the ways in (./homeWays.ts: the game on the map first, the four-year turns game as
-// the other way to play, Carry on only for a saved game); and along the foot, the generation from
+// the hook; the ways in (./homeWays.ts: the game on the map, the retired four-year turns game
+// only to carry on a saved one); and along the foot, the generation from
 // 2026 to a sealed letter in 2050. The sheet, the map and the time strip each have their own place
 // in a grid, so none covers another at any size. Touching any authority opens it in the atlas.
 import { createResource, createSignal, For, onCleanup, Show, type JSX } from "solid-js";

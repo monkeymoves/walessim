@@ -13,7 +13,6 @@ import { MapView } from "../../ui/atlas/MapView";
 import "../../ui/atlas/atlas.css";
 import { Icon, LangToggle, StampButton, TabButton } from "../../ui/parts";
 import { geo } from "../../ui/shell/model";
-import { navigate } from "../../ui/shell/router";
 import type { PaperMap } from "../../map";
 import { pruneBoardOverrides } from "../../ui/book/board/overrides";
 import { BoardPicker } from "./BoardPicker";
@@ -129,7 +128,6 @@ export function StartScreen(props: { fixture: boolean }): JSX.Element {
           )}
         </Show>
         <p class="small bw-start-honest">{t("boardui.start.honest")}</p>
-        <p class="small"><a class="inklink" href="#/yfory" onClick={(e) => { e.preventDefault(); navigate("#/yfory"); }}>{t("boardui.start.v1")}</a></p>
       </main>
     </div>
   );

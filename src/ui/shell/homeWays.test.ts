@@ -1,6 +1,6 @@
 // The title's ways in, for every kind of visitor: one stamp, the board first on a big screen, the
-// four-year turns game as the other way to play, Carry on only for a saved game, no game on a
-// phone, and every word in English and Welsh.
+// retired four-year turns game only to carry on a saved one (ADR 0017), no game on a phone, and
+// every word in English and Welsh.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -33,8 +33,8 @@ describe("the title's ways in", () => {
         expect(ways[0]!.main).toBe(true);
       });
     } else {
-      it(`leads with the board, then the four-year turns game: ${name}`, () => {
-        expect(ways.slice(0, 2).map((w) => w.id)).toEqual(["bwrdd", "yfory"]);
+      it(`leads with the board, and offers the four-year turns game only to carry one on: ${name}`, () => {
+        expect(ways.map((w) => w.id)).toEqual(["bwrdd", ...(v.turnsSaved ? ["yfory"] : []), "heddiw", "llyfr"]);
         expect(ways[0]!.main).toBe(true);
       });
     }
@@ -51,9 +51,9 @@ describe("the title's ways in", () => {
     }
   });
 
-  it("names the two games differently: only one of them says Wales", () => {
+  it("names the two games differently, and neither says Wales", () => {
     const d = shell("en");
-    const games = ["title.board", "title.turns", "title.boardResume", "title.turnsResume"].map((k) => String(d[k]));
+    const games = ["title.board", "title.boardResume", "title.turnsResume"].map((k) => String(d[k]));
     expect(games.filter((s) => /Wales/.test(s))).toEqual([]);
     expect(new Set(games).size).toBe(games.length);
   });

@@ -9,7 +9,7 @@
 v1 ships two modes and a model book:
 
 1. **Heddiw (Wales today)**: an atlas of the 22 local authorities on the paper relief map. Lenses (one indicator tints the map), a place panel per authority with figures and sources, and an explorer (sortable table of all authorities by all indicators, and a scatter of any two, linked to the map).
-2. **Yfory (tomorrow), short mode**: play 2026 to 2050, six Senedd terms (2026, 2030, 2034, 2038, 2042, 2046). Play cards on real places, face curveballs from the horizon scan, visit one place per term (the Rhondda or Dyffryn Ogwen), and receive the letter from 2050.
+2. **Yfory (tomorrow), short mode** (retired from the title, ADR 0017; `#/yfory` still plays it): play 2026 to 2050, six Senedd terms (2026, 2030, 2034, 2038, 2042, 2046). Play cards on real places, face curveballs from the horizon scan, visit one place per term (the Rhondda or Dyffryn Ogwen), and receive the letter from 2050.
 3. **Model book**: every rule, indicator and source, readable by anyone, with adjustable parameters. Changing any parameter shows "you are playing a modified rule set".
 
 Out of v1: Ddoe (the past, v1.1), more places, multiplayer, accounts.

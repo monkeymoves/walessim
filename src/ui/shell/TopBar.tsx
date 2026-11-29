@@ -1,5 +1,5 @@
-// The top bar: the year slot (the one loud thing), the four ways round the app (the atlas, the two
-// games by the names the title gives them, the rule book), an open middle (strands and Trust in
+// The top bar: the year slot (the one loud thing), the three ways round the app (the atlas, the
+// game on the map, the rule book; the four-year turns game is retired from view, ADR 0017), an open middle (strands and Trust in
 // Yfory), the modified rule set notice, and the language toggle.
 // UI lead B renders this bar in the game with `year` and `middle` filled.
 import { For, Show, type JSX } from "solid-js";
@@ -23,7 +23,6 @@ export interface TopBarProps {
 const NAV: { id: RouteName; href: string; key: string }[] = [
   { id: "heddiw", href: "#/heddiw", key: "shell.nav.heddiw" },
   { id: "bwrdd", href: "#/bwrdd", key: "shell.nav.bwrdd" },
-  { id: "yfory", href: "#/yfory", key: "shell.nav.yfory" },
   // the rule book opens on the map game's pages (playtest 11, must-fix 13)
   { id: "llyfr", href: "#/llyfr/bwrdd", key: "shell.nav.llyfr" },
 ];
