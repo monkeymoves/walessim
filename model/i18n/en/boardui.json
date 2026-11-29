@@ -703,5 +703,12 @@
   "next.passedGroup": "Build anywhere in their part of Wales.",
   "error.newBuild": "A new version of the game is out.",
   "error.newBuildNote": "Reload the page to carry on. Your game is saved in this browser.",
-  "error.reload": "Reload the page"
+  "error.reload": "Reload the page",
+  "actions.build": "Build",
+  "actions.closeBuild": "Close the build menu",
+  "actions.coins": "{n} coins to spend",
+  "actions.laws": "Laws",
+  "actions.lawsLeft": "Changes left: {n}",
+  "actions.lawsFrom": "Open from {year}",
+  "build.shares": "A build here also lifts the rest of {part}, at {n} in 100 of what it does here."
 }

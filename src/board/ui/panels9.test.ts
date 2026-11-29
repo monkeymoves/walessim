@@ -168,7 +168,7 @@ describe.each(BOARDS)("board panels after playtest 9, on %s", (board) => {
       }
     }
     expect(checked).toBeGreaterThan(3);
-  });
+  }, 60_000);
 
   it("judges deals as the engine does, and says what a deal asks, where and by when", () => {
     const deals: { s: BoardState; d: Deal }[] = games.flatMap((s) => s.deals.map((d) => ({ s, d })));

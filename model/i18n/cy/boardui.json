@@ -716,5 +716,12 @@
   "next.passedGroup": "Adeiladwch unrhyw le yn eu rhan nhw o Gymru.",
   "error.newBuild": "Mae fersiwn newydd o'r gêm ar gael.",
   "error.newBuildNote": "Ail-lwythwch y dudalen i barhau. Mae eich gêm wedi'i chadw yn y porwr hwn.",
-  "error.reload": "Ail-lwytho'r dudalen"
+  "error.reload": "Ail-lwytho'r dudalen",
+  "actions.build": "Adeiladu",
+  "actions.closeBuild": "Cau'r ddewislen adeiladu",
+  "actions.coins": "{n} darn arian i'w gwario",
+  "actions.laws": "Cyfreithiau",
+  "actions.lawsLeft": "Newidiadau ar ôl: {n}",
+  "actions.lawsFrom": "Ar agor o {year}",
+  "build.shares": "Mae adeilad yma hefyd yn codi gweddill {part}: {n} ym mhob 100 o'r codiad yma."
 }

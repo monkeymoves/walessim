@@ -33,7 +33,7 @@ function changesOf(model: BoardModel, state: BoardState, effects: readonly Effec
     const year = startYear + Math.floor(e.after_years ?? 0);
     for (const t of effectTargets(model, state, e, origin)) {
       const r = t.rule ?? e.rule ?? rule;
-      const size = amt.amount * liftNeed(model, e, t.council, amt.amount, need);
+      const size = amt.amount * (t.share ?? 1) * liftNeed(model, e, t.council, amt.amount, need);
       out.push({ council: t.council, quantity: amt.quantity, delta: r2(size), year, rule: r, ...(t.via ? { via: t.via } : {}) });
       if (t.via) links.add(t.via.link);
       if (e.kind !== "measure" || e.measure !== "work") continue;
@@ -110,7 +110,7 @@ export function preview(model: BoardModel, state: BoardState, action: Action): P
   if (action.kind === "build" || action.kind === "upgrade") {
     const def = projectDef(model, action.project);
     if (def) {
-      origin = { councils: siteOf(model, action.site) };
+      origin = { councils: siteOf(model, action.site), project: true };
       if (action.site.link) links.add(action.site.link);
       const standing = state.projects.find((p) => p.id === projectStateId(def.id, action.site));
       const level = standing?.level ?? 0;

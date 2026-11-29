@@ -86,8 +86,12 @@ stops:
 #   the 2030 election for players who built in one branch (v3-wales.md section 4). By part of
 #   Wales (`by_group: 1`, Luke's note 12): a start anywhere in a council's map group reaches it,
 #   so a player looks after five parts of Wales, not 22 councils.
+# - S5 a part of Wales shares (Luke's note 14, ADR 0019): a build's lift is felt at 0.1 in every
+#   other council of its part of Wales, so each build does more; B1 falls from 6 to 5 coins a year
+#   to keep good play near +15. Bigger shares rewarded piling into the South East (ADR 0019).
 rules:
-  B1: { base_per_year: 6, opening: 12 }
+  B1: { base_per_year: 5, opening: 12 }
+  S5: { share: 0.1 }
   E3: { economy_per_year: 0.22, prices_per_year: 0.13, age_per_year: 0.032 }
   P3: { years: 6, loss_per_year: 0.15, by_group: 1 }
 # Content this board takes from model/board/optional.yaml (ADR 0009): the trunk road buses and the

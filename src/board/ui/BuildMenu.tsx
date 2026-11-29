@@ -16,7 +16,7 @@
 import { createMemo, createSignal, For, Show, type JSX } from "solid-js";
 import { lang, Pair, t, tn } from "./lang";
 import { CloseButton } from "../../ui/parts";
-import { keystoneLastStep, type Action, type ActionOption, type ProjectDef } from "../engine/api";
+import { keystoneLastStep, mapGroupOf, type Action, type ActionOption, type ProjectDef } from "../engine/api";
 import { blockerWords, buildBlockWords, startedWords } from "./blockers";
 import { BranchRoad } from "./BranchRoad";
 import { branchPath } from "./branchPath";
@@ -96,6 +96,7 @@ export function BuildMenu(props: { code: string }): JSX.Element {
     </ol>
   );
 
+  const regionShare = model.rules.find((r) => r.id === "S5")?.params["share"]?.default ?? 0;
   return (
     <aside class="bw-build sheet-held" aria-labelledby="bw-build-title" data-testid="bw-build" data-needs-close="build" onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => !open() && game.setHover(null)}>
       <header class="bw-build-head">
@@ -103,6 +104,10 @@ export function BuildMenu(props: { code: string }): JSX.Element {
         <CloseButton label={t("boardui.close")} onClick={() => { game.setSheet(null); game.setHover(null); }} />
       </header>
       <p class="small bw-build-coins">{tn("boardui.build.coins", wholeCoins(game.state()?.coins ?? 0))} {t("boardui.build.anyTime")}</p>
+      {/* rule S5 (Luke's note 14): on All Wales a build is felt across its part of Wales */}
+      <Show when={regionShare > 0 && mapGroupOf(model, props.code)}>
+        {(g) => <p class="small" data-testid="bw-build-shares">{t("boardui.build.shares", { part: tx(model.game.map_groups.find((x) => x.id === g())?.name ?? ""), n: Math.round(regionShare * 100) })}</p>}
+      </Show>
       {/* starter, bigger and keystone in one plain line where the player first meets them (playtest 10, should-fix 2) */}
       <Show when={started()}><p class="small bw-build-started" role="status" data-testid="bw-build-started">{started()}</p></Show>
       <p class="small bw-build-words">{t("boardui.build.words")}</p>

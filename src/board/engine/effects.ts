@@ -8,6 +8,8 @@ import { allHold, neighbours } from "./conditions";
 import type { StepCtx } from "./ctx";
 import { shiftMoods } from "./people-moods";
 import { boundYoung } from "./spread-young";
+import { groupMates } from "./map-groups";
+import { optParam } from "./rules";
 import type {
   BoardModel, BoardState, Cause, CouncilCode, Effect, LinkId, NodeId, RuleId, WhyQuantity,
 } from "./types";
@@ -17,13 +19,17 @@ import { RULE_IDS } from "./types";
 export interface Target {
   council: CouncilCode;
   via?: { link: LinkId; from: NodeId };
-  /** The spread rule that carried it (S4 for downstream). */
+  /** The spread rule that carried it (S4 for downstream, S5 for the rest of a part of Wales). */
   rule?: RuleId;
+  /** The share of the effect felt here (S5 `share`); 1 when absent. */
+  share?: number;
 }
 
 /** Where an effect starts: the site's councils (one, or both ends of a link). */
 export interface Origin {
   councils: CouncilCode[];
+  /** A project's own effects (and its pairs'): rule S5 lets their lifts reach the rest of its part of Wales. */
+  project?: boolean;
 }
 
 const inPlay = (model: BoardModel): Set<CouncilCode> => new Set(model.game.councils);
@@ -56,7 +62,14 @@ export function effectTargets(model: BoardModel, state: BoardState, effect: Effe
     seen.add(t.council);
     out.push(t);
   };
-  if (where === "here" || where === "link_ends") origin.councils.forEach((c) => add({ council: c }));
+  if (where === "here" || where === "link_ends") {
+    origin.councils.forEach((c) => add({ council: c }));
+    // rule S5: a build's own lift is felt, at `share`, across the rest of its part of Wales
+    if (origin.project && (effect.kind === "measure" || effect.kind === "young_adults")) {
+      const share = optParam(model, RULE_IDS.regionShare, "share") ?? 0;
+      if (share > 0) for (const c of groupMates(model, origin.councils)) add({ council: c, rule: RULE_IDS.regionShare, share });
+    }
+  }
   else if (where === "downstream") {
     for (const c of origin.councils) for (const d of riverDown(model, c)) add({ council: d.to, via: { link: d.link, from: c }, rule: RULE_IDS.waterRunsDownhill });
   } else if (where === "linked") {
@@ -112,7 +125,8 @@ export function applyOnce(ctx: StepCtx, effects: readonly Effect[], origin: Orig
         shiftMoods(ctx, t.council, amt.amount, e.group, rule, cause);
         continue;
       }
-      const delta = amt.quantity === "young_adults" ? boundYoung(ctx.model, ctx.state, t.council, amt.amount) : amt.amount;
+      const amount = amt.amount * (t.share ?? 1);
+      const delta = amt.quantity === "young_adults" ? boundYoung(ctx.model, ctx.state, t.council, amount) : amount;
       total += ctx.change({
         council: t.council, quantity: amt.quantity, delta, rule, cause,
         ...(t.via ? { via: t.via } : {}), jobs: e.kind === "measure" && !!e.jobs,

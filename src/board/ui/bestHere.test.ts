@@ -47,7 +47,7 @@ describe.each(BOARDS)("Best here, on %s", (board) => {
       }
     }
     expect(shown).toBeGreaterThan(0);
-  });
+  }, 60_000);
 
   it("leads with the build the council asks for, when it has one (its lever, bestBuild)", () => {
     setLang("en");

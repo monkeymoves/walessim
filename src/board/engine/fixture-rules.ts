@@ -40,6 +40,10 @@ export const fixtureRules: BoardRule[] = [
     tx("What is done upstream is felt downstream.", "Mae'r hyn sy'n cael ei wneud i fyny'r afon yn cael ei deimlo i lawr yr afon."),
     { steps: p(1, 0, 2, u.steps), storm_weaken: p(0.25, 0, 0.5, u.share) },
     spread({ links: ["river"], travel: "downstream", input: "risk_flood", output: "risk_flood", sign: 1, weight: "one", quality_multiplies: false, lag_years: 2 })),
+  // S5 (Luke's note 14): off on the fixture, as on every board without map groups
+  card("S5", "spread", "linear", tx("A part of Wales shares", "Mae rhan o Gymru'n rhannu"),
+    tx("On All Wales, a build also lifts the rest of its part of Wales a little.", "Ar fwrdd Cymru gyfan, mae adeilad hefyd yn codi gweddill ei ran o Gymru ychydig."),
+    { share: p(0, 0, 0.6, u.share) }),
   card("B1", "budget", "linear", tx("Coins each year", "Darnau arian bob blwyddyn"),
     tx("You get coins all through the year, and more as Work and pay grows.", "Rydych chi'n cael darnau arian drwy'r flwyddyn, a mwy wrth i Waith a chyflog dyfu."),
     // `opening` pins the phase 1 start (the real card moved on in playtest 8), so the fixture keeps

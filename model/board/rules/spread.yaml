@@ -123,3 +123,19 @@ rules:
     confidence: low
     evidence: placeholder
     game_rule: true
+  # Luke's note 14 (ADR 0019): on All Wales a build is felt across its part of Wales, not only in
+  # its council; the regional boards keep council by council (share 0). Sizes are game rules (tune).
+  - id: S5
+    theme: spread
+    kind: linear
+    name: { en: A part of Wales shares, cy: Mae rhan o Gymru'n rhannu, cy_review: true }
+    note:
+      en: On All Wales, a build also lifts the rest of its part of Wales a little.
+      cy: Ar fwrdd Cymru gyfan, mae adeilad hefyd yn codi gweddill ei ran o Gymru ychydig.
+      cy_review: true
+    params:
+      share: { default: 0, min: 0, max: 0.6, unit: { en: of the lift in each other council of its part of Wales, cy: o'r codiad ym mhob cyngor arall yn ei ran o Gymru, cy_review: true }, adjustable: true, tune: true }
+    sources: []
+    confidence: low
+    evidence: placeholder
+    game_rule: true

@@ -1,17 +1,25 @@
-/* The Next line (NextLine.tsx): under the top strip, centred in the lane between the left column
-   and the right panel (frame.css), so it covers neither. While a card waits in the lane the Next line hides (cards.css); it is
-   back when the card goes. */
-.bw-stage .bw-next {
+/* The action bar (NextLine.tsx, Luke's note 15): Build and Laws first, then the Next line, under
+   the top strip, centred in the lane between the left column and the right panel (frame.css), so
+   it covers neither. While a card waits in the lane the bar hides (cards.css); it is back when the
+   card goes. */
+.bw-stage .bw-actions {
   position: absolute; top: 10px; z-index: 11;
   left: calc(var(--bw-left-col) + var(--bw-lane-gap)); right: calc(var(--bw-right-col) + var(--bw-lane-gap));
-  width: fit-content; max-width: 560px; margin: 0 auto; box-sizing: border-box;
+  display: flex; align-items: stretch; justify-content: center; gap: 8px;
+  width: fit-content; max-width: calc(100% - var(--bw-left-col) - var(--bw-right-col) - 2 * var(--bw-lane-gap)); margin: 0 auto;
+}
+.bw-actions .bw-act-build, .bw-actions .bw-act-laws { display: grid; justify-items: start; gap: 0; padding: 4px 14px 5px; white-space: nowrap; line-height: 1.2; }
+.bw-act-build > span:first-child { font-size: 1.15em; }
+.bw-act-sub { font-size: var(--size-label); font-weight: var(--wght-grot); }
+.bw-actions .bw-next {
+  flex: 0 1 460px; min-width: 0; box-sizing: border-box;
   border: 0; text-align: left; padding: 5px 12px 6px;
   background: var(--paper) var(--grain); color: var(--ink); box-shadow: var(--lit-edge), var(--shadow-flat);
 }
 .bw-next-label { color: var(--thread-deep); font-weight: var(--wght-grot-strong); }
 /* idle coins (nextWords.ts coinsIdle): the line takes the warning edge so a full purse is hard to miss */
-.bw-stage .bw-next-idle { box-shadow: inset 3px 0 0 var(--thread-red), var(--lit-edge), var(--shadow-flat); }
+.bw-actions .bw-next-idle { box-shadow: inset 3px 0 0 var(--thread-red), var(--lit-edge), var(--shadow-flat); }
 .bw-next-idle .bw-next-label { color: var(--thread-red); }
 .bw-next:hover .bw-next-label, .bw-next:focus-visible .bw-next-label { text-decoration: underline; }
 /* warnings pinned at the head of the lane (cards.css .bw-unread) start below it, never on it */
-.bw-stage:has(> .bw-next) .bw-unread { top: 58px; }
+.bw-stage:has(> .bw-actions) .bw-unread { top: 66px; }

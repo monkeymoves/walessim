@@ -17,6 +17,17 @@ export function mapGroupOf(model: BoardModel, code: CouncilCode): AreaId | undef
   return model.game.map_groups.find((g) => model.game.areas[g.id]?.includes(code))?.id;
 }
 
+/** The other councils in the map groups of `councils` (none on a board without map groups). */
+export function groupMates(model: BoardModel, councils: readonly CouncilCode[]): CouncilCode[] {
+  const out = new Set<CouncilCode>();
+  for (const g of model.game.map_groups) {
+    const members = model.game.areas[g.id] ?? [];
+    if (councils.some((c) => members.includes(c))) members.forEach((c) => out.add(c));
+  }
+  councils.forEach((c) => out.delete(c));
+  return [...out];
+}
+
 /** Each map group's count for these backers, in map order. Empty on a board without map groups. */
 export function groupCounts(model: BoardModel, backers: readonly CouncilCode[]): GroupCount[] {
   return model.game.map_groups.map((g) => {

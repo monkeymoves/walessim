@@ -103,6 +103,13 @@ pay" row fails if the average law adds less than 0.5 to the result or one costs 
 Say the gain in `what` and the cost in `catch`. An effect kind the sheet has no words for fails
 `src/board/ui/lawDoes.test.ts`; add its words to `boardui.laws.does.*`.
 
+## Make a board play by region
+
+A board with map groups (`map_groups` and `areas` in its board.yaml) can set rule S5 `share` in its
+`rules:` (All Wales: 0.1): a build's lift is then felt at that share across the rest of its part of
+Wales (ADR 0019). A bigger share means each build does more, so lower the board's B1 coins to match,
+and run the bot table.
+
 ## Change a rule's numbers
 
 Rule cards are in `model/board/rules/*.yaml` (each param has a `default`, and some are dials the

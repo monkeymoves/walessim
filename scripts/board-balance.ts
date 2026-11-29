@@ -257,7 +257,8 @@ async function main(): Promise<void> {
     chaptersTotal: model.chapters.length,
     clock,
     levers,
-    seconds: { taken: seconds, quick, ...(GROUPED ? { limit: quick ? 300 : 1800 } : {}) },
+    // a board in groups doubled its engine work when builds began to share across a part of Wales (rule S5, ADR 0019)
+    seconds: { taken: seconds, quick, ...(GROUPED ? { limit: quick ? 600 : 3600 } : {}) },
     councils: model.game.councils.length,
     ...(GROUPED ? { boardRows: groupRows(runs, groupRuns, { groups: model.game.map_groups, firstGroup: mostPeopleGroup(model)! }) } : {}),
   });

@@ -54,3 +54,61 @@ laws:
     backing:
       - { flag: coast, points: -0.2 }
       - { flag: rural, points: -0.15 }
+
+  # Luke's note 13 (too few laws): four more generic levers, each a gain to the measures and a
+  # cost in backing somewhere (ADR 0018). Directions in comments; sizes are game rules (tune).
+  # Direction: language-housing (second homes and local homes), statswales_ct1 (dwellings by band).
+  - id: second-homes-charge
+    name: { en: "A higher council tax on second homes", cy: "Treth gyngor uwch ar ail gartrefi", cy_review: true }
+    what: { en: "Homes empty most of the year pay more. Some come back to people who live here.", cy: "Mae cartrefi sy'n wag am ran fwyaf y flwyddyn yn talu mwy. Mae rhai'n dod yn ôl i bobl sy'n byw yma.", cy_review: true }
+    catch: { en: "Owners and the visitor trade say it drives money away. Coast councils back you less.", cy: "Mae perchnogion a'r fasnach ymwelwyr yn dweud ei fod yn gyrru arian i ffwrdd. Mae cynghorau'r arfordir yn eich cefnogi'n llai.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.5, where: flagged, flag: coast }
+      - { kind: measure, measure: homes, points: 0.15, where: everywhere }
+      - { kind: measure, measure: homes, points: 0.35, where: flagged, flag: rural }
+      - { kind: measure, measure: welsh, points: 0.3, where: flagged, flag: heartland }
+      - { kind: coins, coins_per_year: 0.25 }
+    backing:
+      - { flag: coast, points: -0.25 }
+      - { group: young, points: 0.2 }
+
+  # Direction: desnz-la-emissions (transport emissions), transport-health-access (walking and buses).
+  - id: town-centres-car-free
+    name: { en: "Town centres for walking and buses", cy: "Canol trefi i gerdded a bysiau", cy_review: true }
+    what: { en: "Cars give way to people, bikes and buses in town and city centres.", cy: "Mae ceir yn ildio i bobl, beiciau a bysiau yng nghanol trefi a dinasoedd.", cy_review: true }
+    catch: { en: "Where the bus is rare, people need the car. Country and valley councils back you less.", cy: "Lle mae'r bws yn brin, mae pobl angen y car. Mae cynghorau cefn gwlad a'r cymoedd yn eich cefnogi'n llai.", cy_review: true }
+    effects:
+      - { kind: measure, measure: climate, points: 0.6, where: flagged, flag: city }
+      - { kind: measure, measure: health, points: 0.4, where: flagged, flag: city }
+      - { kind: measure, measure: climate, points: 0.35, where: everywhere }
+      - { kind: measure, measure: health, points: 0.15, where: everywhere }
+    backing:
+      - { flag: rural, points: -0.25 }
+      - { flag: valley, points: -0.15 }
+      - { group: young, points: 0.2 }
+
+  # Direction: retrofit-eval and ccc-wales (homes that keep their heat), cold-homes-health.
+  - id: warm-new-homes
+    name: { en: "Every new home built warm", cy: "Pob cartref newydd wedi'i adeiladu'n gynnes", cy_review: true }
+    what: { en: "New homes must keep their heat in and need little power.", cy: "Rhaid i gartrefi newydd gadw eu gwres a defnyddio ychydig o bŵer.", cy_review: true }
+    catch: { en: "Each home costs more to build, so fewer are built in the cities. City councils back you a little less.", cy: "Mae pob cartref yn costio mwy i'w adeiladu, felly mae llai'n cael eu hadeiladu yn y dinasoedd. Mae cynghorau'r ddinas yn eich cefnogi ychydig yn llai.", cy_review: true }
+    effects:
+      - { kind: measure, measure: climate, points: 0.5, where: everywhere, after_years: 2 }
+      - { kind: measure, measure: health, points: 0.2, where: everywhere, after_years: 2 }
+      - { kind: measure, measure: homes, points: -0.25, where: flagged, flag: city }
+    backing:
+      - { flag: city, points: -0.25 }
+      - { group: low_income, points: 0.2 }
+
+  # Direction: wg-farm-incomes (farm incomes and payments), sonarr-2025 (farmland and nature).
+  - id: farms-paid-for-nature
+    name: { en: "Farm payments for nature", cy: "Taliadau fferm am natur", cy_review: true }
+    what: { en: "Farm support pays for hedges, wet ground, woods and clean rivers, as well as food. Cleaner water runs down to everyone.", cy: "Mae cymorth fferm yn talu am wrychoedd, tir gwlyb, coed ac afonydd glân, yn ogystal â bwyd. Mae dŵr glanach yn llifo i lawr i bawb.", cy_review: true }
+    catch: { en: "Some farms grow less food and fear for their income. Country councils back you less.", cy: "Mae rhai ffermydd yn tyfu llai o fwyd ac yn poeni am eu hincwm. Mae cynghorau cefn gwlad yn eich cefnogi'n llai.", cy_review: true }
+    effects:
+      # Nature everywhere, not only in the countryside: the countryside is often already the
+      # strongest on Nature, so lifting it alone widened the gap the result counts.
+      - { kind: measure, measure: nature, points: 0.5, where: everywhere }
+      - { kind: risk, risk: flood, steps: -1, where: flagged, flag: rural, after_years: 3 }
+    backing:
+      - { flag: rural, points: -0.2 }

@@ -6,7 +6,10 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
+
+// All Wales games share each build across its part of Wales (rule S5, ADR 0019), so they take longer
+vi.setConfig({ testTimeout: 60_000 });
 import { setLang } from "../../i18n";
 import type { BoardModel, BoardState } from "../engine/api";
 import { act, advance, newBoard, options, stepsOf } from "../engine/api";

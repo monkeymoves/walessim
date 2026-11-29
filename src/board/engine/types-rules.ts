@@ -92,6 +92,8 @@ export const RULE_IDS = {
   youngFollowWork: "S3",
   /** spread: steps (flood steps cut downstream), storm_weaken (severity cut per project upstream). */
   waterRunsDownhill: "S4",
+  /** linear: share (of a build's lift felt in each other council of its map group; 0 on boards without, Luke's note 14). */
+  regionShare: "S5",
   /** linear: base_per_year, growth_per_year (for each per_work_points of Work and pay gained), per_work_points, carry_max. */
   coins: "B1",
   /** stock: care_bill_per_year, from_year, hubs_needed. */

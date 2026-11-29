@@ -4,13 +4,16 @@ Things Luke noticed while playing the live game. The next fix round reads this f
 
 ## Open
 
-From Luke's play of 29 November 2026, evening (after the regions went live).
+None open. Notes 10 to 15 are done below.
 
-- **13. Too few laws.** "We probably have too little laws and regulation as levers to pull." Three laws in all.
-- **14. All Wales should play regionally.** "All Wales should play regionally, ie effects can affect more than one LA, but regionally we treat each LA as we do, differently." On All Wales a build's effects should reach a part of Wales (its map group), not one council; the regional boards keep council by council.
-- **15. Building is easy to miss.** "The build menu, or take action, should be prominent and more obvious, as without this users miss what can be done."
 
 ## Done
+
+Fixed in the round of 29 November 2026, late evening (ADR 0019; the commit "Seven laws, All Wales by region, an action bar").
+
+- **13. Too few laws.** Seven laws now: a higher council tax on second homes, town centres for walking and buses, every new home built warm, and farm payments for nature joined the three, each measured on every board with the Laws pay probe before it went in.
+- **14. All Wales should play regionally.** Rule S5: on All Wales a build's lift is also felt at 0.1 in every other council of its part of Wales (the build menu says so), and coins fall from 6 to 5 a year to match. Bigger shares made "South East first" as good as skilled play, so the share stays small until a design pass on how a part of Wales is scored and won.
+- **15. Building is easy to miss.** An action bar at the top of the map: a Build stamp with the coins to spend (it opens the build menu where the Next line points), a Laws tab with the changes left, then the Next line.
 
 Fixed in the trade-offs round of 29 November 2026 (ADR 0018; the commit "Laws pay, builds cost, All Wales by part").
 

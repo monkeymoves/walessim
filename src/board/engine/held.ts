@@ -103,7 +103,7 @@ function collect(model: BoardModel, state: BoardState, effects: readonly Effect[
     const jobs = e.kind === "measure" && !!e.jobs;
     for (const t of effectTargets(model, state, e, origin)) {
       const via = t.via ? { via: t.via } : {};
-      const base = amt.amount * f;
+      const base = amt.amount * f * (t.share ?? 1);
       out.push({ council: t.council, quantity: amt.quantity, rule: t.rule ?? e.rule ?? rule, cause, target: base, jobs, ...via });
       const need = growth.need && e.kind === "measure" && base > 0 ? needFactor(model, t.council, e.measure) : 1;
       if (need !== 1) out.push({ council: t.council, quantity: amt.quantity, rule: RULE_IDS.need, cause, target: base * (need - 1), jobs, ...via });
@@ -125,7 +125,7 @@ export function heldTargets(model: BoardModel, state: BoardState, step: number):
     if (p.status !== "working") continue;
     const def = model.projects.find((d) => d.id === p.project);
     if (!def) continue;
-    const origin = { councils: siteCouncils(model, p) };
+    const origin = { councils: siteCouncils(model, p), project: true };
     const lf = (def.level_factor[workingLevel(def, p.level, collegesUp) - 1] ?? 1) * projectGradeFactor(model, p);
     const cause: Cause = { kind: "project", project: p.project, site: p.site };
     const need = needOn(model);
