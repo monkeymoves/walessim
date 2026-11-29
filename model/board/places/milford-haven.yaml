@@ -1,0 +1,68 @@
+# Milford Haven and the waterway (Pembrokeshire): T3 "one hard choice" (docs/design/v2-board.md
+# section 9, docs/design/next-boards.md section 3). On every board that holds Pembrokeshire (the
+# South West, All Wales). Which builds and events offer it: `offered_by` below.
+# Facts, each from a source below; no company, terminal, scheme or job count is named:
+# - Milford Haven was the largest port in Wales in 2024, with nearly three quarters of Welsh port
+#   freight, nearly all of it crude oil, oil products and liquefied gas (wg_sea_transport, the
+#   Welsh Government's Sea transport 2024, from DfT port freight statistics).
+# - Floating wind leasing in the Celtic Sea is under way (crown-estate-round5).
+# - Pembrokeshire's protected rivers fail phosphorus targets in places (nrw-sac-phosphorus-2021);
+#   the coast path runs round the haven (nrw_protected_landscapes).
+# Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
+id: milford-haven
+council: W06000009
+template: T3
+scales: big-employer
+name: { en: "Milford Haven", cy: "Aberdaugleddau", cy_review: true }
+prompt: { en: "The haven moves most of the freight through Welsh ports, nearly all oil and gas. What should it build for next?", cy: "Mae'r ddyfrffordd yn symud y rhan fwyaf o nwyddau porthladdoedd Cymru, bron i gyd yn olew a nwy. Beth ddylai hi adeiladu ar ei gyfer nesaf?", cy_review: true }
+why_hard: { en: "Oil and gas pay well now but will shrink. Floating wind may come, but the orders are decided far away.", cy: "Mae olew a nwy'n talu'n dda nawr ond byddan nhw'n crebachu. Efallai y daw gwynt arnofiol, ond mae'r archebion yn cael eu penderfynu ymhell i ffwrdd.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`).
+offered_by:
+  projects: [big-employer, cluster-roots, skills-college, back-local-firms, firms-train-own, community-energy, coast-wetlands]
+  events: [port-new-trade, ferry-trade, employer-leaves, work-changes, downturn]
+options:
+  - id: wind-base
+    branch: made_here
+    name: { en: "A base for floating wind", cy: "Canolfan i wynt arnofiol", cy_review: true }
+    gain: { en: "Ready the quays to build and look after floating turbines in the Celtic Sea. Skilled work for decades.", cy: "Paratoi'r ceiau i adeiladu a gofalu am dyrbinau arnofiol ym Môr Celtaidd. Gwaith medrus am ddegawdau.", cy_review: true }
+    loss: { en: "Years of building before the orders. Bigger ports elsewhere want the same work.", cy: "Blynyddoedd o adeiladu cyn yr archebion. Mae porthladdoedd mwy mewn mannau eraill eisiau'r un gwaith.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.5, jobs: true }
+      - { kind: risk, risk: employer, steps: 1 }
+    grades:
+      - when: [{ kind: project, project: cluster-roots, where: within_link }]
+        grade: very_well
+      - when: [{ kind: project, tag: college, where: within_link }]
+        grade: well
+    default_grade: poorly
+  - id: cleaner-trade
+    branch: made_here
+    name: { en: "Make the energy trade cleaner", cy: "Gwneud y fasnach ynni'n lanach", cy_review: true }
+    gain: { en: "Help the energy sites on the haven cut their carbon. Skilled jobs last longer.", cy: "Helpu'r safleoedd ynni ar y ddyfrffordd i dorri eu carbon. Mae swyddi medrus yn para'n hirach.", cy_review: true }
+    loss: { en: "It holds jobs but adds few. The trade still shrinks in the end.", cy: "Mae'n cadw swyddi ond yn ychwanegu ychydig. Mae'r fasnach yn dal i grebachu yn y diwedd.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.2, jobs: true }
+      - { kind: risk, risk: employer, steps: -1 }
+    grades:
+      - when: [{ kind: project, project: firms-train-own, where: within_link }]
+        grade: very_well
+      - when: [{ kind: project, tag: college, where: within_link }]
+        grade: well
+    default_grade: adequately
+  - id: haven-waters
+    branch: landscape
+    name: { en: "Clean water round the haven", cy: "Dŵr glân o gwmpas y ddyfrffordd", cy_review: true }
+    gain: { en: "Clean the rivers that feed the haven, and open its shores to walkers and boats.", cy: "Glanhau'r afonydd sy'n bwydo'r ddyfrffordd, ac agor ei glannau i gerddwyr a chychod.", cy_review: true }
+    loss: { en: "Visitor work is seasonal and lower paid. Less shore is left for industry.", cy: "Mae gwaith ymwelwyr yn dymhorol ac ar gyflog is. Mae llai o lan ar ôl i ddiwydiant.", cy_review: true }
+    effects:
+      - { kind: measure, measure: nature, points: 0.3 }
+      - { kind: measure, measure: health, points: 0.2 }
+      - { kind: measure, measure: work, points: -0.1 }
+    grades:
+      - when: [{ kind: project, project: farms-hold-water, where: within_link }]
+        grade: very_well
+      - when: [{ kind: project, branch: landscape, where: here }]
+        grade: well
+    default_grade: adequately
+sources: [wg_sea_transport, crown-estate-round5, nrw-sac-phosphorus-2021, nrw_protected_landscapes, inward-investment, plant-closure]
+confidence: low

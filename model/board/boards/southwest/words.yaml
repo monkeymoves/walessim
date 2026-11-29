@@ -1,0 +1,88 @@
+# The South West's own words for shared content (ADR 0009): a rename names a section, an entry id
+# and a text field, and the build fails if the entry or field is not there. The shared files say
+# "the valleys" where the South East means them; here the same entries speak of the bay, the ports
+# and the rural west. The first branch's keystone is "The ports find their next trade" and examples
+# name real places on this board. Letters need no rename: they take {town} from the council's towns
+# in model/authorities.yaml. Welsh is a draft (cy_review: true).
+note: "The South West's names for shared entries. Real places in examples; no real body has agreed to any project."
+projects:
+  frequent-trains:
+    name: { en: "Frequent trains", cy: "Trenau aml", cy_review: true }
+    example: { en: "The West Wales line from Swansea to Carmarthen and the haven. The main line to Bridgend.", cy: "Lein Gorllewin Cymru o Abertawe i Gaerfyrddin a'r ddyfrffordd. Y brif lein i Ben-y-bont.", cy_review: true }
+    catch: { en: "It works both ways. Without homes and work at the far end, young people ride out and stay out.", cy: "Mae'n gweithio'r ddwy ffordd. Heb gartrefi a gwaith ym mhen draw'r lein, mae pobl ifanc yn teithio allan ac yn aros allan.", cy_review: true }
+  buses-meet-trains:
+    what: { en: "Buses timed to the trains, from the towns and villages around to the station.", cy: "Bysiau wedi'u hamseru gyda'r trenau, o'r trefi a'r pentrefi o gwmpas i'r orsaf.", cy_review: true }
+    example: { en: "St Davids to Haverfordwest. The Amman valley to Ammanford. The Afan valley to Port Talbot.", cy: "Tyddewi i Hwlffordd. Dyffryn Aman i Rydaman. Cwm Afan i Bort Talbot.", cy_review: true }
+  station-quarter:
+    example: { en: "Llanelli, Neath, Carmarthen or Haverfordwest.", cy: "Llanelli, Castell-nedd, Caerfyrddin neu Hwlffordd.", cy_review: true }
+  work-up-the-line:
+    name: { en: "The ports find their next trade", cy: "Masnach nesaf y porthladdoedd", cy_review: true }
+    what: { en: "Firms and public bodies take space in the port towns on good lines. The morning trains fill both ways.", cy: "Mae cwmnïau a chyrff cyhoeddus yn cymryd lle yn y trefi porthladd ar linellau da. Mae trenau'r bore'n llenwi'r ddwy ffordd.", cy_review: true }
+    example: { en: "Offices and yards in Milford Haven, Pembroke Dock, Llanelli and Port Talbot.", cy: "Swyddfeydd ac iardiau yn Aberdaugleddau, Doc Penfro, Llanelli a Phort Talbot.", cy_review: true }
+  evening-trains:
+    example: { en: "Late trains home to Carmarthen, Haverfordwest, Neath and Maesteg.", cy: "Trenau hwyr adref i Gaerfyrddin, Hwlffordd, Castell-nedd a Maesteg.", cy_review: true }
+  trunk-road-buses:
+    example: { en: "The A40 from Carmarthen to Haverfordwest. The A48 from Carmarthen to Swansea.", cy: "Yr A40 o Gaerfyrddin i Hwlffordd. Yr A48 o Gaerfyrddin i Abertawe.", cy_review: true }
+  skills-college:
+    example: { en: "Haverfordwest, Carmarthen, Llanelli, Neath or Bridgend.", cy: "Hwlffordd, Caerfyrddin, Llanelli, Castell-nedd neu Ben-y-bont ar Ogwr.", cy_review: true }
+  back-local-firms:
+    example: { en: "Public bodies in Pembrokeshire, Carmarthenshire and Neath Port Talbot buying from local firms.", cy: "Cyrff cyhoeddus yn Sir Benfro, Sir Gaerfyrddin a Chastell-nedd Port Talbot yn prynu gan gwmnïau lleol.", cy_review: true }
+  big-employer:
+    example: { en: "A large site by the M4, or on the deep water of the Milford Haven waterway.", cy: "Safle mawr wrth yr M4, neu ar ddŵr dwfn dyfrffordd Aberdaugleddau.", cy_review: true }
+  community-energy:
+    what: { en: "Hill wind and solar on farms, owned locally. The income stays nearby.", cy: "Gwynt ar y bryniau a solar ar ffermydd, dan berchnogaeth leol. Mae'r incwm yn aros yn lleol.", cy_review: true }
+    example: { en: "Above the Afan and Swansea valleys, and on farms in Pembrokeshire.", cy: "Uwchben Cwm Afan a Chwm Tawe, ac ar ffermydd yn Sir Benfro.", cy_review: true }
+  cluster-roots:
+    example: { en: "Steel and its supply firms around Port Talbot and Llanelli. Energy firms around the Milford Haven waterway.", cy: "Dur a'i gwmnïau cyflenwi o gwmpas Port Talbot a Llanelli. Cwmnïau ynni o gwmpas dyfrffordd Aberdaugleddau.", cy_review: true }
+  coal-tips-safe:
+    example: { en: "Old tips above the Afan, Dulais and Llynfi valleys.", cy: "Hen domenni uwchben Cwm Afan, Cwm Dulais a Chwm Llynfi.", cy_review: true }
+  slow-the-water:
+    example: { en: "The Tywi, Tawe, Neath and Ogmore headwaters.", cy: "Blaenau afonydd Tywi, Tawe, Nedd ac Ogwr.", cy_review: true }
+  coast-wetlands:
+    example: { en: "The Loughor estuary by Llanelli, Swansea Bay and the dunes at Kenfig.", cy: "Aber afon Llwchwr ger Llanelli, Bae Abertawe a'r twyni yng Nghynffig.", cy_review: true }
+  valleys-park:
+    name: { en: "Regional park", cy: "Parc rhanbarthol", cy_review: true }
+    what: { en: "Linked hills and uplands, with paths from every town. Old works and tips become places to walk.", cy: "Bryniau ac ucheldiroedd wedi'u cysylltu, gyda llwybrau o bob tref. Mae hen weithfeydd a thomenni'n troi'n llefydd i gerdded.", cy_review: true }
+    example: { en: "The hills above the Afan and Llynfi valleys, and the Preseli hills.", cy: "Y bryniau uwchben Cwm Afan a Chwm Llynfi, a bryniau'r Preseli.", cy_review: true }
+  rivers-room:
+    example: { en: "The Tywi at Carmarthen, the Tawe at Swansea, the Neath at Neath.", cy: "Afon Tywi yng Nghaerfyrddin, afon Tawe yn Abertawe, afon Nedd yng Nghastell-nedd.", cy_review: true }
+  warm-terraces:
+    example: { en: "The terraces of Llanelli, Port Talbot, Maesteg and the Swansea valley.", cy: "Tai teras Llanelli, Port Talbot, Maesteg a Chwm Tawe.", cy_review: true }
+  social-homes:
+    example: { en: "Swansea, Llanelli, Haverfordwest or Bridgend.", cy: "Abertawe, Llanelli, Hwlffordd neu Ben-y-bont ar Ogwr.", cy_review: true }
+  welsh-school:
+    example: { en: "A new primary in Swansea, Neath or Bridgend.", cy: "Ysgol gynradd newydd yn Abertawe, Castell-nedd neu Ben-y-bont ar Ogwr.", cy_review: true }
+  health-hub:
+    example: { en: "Hubs in Fishguard, Ammanford and Maesteg.", cy: "Canolfannau yn Abergwaun, Rhydaman a Maesteg.", cy_review: true }
+  heat-and-homes:
+    example: { en: "A heat network in Swansea. Every cold home treated, from St Davids to Porthcawl.", cy: "Rhwydwaith gwres yn Abertawe. Pob cartref oer wedi'i drin, o Dyddewi i Borthcawl.", cy_review: true }
+  repairs-team:
+    example: { en: "Rented terraces in Llanelli, Neath and Caerau.", cy: "Tai teras ar rent yn Llanelli, Castell-nedd a Chaerau.", cy_review: true }
+  firms-train-own:
+    example: { en: "Apprentices from colleges in Llanelli and Neath join firms around Port Talbot and the haven.", cy: "Mae prentisiaid o golegau yn Llanelli a Chastell-nedd yn ymuno â chwmnïau o gwmpas Port Talbot a'r ddyfrffordd.", cy_review: true }
+  farms-hold-water:
+    example: { en: "Dairy farms above the Tywi, the Teifi and the Cleddau.", cy: "Ffermydd llaeth uwchben afonydd Tywi, Teifi a Chleddau.", cy_review: true }
+  homes-pay-bills:
+    example: { en: "Solar roofs on terraces in Llanelli and on schools in Swansea.", cy: "Toeau solar ar dai teras yn Llanelli ac ar ysgolion yn Abertawe.", cy_review: true }
+events:
+  walkers-come:
+    name: { en: "Walkers find the coast and hills", cy: "Cerddwyr yn darganfod yr arfordir a'r bryniau", cy_review: true }
+endings:
+  joined-up-valleys:
+    name: { en: "The busy ports", cy: "Y porthladdoedd prysur", cy_review: true }
+    summary: { en: "The ports found their next trade. The towns on the line are busy, and young people stayed.", cy: "Daeth y porthladdoedd o hyd i'w masnach nesaf. Mae'r trefi ar y lein yn brysur, ac arhosodd pobl ifanc.", cy_review: true }
+    route: { en: "The bay and the ports, with Good homes or with Made here.", cy: "Y bae a'r porthladdoedd, gyda Chartrefi da neu gyda Diwydiant lleol.", cy_review: true }
+    not_built: { en: "Take The bay and the ports to its keystone. Keep young people outside Swansea too.", cy: "Ewch â'r Bae a'r porthladdoedd at y maen clo. Cadwch bobl ifanc y tu allan i Abertawe hefyd.", cy_review: true }
+  green-valleys:
+    name: { en: "The green coast", cy: "Yr arfordir gwyrdd", cy_review: true }
+  workshop:
+    route: { en: "Made here, with The bay and the ports.", cy: "Diwydiant lleol, gyda'r Bae a'r porthladdoedd.", cy_review: true }
+  city-bedrooms:
+    summary: { en: "The lines got faster. Young people left the west and the valleys to live near work in the cities.", cy: "Aeth y llinellau'n gyflymach. Gadawodd pobl ifanc y gorllewin a'r cymoedd i fyw ger gwaith yn y dinasoedd.", cy_review: true }
+    route: { en: "Faster trains, with no homes or work at the far end.", cy: "Trenau cyflymach, heb gartrefi na gwaith ym mhen draw'r lein.", cy_review: true }
+    not_built: { en: "It takes faster lines with nothing at the far end, so young people leave for the cities.", cy: "Mae'n dod o linellau cyflymach heb ddim ym mhen draw'r lein. Mae pobl ifanc yn gadael am y dinasoedd.", cy_review: true }
+chapters:
+  leaving-years:
+    line: { en: "Young people left the west and the valleys for work and homes somewhere else.", cy: "Gadawodd pobl ifanc y gorllewin a'r cymoedd am waith a chartrefi yn rhywle arall.", cy_review: true }
+  coming-home:
+    line: { en: "Young people came back to the west and the valleys, and some stayed to raise a family.", cy: "Daeth pobl ifanc yn ôl i'r gorllewin a'r cymoedd, ac arhosodd rhai i fagu teulu.", cy_review: true }

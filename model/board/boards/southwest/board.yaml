@@ -1,0 +1,81 @@
+# The South West board (docs/design/next-boards.md section 3, ADR 0009): its name, its councils,
+# its areas and its stubs. Its own branch is branch.yaml, its starts starts.yaml, its names
+# words.yaml. Everything else is shared, in model/board/, or taken from model/board/optional.yaml
+# by `uses` below.
+note: The South West board. Councils and flags are real (model/authorities.yaml); stub centres are real positions.
+name: { en: South West Wales, cy: De-orllewin Cymru, cy_review: true }
+# The picker's two lines about the board.
+about: { en: "Five councils from Milford Haven to the valleys. Swansea pulls, and the ports need their next trade.", cy: "Pum cyngor o Aberdaugleddau i'r cymoedd. Mae Abertawe'n tynnu, ac mae angen masnach newydd ar y porthladdoedd.", cy_review: true }
+# The five councils in play, west to east: Pembrokeshire, Carmarthenshire, Swansea, Neath Port
+# Talbot, Bridgend.
+# Why Bridgend is in play (and is on the South East board too): with the four South West councils
+# alone the board has four commuting pairs, a line from the haven to Neath. Census 2021
+# (model/data/board-commute-wales.json): about 5 in 100 of Neath Port Talbot's workers work in
+# Bridgend and 5 in 100 of Bridgend's work in Neath Port Talbot, and 2 in 100 of Bridgend's work in
+# Swansea. Adding it makes six pairs, puts Swansea between two edges east and two west, and gives
+# the valleys a second council. "Where to build" becomes a real choice: build the east end and
+# Cardiff pulls its workers away (Bridgend sends about 12 in 100 east), build the west and the
+# haven waits. Ceredigion stays a stub: its pull is north, and it is the Mid board's.
+councils:
+  - W06000009
+  - W06000010
+  - W06000011
+  - W06000012
+  - W06000013
+# The areas shared content names, each as the flags that put a council in it (any one of them).
+# core: the city, Swansea. edge: the councils the city can leave behind, the rural west
+# (Pembrokeshire, Carmarthenshire) and the valleys (Neath Port Talbot, Bridgend). `heartland` is
+# this board's own, for the start A living language: Carmarthenshire, where Welsh is most spoken.
+areas:
+  core: [city]
+  edge: [rural, valley]
+  heartland: [heartland]
+# Five councils read whole on the map, so this board has no map groups.
+map_groups: []
+# Content this board takes from model/board/optional.yaml (ADR 0009). The trunk road buses give a
+# lever on a board with few railways (west of Swansea one line runs to the haven). The events need
+# real features this board has: ferries at Fishguard and Pembroke Dock (ferry-trade), the energy
+# port and the steel harbour (port-new-trade), second homes and the seaside season on the
+# Pembrokeshire and Carmarthen Bay coasts, farms and market towns in the rural west, and Welsh in
+# Carmarthenshire (young-come-home). bridge-closes needs the island, so it is left out.
+uses: [trunk-road-buses, second-homes, ferry-trade, farm-incomes, last-bank, seaside-season, port-new-trade, young-come-home]
+# The board's own rule numbers (ADR 0009): each sets that param's default on this board only.
+# Game rules (tune), set by the balance bots (scripts/board-balance.ts --board southwest --quick).
+# Five councils is the opposite of All Wales: a build reaches about a fifth of the people, so on
+# the shared cards every gap the marks ask for was about twice its size (Skilled +26, Autopilot
+# -2.6). Nine quick runs on the night of 29 Nov 2026:
+# - B1 coins: a little fewer (3.75 a year, not 4) and slower growth with Work (0.25, not 0.35).
+#   At 3 or 3.5 a year Skilled seldom reached two keystones (0.0 and 0.3 of runs, mark 0.6).
+# - E3 the wear of the years: heavier than the shared card, and a place with your projects keeps
+#   less of it off (held_share 0.45), so doing nothing costs what note 5 asks (Autopilot -7).
+# Last run: 36 marks pass, 7 fail. Note 5 left failing: Skilled +19.7 (mark 8 to 15), 0.40 of
+# Skilled runs at +20 (mark 0.15), kind less hard 13.0 (mark 8 to 12). The first branch outscores the others here; left for the next balance pass.
+# The fast buses were tried out: Skilled did not move, Random rose, so they stay as the lever.
+rules:
+  B1: { base_per_year: 3.75, opening: 8, growth_per_year: 0.25 }
+  E3: { weather_per_year: 0.45, economy_per_year: 0.42, prices_per_year: 0.24, age_per_year: 0.06, held_share: 0.45 }
+# Places off the board, shown at the map edge (scripts/board/commute-cut.ts). The commute links to
+# them are cut from the Census counts in model/data/board-commute-wales.json: a stub stands for the
+# councils it `folds`, carries a fixed outside flow and cannot be built on. Each is kept because
+# 1 in 100 or more of a council in play works there. Centres are real towns in the km frame of
+# CLAUDE.md: Lampeter for Ceredigion (about 2 in 100 of Pembrokeshire's and Carmarthenshire's
+# workers), Ystradgynlais at the head of the Swansea valley for Powys (1 in 100 of Neath Port
+# Talbot's), Cardiff city centre for Cardiff and the Vale (5 and 3 in 100 of Bridgend's), and
+# Llantrisant for Rhondda Cynon Taf (4 in 100 of Bridgend's).
+stubs:
+  - id: "stub:ceredigion"
+    name: { en: "Ceredigion", cy: "Ceredigion", cy_review: true }
+    centre: [89.7, 154.3]
+    folds: [W06000008]
+  - id: "stub:powys"
+    name: { en: "Powys", cy: "Powys", cy_review: true }
+    centre: [112.0, 191.2]
+    folds: [W06000023]
+  - id: "stub:cardiff"
+    name: { en: "Cardiff and the Vale", cy: "Caerdydd a'r Fro", cy_review: true }
+    centre: [150.8, 224.4]
+    folds: [W06000015, W06000014]
+  - id: "stub:rct"
+    name: { en: "Rhondda Cynon Taf", cy: "Rhondda Cynon Taf", cy_review: true }
+    centre: [137.5, 217.7]
+    folds: [W06000016]

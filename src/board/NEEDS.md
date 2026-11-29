@@ -190,6 +190,14 @@ Then a waiting.test.ts case (a term card with `lawWaiting` targets `answers-law`
 - Notice: All Wales now stops the clock once a game for a full purse (boards/wales/board.yaml `stops.purse_full: { on: true }`; the session's `purseOnce` keeps it to one card). The South East is unchanged. Specs that need no purse card already pass `STOPS_OFF`.
 - Notice: the Next line leads with "12 coins idle: build now, time is running." once coins reach half the purse (nextWords.ts `coinsIdle`, `IDLE_SHARE`; `boardui.next.idle.*`). The term report shows the targets for the next election before what each result means (styles/term.css `order`), checked by tests/e2e/board-term-fold.spec.ts at 1440 by 900 and 1280 by 800.
 
+## [Board southwest] Three shared tests that name the first two boards  (for the owners of scripts/board/assemble.test.ts, src/board/engine/event-words.test.ts and src/board/endings-truth/endings-truth.test.ts)  (open)
+
+The South West board (model/board/boards/southwest/, game.yaml `boards`) builds strict and passes every other test. Three shared tests assume something only the first two boards have; each needs a code change, so the board's work left them alone.
+
+1. scripts/board/assemble.test.ts "builds the South East ... All Wales is the default board": expects the picker list to equal `['wales', 'southeast']`. Read the list from game.yaml (`BOARD_IDS`, src/board/boardIds.ts) instead.
+2. src/board/engine/event-words.test.ts "a river event names a river in every council it can land in": checks `riverAt(model, "W06000015")` (Cardiff) on every board. Cardiff is not on the South West. Pick a council on the board that is on a river (the first `river` link's `from`), or skip that line where Cardiff is absent.
+3. src/board/endings-truth/endings-truth.test.ts "an ending about an event names one council" and "The gamble's summary, evidence and letter agree": expect at least one bot game to end in The gamble. On five linked councils a college is within a link of almost every site, so the big employer never leaves (events.yaml `employer-leaves` needs no college within a link) and no bot game ends there. Skip the two checks on a board where no game reached The gamble, or name the boards that must reach it.
+
 ## Done
 
 Closed entries, one line each: the heading says what was done and where.

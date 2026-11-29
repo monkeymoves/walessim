@@ -1,0 +1,66 @@
+# Llanelli (Carmarthenshire): T3 "one hard choice" (docs/design/v2-board.md section 9,
+# docs/design/next-boards.md section 3). On every board that holds Carmarthenshire (the South
+# West, All Wales). Which builds and events offer it: `offered_by` below.
+# Facts, each from a source below; no company, scheme or figure is named:
+# - Some small areas of Llanelli are among the most deprived in Wales (wimd_2025).
+# - The low coast on the Loughor estuary is at risk of flooding (nrw-flood-risk, statswales_flood).
+# - Carmarthenshire is one of the councils where Welsh is most spoken (census-2021-welsh).
+# The town's tinplate past is history, not a figure. Effect sizes and grade rules are GAME RULES
+# (tune). No real body has agreed to any option.
+id: llanelli
+council: W06000010
+template: T3
+scales: station-quarter
+name: { en: "Llanelli", cy: "Llanelli", cy_review: true }
+prompt: { en: "Llanelli grew on tinplate and the docks. Its centre is quiet now. What brings the town back first?", cy: "Tyfodd Llanelli ar dunplat a'r dociau. Mae'r canol yn dawel nawr. Beth sy'n dod â'r dref yn ôl gyntaf?", cy_review: true }
+why_hard: { en: "The centre, the coast and the language all need the same coins. Choosing one leaves the others waiting.", cy: "Mae'r canol, yr arfordir a'r iaith i gyd angen yr un darnau arian. Mae dewis un yn gadael y lleill i aros.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`).
+offered_by:
+  projects: [station-quarter, social-homes, warm-terraces, repairs-team, welsh-school, coast-wetlands, back-local-firms]
+  events: [damp-homes, coastal-surge, fewer-hear-welsh, young-leave, rents-rise]
+options:
+  - id: homes-over-shops
+    branch: homes
+    name: { en: "Homes over the shops", cy: "Cartrefi uwchben y siopau", cy_review: true }
+    gain: { en: "Empty upper floors and old buildings in the centre become homes. People live in town again.", cy: "Mae lloriau uchaf gwag a hen adeiladau yn y canol yn troi'n gartrefi. Mae pobl yn byw yn y dref eto.", cy_review: true }
+    loss: { en: "Slow, one building at a time. The shops stay quiet for years.", cy: "Araf, un adeilad ar y tro. Mae'r siopau'n aros yn dawel am flynyddoedd.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.4 }
+      - { kind: measure, measure: work, points: 0.1 }
+    grades:
+      - when: [{ kind: project, project: station-quarter, where: here }]
+        grade: very_well
+      - when: [{ kind: project, tag: homes, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: town-to-coast
+    branch: landscape
+    name: { en: "Join the town to its coast", cy: "Cysylltu'r dref â'i harfordir", cy_review: true }
+    gain: { en: "Paths and wetland from the estuary into the centre, with defences on the low ground.", cy: "Llwybrau a gwlyptir o'r aber i'r canol, gydag amddiffynfeydd ar y tir isel.", cy_review: true }
+    loss: { en: "Little new work, and the centre stays quiet. Defences need upkeep for ever.", cy: "Ychydig o waith newydd, ac mae'r canol yn aros yn dawel. Mae angen cynnal amddiffynfeydd am byth.", cy_review: true }
+    effects:
+      - { kind: risk, risk: flood, steps: -1 }
+      - { kind: measure, measure: nature, points: 0.2 }
+      - { kind: measure, measure: health, points: 0.2 }
+    grades:
+      - when: [{ kind: project, project: coast-wetlands, where: here }]
+        grade: very_well
+      - when: [{ kind: project, branch: landscape, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: welsh-centre
+    branch: homes
+    name: { en: "A Welsh heart for the town", cy: "Calon Gymraeg i'r dref", cy_review: true }
+    gain: { en: "A Welsh school, a theatre and a market in the centre. More children hear Welsh in town.", cy: "Ysgol Gymraeg, theatr a marchnad yn y canol. Mae mwy o blant yn clywed Cymraeg yn y dref.", cy_review: true }
+    loss: { en: "It brings people in by day, but few new homes or jobs.", cy: "Mae'n dod â phobl i mewn yn ystod y dydd, ond ychydig o gartrefi neu swyddi newydd.", cy_review: true }
+    effects:
+      - { kind: measure, measure: welsh, points: 0.4 }
+      - { kind: measure, measure: work, points: 0.1 }
+    grades:
+      - when: [{ kind: project, project: welsh-school, where: here }]
+        grade: very_well
+      - when: [{ kind: project, project: buses-meet-trains, where: here }]
+        grade: well
+    default_grade: adequately
+sources: [wimd_2025, nrw-flood-risk, statswales_flood, census-2021-welsh, cymraeg_2050]
+confidence: low
