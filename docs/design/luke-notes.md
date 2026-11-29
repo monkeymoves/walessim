@@ -22,7 +22,7 @@ Do this as its own balance round AFTER items 1 to 4, since the cancel rule (item
 
 ## Done
 
-Fixed in the round of 28 November 2026 (commit: left for the coordinator).
+Fixed in the round of 28 November 2026 (commit df08b82).
 
 - **1. "Life in your years" is not understood.** The chip is now "Life in the region", out of 100, average so far; its tip says it scores the region, not you, why it differs from Left for 2050 (which decides your result), and the election line is gone. The end verdict takes the same name from one key.
 - **2. Hatching on the "What you can build" sheet.** Branch cards are a plain tint with the hatch only as a strip down the left edge; warn words on a ticket use the deeper `--warn-on-stock` token (5.8:1 or better); a disabled button's hatch is an edge strip too. hatch.test.ts fails any new hatch behind words.
