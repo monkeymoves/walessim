@@ -14,6 +14,10 @@
  * | The game has just opened, or paused and idle for 8 seconds  | Play (or Start time)     |
  * | Step by step mode                                           | Next season              |
  *
+ * A guide note up is the thing to read (../Guide.tsx): while one shows, nothing outside a card is
+ * outlined, so the outline never says "press Play" while the note says "click a council" (cold
+ * playtest 11, must fix 2). Cards hide the guide, so they are outlined as ever.
+ *
  * What sits on top wins, so the outline is never drawn round something covered: a visit covers
  * the board, and Why? or the clock settings sit over a card in the lane.
  */
@@ -49,6 +53,8 @@ export interface WaitingSession extends Screenful {
   justOpened: boolean;
   /** The player has touched nothing for `IDLE_MS`. */
   idle: boolean;
+  /** A guide note is showing: it says what to do, so Play, Next season and a sheet's Close are not outlined. */
+  guide: boolean;
 }
 
 /** Drawn over a card in the lane, so closed before the card can be read. */
@@ -62,7 +68,7 @@ export function heldForPlayer(s: WaitingSession): boolean {
   if (s.phase === null || s.hidden) return false;
   const shown = overlays(s);
   if (shown.includes("answer") || shown.includes("stop")) return true;
-  if (s.phase !== "play") return false;
+  if (s.phase !== "play" || s.guide) return false;
   if (s.stepByStep) return true;
   return s.playing ? holdOf(s) !== null : s.justOpened || s.idle;
 }

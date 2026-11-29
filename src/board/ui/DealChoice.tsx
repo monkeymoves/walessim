@@ -3,6 +3,7 @@
  * council that backs you least. A deal is that council's weakest measure and a date. No coins are
  * taken and no council refuses builds. Each offer says plainly what you must build, where and by
  * when, with projects that would keep it (playtest 9, must-fix 9).
+
  */
 import { createMemo, For, Show, type JSX } from "solid-js";
 import { t } from "./lang";
@@ -15,7 +16,7 @@ import { useGame } from "./game";
 import { Tinted } from "./Tinted";
 import { changeMarks } from "./measureColours";
 import { ruleParamOf } from "./rules";
-import { councilName, measureName } from "./words";
+import { councilName, measureName, whenWords } from "./words";
 
 /** True while a deal is on offer. */
 export const dealPending = (game: ReturnType<typeof useGame>): boolean => !!game.state()?.pending.some((p) => p.kind === "deal");
@@ -34,7 +35,7 @@ export function DealChoice(): JSX.Element {
     <Show when={deals().length}>
       <section class="bw-deals" aria-labelledby="bw-deals-title" data-testid="bw-deals" data-needs-card>
         <h3 class="t-3" id="bw-deals-title">{t("boardui.deal.title")}</h3>
-        <p class="story-small">{t("boardui.deal.ask", { off: dealNoteVars(model).off })}</p>
+        <p class="story-small">{t("boardui.deal.ask", { off: dealNoteVars(model).off, when: whenWords(model, dueStep()) })}</p>
         <ul class="bw-deal-list" data-needs="deals">
           <For each={deals()}>
             {(o) => {

@@ -1,31 +1,54 @@
 /**
  * The words of a place visit's result card (Luke's notes, item 4): how it went, why, and what it
  * changed, each from the engine's own `visitResult`, so the card never says a number the engine
- * did not use. Pure, so place/visitWords.test.ts checks them against whole games.
+ * did not use; and, before a light place's choice, how each option can go, from its grade rules.
+ * Pure, so place/visitWords.test.ts checks them against whole games.
  */
 import { formatNum, t } from "../lang";
-import { GRADES, type BoardModel, type Condition, type Grade, type VisitBecause, type VisitResult } from "../../engine/api";
+import { GRADES, type BoardModel, type Condition, type Grade, type PlaceDef, type VisitBecause, type VisitResult } from "../../engine/api";
 import { conditionWords } from "../blockers";
 import { branchName, councilName, measureName, num, projectName, tx } from "../words";
 
 const gradeWord = (g: Grade): string => t(`boardend.grade.${g}`);
 
-/** One condition as a reason clause ("Farms paid to hold water was already working here"). */
-export function reasonClause(model: BoardModel, c: Condition): string {
+/**
+ * One condition as a clause: after the visit, why it went as it did ("Farms paid to hold water was
+ * already working here", boardend.json `visit.cond.*`); before it, what would make it go so ("the
+ * trains here are frequent", boardui.json `visit.if.*`). One rule for both, by the word set.
+ */
+function clause(model: BoardModel, c: Condition, words: "boardend.visit.cond" | "boardui.visit.if"): string {
   switch (c.kind) {
     case "project": {
       const where = c.where ?? "here";
-      if (c.project) return t(`boardend.visit.cond.project.${where}`, { project: projectName(model, c.project) });
-      if (c.tag) return t(`boardend.visit.cond.tag.${where}`, { tag: t(`boardend.visit.tag.${c.tag}`) });
-      if (c.branch) return t(`boardend.visit.cond.branch.${where}`, { branch: branchName(model, c.branch) });
-      return t("boardend.visit.cond.other");
+      if (c.project) return t(`${words}.project.${where}`, { project: projectName(model, c.project) });
+      if (c.tag) return t(`${words}.tag.${where}`, { tag: t(`boardend.visit.tag.${c.tag}`) });
+      if (c.branch) return t(`${words}.branch.${where}`, { branch: branchName(model, c.branch) });
+      return t(`${words}.other`);
     }
-    case "link_quality": return t("boardend.visit.cond.link_quality", { quality: t(`boardui.quality.${c.at_least}`) });
-    case "measure": return t(`boardend.visit.cond.measure.${c.op}`, { measure: measureName(model, c.measure), n: num(c.value ?? 0) });
-    case "risk": return t("boardend.visit.cond.risk", { risk: t(`boardui.risk.${c.risk}`), step: t(`boardui.step.${c.at_least}`) });
-    case "law": return t("boardend.visit.cond.law", { law: tx(model.laws.find((l) => l.id === c.law)?.name ?? c.law) });
-    default: return t("boardend.visit.cond.other");
+    case "link_quality": return t(`${words}.link_quality`, { quality: t(`boardui.quality.${c.at_least}`) });
+    case "measure": return t(`${words}.measure.${c.op}`, { measure: measureName(model, c.measure), n: num(c.value ?? 0) });
+    case "risk": return t(`${words}.risk`, { risk: t(`boardui.risk.${c.risk}`), step: t(`boardui.step.${c.at_least}`) });
+    case "law": return t(`${words}.law`, { law: tx(model.laws.find((l) => l.id === c.law)?.name ?? c.law) });
+    default: return t(`${words}.other`);
   }
+}
+
+/** One condition as a reason clause after the visit ("Farms paid to hold water was already working here"). */
+export const reasonClause = (model: BoardModel, c: Condition): string => clause(model, c, "boardend.visit.cond");
+
+type LightOption = NonNullable<PlaceDef["options"]>[number];
+
+/**
+ * How a light place's choice can go, said before it is made (cold playtest 11, should fix 6:
+ * "You will see when you choose", then it went badly). Straight from the option's grade rules in
+ * the place data, in the engine's order (the first that holds wins), then what it does otherwise.
+ */
+export function oddsLines(model: BoardModel, o: LightOption): string[] {
+  if (!o.grades.length) return [t("boardui.visit.odds.only", { grade: gradeWord(o.default_grade) })];
+  return [
+    ...o.grades.map((g) => t("boardui.visit.odds.if", { grade: gradeWord(g.grade), reasons: g.when.map((c) => clause(model, c, "boardui.visit.if")).join(t("boardui.list.and")) })),
+    t("boardui.visit.odds.else", { grade: gradeWord(o.default_grade) }),
+  ];
 }
 
 /** The one plain sentence of why, and (for a default grade) what would have lifted it. */

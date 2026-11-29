@@ -103,10 +103,12 @@ function sayFor(model: BoardModel, c: Contribution, delta: number, year: number)
   return { key: delta >= 0 ? "board.why.line_up" : "board.why.line_down", vars: sayVars(model, c, delta, year) };
 }
 
+// A report line is one per cause: a project's own effect and the rule that trims it (R4 need)
+// are one line at their sum, never "+2.8" and "-1.4" both credited to it (playtest 11, must-fix 12).
 const groupKey = (c: Contribution, byLink: boolean): string =>
-  `${c.council}|${c.quantity}|${causeKey(c.cause)}|${c.rule}${byLink ? `|${c.via?.link ?? ""}|${c.via?.from ?? ""}` : ""}`;
+  `${c.council}|${c.quantity}|${causeKey(c.cause)}${byLink ? `|${c.rule}|${c.via?.link ?? ""}|${c.via?.from ?? ""}` : ""}`;
 
-/** One Why? from records that share a council, quantity, cause and rule (and a link, unless they came along several). */
+/** One Why? from records that share a council, quantity and cause (and a rule and a link, unless they came along several). */
 export function whyOf(model: BoardModel, parts: Contribution[]): Why {
   const oneLink = parts.every((c) => c.via?.link === parts[0]!.via?.link && c.via?.from === parts[0]!.via?.from);
   const first: Contribution = oneLink ? parts[0]! : { ...parts[0]!, via: undefined };
@@ -123,7 +125,7 @@ export function whyOf(model: BoardModel, parts: Contribution[]): Why {
 
 /**
  * Group records into reasons, largest first (ties by key, so the order is stable). `byLink` keeps
- * what came along each link apart; report lines put them together, one line per cause.
+ * each rule and what came along each link apart; report lines put them together, one line per cause.
  */
 export function reasons(model: BoardModel, records: readonly Contribution[], byLink = true): Why[] {
   const groups = new Map<string, Contribution[]>();

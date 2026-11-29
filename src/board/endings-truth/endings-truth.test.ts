@@ -27,10 +27,13 @@
  *   whether work came back (must-fix 8); the record gives every deal its year, never one line
  *   twice (must-fix 1), and ends on the backing the top strip shows in 2050 (must-fix 6); the end
  *   screen offers the letters the engine offers.
+ * - (playtest 11, must-fix 12) no line says the gap closed or the furthest behind are better off
+ *   beside a place furthest behind that fell; The comeback names that council (behind.ts).
  * The games include careless and losing ones (games.ts). The games are played once
  * per board here; the checks live in chapters.ts and letters.ts.
  */
 import { beforeAll, describe, expect, it } from "vitest";
+import { behindChecks } from "./behind";
 import { chapterChecks } from "./chapters";
 import { gamesPerBot, playTruthGames, type Truth } from "./games";
 import { letterChecks } from "./letters";
@@ -54,5 +57,6 @@ describe.each(BOARDS)("on %s", (board) => {
 
     letterChecks(() => truth);
     chapterChecks(() => truth);
+    behindChecks(() => truth);
   });
 });

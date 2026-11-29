@@ -22,15 +22,21 @@
  * years"), so it does not read as the player's own score. Its tip says it is today's life averaged
  * over the years played, why it differs from Left for 2050, and that Left for 2050 decides the
  * result; elections read each council's backing, not this.
+ *
+ * Cold playtest 11: Left for 2050 says where it stands against doing nothing, the same game on
+ * autopilot, and leads with it when the player is plainly ahead (must fix 8: careful players were
+ * level with 2026 in a hard future and felt doomed); what is still being built moved to its tip.
+ * The backers chip says why on the first fall in backing (must fix 9). No line is cut short: each
+ * wraps in its own width (must fix 6, styles/strip.css).
  */
-import { createEffect, createMemo, createSignal, Match, onCleanup, Show, Switch, type JSX } from "solid-js";
+import { createEffect, createMemo, createSignal, Match, onCleanup, onMount, Show, Switch, type JSX } from "solid-js";
 import { formatNum, t, tn } from "./lang";
 import { LangToggle, Tooltip } from "../../ui/parts";
 import type { CoinsReport } from "../engine/api";
 import { RULE_IDS, seasonOf, shownYear, stepOfYear, stepsOf, tick, why, yearOfStep } from "../engine/api";
 import { scores } from "./engine";
 import { coinNote, incomeChange, incomeParts, wholeCoins, type CoinNote, type IncomePart } from "./clock/coins";
-import { direction, headlineIf, headway, tenths, type Headway } from "./clock/headway";
+import { backingFall, bandLinesOf, direction, headlineIf, headway, leadsWithNothing, signedTenth as signed, tenthText as f1, tenths, vsNothing, type Headway } from "./clock/headway";
 import { useGame } from "./game";
 import { backersNow, p4 } from "./electionTargets";
 import { ruleParamOf } from "./rules";
@@ -66,7 +72,12 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
   /** Who backs you now: the one count the election card, the laws sheet and the council panel use (playtest 10 must-fix 6). */
   const backers = () => backersNow(model, s()).backers.length;
   const sc = createMemo(() => { try { return scores(model, s()); } catch (e) { console.warn(e); return null; } });
-  const head = createMemo<Headway | null>(() => { try { return headway(model, s()); } catch (e) { console.warn(e); return null; } });
+  // doing nothing plays the game on autopilot once (about half a second), so after the strip has drawn
+  const [withNothing, setWithNothing] = createSignal(false);
+  onMount(() => { const id = window.setTimeout(() => setWithNothing(true), 400); onCleanup(() => clearTimeout(id)); });
+  const head = createMemo<Headway | null>(() => { try { return headway(model, s(), withNothing()); } catch (e) { console.warn(e); return null; } });
+  const lines = bandLinesOf(model);
+  const fall = () => backingFall(model, s(), backers());
   /** Coins in and out over one step: the last step run, or (before the first) a step tried on a copy. */
   const step = createMemo<CoinsReport | null>(() => {
     const last = game.clock.last();
@@ -136,8 +147,30 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
   }));
   /** Left for 2050 if the project pointed at were built now. */
   const ifBuilt = createMemo(() => { const p = pointed(); return p ? headlineIf(model, s(), p.action) : null; });
-  const f1 = (n: number) => formatNum(tenths(n), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const f0 = (n: number) => formatNum(n, { maximumFractionDigits: 0 });
+  /** Left for 2050 against 2026. */
+  const sinceLine = () => (
+    <span class={`bw-head-note bw-head-${direction(head()!.since)}`} data-testid="bw-head-since">
+      {t(`boardclock.head.${direction(head()!.since)}`, { n: f1(Math.abs(head()!.since)), start: f1(head()!.start) })}
+    </span>
+  );
+  /** Left for 2050 against doing nothing, once it has been played. */
+  const nothingLine = () => (
+    <Show when={vsNothing(head()!) !== null}>
+      <span class={`bw-head-note bw-head-nothing bw-head-${direction(vsNothing(head()!)!)}`} data-testid="bw-head-nothing">
+        {direction(vsNothing(head()!)!) === "same" ? t("boardclock.head.nothingLevel") : t("boardclock.head.nothing", { d: signed(vsNothing(head()!)!) })}
+      </span>
+    </Show>
+  );
+  /** Left for 2050's tip: what it is, what is still being built, and doing nothing now. */
+  const headTip = (h: Headway): string => [
+    t("boardclock.head.tip", { now: f1(h.now), start: f1(h.start) }),
+    tenths(h.building) > 0 && h.buildingBy !== null
+      ? `${h.buildingBy > model.game.end_year
+        ? t("boardclock.head.buildingAfter", { n: f1(h.building), year: model.game.end_year })
+        : t("boardclock.head.building", { n: f1(h.building), year: h.buildingBy })}.` : "",
+    h.nothing !== null ? t("boardclock.head.nothingTip", { n: f1(h.nothing) }) : "",
+  ].filter(Boolean).join(" ");
   // the headline flashes when it moves, so a change of a tenth is seen
   const [moved, setMoved] = createSignal<"up" | "down" | null>(null);
   let shownTenths: number | null = null;
@@ -196,7 +229,7 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
       </Tooltip>
       <Show when={sc() && head()}>
         <div class="bw-scores">
-          <Tooltip heading={t("boardui.strip.left2050")} content={t("boardclock.head.tip", { now: f1(head()!.now), start: f1(head()!.start) })}>
+          <Tooltip heading={t("boardui.strip.left2050")} content={headTip(head()!)}>
             <span class="bw-score bw-score-main bw-head" classList={{ up: moved() === "up", down: moved() === "down" }} tabindex="0" data-testid="bw-score-left">
               <span class="bw-score-n figure-big" data-testid="bw-headline">{f1(head()!.now)}</span>
               <span class="bw-score-word">
@@ -206,13 +239,8 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
                     ? t("boardclock.head.ifBuiltTiny", { n: f1(ifBuilt()!) })
                     : t("boardclock.head.ifBuilt", { n: f1(ifBuilt()!), change: signed(ifBuilt()! - head()!.now) })}</span>
                 }>
-                  <span class={`bw-head-note bw-head-${direction(head()!.since)}`} data-testid="bw-head-since">
-                    {t(`boardclock.head.${direction(head()!.since)}`, { n: f1(Math.abs(head()!.since)), start: f1(head()!.start) })}
-                  </span>
-                  <Show when={tenths(head()!.building) > 0 && head()!.buildingBy !== null}>
-                    <span class="bw-head-note bw-head-building" data-testid="bw-head-building">{head()!.buildingBy! > model.game.end_year
-                      ? t("boardclock.head.buildingAfter", { n: f1(head()!.building), year: model.game.end_year })
-                      : t("boardclock.head.building", { n: f1(head()!.building), year: head()!.buildingBy! })}</span>
+                  <Show when={leadsWithNothing(head()!, lines.some)} fallback={<>{sinceLine()}{nothingLine()}</>}>
+                    {nothingLine()}{sinceLine()}
                   </Show>
                 </Show>
               </span>
@@ -226,19 +254,21 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
           </Tooltip>
         </div>
       </Show>
-      <Tooltip heading={t("boardui.strip.backersTip")} content={t("boardui.targets.why", { at: formatNum(p4(model).backsAt) })}>
-        <button type="button" class="bw-backers" onClick={() => game.setColourBy("backing")} data-testid="bw-backers">
+      <Tooltip heading={t("boardui.strip.backersTip")} content={[
+        t("boardui.targets.why", { at: formatNum(p4(model).backsAt) }),
+        t("boardclock.backers.tip", { year: model.game.first_year + ruleParamOf(model, "P3", "years", 8) }),
+      ].join(" ")}>
+        <button type="button" class="bw-backers" classList={{ fell: !!fall() }} onClick={() => game.setColourBy("backing")} data-testid="bw-backers">
           <span class="figure-big">{backers()}</span>
-          <span class="bw-backers-word">{t("boardui.strip.backers", { of: model.game.councils.length })}</span>
+          <span class="bw-backers-word">
+            <span>{t("boardui.strip.backers", { of: model.game.councils.length })}</span>
+            <Show when={fall()}>
+              <span class="bw-backers-why" data-testid="bw-backers-why">{t(fall()!.passed ? "boardclock.backers.fallPassed" : "boardclock.backers.fall", { n: fall()!.fewer })}</span>
+            </Show>
+          </span>
         </button>
       </Tooltip>
       <LangToggle class="bw-lang" />
     </header>
   );
-}
-
-/** A change with its sign, at one decimal. */
-function signed(n: number): string {
-  const v = tenths(n);
-  return (v > 0 ? "+" : v < 0 ? "\u2212" : "") + formatNum(Math.abs(v), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

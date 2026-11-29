@@ -1,8 +1,10 @@
 // The top strip's account of the headline adds up: the change since 2026 is the headline less
 // its start, what is on the way is part of it until it lands, and the words match the sign.
 import { describe, expect, it } from "vitest";
-import { act, advance, boardFixture, newBoard, options, scores, yearOfStep } from "../../engine/api";
-import { direction, headlineIf, headway, tenths } from "./headway";
+import { act, advance, boardFixture, newBoard, options, scores, stepsOf, yearOfStep } from "../../engine/api";
+import type { BoardState } from "../../engine/api";
+import { backingFall, bandLinesOf, direction, headlineIf, headway, leadsWithNothing, signedTenth, tenths, vsNothing, type Headway } from "./headway";
+import { ruleParamOf } from "../rules";
 
 const model = boardFixture();
 
@@ -58,5 +60,44 @@ describe("headway", () => {
       const shown = tenths(c);
       expect(d === "same" ? shown === 0 : d === "up" ? shown > 0 : shown < 0).toBe(true);
     }
+  });
+
+  it("reads doing nothing as the strip shows it, and leads with it only when plainly ahead (must fix 8)", () => {
+    const h = (now: number, nothing: number | null): Headway => ({ now, start: 47.8, since: now - 47.8, building: 0, buildingBy: null, nothing });
+    const { some } = bandLinesOf(model);
+    expect(vsNothing(h(44.46, null))).toBeNull();
+    // the difference of the two figures shown, never of the raw scores
+    expect(vsNothing(h(44.46, 34.44))).toBe(10.1);
+    expect(leadsWithNothing(h(44.5, 34.4), some)).toBe(true);
+    expect(leadsWithNothing(h(44.5, 44.5 - some + 0.1), some)).toBe(false);
+    expect(leadsWithNothing(h(44.5, null), some)).toBe(false);
+    expect(signedTenth(10.06)).toBe("+10.1");
+    expect(signedTenth(-3)).toBe("\u22123.0");
+    expect(signedTenth(0.04)).toBe("0.0");
+  });
+});
+
+describe("the first fall in backing says why (must fix 9)", () => {
+  const at = ruleParamOf(model, "P4", "backs_at", 5);
+  const backers = (s: BoardState) => model.game.councils.filter((c) => (s.councils[c]?.backing ?? 0) >= at).length;
+  const passedFrom = model.game.first_year + ruleParamOf(model, "P3", "years", 8);
+
+  it("names the fall against 2026 before the first election, the passed over rule from its year, and nothing after", () => {
+    let fell = 0;
+    for (const g of [1, 8, 23, 57, 99]) {
+      let s = newBoard(model, g, model.starts[g % model.starts.length]!.id);
+      const was = backers(s);
+      for (let y = 0; y < 8 && s.phase !== "ended"; y++) {
+        const answer = options(model, s).find((o) => o.allowed && o.action.kind === "respond");
+        if (answer) { s = act(model, s, answer.action); continue; }
+        const f = backingFall(model, s, backers(s));
+        if (s.election.records.length > 0 || backers(s) >= was) expect(f).toBeNull();
+        else { fell++; expect(f).toEqual({ fewer: was - backers(s), passed: s.year >= passedFrom, passedFrom }); }
+        if (s.phase !== "play") break;
+        s = advance(model, s, { maxSteps: stepsOf(model, 1) }).state;
+      }
+    }
+    // doing nothing, backing does fall before the first election in some of these games
+    expect(fell).toBeGreaterThan(0);
   });
 });

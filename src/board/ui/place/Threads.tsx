@@ -11,6 +11,7 @@ import { hasKey, t, tn } from "../lang";
 import { StampButton, TabButton } from "../../../ui/parts";
 import type { BoardModel, PlaceDef } from "../../engine/api";
 import { councilName, tx } from "../words";
+import { ChooseFoot, choicesNeed } from "./ChooseFoot";
 import { CouncilClose } from "./CouncilClose";
 import { PlaceFacts } from "./PlaceFacts";
 import { threadNotes } from "./placeWords";
@@ -42,7 +43,7 @@ export function ThreadsPlace(props: { model: BoardModel; place: PlaceDef; onChoo
         </div>
         <div class="bp-light-side">
           <p class="small" role="status">{t("boardend.threads.picked", { n: picks().length, max: max() })}</p>
-          <ol class="bp-tips" aria-label={t("boardend.threads.list")} data-needs="visit">
+          <ol class="bp-tips" aria-label={t("boardend.threads.list")} data-needs={choicesNeed(picks().length > 0)}>
             <For each={options()}>
               {(o) => (
                 <li>
@@ -67,13 +68,9 @@ export function ThreadsPlace(props: { model: BoardModel; place: PlaceDef; onChoo
               )}
             </For>
           </ol>
-          <div class="bp-actions">
-            <StampButton onClick={() => props.onChoose(picks())} why={picks().length ? null : t("boardend.threads.pickFirst")} data-testid="bp-choose">
-              {picks().length ? tn("boardend.threads.make", picks().length) : t("boardend.threads.makeNone")}
-            </StampButton>
-            <TabButton onClick={() => props.onLeave()} data-testid="bp-leave">{t("boardend.place.leave")}</TabButton>
-          </div>
-          <p class="small">{t("boardend.visit.leaveNote")}</p>
+          <ChooseFoot picked={picks().length > 0} why={picks().length ? null : t("boardend.threads.pickFirst")} onChoose={() => props.onChoose(picks())} onLeave={props.onLeave}>
+            {picks().length ? tn("boardend.threads.make", picks().length) : t("boardend.threads.makeNone")}
+          </ChooseFoot>
         </div>
       </Show>
     </div>

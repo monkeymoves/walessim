@@ -8,9 +8,10 @@ import { freshBoard, STOPS_OFF } from "./board-fresh";
 const HINTS = '[data-testid="bw-guide"], [data-testid="bw-clock-lesson"]';
 const GOT_IT = /^(Got it|Deall)$/;
 
-/** Exactly one hint on screen, and its words are under 18. */
+/** Exactly one hint on screen, its words under 18, and no needs-you outline beside it: the note says what to do (cold playtest 11, must fix 2). */
 async function oneHint(page: Page): Promise<void> {
   await expect(page.locator(HINTS)).toHaveCount(1);
+  await expect(page.getByTestId("bw-needs")).toHaveCount(0);
   const text = await page.locator(HINTS).locator("p.story-small").innerText();
   expect(text.trim().split(/\s+/).length, text).toBeLessThan(18);
 }

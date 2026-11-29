@@ -1,7 +1,8 @@
 {
-  "title": "The rule book",
+  "title": "The rule book: four-year turns",
   "contents": "Contents",
   "index": "Sections of the rule book",
+  "fourYear": "The four-year turns game",
   "margin": "Notes",
   "folio": "Page {n}",
   "prev": "Previous page",
@@ -10,7 +11,7 @@
   "nextAria": "Next page: {name}",
   "contentsMargin": "Rules are grouped by theme. In each theme, the rules still waiting for evidence come first.",
   "licence": "The rules and their words are CC BY 4.0. Each dataset keeps its own licence, listed on the sources page.",
-  "intro1": "This book holds every rule behind the game. Each rule is written as data. It says what it reads, what it changes, how long it takes and how sure we are. It lists its sources too.",
+  "intro1": "These pages hold every rule behind the four-year turns game. The map game has its own pages, under its own tab. Each rule is written as data. It says what it reads, what it changes, how long it takes and how sure we are. It lists its sources too.",
   "intro2": "You can change any rule that has a dial. The game then plays your version. It says so on every screen until you put the rules back.",
   "placeholders": "{n} of the {of} rules are rough guesses for now. They keep the game working, but their evidence is thin or missing. They are marked wherever they appear.",
   "alsoHere": "Also in the book",

@@ -180,8 +180,15 @@ export function MapStage(): JSX.Element {
     return `${measureName(model, by)}: ${outOf10(c.measures[by], s.step > 0)}`;
   };
 
+  /** The wheel over the map never scrolls the page under it (cold playtest 11, must fix 11). */
+  const holdWheel = (el: HTMLDivElement) => {
+    const stop = (e: WheelEvent) => e.preventDefault();
+    el.addEventListener("wheel", stop, { passive: false });
+    onCleanup(() => el.removeEventListener("wheel", stop));
+  };
+
   return (
-    <div class="bw-mapstage">
+    <div class="bw-mapstage" ref={holdWheel}>
       <MapView geo={geo()!} ariaLabel={t("boardui.map.aria")} onReady={onReady} class="bw-map">
         <MapMarks map={map} view={view} moving={moving} wales={walesZoom} />
       </MapView>

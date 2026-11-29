@@ -22,7 +22,7 @@
  "build.answers": "{council} is asking for {measure}. Backing there rises about {n} once this works, then fades over {years} years.",
  "build.deal": "This would keep your deal with {council}.",
  "build.rebuild": "After {event}, builds here take half the time until {year}.",
- "build.preview_fresh_start": "A fresh start here: it costs {n} less, and it has company for years.",
+ "build.preview_fresh_start": "A fresh start in {council}, the first project there. It costs {n} less and has company for years.",
  "build.preview_need_more": "{measure} is low in {council}, so this does more there.",
  "build.preview_need_less": "{measure} is already good in {council}, so this does a little less there.",
  "forecast.warning": "{line}",

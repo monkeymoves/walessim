@@ -11,8 +11,10 @@
  * When the report is taller than the screen, a "More below" sign sits at its foot until the reader
  * has scrolled to the end (fix round 2: the election's last "Why?" read as clipped).
  *
- * As a stop it holds the clock until "Carry on". From the time line it opens the same report for
- * a past term.
+ * As a stop it holds the clock until "Carry on". After a lost election Carry on shows only once a
+ * deal is picked: until then the foot says to pick one, so the outline and the eye go to the deals,
+ * never to a greyed Carry on (cold playtest 11, must fix 4). From the time line it opens the same
+ * report for a past term.
  *
  * On a board in groups (All Wales) the election lists councils by group, and each line says which
  * part of Wales its council is in.
@@ -32,6 +34,7 @@ import { MeasureInk, Tinted } from "./Tinted";
 import { changeMarks, measureMarks } from "./measureColours";
 import { chapterLine, chapterName, councilName, measureName, say, signed, tx } from "./words";
 import { AfterCard } from "./clock/AfterCard";
+import { focusTarget } from "./clock/needsDom";
 
 type TermProps = { report: TermReportData; asStop: boolean; ended?: boolean };
 
@@ -67,6 +70,8 @@ function TermSheet(props: TermProps): JSX.Element {
   };
   /** Leave the report for the board, paused (to choose a law or look at a council): never runs the clock. */
   const leave = () => (props.asStop ? game.clock.look() : game.setTermOpen(null));
+  /** The foot's "Pick a deal first": back up to the deals, with the focus on their heading. */
+  const toDeals = () => focusTarget({ kind: "answers", of: "deal" });
   let sheet!: HTMLDivElement;
   let scroller!: HTMLDivElement;
   const [more, setMore] = createSignal(false);
@@ -127,9 +132,12 @@ function TermSheet(props: TermProps): JSX.Element {
       <footer class="bw-term-foot">
         <Show when={props.asStop}><AfterCard /></Show>
         <Show when={props.asStop} fallback={<StampButton onClick={close}>{t("boardui.term.close")}</StampButton>}>
-          <StampButton onClick={close} why={mustDeal() ? t("boardui.deal.first") : null} data-testid="bw-term-on" data-needs="carry-on">
-            {props.ended ? t("boardui.report.toEnd") : t("boardui.stop.carryOn")}
-          </StampButton>
+          {/* no greyed Carry on while a deal waits: the deals are the one thing to act on (cold playtest 11, must fix 4) */}
+          <Show when={!mustDeal()} fallback={<button type="button" class="inklink small bw-term-first" onClick={toDeals} data-testid="bw-term-first">{t("boardui.deal.first")}</button>}>
+            <StampButton onClick={close} data-testid="bw-term-on" data-needs="carry-on">
+              {props.ended ? t("boardui.report.toEnd") : t("boardui.stop.carryOn")}
+            </StampButton>
+          </Show>
         </Show>
       </footer>
     </div>

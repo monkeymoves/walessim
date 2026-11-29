@@ -14,18 +14,18 @@ import { defaultPrefs } from "./prefs";
 import { liveQueue, runUpStops, stopsToShow, type QueuedStop } from "./stops";
 import { heldForPlayer, targetName, waitingOn, type NeedsTarget, type WaitingSession } from "./waiting";
 
-const realPath = join(__dirname, "..", "..", "..", "..", "public", "board-model.southeast.json");
+const realPath = (board: string) => join(__dirname, "..", "..", "..", "..", "public", `board-model.${board}.json`);
 let real = false;
 /** The real model when it is built and checks; the fixture while another package has it half changed. */
-function load(): BoardModel {
-  try { if (existsSync(realPath)) { const m = acceptBoardModel(JSON.parse(readFileSync(realPath, "utf8"))); real = true; return m; } } catch { /* being rebuilt */ }
+function load(board = "southeast"): BoardModel {
+  try { if (existsSync(realPath(board))) { const m = acceptBoardModel(JSON.parse(readFileSync(realPath(board), "utf8"))); if (board === "southeast") real = true; return m; } } catch { /* being rebuilt */ }
   return boardFixture();
 }
 
 const calm: WaitingSession = {
   phase: "play", answerWaiting: false, queued: 0, hidden: false, holdWhileReading: true,
   sheet: null, selected: false, why: false, visit: false, warning: false, term: false,
-  dealWaiting: false, visitOffer: false, stepByStep: false, playing: true, justOpened: false, idle: false,
+  dealWaiting: false, visitOffer: false, stepByStep: false, playing: true, justOpened: false, idle: false, guide: false,
 };
 const on = (over: Partial<WaitingSession>): NeedsTarget | null => waitingOn({ ...calm, ...over });
 
@@ -70,6 +70,14 @@ describe("the table, row by row", () => {
     expect(on({ stepByStep: true, playing: false })).toEqual({ kind: "next" });
     expect(on({ stepByStep: true, playing: false, sheet: "tree" })).toEqual({ kind: "next" });
   });
+  it("a guide note up: never Play, Next season or a sheet's Close, but a card as ever (cold playtest 11, must fix 2)", () => {
+    expect(on({ playing: false, justOpened: true, guide: true })).toBeNull();
+    expect(on({ playing: false, idle: true, guide: true })).toBeNull();
+    expect(on({ stepByStep: true, playing: false, guide: true })).toBeNull();
+    expect(on({ sheet: "build", selected: true, guide: true })).toBeNull();
+    expect(on({ queued: 1, guide: true })).toEqual({ kind: "carryOn" });
+    expect(on({ phase: "respond", answerWaiting: true, guide: true })).toEqual({ kind: "answers", of: "event" });
+  });
   it("nothing while time runs, while the player has just paused, or on a hidden page", () => {
     expect(on({})).toBeNull();
     expect(on({ sheet: "tree", holdWhileReading: false })).toBeNull();
@@ -83,8 +91,7 @@ describe("the table, row by row", () => {
 
 // ---------- whole games ----------
 
-const model = load();
-const purse = ruleParamOf(model, "B1", "purse_max", 0);
+const southeast = load();
 interface Variant { name: string; stepByStep: boolean; holdWhileReading: boolean }
 const VARIANTS: Variant[] = [
   { name: "on the clock", stepByStep: false, holdWhileReading: true },
@@ -121,8 +128,13 @@ function judge(sess: WaitingSession): { seen: string | null; fault: string | nul
   return { seen: targetName(tg), fault: null };
 }
 
+/** What a game saw: each target's name, the faults, the moments judged, and the targets while a deal waited. */
+interface Played { seen: Set<string>; faults: string[]; moments: number; whileDeal: string[] }
+
 /** One game played by a player who reads, pauses and answers as it goes, judging every moment. */
-function playGame(gameNumber: number, v: Variant): { seen: Set<string>; faults: string[]; moments: number } {
+function playGame(gameNumber: number, v: Variant, model: BoardModel = southeast): Played {
+  const purse = ruleParamOf(model, "B1", "purse_max", 0);
+  const whileDeal: string[] = [];
   const prefs = { ...defaultPrefs(model, false), stepByStep: v.stepByStep, holdWhileReading: v.holdWhileReading };
   const seen = new Set<string>();
   const faults: string[] = [];
@@ -138,9 +150,10 @@ function playGame(gameNumber: number, v: Variant): { seen: Set<string>; faults: 
       phase: s.phase, answerWaiting: s.phase === "respond", queued: queue.length, hidden, holdWhileReading: v.holdWhileReading, ...open,
       dealWaiting: !!head?.term && head.stop.kind !== "ended" && s.pending.some((p) => p.kind === "deal"),
       visitOffer: head?.stop.kind === "visit" && !!head.stop.ref,
-      stepByStep: v.stepByStep, playing, justOpened, idle,
+      stepByStep: v.stepByStep, playing, justOpened, idle, guide: false,
     };
     const j = judge(sess);
+    if (!hidden && head?.term && s.pending.some((p) => p.kind === "deal")) whileDeal.push(j.seen ?? "nothing");
     moments++;
     if (j.seen) seen.add(j.seen);
     if (j.fault && faults.length < 5) faults.push(`game ${gameNumber}, step ${s.step}: ${j.fault}`);
@@ -160,7 +173,7 @@ function playGame(gameNumber: number, v: Variant): { seen: Set<string>; faults: 
       if (r % 4 === 0) { open = { ...open, why: true }; look(); open = { ...open, why: false }; }
       if (s.phase === "respond") {
         const o = first("respond");
-        if (!o) { faults.push(`game ${gameNumber}: an event with no answer`); return { seen, faults, moments }; }
+        if (!o) { faults.push(`game ${gameNumber}: an event with no answer`); return { seen, faults, moments, whileDeal }; }
         s = act(model, s, o.action);
         continue;
       }
@@ -207,7 +220,7 @@ function playGame(gameNumber: number, v: Variant): { seen: Set<string>; faults: 
     queue = liveQueue([...queue, ...stopsToShow(model, prefs, [t.report]), ...runUpStops(model, [t.report], s)], s, purse);
   }
   if (s.phase !== "ended") faults.push(`game ${gameNumber} (${v.name}): did not reach 2050`);
-  return { seen, faults, moments };
+  return { seen, faults, moments, whileDeal };
 }
 
 describe("over whole games, a held clock always has exactly one thing to act on", () => {
@@ -232,4 +245,21 @@ describe("over whole games, a held clock always has exactly one thing to act on"
       expect([...all], k).toContain(k);
     }
   });
+});
+
+describe("after a lost election on All Wales the outline is on the deals, never on Carry on (cold playtest 11, must fix 4)", () => {
+  // All Wales loses most first elections when little is built, and often answers an event in the same season
+  const wales = load("wales");
+  it.runIf(wales !== southeast && existsSync(realPath("wales")))("over many games, every moment a deal waits points at the deals", () => {
+    let dealMoments = 0;
+    for (const g of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const out = playGame(g, VARIANTS[0]!, wales);
+      expect(out.faults).toEqual([]);
+      // an event answered first, or Why? read over the card, come before the deals; Carry on never
+      expect(out.whileDeal.filter((x) => !["answers-deal", "answers-event", "close-why"].includes(x)), `game ${g}`).toEqual([]);
+      if (out.whileDeal.length) expect(out.whileDeal, `game ${g}`).toContain("answers-deal");
+      dealMoments += out.whileDeal.length;
+    }
+    expect(dealMoments).toBeGreaterThan(8);
+  }, 240_000);
 });

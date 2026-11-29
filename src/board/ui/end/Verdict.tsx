@@ -9,6 +9,10 @@
  * place furthest behind in 2026 and in 2050, the elections, the deals and the trouble called off by
  * what you built. In a hard game it ends
  * on the turns you could have taken, so a loss reads as a story with a fork in it, not a grade.
+ *
+ * Cold playtest 11, must fix 8: the years wear Wales down, so careful play in a hard future can
+ * end level with 2026 or below it while far ahead of doing nothing. Then the verdict line says
+ * both in one sentence, the future is named under it, and a hard one is called hard.
  */
 import { For, Show, type JSX } from "solid-js";
 import { formatNum, t } from "../lang";
@@ -16,23 +20,19 @@ import * as api from "../../engine/api";
 import type { BoardModel, BoardState, Ending, Frame } from "../../engine/api";
 import { councilList, councilName, fill, listOf, measureName, outOf10, projectName, tx } from "../words";
 import {
-  backingAtEnd, calledOffOf, dealsOf, electionShares, electionsOf, shareShown, sharesShown, shownGap, hardGame, littleOf, lowestIn, promiseOf, turnsNotTaken, verdictOf, type Turn,
+  backingAtEnd, calledOffOf, dealsOf, electionShares, electionsOf, shareShown, sharesShown, shownGap, hardGame, lowestIn, promiseOf, turnsNotTaken, verdictOf, type Turn, type Verdict as VerdictView,
 } from "./record";
 import { bandKey } from "./view";
 import { Tinted } from "../Tinted";
 import { changeMarks, measureMarks } from "../measureColours";
 import { byGroupLine, GroupRecord } from "./GroupRecord";
-import { tenths } from "../clock/headway";
+import { bandLinesOf, signedTenth, tenthText as tenth, tenths } from "../clock/headway";
 
 const whole = (n: number) => formatNum(Math.round(n));
-/** Left for 2050 and its gaps, to a tenth, as the top strip shows them. */
-const tenth = (n: number) => formatNum(tenths(n), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-/** "+6.2", "−3.0" or "0.0": tenths, with a true minus sign. */
-const signedTenth = (n: number) => { const r = tenths(n); return r > 0 ? `+${tenth(r)}` : r < 0 ? `\u2212${tenth(-r)}` : tenth(0); };
 
 export function Verdict(props: { model: BoardModel; state: BoardState; ending: Ending; frames: Frame[] }): JSX.Element {
   const model = props.model;
-  const v = verdictOf(props.ending, littleOf(model));
+  const v = verdictOf(props.ending, bandLinesOf(model));
   const promise = promiseOf(model, props.state);
   const then = lowestIn(model, props.frames[0]!);
   const now = lowestIn(model, props.frames[props.frames.length - 1]!);
@@ -56,7 +56,8 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
   return (
     <section class="be-verdict" aria-labelledby="be-verdict-title" data-testid="be-verdict">
       <p class="label" id="be-verdict-title">{t("boardend.verdict.label", { year: model.game.end_year })}</p>
-      <p class="be-verdict-line" data-testid="be-band">{t(bandKey(props.ending.scores.band, model.game.board))}</p>
+      <p class="be-verdict-line" data-testid="be-band">{verdictLine(model, props.ending, v, gapNothing)}</p>
+      <FutureLine model={model} state={props.state} v={v} />
       <p class="story">{t("boardend.verdict.decides")}</p>
       <div class="be-scores">
         <div class="be-score be-score-main" data-testid="be-vs-start">
@@ -153,6 +154,32 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
         </div>
       </Show>
     </section>
+  );
+}
+
+/**
+ * The verdict in one line: "A hard 24 years." first in a hard future; then the band, or, when the
+ * player is plainly ahead of doing nothing without being better than 2026, the band and that gap
+ * in one sentence (`boardend.bandBut.<band>`, a board's own first, as `bandKey` reads them).
+ */
+export function verdictLine(model: BoardModel, ending: Ending, v: VerdictView, gapNothing: number): string {
+  const band = ending.scores.band;
+  const body = v.leadNothing
+    ? t(bandKey(band, model.game.board, "bandBut"), { d: tenth(gapNothing) })
+    : t(bandKey(band, model.game.board));
+  return v.hardFuture ? `${t("boardend.verdict.hard", { years: model.game.end_year - model.game.first_year })} ${body}` : body;
+}
+
+/** The future the game drew, named plainly, and called hard when doing nothing ended much worse. */
+function FutureLine(props: { model: BoardModel; state: BoardState; v: VerdictView }): JSX.Element {
+  const future = props.model.futures.find((f) => f.id === props.state.future);
+  const fell = shownGap(props.v.start, props.v.autopilot, "behind");
+  return (
+    <Show when={future}>
+      <p class="story" data-testid="be-future">{t(props.v.hardFuture ? "boardend.verdict.futureHard" : "boardend.verdict.future", {
+        future: tx(future!.name), note: tx(future!.note), d: tenth(fell),
+      })}</p>
+    </Show>
   );
 }
 

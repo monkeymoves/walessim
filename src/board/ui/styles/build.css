@@ -41,8 +41,11 @@
 .bw-fare-n.short { background: var(--warn-paper); padding: 2px 6px 1px 14px; position: relative; color: var(--warn); }
 .bw-fare-n.short::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 9px; background: var(--warn-hatch); }
 .bw-fare-unit { display: block; text-align: right; }
-.bw-ticket.locked .bw-ticket-face { color: var(--ink); }
-.bw-ticket.locked .bw-ticket-stub { opacity: 0.55; }
+/* a locked ticket is flat paper, not raised stock, and does not light under the pointer: it opens
+   to say why, but never looks like a build to click (cold playtest 11, should fix 7) */
+.bw-ticket.locked { background: var(--paper-2); box-shadow: none; outline: 1px dashed var(--ink-2); outline-offset: -1px; }
+.bw-ticket.locked .bw-ticket-face { color: var(--ink-2); cursor: default; }
+.bw-ticket.locked .bw-ticket-face:hover { background: none; }
 
 /* ---------- opened: what it would do, and Build ---------- */
 .bw-ticket-more { display: grid; gap: 7px; padding: 10px 12px 12px 14px; border-top: var(--perforation); }

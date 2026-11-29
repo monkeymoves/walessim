@@ -37,6 +37,9 @@
   "head.ifBuilt": "If you build it: {n} ({change})",
   "head.ifBuiltTiny": "If you build it: {n} (less than 0.1 more)",
   "head.tip": "Your result is the Wales you leave in 2050. It is {now} out of 100 now, and was {start} in 2026. It counts a build from the day you start it. A game estimate, not a forecast.",
+  "head.nothing": "{d} against doing nothing",
+  "head.nothingLevel": "Level with doing nothing",
+  "head.nothingTip": "Doing nothing, the same game on autopilot with the same weather and events, stands at {n} now. The years wear places down, so beating doing nothing is your play counting.",
   "guide.map": "Click a council on the map, or in the list, to see how it is doing.",
   "guide.council": "These bars are its six scores. The black tick is 2026. Press Build to spend coins here.",
   "guide.build": "Point at a project to see its change on the bars, dotted. Pick one and build it.",
@@ -129,5 +132,8 @@
   "protect.card.late": "Too late for this warning: built by the end of {when}, after {event} is due ({from} to {to}).",
   "protect.card.after": "After that it guards {covered} against the next one.",
   "protect.card.elsewhere": "{event} is warned for {councils}. Built here, this does not call it off there.",
-  "protect.card.already": "{event} is already called off in {councils} by what you built."
+  "protect.card.already": "{event} is already called off in {councils} by what you built.",
+  "backers.fall": "{n} fewer: the start's goodwill fades",
+  "backers.fallPassed": "{n} fewer: places want something built near",
+  "backers.tip": "The goodwill your start brought fades as moods move. From {year}, a council with nothing built in or near it backs you a little less each year."
 }

@@ -11,7 +11,7 @@ import { createEffect, createMemo, onCleanup, onMount, Show, type JSX } from "so
 import { t } from "./lang";
 import { TabButton } from "../../ui/parts";
 import { GUIDE_ANCHOR, GUIDE_DONE, GUIDE_NOTES, guideAfter, guideGotIt, guideNote, type GuideCtx, type GuideNote } from "./clock/guide";
-import { useGame } from "./game";
+import { useGame, type Game } from "./game";
 
 /** Put a note under the top strip item `testid`, clear of the panel on the right, its pin pointing at the item. */
 function pinUnder(el: HTMLElement, testid: string): void {
@@ -47,25 +47,31 @@ function Note(props: { note: GuideNote; index: number; onGotIt: () => void; onSk
   );
 }
 
+/** What the guide reads from the board: what is open, and whether the player has built. */
+function guideCtx(game: Game): GuideCtx {
+  const shown = game.clock.shown();
+  return {
+    selected: game.selected() !== null,
+    buildOpen: shown.includes("build"),
+    // the clock's own lesson on pause and speed is a help note too: one at a time
+    otherOpen: shown.some((o) => o !== "build") || game.clock.lessonShows(),
+    built: !!game.state()?.log.some((e) => e.action.kind === "build"),
+  };
+}
+
+/** The guide note showing now, or null. The needs-you outline reads it too (clock/NeedsYou.tsx): no outline on Play while a note says what to do. */
+export const guideNow = (game: Game): ReturnType<typeof guideNote> =>
+  game.screen() === "board" && game.state()?.phase === "play" ? guideNote(game.guide(), guideCtx(game)) : null;
+
 export function Guide(): JSX.Element {
   const game = useGame();
-  const ctx = (): GuideCtx => {
-    const shown = game.clock.shown();
-    return {
-      selected: game.selected() !== null,
-      buildOpen: shown.includes("build"),
-      // the clock's own lesson on pause and speed is a help note too: one at a time
-      otherOpen: shown.some((o) => o !== "build") || game.clock.lessonShows(),
-      built: !!game.state()?.log.some((e) => e.action.kind === "build"),
-    };
-  };
   // each doing note moves on when the player does what it asks
   createEffect(() => {
     const n = game.guide();
-    const next = guideAfter(n, ctx());
+    const next = guideAfter(n, guideCtx(game));
     if (next !== n) game.guideTo(next);
   });
-  const current = createMemo(() => (game.screen() === "board" && game.state()?.phase === "play" ? guideNote(game.guide(), ctx()) : null));
+  const current = createMemo(() => guideNow(game));
   return (
     <Show when={current()} keyed>
       {(c) => <Note note={c.note} index={c.index} onGotIt={() => game.guideTo(guideGotIt(c.index))} onSkip={() => game.guideTo(GUIDE_DONE)} />}

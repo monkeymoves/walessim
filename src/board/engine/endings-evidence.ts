@@ -6,6 +6,7 @@
 import { siteCouncil, siteCouncils } from "./conditions";
 import { inArea } from "./areas";
 import { riverAt } from "./events";
+import { furthestBehind } from "./end-conditions";
 import { councilMean, fairnessGap } from "./score";
 import { isRiverEvent, shownYear } from "./story-terms";
 import { eventRiverAt, townOf } from "./story-places";
@@ -127,13 +128,17 @@ export function gapTold(model: BoardModel, state: BoardState): Set<"closed" | "w
 }
 
 /**
- * Would a gap line say the opposite of a chapter? A chapter tells one term and the line the whole
- * run, so "Closing the gap" and "the gap has grown" can both be true, but read as a contradiction
- * (playtest 9, must-fix 3). The end then leaves the gap line out: it says less, never the opposite.
+ * Would a gap line say the opposite of a chapter, or of the end screen's place furthest behind? A
+ * chapter tells one term and the line the whole run, so "Closing the gap" and "the gap has grown"
+ * can both be true, but read as a contradiction (playtest 9, must-fix 3). The gap is measured on the
+ * lowest councils together, so it can close while the one furthest behind falls further (playtest
+ * 11, must-fix 12). The end then leaves the gap line out: it says less, never the opposite.
  */
 export function gapClashes(model: BoardModel, state: BoardState): boolean {
   const told = gapTold(model, state);
-  return gapClosed(model, state) ? told.has("wider") : told.has("closed");
+  const then = state.history[0]?.councils;
+  const behindFell = !!then && furthestBehind(model, state.councils) < furthestBehind(model, then);
+  return gapClosed(model, state) ? told.has("wider") || behindFell : told.has("closed");
 }
 
 /** True when every slot a line names has a value, so it can be said whole. */

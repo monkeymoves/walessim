@@ -49,7 +49,8 @@ export function GroupStrip(): JSX.Element {
               </span>
               <span class="small bw-group-low" data-measure={c.lowest.measure}>
                 <i class="bw-group-yarn" aria-hidden="true" />
-                <Tinted text={t("boardui.groups.lowest", { measure: measureName(model, c.lowest.measure), value: num(c.lowest.value) })} marks={changeMarks(model, c.lowest.measure)} />
+                {/* one line of words beside the yarn, the figure labelled "of 10" where it sits (cold playtest 11, should fix 4) */}
+                <span><Tinted text={t("boardui.groups.lowest", { measure: measureName(model, c.lowest.measure), value: num(c.lowest.value) })} marks={changeMarks(model, c.lowest.measure)} /></span>
               </span>
             </button>
           )}

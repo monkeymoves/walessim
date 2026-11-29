@@ -114,3 +114,25 @@ Q11 is starred because All Wales turns the tipping stop off (`model/board/boards
 **Came back:** map crop (round 3 must-fix 13); cards and tags over text (must-fix 11, now the "Waiting for you" tab); coins piling up; "Yfory" and Pil/Pill in Welsh; the clock rushing.
 
 **Luke's notes as a newcomer meets them.** 1 Life in the region: fixed in meaning (8 of 8 got Q12), but its chip is cut to "Life in the regi..." for 5 of 8. 2 hatching: no complaint, fixed. 3 protection: fixed, "Called off ... stopped by what you built" was a best moment for paradox, student, pupil and powys. 4 visits repeat: fixed, but the Choose button is now the worst stall. **5 same same but different: not fixed as a person meets it**; endings differ, yet every person's result sat within a few points of 47.8, and the careless student scored 49.9 against her careful 50.3. 6 home page timeline: fixed (only the Welsh "Yfory" label). 7 visit map icons: fixed (the Rhondda tip picker was a best moment). 8 colour the data: no complaint, fixed. 9 which game is which: mostly fixed; pupil was "slightly" confused by two games on one page.
+
+## Fixed after round 4 (29 November 2026)
+
+Fixed in four parts, joined by the coordinator. Numbering is this report's must fix (MF) and should fix (SF) lists.
+
+- MF1, visit Choose off screen: fixed. Choose and Leave sit in a sticky foot on every visit sheet (place/ChooseFoot.tsx); the waiting outline sits on the choices until one is picked, then on Choose.
+- MF2, Play dead while a sheet holds the clock: fixed. Play and Space close the sheet and run (clock/play.ts); no outline on Play while a guide note shows.
+- MF3, laws sheet: fixed. Its head with Close is sticky; Pass and Repeal ask once, with the backing before and after.
+- MF4, deal outline on a greyed Carry on: fixed. No greyed Carry on; the foot points back to the deals, then one Carry on.
+- MF5, tab and stamps over card text: fixed. Cards leave room for the tab, the ring sits outside its target, the stamp has room for its turn.
+- MF6, top strip cut off: fixed. Strip lines wrap; nothing cut at 1280 or 1440, English or Welsh.
+- MF7, "a young person writes": fixed. The home page now says someone who lives there writes.
+- MF8, the headline is flat for people: fixed by framing, measured first. A careful human-style bot (80 games) reaches "a little better" in middling futures (two builds a year in one branch: +9 to +14), so no rule numbers moved. The strip shows "+n against doing nothing" in play, and the end line names a hard future and credits the gap ("A hard 24 years. You left Wales a little worse than 2026, but about 9.9 points better than doing nothing would have").
+- MF9, backing slides with no warning: fixed. The backers chip says why on the first fall, before the first election.
+- MF10, "on a line on the line": fixed (All Wales words).
+- MF11, map cropped mid zoom and page scroll: fixed. The zoom eases under the last frame; the board cannot scroll under the wheel. The 14 to 34 px shift was not reproduced.
+- MF12, text that contradicts the board: fixed. The comeback needs the place furthest behind to move the same way; term lines are one per cause; "already good" never names a measure the council asks for.
+- MF13, rule book words and the result working: fixed. The top bar's rule book opens on the map game; the end screen shows both sums and the band lines.
+- SF1 "rule V1" jargon: removed. SF2 coins piling up: the purse-full stop is on for All Wales. SF4 two figures per council: labelled "scores" and "backing". SF6 visit odds: each light place option says how it can go before you choose. SF7: the fresh-start note names its council.
+- Left: the South East's name doubling in one line, "here" for the far end of a line in the build menu, Fast still rushing some players (a taste call for Luke), and the Welsh list (needs the fluent reviewer).
+
+One accident in this round: boardui.json was overwritten mid-round with an old copy (it undid Luke's note 1). The coordinator rebuilt it from the committed version plus the parts' new and changed keys.

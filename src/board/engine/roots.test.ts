@@ -144,7 +144,7 @@ describe("rule R3, a fresh start", () => {
     const records = after.ledger.filter((c) => c.quantity === "coins" && c.step === 0).slice(-2);
     expect(records.map((c) => [c.rule, c.delta])).toEqual([["R3", 1], ["project:social-homes", -3]]);
     expect(freshStartHere(model, after, code)).toBe(false);
-    expect(preview(model, s, { kind: "build", project: "social-homes", site: { council: code } }).notes[0]).toEqual({ key: "board.build.preview_fresh_start", vars: { n: 1 } });
+    expect(preview(model, s, { kind: "build", project: "social-homes", site: { council: code } }).notes[0]).toEqual({ key: "board.build.preview_fresh_start", vars: { n: 1, council: model.councils.find((c) => c.code === code)!.name } });
   });
 
   it("counts as company for eight years, so its roots grow at the joined rate (with R1)", () => {

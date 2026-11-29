@@ -5,13 +5,13 @@
  * makes or breaks, the backing a council that asked for it gives (P7), and notes on a fresh start
  * (R3) and need (R4). Roots start at 1, so a preview shows the size on the day it opens.
  */
-import { answerPoints, answersOf, answerYears } from "./asked";
+import { answerPoints, answersOf, answerYears, askingFor } from "./asked";
 import { effectAmount, effectTargets, type Origin } from "./effects";
 import { pairApplies } from "./held";
 import { dealServed } from "./deals";
 import { eventNoun, rebuildAfter } from "./events";
 import { blockers, buildDiscounts, buildSteps, costOf, projectDef, projectStateId, readyStepOf, siteOf, yearAfter } from "./projects";
-import { needFactor, needOn } from "./roots";
+import { freshStartHere, needFactor, needOn } from "./roots";
 import { yearOfStep } from "./time";
 import { echoes } from "./spread";
 import type {
@@ -59,8 +59,11 @@ function growthNotes(model: BoardModel, state: BoardState, def: ProjectDef, site
   const notes: Say[] = [];
   const council = (c: string) => model.councils.find((x) => x.code === c)?.name ?? c;
   if (build) {
+    // name the council the fresh start is for: on a line it can be the far end, never "here"
+    // where something is already built (playtest 11, should-fix 7)
     const fresh = buildDiscounts(model, state, def, site).fresh;
-    if (fresh > 0) notes.push({ key: "board.build.preview_fresh_start", vars: { n: fresh } });
+    const freshAt = councils.find((c) => freshStartHere(model, state, c));
+    if (fresh > 0 && freshAt) notes.push({ key: "board.build.preview_fresh_start", vars: { n: fresh, council: council(freshAt) } });
     const deal = dealServed(model, state, councils, def.id, readyStepOf(state, buildSteps(model, state, def, site)));
     if (deal) notes.push({ key: "board.build.deal", vars: { council: council(deal.council) } });
     const rebuild = councils.map((c) => rebuildAfter(model, state, c)).find((x) => !!x);
@@ -72,7 +75,8 @@ function growthNotes(model: BoardModel, state: BoardState, def: ProjectDef, site
   const seen = lifts.flatMap((m) => councils.map((c) => ({ m, c, f: needFactor(model, c, m) })));
   const name = (m: string) => model.measures.find((x) => x.id === m)?.name ?? m;
   const more = seen.filter((x) => x.f > 1).sort((a, b) => b.f - a.f)[0];
-  const less = seen.filter((x) => x.f < 1).sort((a, b) => a.f - b.f)[0];
+  // never "already good" about a measure the council is asking for (its weakest; playtest 11, must-fix 12)
+  const less = seen.filter((x) => x.f < 1 && !askingFor(model, state, x.c).includes(x.m)).sort((a, b) => a.f - b.f)[0];
   if (more) notes.push({ key: "board.build.preview_need_more", vars: { measure: name(more.m), council: council(more.c), n: more.f } });
   if (less) notes.push({ key: "board.build.preview_need_less", vars: { measure: name(less.m), council: council(less.c), n: less.f } });
   return notes;

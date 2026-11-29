@@ -12,14 +12,14 @@
 import * as api from "../../engine/api";
 import type { BoardModel, BoardState, CouncilCode, ElectionResult, Ending, Frame, MeasureId, Text } from "../../engine/api";
 import { meanOf } from "./view";
-import { ruleParamOf } from "../rules";
+import { bandLinesOf, tenths } from "../clock/headway";
 
 export type Against = "ahead" | "behind" | "level";
 /** Ahead or behind by `little` points or more (rule G1 `band_little`, the same line the result band draws), else level. */
 const against = (d: number, little: number): Against => (d >= little ? "ahead" : d <= -little ? "behind" : "level");
 
-/** The points that count as "a little" better or worse (rule G1 `band_little`), from the model. */
-export const littleOf = (model: BoardModel): number => ruleParamOf(model, "G1", "band_little", 1.5);
+/** Rule G1's lines for the result (clock/headway.ts `bandLinesOf`): a little, plainly, much. */
+export type BandLines = ReturnType<typeof bandLinesOf>;
 
 export interface Verdict {
   /** The 2026 board and the Wales you leave, out of 100. */
@@ -32,16 +32,30 @@ export interface Verdict {
   vsNothing: Against;
   /** Life in the region, averaged over the years played. */
   life: number;
+  /** A hard future: doing nothing ended much worse than 2026 (G1 `band_much` or more below). */
+  hardFuture: boolean;
+  /**
+   * Not better than 2026, but plainly ahead of doing nothing (G1 `band_some` or more): the verdict
+   * leads with that (cold playtest 11, must fix 8: players who won four elections were told only
+   * that they left Wales worse).
+   */
+  leadNothing: boolean;
 }
 
 /**
  * Both comparisons in one: against 2026 follows the result band, so the words never disagree with
- * the verdict line; against doing nothing uses the same "a little" line.
+ * the verdict line; against doing nothing uses the same "a little" line. Gaps are read from the
+ * figures as shown, to a tenth.
  */
-export function verdictOf(ending: Ending, little: number): Verdict {
+export function verdictOf(ending: Ending, lines: Pick<BandLines, "little" | "some" | "much">): Verdict {
   const s = ending.scores;
   const vsStart: Against = s.band.endsWith("better") ? "ahead" : s.band.endsWith("worse") ? "behind" : "level";
-  return { start: s.start, left: s.result, vsStart, autopilot: ending.autopilot.result, vsNothing: against(s.result - ending.autopilot.result, little), life: s.life };
+  const autopilot = ending.autopilot.result;
+  return {
+    start: s.start, left: s.result, vsStart, autopilot, vsNothing: against(s.result - autopilot, lines.little), life: s.life,
+    hardFuture: tenths(autopilot) - tenths(s.start) <= -lines.much,
+    leadNothing: vsStart !== "ahead" && tenths(s.result) - tenths(autopilot) >= lines.some,
+  };
 }
 
 /**

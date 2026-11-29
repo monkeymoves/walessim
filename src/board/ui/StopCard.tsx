@@ -153,7 +153,10 @@ export function StopCard(props: { item: QueuedStop }): JSX.Element {
     <div ref={card} tabindex="-1" class={`bw-stop bw-lane bw-stop-${stop().kind}`} classList={{ "on-slate": stop().kind === "warning" }} role="alertdialog" aria-labelledby="bw-stop-title" aria-describedby="bw-stop-line" data-testid="bw-stop" data-needs-card>
       <Show when={stop().kind === "warning"}><span class="bw-slip-pin" aria-hidden="true" /></Show>
       <p class="label bw-stop-when">
-        {whenWords(model, stopStep(props.item.step, stop().kind), true)}. {title()}
+        {/* a called-off event names the season it was due as a past date, "Called off, Autumn 2033", so it never reads as a card from another season (cold playtest 11, should fix 7) */}
+        {stop().kind === "called_off"
+          ? t("boardclock.protect.off.label", { when: whenWords(model, stopStep(props.item.step, stop().kind), true) })
+          : `${whenWords(model, stopStep(props.item.step, stop().kind), true)}. ${title()}`}
         <Show when={waiting() > 1}><span class="bw-stop-count" data-testid="bw-stop-count">. {t("boardclock.card.count", { n: 1, of: waiting() })}</span></Show>
       </p>
       <Show when={run()} keyed>

@@ -23,7 +23,7 @@
  "build.answers": "Mae pobl {council} eisiau gweld {measure} yn gwella. Mae'r gefnogaeth yno'n codi tua {n} unwaith y bydd hwn yn gweithio, ac yna'n pylu dros {years} blynedd.",
  "build.deal": "Byddai hyn yn cadw eich bargen gyda {council}.",
  "build.rebuild": "Ar ôl {event}, mae adeiladu yma'n cymryd hanner yr amser tan {year}.",
- "build.preview_fresh_start": "Dechrau newydd yma: mae'n costio {n} yn llai, ac am flynyddoedd mae'n tyfu fel pe bai ganddo gymdogion.",
+ "build.preview_fresh_start": "Dechrau newydd yn {council}, y prosiect cyntaf yno. Mae'n costio {n} yn llai, ac am flynyddoedd mae'n tyfu fel pe bai ganddo gymdogion.",
  "build.preview_need_more": "Mae {measure} yn isel yn {council}, felly mae hyn yn gwneud mwy yno.",
  "build.preview_need_less": "Mae {measure} eisoes yn dda yn {council}, felly mae hyn yn gwneud ychydig yn llai yno.",
  "forecast.warning": "{line}",

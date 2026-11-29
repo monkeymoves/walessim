@@ -30,6 +30,12 @@
 
 /* ---------- the laws ---------- */
 .bw-laws { left: 50%; top: 14px; transform: translateX(-50%); width: min(620px, calc(100% - 28px)); max-height: calc(100% - 28px); overflow: auto; }
+/* the head and its Close stay in view while the laws scroll under it (cold playtest 11, must fix 3) */
+.bw-laws > .bw-tree-head { position: sticky; top: 0; z-index: 2; background: var(--paper) var(--grain); }
+/* Pass or Repeal asks once, with the count after */
+.bw-law-ask { display: grid; gap: 8px; padding: 8px 10px; width: 100%; box-shadow: inset 3px 0 0 var(--ink), var(--shadow-flat); background: var(--paper); }
+.bw-law-ask p { margin: 0; }
+.bw-law-ask-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .bw-laws-list { display: grid; gap: 4px; padding: 6px 18px 16px; }
 .bw-law { display: grid; gap: 5px; justify-items: start; padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .bw-law-cost { display: grid; gap: 2px; padding: 6px 8px; background: var(--paper-2); box-shadow: inset 3px 0 0 var(--ink); width: 100%; }

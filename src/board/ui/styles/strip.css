@@ -1,12 +1,14 @@
 /* The top strip: the date, the purse, the two scores, the councils backing you, the language.
-   Each line stays on one line, and a line too long for the room ends in an ellipsis; its tip still
-   says it all (the Welsh pass, fix round 2: a long word pushed the language switch off the edge). */
+   No line is ever cut short (cold playtest 11, must fix 6: "Life in the regi...", "This counts 0.2
+   still to c...", Welsh too): a line too long for its chip wraps inside the chip's own width, and
+   nothing in the strip grows past its share, so the language switch keeps its place (the Welsh
+   pass, fix round 2). */
 
-.bw-strip { display: flex; align-items: center; gap: 18px; min-height: 66px; padding: 8px var(--margin) 8px; min-width: 0; max-width: 100%; }
+.bw-strip { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 8px var(--margin) 8px; min-width: 0; max-width: 100%; }
 .bw-home { display: grid; place-items: center; width: 34px; height: 34px; color: var(--ink-2); flex: none; }
 .bw-home:hover { color: var(--ink); background: rgba(245, 243, 234, 0.45); }
 .bw-year { display: flex; align-items: center; gap: 12px; flex: none; }
-.bw-yearnote { display: grid; line-height: 1.3; color: var(--ink-2); white-space: nowrap; min-width: 96px; }
+.bw-yearnote { display: grid; line-height: 1.3; color: var(--ink-2); max-width: 11em; }
 .bw-yearnote b { color: var(--ink); font-weight: var(--wght-grot-strong); }
 
 /* the purse: a brass coin ring, the coins, and why the income moved (cold playtest 9, should fix 8) */
@@ -21,47 +23,65 @@
 .bw-coin-fill { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: butt; }
 .bw-coin-n { position: relative; font-size: 19px; color: var(--ink); line-height: 1; }
 .bw-coins-line { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
-.bw-coins-note { white-space: nowrap; }
+.bw-coins-note { max-width: 12em; }
 .bw-coins.soon { box-shadow: var(--lit-edge), var(--shadow-flat), inset 0 -3px 0 var(--warn); }
 .bw-coins.soon .bw-coins-note { color: var(--warn); font-weight: var(--wght-grot-strong); }
 .bw-coins.full { background: var(--warn-paper) var(--grain); box-shadow: var(--lit-edge), var(--shadow-flat), inset 0 0 0 2px var(--warn); }
 .bw-coins.full .bw-coins-note { color: var(--ink); font-weight: var(--wght-grot-strong); }
-.bw-coins-why { display: block; white-space: nowrap; color: var(--ink-2); line-height: 1.2; }
+.bw-coins-why { display: block; max-width: 12em; color: var(--ink-2); line-height: 1.2; }
 .bw-coins-why.down { color: var(--warn); }
 
 /* the two scores: Left for 2050 (the result, underlined) and Life in the region */
-.bw-scores { flex: 1; min-width: 0; display: flex; gap: 10px; }
-.bw-scores .tip-host { display: block; min-width: 0; }
+.bw-scores { flex: 1; min-width: min-content; display: flex; gap: 10px; }
+.bw-scores .tip-host { display: block; min-width: min-content; flex: 0 1 auto; }
 .bw-score { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; background: var(--paper) var(--grain); box-shadow: var(--lit-edge), var(--shadow-flat); min-height: 46px; }
 .bw-score-n { flex: none; font-size: 24px; line-height: 1; min-width: 1.6ch; }
-.bw-score-word { display: grid; line-height: 1.2; min-width: 0; }
-.bw-score-word b { font-weight: var(--wght-grot-strong); white-space: nowrap; }
-.bw-score-word .small { color: var(--ink-2); white-space: nowrap; }
+.bw-score-word { display: grid; line-height: 1.2; }
+.bw-score-word b { font-weight: var(--wght-grot-strong); }
+.bw-score-word .small { color: var(--ink-2); }
 .bw-score-main { box-shadow: var(--lit-edge), var(--shadow-flat), inset 0 -3px 0 var(--ink); }
 .bw-head .bw-score-n { min-width: 2.6ch; transition: color 0.4s; }
-.bw-head-note { display: block; font-size: var(--size-small); line-height: var(--lh-small); color: var(--ink-2); white-space: nowrap; }
+.bw-head-note { display: block; font-size: var(--size-small); line-height: 1.25; color: var(--ink-2); max-width: 14em; }
 /* up and down (design-system 3.5): down is the warn colour; up has no colour of its own, so a yarn never stands for "better" and is never mistaken for a measure */
 .bw-head-up { color: var(--ink); font-weight: var(--wght-grot-strong); }
 .bw-head-down { color: var(--warn); font-weight: var(--wght-grot-strong); }
-.bw-head-building { color: var(--stitch-deep); }
+/* against doing nothing: the first line when the player is plainly ahead of it (must fix 8) */
+.bw-head-nothing:first-child { font-weight: var(--wght-grot-strong); }
 .bw-head-if { color: var(--stitch-deep); font-weight: var(--wght-grot-strong); }
 .bw-head.down .bw-score-n { color: var(--warn); }
 
 /* the councils backing you: a slate chip */
 .bw-backers { display: flex; align-items: center; gap: 8px; flex: none; border: 0; background: var(--slate) var(--grain); background-blend-mode: overlay; color: var(--on-slate); padding: 6px 12px 6px 10px; box-shadow: var(--shadow-slate); text-align: left; }
 .bw-backers .figure-big { color: var(--on-slate); font-size: 24px; }
-.bw-backers-word { font-size: var(--size-label); font-stretch: var(--wdth-label); line-height: 1.2; max-width: 92px; color: var(--on-slate-2); text-wrap: balance; }
+.bw-backers-word { display: grid; font-size: var(--size-label); font-stretch: var(--wdth-label); line-height: 1.2; max-width: 92px; color: var(--on-slate-2); text-wrap: balance; }
+/* the first fall in backing says why (cold playtest 11, must fix 9) */
+.bw-backers.fell { box-shadow: var(--shadow-slate), inset 0 -3px 0 var(--warn); }
+.bw-backers.fell .bw-backers-word { max-width: 12em; }
+.bw-backers-why { color: var(--on-slate); font-weight: var(--wght-grot-strong); }
 .bw-lang { flex: none; }
 
-.bw-coins-line, .bw-coins-note, .bw-coins-why, .bw-head-note, .bw-score-word b, .bw-score-word .small { overflow: hidden; text-overflow: ellipsis; }
+
+/* up to 1440 x 900: a smaller date, so the chips beside it have room in Welsh too */
+@media (max-width: 1500px) {
+  .bw-strip { gap: 10px; }
+  .bw-strip .t-year { font-size: 38px; }
+  .bw-year { gap: 8px; }
+  .bw-yearnote { max-width: 8.5em; }
+  .bw-score-word .small { max-width: 8em; }
+}
 
 /* 1280 x 800 */
 @media (max-width: 1360px) {
-  .bw-strip { gap: 12px; min-height: 60px; }
+  .bw-strip { gap: 8px; min-height: 60px; }
+  .bw-strip .t-year { font-size: 34px; }
+  .bw-scores { gap: 8px; }
+  .bw-yearnote { max-width: 8.5em; }
   .bw-backers-word { max-width: 74px; }
   .bw-score-n { font-size: 21px; }
   .bw-score { padding: 4px 9px 4px 8px; }
   .bw-score-word .small { display: none; }
-  .bw-head-note { white-space: normal; max-width: 220px; }
-  .bw-scores .tip-host + .tip-host .bw-score-word b { white-space: normal; max-width: 8em; }
+  .bw-scores .tip-host + .tip-host .bw-score-word b { max-width: 6em; }
+  .bw-backers.fell .bw-backers-word { max-width: 10.5em; }
+  .bw-coins-note, .bw-coins-why { max-width: 10em; }
+  .bw-lang .langtoggle-tab { padding-left: 6px; padding-right: 6px; }
 }

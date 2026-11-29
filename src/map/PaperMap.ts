@@ -226,7 +226,9 @@ export class PaperMap {
 
   /**
    * Zooms the national view to fit some authorities (a council area, a region), or back out to all
-   * of Wales with null or an empty list. Eases from the last frame, then redraws at the new scale.
+   * of Wales with null or an empty list. Eases two frames, then redraws at the new scale: the new
+   * view, drawn first, under the last frame, both moved together. Where one ends the other goes on,
+   * so mid zoom never shows a map cropped in a frame of plain sea (cold playtest 11, must fix 11).
    */
   focusLas(codes: LaCode[] | null): void {
     const boxes = (codes ?? []).map((c) => this.index.byCode.get(c)?.bbox).filter((b): b is [number, number, number, number] => !!b);
@@ -240,7 +242,8 @@ export class PaperMap {
     }
     const same = (a: typeof focus, b: typeof focus) => (a === null && b === null) || (!!a && !!b && a.every((v, i) => Math.abs(v - b[i]!) < 1e-6));
     if (same(focus, this.nat.focus)) return;
-    const from = { ...this.nat.view };
+    // from where the map is now, mid ease if a zoom was under way
+    const from = this.focusAnim ? { ...this.easing } : { ...this.nat.view };
     this.nat.focus = focus;
     const { W, H, dpr } = this.size;
     const to = this.nat.viewFor(W, H, dpr, this.padding);
@@ -248,28 +251,41 @@ export class PaperMap {
     // fit to the size when the ease ends, not when it began: the host may have resized meanwhile
     const finish = () => { this.focusAnim = 0; const z = this.size; this.nat.fit(z.W, z.H, z.dpr, this.padding); this.nat.invalidate("all"); this.renderNow(); };
     if (this.mode !== "national" || this.reduced() || W < 2) { finish(); return; }
-    // ease the last frame from the old view to the new, then draw the new view once
-    const snap = document.createElement("canvas");
-    snap.width = this.natCanvas.width; snap.height = this.natCanvas.height;
-    snap.getContext("2d")!.drawImage(this.natCanvas, 0, 0);
+    const copy = () => {
+      const c = document.createElement("canvas");
+      c.width = this.natCanvas.width; c.height = this.natCanvas.height;
+      c.getContext("2d")!.drawImage(this.natCanvas, 0, 0);
+      return c;
+    };
+    const last = copy();
+    this.nat.fit(W, H, dpr, this.padding); this.nat.invalidate("all"); this.drawNational();
+    const next = copy();
     const ctx = this.natCanvas.getContext("2d")!;
     const sea = this.pal.sea[0] ?? "#9fb6bf";
+    /** A frame drawn for view `v`, moved to show the view under way. */
+    const place = (frame: HTMLCanvasElement, v: { s: number; ox: number; oy: number }) => {
+      const k = this.easing.s / v.s;
+      ctx.setTransform(k, 0, 0, k, dpr * (this.easing.ox - v.ox * k), dpr * (this.easing.oy - v.oy * k));
+      ctx.drawImage(frame, 0, 0);
+    };
     const t0 = performance.now(), D = 420;
     const step = (now: number) => {
       if (this.destroyed) return;
       const t = Math.min(1, (now - t0) / D), e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-      const sc = from.s * (to.s / from.s) ** e, ox = from.ox + (to.ox - from.ox) * e, oy = from.oy + (to.oy - from.oy) * e;
-      const k = sc / from.s;
+      this.easing = { s: from.s * (to.s / from.s) ** e, ox: from.ox + (to.ox - from.ox) * e, oy: from.oy + (to.oy - from.oy) * e };
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = sea; ctx.fillRect(0, 0, snap.width, snap.height);
-      ctx.setTransform(k, 0, 0, k, dpr * (ox - from.ox * k), dpr * (oy - from.oy * k));
-      ctx.drawImage(snap, 0, 0);
+      ctx.fillStyle = sea; ctx.fillRect(0, 0, this.natCanvas.width, this.natCanvas.height);
+      place(next, to);
+      place(last, from);
       if (t < 1) this.focusAnim = requestAnimationFrame(step);
       else finish();
     };
+    this.easing = { s: from.s, ox: from.ox, oy: from.oy };
     this.focusAnim = requestAnimationFrame(step);
   }
   private focusAnim = 0;
+  /** The view a zoom shows now, while it eases. */
+  private easing = { s: 1, ox: 0, oy: 0 };
 
   zoomIn(): void { this.place.zoomIn(); }
   zoomOut(): void { this.place.zoomOut(); }

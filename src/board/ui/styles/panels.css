@@ -88,10 +88,12 @@
 /* ---------- the region list: the place furthest behind first ---------- */
 .bw-region-ask { padding: 0 16px 10px; color: var(--ink); }
 .bw-league { display: grid; padding-top: 6px; }
-.bw-league-row { display: grid; grid-template-columns: 18px 1fr auto auto; gap: 8px; align-items: baseline; width: 100%; border: 0; background: none; padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--rule); }
+/* each figure says what it is where it sits, "scores 4.6" and "backing 6, backs you" (cold playtest 11,
+   should fix 4); the gaps are tight so a long name keeps one line at 1280 wide */
+.bw-league-row { display: grid; grid-template-columns: 16px 1fr auto auto; gap: 6px; align-items: baseline; width: 100%; border: 0; background: none; padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--rule); }
 .bw-league-row:hover { background: var(--paper-2); }
 .bw-league-name { font-weight: var(--wght-grot-strong); }
-.bw-league-backs { min-width: 70px; text-align: right; }
+.bw-league-backs { text-align: right; }
 .bw-league-backs.yes { color: var(--ink); font-weight: var(--wght-grot-strong); }
 
 /* 1280 x 800 */

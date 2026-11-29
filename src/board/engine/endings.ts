@@ -133,6 +133,20 @@ export function focusOf(model: BoardModel, state: BoardState, built: EndingDef):
   return null;
 }
 
+/**
+ * The council an ending about the places furthest behind is about: the one the end screen's record
+ * row names, the furthest behind in 2026 for an ending where they came up (The comeback), the
+ * furthest behind in 2050 for one where they fell back (Two countries). The condition makes it move
+ * the ending's way (end-conditions.ts `lowest_three`), so the evidence names a council that did
+ * (playtest 11, must-fix 12). Null for other endings.
+ */
+export function behindOf(model: BoardModel, state: BoardState, built: EndingDef): CouncilCode | null {
+  const c = built.when.find((x) => x.kind === "lowest_three");
+  const then = state.history[0]?.councils;
+  if (c?.kind !== "lowest_three" || !then) return null;
+  return lowestCouncils(model, c.vs_2026 === "higher" ? then : state.councils, 1)[0] ?? null;
+}
+
 /** Place visits made, from the ledger (a visit's grade is on its cause). */
 function visitsMade(state: BoardState): { place: PlaceId; grade: Grade }[] {
   const out: { place: PlaceId; grade: Grade }[] = [];
@@ -200,7 +214,7 @@ export function ending(model: BoardModel, state: BoardState): Ending {
   const slots: Slots = { ...(named ? projectSlots(model, named, from) : placeSlots(model, from)), ...workSlots(model, state, from) };
   const letter = letterChoices(model, state, built, own.lower, slots)[0];
   const other = nearestNotBuilt(model, state, built);
-  const focus = focusOf(model, state, built);
+  const focus = focusOf(model, state, built) ?? behindOf(model, state, built);
   const clash = gapClashes(model, state);
   return {
     id: built.id, name: built.name, summary: built.summary,

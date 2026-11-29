@@ -62,9 +62,49 @@ export function nearestNotBuilt(model: BoardModel, state: BoardState, built: End
   return byNear(open) ?? byNear(others) ?? built;
 }
 
+/** One game on autopilot: its end state, and Left for 2050 at each step it stopped to decide. */
+interface AutopilotRun { end: BoardState; steps: number[]; left: number[] }
+
+/** The last few autopilot games, by model and game: the top strip asks every season, the end screen once. */
+const runs = new WeakMap<BoardModel, Map<string, AutopilotRun>>();
+const RUNS_KEPT = 4;
+
+/** The same game number and start played on autopilot, played once and kept. */
+function autopilotRun(model: BoardModel, state: BoardState): AutopilotRun {
+  let byGame = runs.get(model);
+  if (!byGame) runs.set(model, (byGame = new Map()));
+  const key = `${state.gameNumber}|${state.start}`;
+  const hit = byGame.get(key);
+  if (hit) return hit;
+  const steps: number[] = [], left: number[] = [];
+  const end = playGame(model, autopilot, state.gameNumber, state.start, undefined, (s) => {
+    // a second look at the same step (a stop, then the year's end) is the later board
+    if (steps[steps.length - 1] === s.step) left[left.length - 1] = scores(model, s).left;
+    else { steps.push(s.step); left.push(scores(model, s).left); }
+  });
+  if (steps[steps.length - 1] !== end.step) { steps.push(end.step); left.push(scores(model, end).left); }
+  const run = { end, steps, left };
+  if (byGame.size >= RUNS_KEPT) byGame.delete(byGame.keys().next().value!);
+  byGame.set(key, run);
+  return run;
+}
+
 /** Scores of the same game number and start played on autopilot. */
 export function autopilotScores(model: BoardModel, state: BoardState): Scores {
-  return scores(model, playGame(model, autopilot, state.gameNumber, state.start));
+  return scores(model, autopilotRun(model, state).end);
+}
+
+/**
+ * Doing nothing so far (cold playtest 11, must fix 8: winners were told they failed): Left for
+ * 2050 of the same game number and start on autopilot, as it stood at the last step on or before
+ * this one where autopilot stopped to decide (the last step of each year and its stops). Same
+ * weather, same events, so the gap is what the player's choices made.
+ */
+export function nothingSoFar(model: BoardModel, state: BoardState): number {
+  const run = autopilotRun(model, state);
+  let i = 0;
+  while (i + 1 < run.steps.length && run.steps[i + 1]! <= state.step) i++;
+  return run.left[i]!;
 }
 
 /**

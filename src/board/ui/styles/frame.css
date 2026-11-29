@@ -1,13 +1,16 @@
 /* The board's frame: the top strip, the stage with the map, the time line along the foot. */
 
-.bw-board { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; min-height: 640px; }
+/* Clipped, not hidden: an element clipped by `overflow: hidden` can still be scrolled into view, and
+   a focus or a click did, shifting the board 14 to 34 px (cold playtest 11, must fix 11). Clip makes
+   no scroller, so nothing here moves and the page is never taller than the board. */
+.bw-board { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; min-height: 640px; overflow: clip; }
 /* The stage holds three columns: the build menu on the left, the council panel on the right and
    the lane between them, where cards sit (cards.css). The column sizes are named here once:
    build.css .bw-build is 14px in and 432px wide (392px at 1280), panels.css .bw-right 14px in and
    372px wide (336px at 1280). tests/e2e/board-lane.spec.ts measures the real boxes at 1280 x 800
    and 1440 x 900 and fails if a card touches either column or leaves the stage. */
 .bw-stage {
-  position: relative; margin: 0 var(--margin); min-height: 0; overflow: hidden; box-shadow: var(--shadow-well);
+  position: relative; margin: 0 var(--margin); min-height: 0; overflow: clip; box-shadow: var(--shadow-well);
   --bw-left-col: 446px; --bw-right-col: 386px; --bw-lane-gap: 14px; --bw-lane-foot: 132px;
 }
 .bw-mapstage { position: absolute; inset: 0; }

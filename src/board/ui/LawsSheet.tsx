@@ -6,10 +6,14 @@
  *
  * On a board in groups (All Wales) the count before and after is given by group, and each group
  * opens to its councils (v3-wales.md section 2).
+ *
+ * Pass or Repeal asks once, with the count after, and a way back (cold playtest 11, must fix 3: a
+ * law passed by one click cost five councils and an election). The head, with Close, stays put
+ * while the list scrolls under it.
  */
-import { createMemo, For, Show, type JSX } from "solid-js";
+import { createMemo, createSignal, For, Show, type JSX } from "solid-js";
 import { lang, Pair, t } from "./lang";
-import { CloseButton, TabButton } from "../../ui/parts";
+import { CloseButton, StampButton, TabButton } from "../../ui/parts";
 import { blockerWords } from "./blockers";
 import * as eng from "./engine";
 import { useGame } from "./game";
@@ -27,6 +31,8 @@ export function LawsSheet(): JSX.Element {
   });
   const inForce = (id: string) => game.state()?.laws.includes(id) ?? false;
   const groups = groupsOf(model);
+  /** The law whose Pass or Repeal is asking "are you sure?", or null. */
+  const [asking, setAsking] = createSignal<string | null>(null);
   return (
     <div class="bw-laws sheet-held" role="dialog" aria-labelledby="bw-laws-title" data-needs-close="laws">
       <header class="bw-tree-head">
@@ -99,12 +105,27 @@ export function LawsSheet(): JSX.Element {
                   )}
                 </Show>
                 <Show when={o()}>
-                  <TabButton
-                    onClick={() => game.act(o()!.action)}
-                    why={o()!.allowed ? null : o()!.blockers.map((b) => blockerWords(model, b)).join(" ")}
-                  >
-                    {inForce(law.id) ? t("boardui.laws.repeal") : t("boardui.laws.pass")}
-                  </TabButton>
+                  <Show when={asking() === law.id && o()!.allowed} fallback={
+                    <TabButton
+                      onClick={() => setAsking(law.id)}
+                      why={o()!.allowed ? null : o()!.blockers.map((b) => blockerWords(model, b)).join(" ")}
+                      data-testid="bw-law-act"
+                    >
+                      {inForce(law.id) ? t("boardui.laws.repeal") : t("boardui.laws.pass")}
+                    </TabButton>
+                  }>
+                    <div class="bw-law-ask" role="group" aria-labelledby={`bw-law-ask-${law.id}`} data-testid="bw-law-ask">
+                      <p class="small" id={`bw-law-ask-${law.id}`}>
+                        <b>{t(inForce(law.id) ? "boardui.laws.ask.repeal" : "boardui.laws.ask.pass", { now: cost()?.backersNow ?? 0, after: cost()?.backersAfter ?? 0, of: model.game.councils.length })}</b>
+                      </p>
+                      <div class="bw-law-ask-buttons">
+                        <StampButton onClick={() => { setAsking(null); game.act(o()!.action); }} data-testid="bw-law-yes">
+                          {t(inForce(law.id) ? "boardui.laws.ask.yesRepeal" : "boardui.laws.ask.yesPass")}
+                        </StampButton>
+                        <TabButton onClick={() => setAsking(null)} data-testid="bw-law-back">{t("boardui.laws.ask.back")}</TabButton>
+                      </div>
+                    </div>
+                  </Show>
                 </Show>
               </li>
             );

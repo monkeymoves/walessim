@@ -9,6 +9,7 @@ import { formatNum, t, tn } from "../lang";
 import { StampButton, TabButton } from "../../../ui/parts";
 import type { BoardModel, PlaceDef, V1PlaceBoard } from "../../engine/api";
 import { councilName, tx } from "../words";
+import { ChooseFoot, choicesNeed } from "./ChooseFoot";
 import { CouncilClose } from "./CouncilClose";
 
 type Tip = NonNullable<V1PlaceBoard["tips"]>[number];
@@ -46,7 +47,7 @@ export function RhonddaPlace(props: { model: BoardModel; place: PlaceDef; onChoo
         />
         <div class="bp-light-side">
           <p class="small" role="status">{t("boardend.rhondda.picked", { n: picks().length, max: max() })}</p>
-          <ol class="bp-tips" aria-label={t("boardend.rhondda.list")} data-needs="visit">
+          <ol class="bp-tips" aria-label={t("boardend.rhondda.list")} data-needs={choicesNeed(picks().length > 0)}>
             <For each={tips()}>
               {(tip) => (
                 <li>
@@ -74,13 +75,9 @@ export function RhonddaPlace(props: { model: BoardModel; place: PlaceDef; onChoo
             <For each={board()?.tests ?? []}>{(x) => <li><span class="strong">{tx(x.name)}</span> <span class="small">{tx(x.description)}</span></li>}</For>
           </ul>
           <Show when={board()?.data_note}><p class="small be-honest">{tx(board()!.data_note)}</p></Show>
-          <div class="bp-actions">
-            <StampButton onClick={() => props.onChoose(picks())} why={picks().length ? null : t("boardend.rhondda.pickFirst")} data-testid="bp-choose">
-              {tn("boardend.rhondda.make", picks().length)}
-            </StampButton>
-            <TabButton onClick={() => props.onLeave()} data-testid="bp-leave">{t("boardend.place.leave")}</TabButton>
-          </div>
-          <p class="small">{t("boardend.visit.leaveNote")}</p>
+          <ChooseFoot picked={picks().length > 0} why={picks().length ? null : t("boardend.rhondda.pickFirst")} onChoose={() => props.onChoose(picks())} onLeave={props.onLeave}>
+            {tn("boardend.rhondda.make", picks().length)}
+          </ChooseFoot>
         </div>
       </Show>
     </div>

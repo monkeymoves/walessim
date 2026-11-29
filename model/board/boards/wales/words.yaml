@@ -7,7 +7,7 @@
 note: "All Wales's names for shared entries. Real places in examples; no real body has agreed to any project."
 projects:
   frequent-trains:
-    name: { en: "Frequent trains on a line", cy: "Trenau aml ar lein", cy_review: true }
+    name: { en: "Frequent trains", cy: "Trenau aml", cy_review: true }
     example: { en: "The North Wales coast line, the Cambrian line to Machynlleth, the valley lines into Cardiff.", cy: "Lein arfordir y gogledd, lein y Cambrian i Fachynlleth, llinellau'r cymoedd i Gaerdydd.", cy_review: true }
     catch: { en: "It works both ways. Without homes and work at the far end, young people ride out and stay out.", cy: "Mae'n gweithio'r ddwy ffordd. Heb gartrefi a gwaith ym mhen draw'r lein, mae pobl ifanc yn teithio allan ac yn aros allan.", cy_review: true }
   buses-meet-trains:

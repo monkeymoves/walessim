@@ -208,10 +208,11 @@ export const nameLabelKey = (band: Ending["scores"]["band"]): string => (band ==
 /**
  * The plain band key for a result band (boardend.band.*): a board's own sentence when its words
  * have one (`boardend.band.<band>.<board id>`: All Wales says "Wales", not "this part of Wales"),
- * else the shared one. Words only, so a new board needs no code for it.
+ * else the shared one. Words only, so a new board needs no code for it. `bandBut` is the same band
+ * with "but about {d} points better than doing nothing" (cold playtest 11, must fix 8).
  */
-export const bandKey = (band: Ending["scores"]["band"], board?: string): string =>
-  board && hasKey(`boardend.band.${band}.${board}`) ? `boardend.band.${band}.${board}` : `boardend.band.${band}`;
+export const bandKey = (band: Ending["scores"]["band"], board?: string, set: "band" | "bandBut" = "band"): string =>
+  board && hasKey(`boardend.${set}.${band}.${board}`) ? `boardend.${set}.${band}.${board}` : `boardend.${set}.${band}`;
 
 /** Projects standing in a frame, for drawing on a small map. */
 export const standing = (frame: Frame): Frame["projects"] => frame.projects.filter((p) => p.status !== "building");

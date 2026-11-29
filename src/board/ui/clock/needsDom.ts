@@ -74,7 +74,18 @@ export function scrollerBoxes(el: Element): ScreenBox[] {
   return out;
 }
 
-/** Move the focus to a target: a card's heading for a card, else the button itself. */
+/**
+ * The chip pressed (cold playtest 11, should fix 7: "press Carry on" on the chip did nothing a
+ * player could see, so Carry on took two clicks). A target that is one button (Carry on, Play,
+ * Next season, a Close) is pressed, as the chip's words say; a choice (answers, deals, a visit)
+ * gets the focus, on its card's heading, so the chip never picks an answer.
+ */
+export function goToTarget(t: NeedsTarget): void {
+  if (t.kind === "answers" || t.kind === "visit") { focusTarget(t); return; }
+  findTarget(t)?.click();
+}
+
+/** Move the focus to a target (a card's heading for a card, else the button itself) and bring the target into view. */
 export function focusTarget(t: NeedsTarget): void {
   const el = findTarget(t);
   if (!el) return;
@@ -84,5 +95,6 @@ export function focusTarget(t: NeedsTarget): void {
   if (head && !head.hasAttribute("tabindex")) head.setAttribute("tabindex", "-1");
   const to = head ?? el;
   to.focus({ preventScroll: true });
-  to.scrollIntoView({ block: "nearest" });
+  // the target itself is brought into view, not only the heading: deals scrolled up out of a long term report come back
+  el.scrollIntoView({ block: "nearest" });
 }

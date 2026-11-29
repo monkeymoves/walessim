@@ -273,7 +273,9 @@ endings:
   - id: comeback
     priority: 10
     name: { en: "The comeback", cy: "Y ffordd yn ôl", cy_review: true }
-    summary: { en: "You lost an election, made a deal and kept it. The places furthest behind are better off than in 2026.", cy: "Collwyd etholiad, gwnaethoch fargen a'i chadw. Mae'r llefydd pellaf ar ôl yn well eu byd nag yn 2026.", cy_review: true }
+    # The condition makes the place furthest behind in 2026 better off, and the first evidence line
+    # names it (end-conditions.ts `lowest_three`, endings.ts `behindOf`; playtest 11, must-fix 12).
+    summary: { en: "You lost an election, made a deal and kept it. The place furthest behind in 2026 is better off now.", cy: "Collwyd etholiad, gwnaethoch fargen a'i chadw. Mae'r lle pellaf ar ôl yn 2026 yn well ei fyd nawr.", cy_review: true }
     route: { en: "Lose an election, keep the deal that follows, and lift the places furthest behind.", cy: "Colli etholiad, cadw'r fargen sy'n dilyn, a chodi'r llefydd pellaf ar ôl.", cy_review: true }
     when:
       - { kind: elections_lost, at_least: 1 }
@@ -288,7 +290,7 @@ endings:
         down: { en: "Nothing you built is working in {council}.", cy: "Does dim byd a adeiladwyd gennych yn gweithio yn {council}.", cy_review: true }
       - kind: gap_change
         up: { en: "The gap between places has closed since 2026.", cy: "Mae'r bwlch rhwng llefydd wedi cau ers 2026.", cy_review: true }
-        down: { en: "The places furthest behind are better off, but the gap is wider than in 2026.", cy: "Mae'r llefydd pellaf ar ôl yn well eu byd, ond mae'r bwlch yn lletach nag yn 2026.", cy_review: true }
+        down: { en: "The place furthest behind is better off, but the gap is wider than in 2026.", cy: "Mae'r lle pellaf ar ôl yn well ei fyd, ond mae'r bwlch yn lletach nag yn 2026.", cy_review: true }
     not_built: { en: "It takes a lost election, the deal after it kept, and the places furthest behind lifted.", cy: "Mae angen colli etholiad, cadw'r fargen sy'n dilyn, a chodi'r llefydd pellaf ar ôl.", cy_review: true }
 
   - id: gamble

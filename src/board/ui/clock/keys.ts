@@ -11,6 +11,9 @@
  * the way up (browsers press a button when Space is let go). Enter is never the clock's, so Enter
  * presses the focused button once and only once.
  *
+ * Space is the Play button (cold playtest 11, must fix 2): with a sheet holding the clock it
+ * closes the sheet and runs (./play.ts).
+ *
  * Escape closes one thing at a time, the one on top (cold playtest 10, should fix 9: it closed
  * the panel and the guide together): `escapeTarget`.
  *
@@ -18,6 +21,7 @@
  * `clockKeyUp` apply them.
  */
 import type { Game } from "../game";
+import { pressPlay } from "./play";
 
 /** What has the focus: a field that types, a control (button, link, slider), or the page. */
 export type KeyTarget = "field" | "control" | "page";
@@ -100,7 +104,7 @@ export function clockKey(game: Game, e: KeyboardEvent): void {
   e.preventDefault();
   if (e.key === " ") spaceTaken = true;
   switch (move.kind) {
-    case "toggle": c.toggle(); break;
+    case "toggle": pressPlay(game); break;
     case "step": c.step(); break;
     case "speed": c.setSpeed(game.model.game.speeds[move.index]!.id); break;
   }

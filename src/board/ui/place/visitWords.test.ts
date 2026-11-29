@@ -1,14 +1,16 @@
 // The visit result card's words (Luke's notes, item 4): for every place on every board, each of its
 // choices made on a fresh game and on one ten years on, the card says the grade, a reason and what
 // changed, with the very numbers the engine applied, in English and Welsh, and every grade rule of
-// every place has a reason of its own. Whole games are engine/places-visits.test.ts.
+// every place has a reason of its own. Before the choice, each light place option says how it can go,
+// rule by rule, and agrees with the grade the engine then gives. Whole games are
+// engine/places-visits.test.ts.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { hasKey, setLang } from "../../../i18n";
+import { hasKey, setLang, t } from "../../../i18n";
 import { acceptBoardModel } from "../../model/load";
 import { act, advance, newBoard, visitResult, type BoardModel, type BoardState, type Condition, type PlaceDef, type VisitResult } from "../../engine/api";
-import { changedLines, changeWords, factorWords, reasonClause, whyLines } from "./visitWords";
+import { changedLines, changeWords, factorWords, oddsLines, reasonClause, whyLines } from "./visitWords";
 
 const BOARDS = ["southeast", "wales"];
 const load = (board: string): BoardModel =>
@@ -19,6 +21,8 @@ afterEach(() => setLang("en"));
 describe.each(BOARDS)("the visit result card on %s", (board) => {
   let model: BoardModel;
   const results: VisitResult[] = [];
+  /** The picks behind each result, in the same order. */
+  const picked: string[][] = [];
   beforeAll(() => {
     model = load(board);
     const fresh = newBoard(model, 7, model.starts[0]!.id);
@@ -29,6 +33,7 @@ describe.each(BOARDS)("the visit result card on %s", (board) => {
           const offered: BoardState = { ...base, phase: "play", pending: [{ kind: "visit", place: place.id, council: place.council, offeredBy: { event: "test" }, since: base.step }] };
           const action = { kind: "visit" as const, place: place.id, picks };
           results.push(visitResult(model, offered, act(model, offered, action), action)!);
+          picked.push(picks);
         }
       }
     }
@@ -69,6 +74,26 @@ describe.each(BOARDS)("the visit result card on %s", (board) => {
         expect(reasonClause(model, c), JSON.stringify(c)).not.toBe(other);
         if (c.kind === "project" && c.tag) expect(hasKey(`boardend.visit.tag.${c.tag}`), c.tag).toBe(true);
       }
+    }
+  });
+
+  it("says before the choice how each option can go, and the grade it then gets is one it named", () => {
+    const light = model.places.filter((p) => p.options?.length);
+    for (const lang of ["en", "cy"] as const) {
+      setLang(lang);
+      for (const p of light) for (const o of p.options!) {
+        const lines = oddsLines(model, o);
+        // one line a rule, then the otherwise (or one line when it has no rule)
+        expect(lines.length, `${p.id} ${o.id}`).toBe(o.grades.length ? o.grades.length + 1 : 1);
+        for (const line of lines) expect(line).not.toMatch(/[{}]|boardend\.|boardui\.|undefined/);
+      }
+    }
+    setLang("en");
+    for (const [i, r] of results.entries()) {
+      const p = model.places.find((x) => x.id === r.place);
+      const o = p?.options?.find((x) => x.id === picked[i]![0]);
+      if (!o) continue;
+      expect(oddsLines(model, o).join(" "), `${p!.id} ${o.id}`).toContain(`goes ${t(`boardend.grade.${r.grade}`)}`);
     }
   });
 });

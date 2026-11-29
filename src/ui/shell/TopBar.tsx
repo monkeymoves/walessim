@@ -24,7 +24,8 @@ const NAV: { id: RouteName; href: string; key: string }[] = [
   { id: "heddiw", href: "#/heddiw", key: "shell.nav.heddiw" },
   { id: "bwrdd", href: "#/bwrdd", key: "shell.nav.bwrdd" },
   { id: "yfory", href: "#/yfory", key: "shell.nav.yfory" },
-  { id: "llyfr", href: "#/llyfr", key: "shell.nav.llyfr" },
+  // the rule book opens on the map game's pages (playtest 11, must-fix 13)
+  { id: "llyfr", href: "#/llyfr/bwrdd", key: "shell.nav.llyfr" },
 ];
 
 export function TopBar(props: TopBarProps): JSX.Element {

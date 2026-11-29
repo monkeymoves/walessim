@@ -15,12 +15,16 @@
  *
  * After cold playtest 10: the lesson sits above the clock, clear of Pause and the speeds
  * (tests/e2e/board-fix3.spec.ts), and while it shows no guide note does.
+ *
+ * After cold playtest 11 (must fix 2): Play closes the sheet that holds the clock and runs
+ * (./play.ts), so it never does nothing.
  */
 import { For, Match, Show, Switch, type JSX } from "solid-js";
 import { formatNum, t } from "../lang";
 import { TabButton } from "../../../ui/parts";
 import { useGame } from "../game";
 import { msPerStep } from "./prefs";
+import { pressPlay } from "./play";
 
 const KEY_OF: Record<string, string> = { steady: "1", brisk: "2", fast: "3" };
 
@@ -73,7 +77,7 @@ export function Clock(): JSX.Element {
             aria-pressed={c.playing()}
             aria-describedby="bw-clock-status"
             title={face() === "held" ? t("boardclock.heldTip") : t("boardui.clock.spaceTip")}
-            onClick={() => c.toggle()}
+            onClick={() => pressPlay(game)}
             disabled={ended()}
             data-testid="bw-play"
             data-needs="play"

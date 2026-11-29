@@ -16,24 +16,44 @@ const scores = (start: number, left: number, auto: number): Pick<Ending, "scores
   autopilot: { life: auto, left: auto, lower: "left", result: auto, start, band: "same" },
 });
 const fresh = (): BoardState => api.newBoard(model, 7, model.starts[0]!.id);
+/** Rule G1's lines for these made-up games: a little at 3, plainly at 5, much at 10. */
+const LINES = { little: 3, some: 5, much: 10 };
 
 describe("the verdict", () => {
   it("says both comparisons: against 2026 and against doing nothing", () => {
-    expect(verdictOf(scores(45, 51, 46) as Ending, 3)).toMatchObject({ vsStart: "ahead", vsNothing: "ahead", start: 45, left: 51, autopilot: 46 });
-    expect(verdictOf(scores(45, 41, 46) as Ending, 3)).toMatchObject({ vsStart: "behind", vsNothing: "behind" });
-    expect(verdictOf(scores(45, 45.3, 45.2) as Ending, 3)).toMatchObject({ vsStart: "level", vsNothing: "level" });
+    expect(verdictOf(scores(45, 51, 46) as Ending, LINES)).toMatchObject({ vsStart: "ahead", vsNothing: "ahead", start: 45, left: 51, autopilot: 46 });
+    expect(verdictOf(scores(45, 41, 46) as Ending, LINES)).toMatchObject({ vsStart: "behind", vsNothing: "behind" });
+    expect(verdictOf(scores(45, 45.3, 45.2) as Ending, LINES)).toMatchObject({ vsStart: "level", vsNothing: "level" });
   });
 
   it("never says worse than 2026 when the verdict line says about the same (the band decides)", () => {
-    expect(verdictOf(scores(45, 43.5, 43) as Ending, 3).vsStart).toBe("level");
+    expect(verdictOf(scores(45, 43.5, 43) as Ending, LINES).vsStart).toBe("level");
   });
 
   it("a game is hard when it ends worse, behind doing nothing, or loses an election", () => {
     const s = fresh();
-    expect(hardGame(s, verdictOf(scores(45, 50, 46) as Ending, 3))).toBe(false);
-    expect(hardGame(s, verdictOf(scores(45, 50, 54) as Ending, 3))).toBe(true);
+    expect(hardGame(s, verdictOf(scores(45, 50, 46) as Ending, LINES))).toBe(false);
+    expect(hardGame(s, verdictOf(scores(45, 50, 54) as Ending, LINES))).toBe(true);
     s.election.records.push({ year: 2030, step: 16, result: "lost", backers: [merthyr], peopleShare: 0.2 });
-    expect(hardGame(s, verdictOf(scores(45, 50, 46) as Ending, 3))).toBe(true);
+    expect(hardGame(s, verdictOf(scores(45, 50, 46) as Ending, LINES))).toBe(true);
+  });
+});
+
+describe("a hard future, and play that beat doing nothing (cold playtest 11, must fix 8)", () => {
+  it("leads with doing nothing only when not better than 2026 and plainly ahead of it", () => {
+    // the brief's game: a little worse than 2026, about 10 points better than doing nothing
+    expect(verdictOf(scores(47.8, 44.5, 34.4) as Ending, LINES)).toMatchObject({ vsStart: "behind", leadNothing: true, hardFuture: true });
+    // better than 2026: the band says it alone
+    expect(verdictOf(scores(45, 51, 40) as Ending, LINES).leadNothing).toBe(false);
+    // ahead of doing nothing, but not plainly: the band alone
+    expect(verdictOf(scores(45, 44, 39.1) as Ending, LINES).leadNothing).toBe(false);
+    // exactly plainly ahead, as the figures show it
+    expect(verdictOf(scores(45, 44.04, 39.04) as Ending, LINES).leadNothing).toBe(true);
+  });
+
+  it("calls the future hard only when doing nothing ended much worse than 2026", () => {
+    expect(verdictOf(scores(47.8, 50, 37.8) as Ending, LINES).hardFuture).toBe(true);
+    expect(verdictOf(scores(47.8, 50, 37.9) as Ending, LINES).hardFuture).toBe(false);
   });
 });
 

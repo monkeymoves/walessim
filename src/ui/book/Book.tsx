@@ -1,6 +1,7 @@
 // Llyfr y model: the public, readable model. A bound book on the board with divider tabs down
-// its edge: contents (every rule, grouped by theme, placeholders first), one rule per page with
-// its parameters, then indicators, strands, cards, curveballs and sources.
+// its edge: the map game's pages first, then the four-year turns game's: contents (every rule,
+// grouped by theme, placeholders first), one rule per page with its parameters, then indicators,
+// strands, cards, curveballs and sources.
 import { createMemo, For, Match, Show, Switch, type JSX } from "solid-js";
 import { Pair, pick, t, textOf, tn } from "../../i18n";
 import type { CompiledModel } from "../../model/schema";
@@ -40,6 +41,9 @@ export function Book(props: { model: CompiledModel; parts: string[] }): JSX.Elem
   return (
     <div class="book">
       <nav class="bookindex" aria-label={t("book.index")}>
+        {/* the map game first, then the four-year turns game's pages under their own label (playtest 11, must-fix 13) */}
+        <a class="bookindex-tab" href="#/llyfr/bwrdd" aria-current={page() === "bwrdd" ? "page" : undefined} data-testid="book-board-tab">{t("boardend.book.tab")}</a>
+        <p class="label" data-testid="book-four-year">{t("book.fourYear")}</p>
         <a class="bookindex-tab" href="#/llyfr" aria-current={page() === "" ? "page" : undefined}>{t("book.contents")}</a>
         <For each={rulesByTheme(props.model)}>
           {(g) => (
@@ -51,7 +55,6 @@ export function Book(props: { model: CompiledModel; parts: string[] }): JSX.Elem
         <For each={SECTIONS}>
           {(s) => <a class="bookindex-tab" href={`#/llyfr/${s}`} aria-current={page() === s ? "page" : undefined}>{t(`book.${s}.title`)}</a>}
         </For>
-        <a class="bookindex-tab" href="#/llyfr/bwrdd" aria-current={page() === "bwrdd" ? "page" : undefined} data-testid="book-board-tab">{t("boardend.book.tab")}</a>
         <Show when={isModified()}>
           <a class="bookindex-tab changed" href="#/llyfr/changed" aria-current={page() === "changed" ? "page" : undefined}>{t("book.changed.title")}</a>
         </Show>

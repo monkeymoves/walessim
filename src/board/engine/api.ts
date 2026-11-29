@@ -43,6 +43,7 @@ import * as storyMod from "./story";
 import * as runcodeMod from "./runcode";
 import { councilView as buildCouncilView } from "./view";
 import { ruledModel } from "./rule-overrides";
+import { nothingSoFar as nothingSoFarOf } from "./endings-not-built";
 import type {
   Action, ActionOption, BoardId, BoardModel, BoardState, CouncilCode, CouncilView, ElectionView, Ending, Forecast, Frame,
   Preview, RuleOverrides, Scores, StartId, Stop, StepReport, Story, TimelineView, WarningCover, Why, WhyTarget,
@@ -180,6 +181,11 @@ export function headway(model: BoardModel, state: BoardState): scoreMod.Headway 
 /** The named ending, evidence, scores, letter, the Wales not built and the story. Call when the game is over. */
 export function ending(model: BoardModel, state: BoardState): Ending {
   return endingsMod.ending(ruledModel(model, state), state);
+}
+
+/** Left for 2050 of the same game on autopilot, as it stood at this step: the top strip's "against doing nothing". Played once a game, then kept. */
+export function nothingSoFar(model: BoardModel, state: BoardState): number {
+  return nothingSoFarOf(ruledModel(model, state), state);
 }
 
 /** The time line: the past, now, builds under way and what is ahead. */

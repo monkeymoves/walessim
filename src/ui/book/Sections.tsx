@@ -13,11 +13,14 @@ import { thingName } from "./names";
 
 type Nav = Pick<BookPageProps, "folio" | "prev" | "next">;
 
+/** The line under the title of a page that belongs to the four-year turns game, not the map game (playtest 11, must-fix 13). */
+const FourYear = (): JSX.Element => <p class="label">{t("book.fourYear")}</p>;
+
 export function IndicatorsPage(props: { model: CompiledModel } & Nav): JSX.Element {
   const inds = () => atlasIndicators(props.model);
   const band = (id: string) => props.model.bands.find((b) => b.indicator === id);
   return (
-    <BookPage title={t("book.indicators.title")} folio={props.folio} prev={props.prev} next={props.next} testid="indicators-page" wide
+    <BookPage title={t("book.indicators.title")} sub={<FourYear />} folio={props.folio} prev={props.prev} next={props.next} testid="indicators-page" wide
       margin={<MarginNote thread={false}><p class="small">{t("book.indicators.margin")}</p></MarginNote>}>
       <p class="story">{t("book.indicators.intro")}</p>
       <table class="ledger bookledger">
@@ -80,7 +83,7 @@ export function StrandsPage(props: { model: CompiledModel } & Nav): JSX.Element 
     </ul>
   );
   return (
-    <BookPage title={t("book.strands.title")} folio={props.folio} prev={props.prev} next={props.next} testid="strands-page"
+    <BookPage title={t("book.strands.title")} sub={<FourYear />} folio={props.folio} prev={props.prev} next={props.next} testid="strands-page"
       margin={<MarginNote thread={false}><p class="small">{t("book.strands.margin")}</p></MarginNote>}>
       <p class="story">{t("book.strands.intro")}</p>
       <For each={props.model.strands}>
@@ -107,7 +110,7 @@ export function StrandsPage(props: { model: CompiledModel } & Nav): JSX.Element 
 
 export function CardsPage(props: { model: CompiledModel } & Nav): JSX.Element {
   return (
-    <BookPage title={t("book.cards.title")} folio={props.folio} prev={props.prev} next={props.next} testid="cards-page"
+    <BookPage title={t("book.cards.title")} sub={<FourYear />} folio={props.folio} prev={props.prev} next={props.next} testid="cards-page"
       margin={<MarginNote thread={false}><p class="small">{t("book.cards.margin")}</p></MarginNote>}>
       <p class="story">{t("book.cards.intro")}</p>
       <ul class="cardlist">
@@ -136,7 +139,7 @@ export function CardsPage(props: { model: CompiledModel } & Nav): JSX.Element {
 
 export function CurveballsPage(props: { model: CompiledModel } & Nav): JSX.Element {
   return (
-    <BookPage title={t("book.curveballs.title")} folio={props.folio} prev={props.prev} next={props.next} testid="curveballs-page"
+    <BookPage title={t("book.curveballs.title")} sub={<FourYear />} folio={props.folio} prev={props.prev} next={props.next} testid="curveballs-page"
       margin={<MarginNote thread={false}><p class="small">{t("book.curveballs.margin")}</p></MarginNote>}>
       <p class="story">{t("book.curveballs.intro")}</p>
       <ul class="slipslist">

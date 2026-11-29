@@ -47,6 +47,10 @@
 .bp-loss .bp-mark { color: var(--warn); }
 .bp-branch { color: var(--ink-2); }
 .bp-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* Choose and Leave stay in view at the sheet's foot while the choices scroll (ChooseFoot.tsx); the
+   room above them is for the needs-you tab, once a pick moves the outline onto Choose */
+.bp-foot { position: sticky; bottom: -22px; z-index: 2; display: grid; gap: 6px; margin: 0 -8px -22px; padding: 26px 8px 14px; background: var(--paper); box-shadow: 0 -1px 0 var(--rule); }
+.bp-foot p { margin: 0; }
 
 .bp-tips { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; border-top: 1px solid var(--rule); }
 .bp-tiprow { display: grid; grid-template-columns: auto 2.2ch 1fr; gap: 8px; align-items: start; padding: 6px 4px; border-bottom: 1px solid var(--rule); cursor: pointer; }
@@ -66,7 +70,9 @@
 .bp-result-part { border-top: 1px solid var(--rule); padding-top: 8px; width: 100%; }
 .bp-result-list { display: grid; gap: 4px; margin: 0; padding-left: 18px; list-style: disc; }
 .bp-honest { color: var(--ink-2); }
-.bp-stamp { font-size: 22px; padding: 8px 14px 6px; }
+/* the stamp is turned 5 degrees (parts.css .stampmark): its corners stand out up to a tenth of its
+   width, so it keeps that much room above and below and never sits over the line under it */
+.bp-stamp { font-size: 22px; padding: 8px 14px 6px; margin: 14px 0 16px 4px; }
 
 @media (max-width: 900px) {
   .bp-light, .bp-rhondda { grid-template-columns: 1fr; }

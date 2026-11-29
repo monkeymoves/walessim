@@ -4,7 +4,7 @@
  */
 import { metReady } from "./events-protect";
 import { linkQuality } from "./link-sites";
-import { councilMean, fairnessGap, lowestCouncils, lowestCount, scores } from "./score";
+import { councilMean, fairnessGap, lowestCouncils, lowestCount, scores, type MeasureBoard } from "./score";
 import { yearOfStep } from "./time";
 import { inArea } from "./areas";
 import type { BoardModel, BoardState, CouncilCode, EndCondition, MeasureId } from "./types";
@@ -12,6 +12,12 @@ import { endKeystone } from "./types";
 
 
 const mean = (xs: number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+
+/** The mean of the council furthest behind on a board, as the end screen's record row shows it. */
+export function furthestBehind(model: BoardModel, board: MeasureBoard): number {
+  const code = lowestCouncils(model, board, 1)[0];
+  return code ? councilMean(board[code]!) : 0;
+}
 
 /** Working keystones on the board. */
 export function keystonesStanding(model: BoardModel, state: BoardState): string[] {
@@ -53,7 +59,10 @@ export function endHolds(model: BoardModel, state: BoardState, c: EndCondition):
       const codes = lowestCouncils(model, then, lowestCount(model));
       const before = mean(codes.map((x) => councilMean(then[x]!)));
       const after = mean(codes.map((x) => councilMean(now[x]!)));
-      return c.vs_2026 === "higher" ? after > before : after < before;
+      // the place furthest behind moves the same way, so the end screen's "The place furthest
+      // behind" row never says the opposite of the ending (playtest 11, must-fix 12)
+      const low = { then: furthestBehind(model, then), now: furthestBehind(model, now) };
+      return c.vs_2026 === "higher" ? after > before && low.now > low.then : after < before && low.now < low.then;
     }
     case "young_adults": {
       if (!then) return false;
