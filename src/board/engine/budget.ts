@@ -23,7 +23,7 @@ import type { BoardModel, BoardState, Cause, CoinsReport, ProjectState } from ".
 import { RULE_IDS } from "./types";
 
 /** Phase 1's weak hand card (B3): coins lost a year after a lost election. Applied only while a model carries it; P6 replaces it. */
-export const WEAK_HAND = "B3";
+const WEAK_HAND = "B3";
 
 const BUDGET: Cause = { kind: "budget" };
 
@@ -40,7 +40,7 @@ export function workGained(state: BoardState): number {
 }
 
 /** Coins a year from rule B1: `base_per_year` plus growth from Work and pay. */
-export function baseIncome(model: BoardModel, state: BoardState): number {
+function baseIncome(model: BoardModel, state: BoardState): number {
   const per = param(model, RULE_IDS.coins, "per_work_points");
   const growth = per > 0 ? Math.floor(Math.max(0, workGained(state)) / per) : 0;
   return param(model, RULE_IDS.coins, "base_per_year") + growth * param(model, RULE_IDS.coins, "growth_per_year");
@@ -67,7 +67,7 @@ export function careBillOff(model: BoardModel, state: BoardState): boolean {
 }
 
 /** The share of running costs paid: B1 `running_share` once Homes that pay their own bills is working, else all. */
-export function runningShare(model: BoardModel, state: BoardState): number {
+function runningShare(model: BoardModel, state: BoardState): number {
   return specialStands(model, state, "running_halved") ? ruleParam(model, RULE_IDS.coins, "running_share") : 1;
 }
 

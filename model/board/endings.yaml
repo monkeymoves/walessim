@@ -30,7 +30,7 @@
 # the nearest Wales the player did not build. Conditions and priorities are GAME RULES (tune with
 # the bots: "Many endings are real" and "No ending swallows the rest" in section 16.6).
 # Evidence slots: {council}, {town}, {year}, {project}, {river}.
-# Truth rules (src/board/engine/endings.ts, checked on many bot games by endings-truth.test.ts):
+# Truth rules (src/board/engine/endings.ts, checked on many bot games by src/board/endings-truth/):
 # - A summary claims only what the ending's own conditions make true, so no evidence line can
 #   contradict it. Evidence lines claim only what the board shows ("higher than in 2026", never
 #   "the strongest it has been" or "more than on any other route").

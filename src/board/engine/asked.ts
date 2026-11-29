@@ -12,7 +12,7 @@ import type { BoardModel, BoardState, CouncilCode, MeasureId, ProjectDef, Projec
 import { MEASURE_IDS, RULE_IDS } from "./types";
 
 /** Is rule P7 in this model? */
-export const hasAnswers = (model: BoardModel): boolean => model.rules.some((r) => r.id === RULE_IDS.answered);
+const hasAnswers = (model: BoardModel): boolean => model.rules.some((r) => r.id === RULE_IDS.answered);
 
 /** P7 params, with their starting values when a model lacks one. */
 export const answerPoints = (model: BoardModel): number => optParam(model, RULE_IDS.answered, "points") ?? 0;
@@ -29,7 +29,7 @@ export function askingFor(model: BoardModel, state: BoardState, code: CouncilCod
 }
 
 /** The measures a project lifts where it stands (its own council, or both ends of its link). */
-export function liftsWhereBuilt(def: ProjectDef): MeasureId[] {
+function liftsWhereBuilt(def: ProjectDef): MeasureId[] {
   const out = new Set<MeasureId>();
   for (const e of def.effects) {
     if (e.kind === "measure" && e.points > 0 && (e.where === undefined || e.where === "here" || e.where === "link_ends")) out.add(e.measure);

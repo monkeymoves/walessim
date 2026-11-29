@@ -10,7 +10,7 @@ import { text } from "../../src/board/model/shapes";
 import { BoardBuildError } from "./build-error";
 
 /** Files under model/board the build cannot do without. */
-export const OWN_FILES = new Set(["measures.yaml", "bands.yaml", "rivers.yaml", "indicators.yaml", "game.yaml"]);
+const OWN_FILES = new Set(["measures.yaml", "bands.yaml", "rivers.yaml", "indicators.yaml", "game.yaml"]);
 const COMMUTE_FILE = "data/board-commute-wales.json";
 
 const indicatorsFile = obj({ indicators: arr(obj({ id: str, name: text, unit: text, higher_is_better: nullable(bool) })) }, { note: str, generated: str });

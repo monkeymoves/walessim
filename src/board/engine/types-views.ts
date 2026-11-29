@@ -3,7 +3,7 @@
  * election views, the ending. Read only views, recomputed from model and state.
  */
 import type {
-  BranchId, CouncilCode, CouncilFlag, EndingId, EventId, Grade, GroupId, Honesty, IndicatorId, LetterId, LinkId,
+  BranchId, CouncilCode, CouncilFlag, EndingId, Grade, GroupId, Honesty, IndicatorId, LetterId, LinkId,
   LinkKind, LinkQuality, MeasureId, NodeId, PlaceId, ProjectId, RiskKind, RiskStep, RuleId, SourceId, Text, Tier,
 } from "./types-model";
 import type { Condition } from "./types-content";

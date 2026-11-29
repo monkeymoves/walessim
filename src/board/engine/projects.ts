@@ -26,7 +26,7 @@ export const projectDef = (model: BoardModel, id: string): ProjectDef | undefine
 export const siteOf = (model: BoardModel, site: Site): CouncilCode[] => siteCouncils(model, { site });
 
 /** The `requires` card that opens a tier of a branch. */
-export function tierRule(model: BoardModel, branch: string, tier: Tier): RuleId {
+function tierRule(model: BoardModel, branch: string, tier: Tier): RuleId {
   return model.branches.find((b) => b.id === branch)?.tiers[tier - 1]?.rule ?? `need:${branch}:${tier}`;
 }
 

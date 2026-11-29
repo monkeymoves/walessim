@@ -102,7 +102,7 @@ export function risingCount(model: BoardModel, state: BoardState): number {
 }
 
 /** Councils that must be rising at once for the region to turn (R2 `region_turn_councils`). */
-export const regionTurnCouncils = (model: BoardModel): number => p(model, "region_turn_councils");
+const regionTurnCouncils = (model: BoardModel): number => p(model, "region_turn_councils");
 
 /**
  * The step the region first turned (the yearly frame where `region_turn_councils` were first

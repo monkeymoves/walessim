@@ -40,11 +40,9 @@ for (const bot of [...allBots(model), employer, cheapest].filter((b) => want.has
     for (let guard = 0; guard < 400 && v.state.phase !== "ended"; guard++) {
       playTurn(v, bot);
       v.state = answerAll(realEngine, model, v.state);
-      const y = v.state.year + (v.state.step % 4) / 4;
       for (const yy of years) if (seen[yy] === undefined && v.state.step >= (yy - 2026) * 4) seen[yy] = scores(model, v.state).result - start;
       if (v.state.phase !== "play") break;
       v.state = realEngine.advance(model, v.state, { maxSteps: stepsToDecision(model, v.state.step), stopOn: BOT_STOPS }).state;
-      void y;
     }
     seen[2050] = scores(model, v.state).result - start;
     if (process.env.BUILT && g === 1) {

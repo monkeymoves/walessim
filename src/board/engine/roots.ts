@@ -36,9 +36,9 @@ const R1 = RULE_IDS.roots;
 const R3 = RULE_IDS.freshStart;
 
 /** True when the model carries the R1 card. */
-export const rootsOn = (model: BoardModel): boolean => model.rules.some((r) => r.id === R1);
+const rootsOn = (model: BoardModel): boolean => model.rules.some((r) => r.id === R1);
 /** True when the model carries the R3 card. */
-export const freshStartOn = (model: BoardModel): boolean => model.rules.some((r) => r.id === R3);
+const freshStartOn = (model: BoardModel): boolean => model.rules.some((r) => r.id === R3);
 
 const r1 = (model: BoardModel, name: string, fallback: number): number => optParam(model, R1, name) ?? fallback;
 const r3 = (model: BoardModel, name: string, fallback: number): number => optParam(model, R3, name) ?? fallback;

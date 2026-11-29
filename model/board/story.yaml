@@ -16,7 +16,7 @@
 # (playtest 9: towns the board never shows). A chapter whose words need a slot the term cannot fill
 # does not fit. The gap chapters tell one term ("In these four years"); the end leaves out a gap
 # line that says the opposite of one of them.
-# Truth rules, checked by src/board/engine/endings-truth.test.ts on many bot games: a chapter never
+# Truth rules, checked by src/board/endings-truth/ on many bot games: a chapter never
 # says the opposite of what its term did, and no chapter name is told twice in one game (the
 # chapters with no conditions at the end are the fallbacks that make that possible).
 # Every Welsh string is a fresh draft for a fluent reviewer (cy_review: true).

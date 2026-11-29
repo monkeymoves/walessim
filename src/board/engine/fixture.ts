@@ -19,7 +19,7 @@ import { fixtureEndings, fixtureEvents, fixtureFutures, fixtureLetters, fixtureS
 import type { BoardGame, BoardModel, BoardRule, BranchDef, Text } from "./types";
 
 /** Which stops are hard and which are on by default (docs/design/v2-board.md 16.2.5), as game.yaml has them. */
-export const FIXTURE_STOPS: BoardGame["stops"] = {
+const FIXTURE_STOPS: BoardGame["stops"] = {
   respond: { hard: true }, election: { hard: true }, ended: { hard: true },
   warning: { on: true }, called_off: { on: true }, keystone: { on: true }, tier_open: { on: true }, visit: { on: true }, tipping: { on: true },
   chapter: { on: true }, deal_due: { on: true }, purse_full: { on: true }, finished: { on: false }, year: { on: false },

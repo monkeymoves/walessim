@@ -30,7 +30,7 @@ function savingFor(v: BotView, branch: BranchId): boolean {
 }
 
 /** Is a keystone of this branch built or being built? */
-export const keystoneUnderway = (v: BotView, branch: BranchId): boolean => v.state.projects.some((p) => {
+const keystoneUnderway = (v: BotView, branch: BranchId): boolean => v.state.projects.some((p) => {
   const d = v.model.projects.find((x) => x.id === p.project);
   return d?.branch === branch && d.tier === 3 && !d.legacy_of;
 });

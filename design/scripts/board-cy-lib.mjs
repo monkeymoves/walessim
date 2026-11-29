@@ -1,7 +1,7 @@
 // English left on a Welsh board screen (playtest 8, must-fix 19). Builds the set of English-only
 // strings of the board (every board copy key and every model {en, cy} field whose Welsh differs),
 // and finds any screen line that is one of them, or a Welsh line with a fault the grammar should
-// have caught. Shared by design/scripts/board-fix1-cy.mjs and tests/e2e/board-cy.spec.ts.
+// have caught. Used by tests/e2e/board-cy.spec.ts.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 

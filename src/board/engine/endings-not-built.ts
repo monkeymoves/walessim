@@ -30,7 +30,7 @@ function conditionNear(model: BoardModel, state: BoardState, c: EndingDef["when"
 }
 
 /** The share of an ending's conditions that hold now (its nearness), 0 to 1, with a keystone's branch counted part way. */
-export function nearness(model: BoardModel, state: BoardState, e: EndingDef): number {
+function nearness(model: BoardModel, state: BoardState, e: EndingDef): number {
   if (e.when.length === 0) return 0;
   return e.when.reduce((a, c) => a + conditionNear(model, state, c), 0) / e.when.length;
 }

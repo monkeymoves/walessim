@@ -44,7 +44,7 @@ function reaches(model: BoardModel, state: BoardState, code: CouncilCode, backsA
 }
 
 /** The lever cases at one state (an election just held): councils under 5, and how many one build lifts. */
-export function leverCases(model: BoardModel, state: BoardState, years = LEVER_YEARS): LeverCount {
+function leverCases(model: BoardModel, state: BoardState, years = LEVER_YEARS): LeverCount {
   const backsAt = param(model, RULE_IDS.election, "backs_at");
   const below = model.game.councils.filter((c) => (state.councils[c]?.backing ?? 10) < backsAt);
   if (below.length === 0) return { cases: 0, lifted: 0 };

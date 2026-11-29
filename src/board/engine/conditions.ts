@@ -69,7 +69,7 @@ function lookups(model: BoardModel): Lookups {
 }
 
 /** A measure in the yearly frame `overYears` before the current step's year, or the 2026 board if the game is younger. */
-export function pastMeasure(state: BoardState, code: CouncilCode, measure: MeasureId, overYears: number): number {
+function pastMeasure(state: BoardState, code: CouncilCode, measure: MeasureId, overYears: number): number {
   const frame = frameAtYear(state, state.year - overYears);
   return frame?.councils[code]?.measures[measure] ?? state.councils[code]?.measures[measure] ?? 0;
 }
@@ -82,7 +82,7 @@ export function trackValue(model: BoardModel, state: BoardState, track: "weather
 }
 
 /** Keystones working now, by project id. */
-export function keystonesWorking(model: BoardModel, state: BoardState): string[] {
+function keystonesWorking(model: BoardModel, state: BoardState): string[] {
   return state.projects.filter((p) => p.status === "working" && projectDef(model, p.project)?.keystone).map((p) => p.project);
 }
 

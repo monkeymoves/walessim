@@ -11,8 +11,8 @@ import { groupRescueId } from "./bots-variants";
 import type { AreaId, Text } from "./types";
 
 /** A rescued group's lowest council must rise this much by 2050, in this share of runs. */
-export const GROUP_LEVER_RISE = 1.5;
-export const GROUP_LEVER_SHARE = 0.8;
+const GROUP_LEVER_RISE = 1.5;
+const GROUP_LEVER_SHARE = 0.8;
 
 export interface GroupExtras {
   /** The map groups, in map order. */

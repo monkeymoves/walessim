@@ -20,7 +20,7 @@ import type { Row } from "./bots-marks";
 import type { FutureId } from "./types";
 
 /** Item 5's targets, in points out of 100 against 2026: a [low, high] band each. "About" is read as give or take 2 (3 in a hard or kind future). */
-export const RANGE_TARGETS = {
+const RANGE_TARGETS = {
   nothing: { all: [-8, -4], hard: [-15, -9], kind: [-3, 3] },
   careless: { all: [-3, 3], hard: [-11, -5] },
   good: [8, 15],
@@ -31,7 +31,7 @@ export const RANGE_TARGETS = {
 } as const;
 
 /** The bots item 5 reads, by role. */
-export const RANGE_BOTS = { nothing: ["autopilot"], careless: ["random", "scatter"], best: "skilled" } as const;
+const RANGE_BOTS = { nothing: ["autopilot"], careless: ["random", "scatter"], best: "skilled" } as const;
 const goodBots = (runs: RunResult[]): string[] => ["skilled", ...new Set(runs.filter((r) => r.bot.startsWith("branch-")).map((r) => r.bot))];
 
 const fmt = (v: number, d = 1): string => (Number.isFinite(v) ? (v > 0 ? "+" : "") + v.toFixed(d) : "n/a");

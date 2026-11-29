@@ -14,7 +14,7 @@ export const tx = (en: string, cy: string): Text => ({ en, cy, cy_review: true }
 export const MERTHYR = "W06000024";
 export const RCT = "W06000016";
 export const CARDIFF = "W06000015";
-export const POWYS_STUB = "stub:powys";
+const POWYS_STUB = "stub:powys";
 
 const OGL = "Open Government Licence v3.0";
 export const fixtureSources: BoardSource[] = [

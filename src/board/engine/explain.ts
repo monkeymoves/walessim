@@ -22,7 +22,7 @@ import { MEASURE_IDS, RULE_IDS } from "./types";
 
 const r2 = (v: number): number => Math.round(v * 100) / 100;
 
-export function nodeName(model: BoardModel, id: NodeId): Text | string {
+function nodeName(model: BoardModel, id: NodeId): Text | string {
   return model.councils.find((c) => c.code === id)?.name ?? model.stubs.find((s) => s.id === id)?.name ?? id;
 }
 
@@ -36,7 +36,7 @@ const causeKeyFor = (c: Contribution): string =>
   c.cause.kind === "people" && c.rule === RULE_IDS.youngFollowWork ? "board.cause.people_young" : `board.cause.${c.cause.kind}`;
 
 /** The plain sentence a rule ends at: its card's note, or the content page's own line. */
-export function ruleNote(model: BoardModel, id: RuleId): Text | undefined {
+function ruleNote(model: BoardModel, id: RuleId): Text | undefined {
   const card = model.rules.find((r) => r.id === id);
   if (card) return card.note;
   const [kind, ref] = id.split(":");
@@ -70,7 +70,7 @@ function quantityName(model: BoardModel, q: string): Text | string {
  * by cause `project`, `site` and `place` (where it stands), `pair`, `event`, `response`, `law`,
  * `grade` (the key `board.grade.<grade>`), `start`, `group`; by link `link` and `from`.
  */
-export function sayVars(model: BoardModel, c: Contribution, delta: number, year: number): Record<string, SayVar> {
+function sayVars(model: BoardModel, c: Contribution, delta: number, year: number): Record<string, SayVar> {
   const v: Record<string, SayVar> = {
     n: r2(Math.abs(delta)), delta: r2(delta), quantity: quantityName(model, c.quantity), year,
     council: c.council ? nodeName(model, c.council) : "", cause: causeKeyFor(c), rule: c.rule,
@@ -99,7 +99,7 @@ export function sayVars(model: BoardModel, c: Contribution, delta: number, year:
   return v;
 }
 
-export function sayFor(model: BoardModel, c: Contribution, delta: number, year: number): Say {
+function sayFor(model: BoardModel, c: Contribution, delta: number, year: number): Say {
   return { key: delta >= 0 ? "board.why.line_up" : "board.why.line_down", vars: sayVars(model, c, delta, year) };
 }
 

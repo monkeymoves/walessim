@@ -80,7 +80,7 @@ function lastGrownWarned(model: BoardModel, draft: BoardState): number | null {
  * at different times (playtest 9 should-fix 12: game 2 met the same events in the same order).
  * Both params are 0 when the card lacks them: the first at once, then every `grown_gap_years`.
  */
-export function grownDue(model: BoardModel, draft: BoardState, last: number | null): boolean {
+function grownDue(model: BoardModel, draft: BoardState, last: number | null): boolean {
   const year = Math.max(1, stepsOf(model, 1));
   const whole = (span: number, ...keys: (string | number)[]) => Math.floor(uniform(draft.seed, ...keys) * (Math.max(0, Math.round(span)) + 1)) * year;
   if (last === null) return draft.step >= whole(optParam(model, RULE_IDS.severity, "grown_first_years") ?? 0, "grown-first");

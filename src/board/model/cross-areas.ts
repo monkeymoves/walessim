@@ -7,7 +7,7 @@ import type { AreaId, BoardModel } from "../engine/types";
 import type { Issue } from "./shape";
 
 /** Areas every board must define: the shared endings, starts, chapters and bot marks name them. */
-export const REQUIRED_AREAS: readonly AreaId[] = ["core", "edge"];
+const REQUIRED_AREAS: readonly AreaId[] = ["core", "edge"];
 
 /** Every area named in the model's content, with where it is named. */
 function namedAreas(m: BoardModel): { area: AreaId; path: string }[] {

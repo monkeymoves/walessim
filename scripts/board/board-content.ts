@@ -45,7 +45,7 @@ export function boardGame(calendar: BoardCalendar & { boards?: unknown; note?: u
 }
 
 /** The shared list with the board's entries added; an entry with a shared id takes its place. */
-export function mergeById<T extends { id: string }>(shared: T[], own: T[]): T[] {
+function mergeById<T extends { id: string }>(shared: T[], own: T[]): T[] {
   const byId = new Map(own.map((x) => [x.id, x]));
   const out = shared.map((x) => byId.get(x.id) ?? x);
   return [...out, ...own.filter((x) => !shared.some((s) => s.id === x.id))];
@@ -55,7 +55,7 @@ export function mergeById<T extends { id: string }>(shared: T[], own: T[]): T[] 
  * Projects in tree order: each branch's projects in file order, branch by branch, and the legacy
  * projects (which come after a keystone) after all the rest, again branch by branch.
  */
-export function treeOrder(projects: ProjectDef[], branches: BranchDef[]): ProjectDef[] {
+function treeOrder(projects: ProjectDef[], branches: BranchDef[]): ProjectDef[] {
   const at = (p: ProjectDef) => (p.legacy_of ? branches.length : 0) + branches.findIndex((b) => b.id === p.branch);
   return projects.map((p, i) => ({ p, i })).sort((a, b) => at(a.p) - at(b.p) || a.i - b.i).map((x) => x.p);
 }

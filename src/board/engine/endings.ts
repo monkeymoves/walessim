@@ -42,7 +42,7 @@ export function firstRise(state: BoardState, code: CouncilCode): number | null {
  * turned ("It started to turn with ..."; playtest 9: "Station quarter in 2045" for a council that
  * turned in 2030); then the highest tier; then the earliest to open.
  */
-export function namedProject(model: BoardModel, state: BoardState, code: CouncilCode, about: (d: ProjectDef) => boolean = () => false): ProjectState | undefined {
+function namedProject(model: BoardModel, state: BoardState, code: CouncilCode, about: (d: ProjectDef) => boolean = () => false): ProjectState | undefined {
   const def = (p: ProjectState) => projectDefOf(model, p);
   const tier = (p: ProjectState) => def(p)?.tier ?? 0;
   const fits = (p: ProjectState) => Number(!!def(p) && about(def(p)!));
@@ -57,7 +57,7 @@ export function namedProject(model: BoardModel, state: BoardState, code: Council
  * What an ending is about, from its own conditions: its keystone; the project an event it needs
  * was set off by (The gamble's big employer); or a faster line for an ending about upgraded lines.
  */
-export function endingAbout(model: BoardModel, e: EndingDef): (d: ProjectDef) => boolean {
+function endingAbout(model: BoardModel, e: EndingDef): (d: ProjectDef) => boolean {
   const key = e.when.find((c) => c.kind === "keystone");
   if (key?.kind === "keystone") {
     const id = endKeystone(model, key);
@@ -154,7 +154,7 @@ function visitsMade(state: BoardState): { place: PlaceId; grade: Grade }[] {
  * `{work_fell_in}` when it did not; only one is ever filled, so a letter that says the town is still
  * picking up the pieces is never read beside "found new work" (playtest 10, must-fix 8).
  */
-export function workSlots(model: BoardModel, state: BoardState, code: CouncilCode): Slots {
+function workSlots(model: BoardModel, state: BoardState, code: CouncilCode): Slots {
   const now = state.councils[code]?.measures.work;
   const then = state.history[0]?.councils[code]?.measures.work ?? now;
   if (now === undefined || then === undefined) return {};

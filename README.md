@@ -42,6 +42,7 @@ npx tsx scripts/balance.ts   # bot players over 200 seeds against the balance ta
 | `docs/design/design-system.md`, `tokens.css` | The look: paper, print and weave; Besley and Archivo |
 | `docs/design/balance-decision.md`, `balance-log.md` | How the scoring was tuned, and why |
 | `docs/design/playtest-*.md` | Playtest reports against the 8/10 checklist (their screenshots stay local in `design/shots-build/`, which is not committed) |
+| `docs/HOW-TO-EDIT.md` | How to add a board, a place, a project, an event, an ending or a word to the board game, and how to check it |
 | `docs/adr/` | Decisions that are hard to reverse |
 | `docs/data-licences.md` | Every dataset, its licence and the attribution it needs |
 | `GLOSSARY.md` | The words, in English and Welsh |

@@ -18,7 +18,7 @@ import type { Action, BoardModel, BoardState, CouncilCode, ProjectState, Warning
  * holds only if the event lands in its ready step or later. The card says "built by the end of"
  * the ready step's season, the same moment as the "Working from" season after it.
  */
-export function coverTiming(readyStep: number, fromStep: number, toStep: number): WarningCover["timing"] {
+function coverTiming(readyStep: number, fromStep: number, toStep: number): WarningCover["timing"] {
   if (readyStep <= fromStep) return "in_time";
   if (readyStep > toStep) return "too_late";
   return "maybe";

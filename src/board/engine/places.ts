@@ -26,7 +26,7 @@ import { GRADES } from "./types";
 import type { Action, BoardModel, BoardState, Condition, CouncilCode, EventId, Grade, Pending, PlaceDef, PlaceId, PlaceOption, PlaceReading, ProjectId } from "./types";
 
 /** Rule id of the place visit card (grade factors and backing), in model/board/rules/people.yaml. */
-export const VISIT_RULE = "V1";
+const VISIT_RULE = "V1";
 
 type VisitAction = Extract<Action, { kind: "visit" }>;
 type VisitPending = Extract<Pending, { kind: "visit" }>;
@@ -85,7 +85,7 @@ export function offerVisits(model: BoardModel, state: BoardState, by: VisitOffer
 }
 
 /** The T3 option a visit picked, if any. */
-export function pickedOption(place: PlaceDef, picks: string[]): PlaceOption | undefined {
+function pickedOption(place: PlaceDef, picks: string[]): PlaceOption | undefined {
   return place.options?.find((o) => o.id === picks[0]);
 }
 

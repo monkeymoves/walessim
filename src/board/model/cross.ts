@@ -35,7 +35,7 @@ export function crossCheck(m: BoardModel): Issue[] {
   ids("starts", m.starts);
   const endings = ids("endings", m.endings);
   ids("letters", m.letters);
-  const places = ids("places", m.places);
+  ids("places", m.places);
   ids("links", m.links);
   const councils = new Set(m.councils.map((c) => c.code));
   const nodes = new Set([...councils, ...m.stubs.map((s) => s.id)]);

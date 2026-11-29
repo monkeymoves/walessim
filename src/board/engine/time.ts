@@ -16,7 +16,7 @@ export const stepsOf = (model: BoardModel, years: number): number => Math.round(
 export const perStep = (model: BoardModel, ratePerYear: number): number => ratePerYear * model.game.years_per_step;
 
 /** Years from May 2026 to the start of a step (a fraction inside a year). */
-export const yearsAt = (model: BoardModel, step: number): number => step * model.game.years_per_step;
+const yearsAt = (model: BoardModel, step: number): number => step * model.game.years_per_step;
 
 /** The calendar year a step falls in (May 2026 to April 2027 is 2026). */
 export const yearOfStep = (model: BoardModel, step: number): number =>

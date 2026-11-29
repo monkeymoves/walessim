@@ -73,7 +73,7 @@ const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.m
 const isMeasure = (q: WhyQuantity): boolean => (MEASURE_IDS as readonly string[]).includes(q);
 
 /** Read the current value of a council quantity, or the coins. */
-export function readQuantity(state: BoardState, council: CouncilCode | null, q: WhyQuantity): number {
+function readQuantity(state: BoardState, council: CouncilCode | null, q: WhyQuantity): number {
   if (q === "coins") return state.coins;
   const c = council ? state.councils[council] : undefined;
   if (!c) return 0;

@@ -15,7 +15,7 @@ import { inArea } from "./areas";
 import type { ActionOption, AreaId, BoardModel, BranchId, CouncilCode } from "./types";
 
 /** Sleeper wakes in this year (16.6). */
-export const SLEEPER_WAKES = 2034;
+const SLEEPER_WAKES = 2034;
 /** Rescue spends only in the three lowest councils until this year (16.6). */
 export const RESCUE_UNTIL = 2038;
 
@@ -25,7 +25,7 @@ export function sleeper(): Bot {
 }
 
 /** The three councils lowest in 2026 (by their mean of six measures), from the first frame. */
-export function lowestIn2026(v: BotView): CouncilCode[] {
+function lowestIn2026(v: BotView): CouncilCode[] {
   const board = v.state.history[0]?.councils ?? v.state.councils;
   return lowestCouncils(v.model, board, lowestCount(v.model));
 }

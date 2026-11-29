@@ -26,13 +26,13 @@ import { RULE_IDS } from "./types";
 export { FALLBACK_CHAPTER } from "./story-terms";
 
 /** Years of ledger after a moment that count towards its weight (16.5.2: "the next eight years"). */
-export const WEIGHT_YEARS = 8;
+const WEIGHT_YEARS = 8;
 /** Outside trouble that lands at this severity or more is a moment (16.5.2). */
-export const EVENT_MOMENT_SEVERITY = 2;
+const EVENT_MOMENT_SEVERITY = 2;
 /** A council's young adult share this many points from 2026 is a moment (16.5.2: "2 in 100"). */
-export const PEOPLE_MOMENT_POINTS = 2;
+const PEOPLE_MOMENT_POINTS = 2;
 /** How many turning points the story keeps. */
-export const TURNING_POINTS = 5;
+const TURNING_POINTS = 5;
 
 const nameOf = (model: BoardModel, code: CouncilCode): Text => model.councils.find((c) => c.code === code)?.name ?? { en: code, cy: code };
 const projectName = (model: BoardModel, id: string): SayVar => model.projects.find((d) => d.id === id)?.name ?? id;
@@ -106,7 +106,7 @@ function momentsOf(ctx: StepCtx, facts: StepFacts): Moment[] {
 }
 
 /** Does a ledger record share a moment's cause? */
-export function sharesCause(model: BoardModel, m: Moment, c: Contribution): boolean {
+function sharesCause(model: BoardModel, m: Moment, c: Contribution): boolean {
   const cause = c.cause;
   switch (m.kind) {
     case "tier_open": {

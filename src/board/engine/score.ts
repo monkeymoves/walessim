@@ -156,7 +156,7 @@ function priceRisks(model: BoardModel, board: MeasureBoard, risksOf: (code: Coun
  * its own high risks priced in. So a game where nothing happens ends where it began, and the top
  * strip never shows Left for 2050 below its own start before anything has happened.
  */
-export function startBoard(model: BoardModel, state: BoardState): MeasureBoard {
+function startBoard(model: BoardModel, state: BoardState): MeasureBoard {
   const first = state.history[0]?.councils ?? state.councils;
   const out: MeasureBoard = {};
   for (const code of model.game.councils) {

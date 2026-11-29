@@ -24,7 +24,7 @@ export function sourceIdsUsed(value: unknown, into = new Set<string>()): Set<str
 }
 
 /** Project one entry of model/sources.yaml (or sources-extra.yaml) to a `BoardSource`. */
-export function toBoardSource(raw: Raw): BoardSource {
+function toBoardSource(raw: Raw): BoardSource {
   const out: BoardSource = { id: String(raw.id), title: (raw.title as BoardSource["title"]) ?? String(raw.id) };
   const publisher = text(raw.publisher), url = text(raw.url), licence = text(raw.licence);
   if (publisher) out.publisher = publisher;

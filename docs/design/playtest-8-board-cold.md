@@ -100,7 +100,7 @@ Why? with a named rule and "how sure"; dashed "if you build it" previews; warnin
 
 ## After fix round 1
 
-*Marked at the join, 28 November 2026, after packages A to D and the Welsh pass. The join played one full game in English from the title page, on the clock at the default speed (a year every 16 seconds, about 7 and a half minutes of play), as a careless first-time player who builds every second year and keeps no deal. Script: `design/scripts/board-fix1-join.mjs`; the Gwent Levels visit: `design/scripts/board-fix1-join-visit.mjs`. Shots: `design/shots-build/board-fix1/join/`. A text scan of every screen found no raw decimal, raw key, empty slot, doubled word or dash, and the page logged no errors.*
+*Marked at the join, 28 November 2026, after packages A to D and the Welsh pass. The join played one full game in English from the title page, on the clock at the default speed (a year every 16 seconds, about 7 and a half minutes of play), as a careless first-time player who builds every second year and keeps no deal. Script (since removed, see design/scripts/README.md): `design/scripts/board-fix1-join.mjs`; the Gwent Levels visit: `design/scripts/board-fix1-join-visit.mjs`. Shots: `design/shots-build/board-fix1/join/`. A text scan of every screen found no raw decimal, raw key, empty slot, doubled word or dash, and the page logged no errors.*
 
 ### Must fix
 

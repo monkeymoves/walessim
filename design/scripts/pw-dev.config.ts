@@ -1,4 +1,6 @@
-// Runs one e2e spec against an already running dev server (BASE), for package checks without a build.
+// Runs e2e specs against an already running dev server (BASE), for checks without a build.
+// Usage: npx vite --port 4393 --strictPort --host 127.0.0.1, then
+//   BASE=http://127.0.0.1:4393 npx playwright test -c design/scripts/pw-dev.config.ts <spec name>
 import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "../../tests/e2e",

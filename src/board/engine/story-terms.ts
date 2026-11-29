@@ -43,7 +43,7 @@ import { frameAtYear } from "./frame";
 import { regionTurnStep } from "./momentum";
 import { boardScore, councilMean, fairnessGap } from "./score";
 import { councilName, townOf } from "./story-places";
-import { seasonOf, stepOfYear, yearOfStep } from "./time";
+import { stepOfYear } from "./time";
 import type {
   BoardModel, BoardState, ChapterDef, ChapterRecord, CouncilCode, EventRecord, Frame, Momentum, SayVar, TermCondition,
 } from "./types";
@@ -78,7 +78,7 @@ export function termOf(model: BoardModel, state: BoardState, fromYear: number): 
 }
 
 /** Councils that tipped to `to` for the first time in the game inside the term, from the yearly frames. */
-export function firstTips(t: Term, to: Momentum): CouncilCode[] {
+function firstTips(t: Term, to: Momentum): CouncilCode[] {
   return t.model.game.councils.filter((code) => {
     const first = t.state.history.find((f) => f.councils[code]?.momentum === to);
     return !!first && first.step > t.fromStep && first.step <= t.toStep;
@@ -108,7 +108,7 @@ function judgedInTerm(t: Term, kind: "deal" | "promise", ref: string): boolean {
   return m ? inTerm(t, m.step) : true;
 }
 
-export function dealsJudged(t: Term, kept: boolean): CouncilCode[] {
+function dealsJudged(t: Term, kept: boolean): CouncilCode[] {
   return t.state.deals.filter((d) => d.kept === kept && judgedInTerm(t, "deal", `${d.council}@${d.madeStep}:`)).map((d) => d.council);
 }
 
@@ -123,7 +123,7 @@ export { eventRiver, isRiverEvent };
  * trigger waits for (the big employer leaves when the economy track is high), so "When the work
  * went" can tell the big employer leaving, as The gamble does.
  */
-export function trackOf(def: BoardModel["events"][number]): string | undefined {
+function trackOf(def: BoardModel["events"][number]): string | undefined {
   if (def.track || def.good) return def.track;
   const c = def.trigger.find((x) => x.kind === "track");
   return c?.kind === "track" ? c.track : undefined;
@@ -148,7 +148,7 @@ function landedMatching(t: Term, c: Extract<TermCondition, { kind: "event_landed
 }
 
 /** Does one term condition hold? */
-export function termHolds(t: Term, c: TermCondition): boolean {
+function termHolds(t: Term, c: TermCondition): boolean {
   const { model, state } = t;
   switch (c.kind) {
     case "event_landed": {
@@ -198,7 +198,7 @@ function mostMoved(t: Term, up: boolean): CouncilCode | undefined {
 }
 
 /** Slot values for a chapter's name and line: {river}, {council}, {town}, {project}. */
-export function termSlots(t: Term): Record<string, SayVar> {
+function termSlots(t: Term): Record<string, SayVar> {
   const { model, state } = t;
   const slots: Record<string, SayVar> = {};
   const bad = t.events.filter((e) => !model.events.find((d) => d.id === e.event)?.good);

@@ -42,7 +42,7 @@ export const exposed = (model: BoardModel, state: BoardState, e: EventDef, code:
   calledOffAt(model, state, e, code) === null;
 
 /** Project ids (not state ids) of the given state ids, in order, once each. */
-export function projectIdsOf(state: BoardState, ids: string[]): ProjectId[] {
+function projectIdsOf(state: BoardState, ids: string[]): ProjectId[] {
   return [...new Set(ids.map((id) => state.projects.find((p) => p.id === id)?.project ?? id.split("@")[0]!))];
 }
 

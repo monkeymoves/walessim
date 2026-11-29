@@ -45,7 +45,7 @@ export function backingFrom(model: BoardModel, code: CouncilCode, moods: Record<
 }
 
 /** Years in the comparison window (rule P1 `compare_years`, four). */
-export const compareYears = (model: BoardModel): number => param(model, RULE_IDS.moods, "compare_years");
+const compareYears = (model: BoardModel): number => param(model, RULE_IDS.moods, "compare_years");
 
 const round4 = (v: number): number => Math.round(v * 1e4) / 1e4;
 
@@ -89,7 +89,7 @@ export function syncMoods(model: BoardModel, state: BoardState, code: CouncilCod
 }
 
 /** The last step a project was started here or one link away, or null. */
-export function lastReached(model: BoardModel, state: BoardState, code: CouncilCode): number | null {
+function lastReached(model: BoardModel, state: BoardState, code: CouncilCode): number | null {
   const reach = new Set([code, ...neighbours(model, code)]);
   let last: number | null = null;
   for (const p of state.projects) {

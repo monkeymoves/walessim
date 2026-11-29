@@ -23,7 +23,7 @@ export function bandScore(band: BoardBand, value: number): number {
 }
 
 /** The 0 to 10 score of one indicator for one council, or null if the council or band lacks it. */
-export function indicatorScore(model: BoardModel, def: CouncilDef, indicator: string): number | null {
+function indicatorScore(model: BoardModel, def: CouncilDef, indicator: string): number | null {
   const band = model.bands[indicator];
   const value = def.real[indicator];
   if (!band || value === undefined || !Number.isFinite(value)) return null;
@@ -49,7 +49,7 @@ export function thirdsStep(score: number): RiskStep {
   return 1;
 }
 
-export function seedRisks(model: BoardModel, def: CouncilDef): CouncilState["risks"] {
+function seedRisks(model: BoardModel, def: CouncilDef): CouncilState["risks"] {
   const flood = indicatorScore(model, def, "flood_exposure");
   const employerScores = ["jobs_density", "enterprises_10k"]
     .map((id) => indicatorScore(model, def, id))
@@ -63,7 +63,7 @@ export function seedRisks(model: BoardModel, def: CouncilDef): CouncilState["ris
 }
 
 /** One council in 2026. Backing starts at rule P2 `start`; moods are set by the people step. */
-export function seedCouncil(model: BoardModel, def: CouncilDef): CouncilState {
+function seedCouncil(model: BoardModel, def: CouncilDef): CouncilState {
   const measures = Object.fromEntries(MEASURE_IDS.map((m) => [m, seedMeasure(model, def, m)])) as Record<MeasureId, number>;
   const need = (id: string): number => {
     const v = def.real[id];

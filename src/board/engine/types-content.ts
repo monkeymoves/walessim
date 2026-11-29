@@ -6,7 +6,7 @@ import type { Momentum } from "./types-clock";
 import type { AreaId } from "./types-board";
 import type {
   BranchId, CouncilFeature, CouncilFlag, GroupId, IndicatorId,
-  LawId, Level, LinkKind, LinkQuality, MeasureId, PairId, PlaceId, ProjectId, RiskKind, RiskStep, RuleId,
+  LawId, Level, LinkKind, LinkQuality, MeasureId, PairId, ProjectId, RiskKind, RiskStep, RuleId,
   SourceId, Text, Tier,
 } from "./types-model";
 

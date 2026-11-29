@@ -125,7 +125,6 @@ function assembleOnce(inp: BoardInputs, folder: BoardFolder, data: Data, game: B
     const board = inp.v1Places?.[p.v1_place];
     return board ? { ...p, board: board as PlaceDef["board"] } : p;
   });
-  const placeIds = new Set(places.map((p) => p.id));
   const body: Omit<BoardModel, "meta" | "sources"> = {
     game, indicators: data.indicators, measures: list(inp.files["measures.yaml"], "measures")!,
     bands: (inp.files["bands.yaml"] as { bands: BoardModel["bands"] }).bands,

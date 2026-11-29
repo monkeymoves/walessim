@@ -81,14 +81,14 @@ export function blockShare(model: BoardModel, state: BoardState, code: CouncilCo
 }
 
 /** Product of boost factors on a spread rule from projects standing at a council. */
-export function boostFactor(model: BoardModel, state: BoardState, code: CouncilCode, id: RuleId): number {
+function boostFactor(model: BoardModel, state: BoardState, code: CouncilCode, id: RuleId): number {
   let f = 1;
   for (const { def } of working(model, state, code)) for (const e of def?.effects ?? []) if (e.kind === "boost" && e.spread === id) f *= e.factor;
   return f;
 }
 
 /** Does a working project with this special stand at the council? */
-export function hasSpecial(model: BoardModel, state: BoardState, code: CouncilCode, special: string): boolean {
+function hasSpecial(model: BoardModel, state: BoardState, code: CouncilCode, special: string): boolean {
   return working(model, state, code).some(({ def }) => def?.effects.some((e) => e.kind === "special" && e.special === special));
 }
 

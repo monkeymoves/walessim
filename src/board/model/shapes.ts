@@ -75,7 +75,7 @@ const spread = obj({
 const requires = obj({ applies_to: obj({}, { project: str, branch: str, tier, level: tier }), needs: conditions });
 
 /** End conditions (endings, promises). */
-export const endCondition: Shape = variant("kind", {
+const endCondition: Shape = variant("kind", {
   keystones: [{}, { at_least: int(0), at_most: int(0) }],
   keystone: [{}, { project: str, branch: str }],
   gap: [{ vs_2026: lit("closed", "wider") }],
@@ -96,7 +96,7 @@ export const endCondition: Shape = variant("kind", {
 });
 
 /** Term conditions (story.yaml chapters, 16.5.1). */
-export const termCondition: Shape = variant("kind", {
+const termCondition: Shape = variant("kind", {
   event_landed: [{}, { track, severity_at_least: num, prepared: bool, at_most: int(0) }],
   election: [{ result: lit("strong_win", "win", "lost") }],
   keystone: [{ phase: lit("started", "finished") }],

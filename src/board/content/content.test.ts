@@ -105,8 +105,9 @@ describe("board content (package 10)", () => {
     for (const p of m.places) expect((p.offered_by.projects?.length ?? 0) + (p.offered_by.events?.length ?? 0), p.id).toBeGreaterThan(0);
   });
 
+  // A new place file joins the board by itself (docs/HOW-TO-EDIT.md), so this checks the four are kept, not that there are only four.
   it("keeps the South East's four places (Luke's notes, item 4: the Usk valley is the fourth)", () => {
-    expect(contentModel("southeast").places.map((p) => p.id).sort()).toEqual(["ebbw-vale", "gwent-levels", "rhondda", "usk-valley"]);
+    expect(contentModel("southeast").places.map((p) => p.id)).toEqual(expect.arrayContaining(["ebbw-vale", "gwent-levels", "rhondda", "usk-valley"]));
   });
 
   it("every text has English and Welsh, Welsh flagged for review, and the same slots in both", () => {

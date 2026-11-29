@@ -26,7 +26,7 @@ export function moodWord(mood: number, backsAt: number): Mood {
 }
 
 /** Does this project stand in this council (or on a link touching it)? */
-export function projectTouches(model: BoardModel, p: ProjectState, code: CouncilCode): boolean {
+function projectTouches(model: BoardModel, p: ProjectState, code: CouncilCode): boolean {
   if (p.site.council !== undefined) return p.site.council === code;
   const link = model.links.find((l) => l.id === p.site.link);
   return !!link && (link.from === code || link.to === code);

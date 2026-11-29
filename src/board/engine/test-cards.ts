@@ -45,7 +45,7 @@ export const E2_START = { severity_at_least: 2, years: 2, time_share: 0.5 };
  * (docs/design/board-balance-log.md). Tests of a rule's working pin these, so they describe the
  * rule, not the current tuning, and keep passing when the numbers on disk move.
  */
-export const DESIGN_START: Record<string, Record<string, number>> = {
+const DESIGN_START: Record<string, Record<string, number>> = {
   R1: { grow_alone_per_year: 0.03, grow_joined_per_year: 0.08, max_factor: 5 },
   R2: { rise_at: 0.3, slip_at: -0.3, coins_per_year: 0.5 },
   R3: { discount: 1, joined_years: 8 },

@@ -37,7 +37,7 @@ type DealAction = Extract<Action, { kind: "deal" }>;
 const p6 = (model: BoardModel, name: string): number | undefined => optParam(model, RULE_IDS.hungTerm, name);
 
 /** Is rule P6 in this model? */
-export const hasDeals = (model: BoardModel): boolean => model.rules.some((r) => r.id === RULE_IDS.hungTerm);
+const hasDeals = (model: BoardModel): boolean => model.rules.some((r) => r.id === RULE_IDS.hungTerm);
 
 /** Does this project lift this measure (here, flagged or everywhere)? */
 function lifts(model: BoardModel, project: ProjectId, measure: MeasureId): boolean {
@@ -54,11 +54,6 @@ function weakestFirst(state: BoardState, code: CouncilCode): MeasureId[] {
   const c = state.councils[code];
   if (!c) return [...MEASURE_IDS];
   return [...MEASURE_IDS].sort((a, b) => c.measures[a] - c.measures[b]);
-}
-
-/** A council's weakest measure now (ties by the order of MEASURE_IDS). */
-export function weakestMeasure(state: BoardState, code: CouncilCode): MeasureId {
-  return weakestFirst(state, code)[0]!;
 }
 
 /**

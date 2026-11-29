@@ -49,7 +49,7 @@ describe.each(BOARDS)("on %s", (board) => {
     it("every sentence with an {event} slot reads with every noun: no title inside, no empty slot", () => {
       const templates = Object.entries(en).filter(([k, v]) => !k.startsWith("event.") && !k.startsWith("_") && v.includes("{event}"));
       expect(templates.length).toBeGreaterThan(3);
-      for (const [k, line] of templates) {
+      for (const [k] of templates) {
         for (const e of model.events) {
           for (const [lang, d] of [["en", en], ["cy", cy]] as const) {
             const out = fill(d[k]!, { event: d[eventNoun(e.id).slice(6)]!, council: "Newport", year: "2030", group: "South East", project: "Slow the water upstream" });

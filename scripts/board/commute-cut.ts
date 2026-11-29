@@ -14,7 +14,7 @@ import { BoardBuildError } from "./build-error";
 
 export const COMMUTE_SOURCE = "nomis_census_odwp01ew";
 /** Keep a link when at least 1 in 100 of the council's resident workers make the journey. */
-export const MIN_SHARE = 0.01;
+const MIN_SHARE = 0.01;
 
 /** A place in England every board may name by id (the commuting file's `stubs`). */
 export interface SharedStub extends StubDef {

@@ -4,7 +4,7 @@
  */
 import type {
   BoardBand, BoardSource, BranchId, CouncilDef, CouncilFlag, EndingId, EventId, FutureId,
-  IndicatorDef, IndicatorId, LetterId, LinkDef, MeasureDef, MeasureId, PlaceId, ProjectId, RiskKind, SourceId,
+  IndicatorDef, IndicatorId, LetterId, LinkDef, MeasureDef, MeasureId, ProjectId, RiskKind, SourceId,
   StartId, StubDef, Text, Tier,
 } from "./types-model";
 import type { BranchDef, Condition, Effect, GroupDef, LawDef, PairDef, ProjectDef, TrackId } from "./types-content";

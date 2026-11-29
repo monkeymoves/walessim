@@ -61,7 +61,7 @@ export function councilAt(os: Outline[], p: Pt): string | null {
 }
 
 /** Area weighted centre of the outline, rings of opposite turn cancelling as holes. */
-export function centroid(o: Outline): Pt {
+function centroid(o: Outline): Pt {
   let area = 0, cx = 0, cy = 0;
   for (const r of o.rings) {
     for (let i = 0; i < r.length; i++) {
@@ -99,21 +99,6 @@ export function borders(a: Outline, b: Outline, tol = 0.6): boolean {
     }
   }
   return false;
-}
-
-/** Distance in km from a point to a polyline. */
-export function distToLine(p: Pt, line: Pt[]): number {
-  let best = Infinity;
-  for (let i = 0; i + 1 < line.length; i++) {
-    const [ax, ay] = line[i]!;
-    const [bx, by] = line[i + 1]!;
-    const dx = bx - ax, dy = by - ay;
-    const len2 = dx * dx + dy * dy;
-    const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / len2));
-    best = Math.min(best, Math.hypot(p[0] - (ax + t * dx), p[1] - (ay + t * dy)));
-  }
-  if (line.length === 1) best = Math.hypot(p[0] - line[0]![0], p[1] - line[0]![1]);
-  return best;
 }
 
 /** Points along a polyline no further apart than `step` km. */

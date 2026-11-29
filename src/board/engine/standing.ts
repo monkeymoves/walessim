@@ -36,7 +36,7 @@ export interface StandingPart {
 const round4 = (v: number): number => Math.round(v * 1e4) / 1e4;
 
 /** Backing points a law moves in one council while it stands: flagged councils whole, groups by their share there. */
-export function lawPoints(model: BoardModel, law: LawDef, code: CouncilCode): number {
+function lawPoints(model: BoardModel, law: LawDef, code: CouncilCode): number {
   const def = model.councils.find((c) => c.code === code);
   let total = 0;
   for (const g of model.groups) total += groupWeight(model, g, code);
@@ -86,10 +86,6 @@ export function standingParts(model: BoardModel, state: BoardState, code: Counci
   }
   return out;
 }
-
-/** The standing points last applied in a council (what `settleStanding` wrote). */
-export const standingApplied = (state: BoardState, code: CouncilCode): number =>
-  Object.values(state.councils[code]?.standing ?? {}).reduce((a, b) => a + b, 0);
 
 /**
  * Bring every council's standing parts up to date at `step` (default: the step being run, or the

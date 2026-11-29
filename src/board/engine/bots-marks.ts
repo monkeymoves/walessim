@@ -10,8 +10,8 @@ import { LEVER_YEARS } from "./bots-levers";
 import { rangeRows } from "./bots-marks-range";
 
 /** No wipe-out: elections after this year, and the councils that must still back a careless player. */
-export const NO_WIPE_AFTER = 2034;
-export const NO_WIPE_MIN = 2;
+const NO_WIPE_AFTER = 2034;
+const NO_WIPE_MIN = 2;
 
 export interface Row {
   claim: string;

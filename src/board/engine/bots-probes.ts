@@ -52,7 +52,7 @@ const tryAct = (model: BoardModel, s: BoardState, a: Action): BoardState => {
  * 16.6: its cost is added to the coins just before it is built). Actions that are no longer
  * allowed are skipped. Returns the 2050 board.
  */
-export function replayWithGift(model: BoardModel, game: number, log: readonly LoggedAction[], at: number, gift: Action, light = true): BoardState {
+function replayWithGift(model: BoardModel, game: number, log: readonly LoggedAction[], at: number, gift: Action, light = true): BoardState {
   let s = newBoard(model, game, startFor(model, game));
   let given = false;
   const give = () => {

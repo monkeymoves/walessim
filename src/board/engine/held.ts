@@ -114,7 +114,7 @@ function collect(model: BoardModel, state: BoardState, effects: readonly Effect[
 }
 
 /** The level a project works at: one higher for a skills college once Firms that train their own works (`colleges_up`), at most 3. */
-export const workingLevel = (def: ProjectDef, level: number, collegesUp: boolean): number =>
+const workingLevel = (def: ProjectDef, level: number, collegesUp: boolean): number =>
   collegesUp && def.tags.includes("college") ? Math.min(3, level + 1) : level;
 
 /** What every held cause should be adding now, at step `step`. */

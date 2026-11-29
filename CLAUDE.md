@@ -10,7 +10,7 @@ A web strategy game and atlas of Wales built on real open data. Read `docs/spec.
 - `src/map/`: canvas paper relief renderer, framework-free, driven through a small class API.
 - `src/ui/`: Solid 1.9 components. `src/i18n/`: language lookup.
 - `scripts/build-model.ts`: validates `model/` and writes `public/model.json`.
-- The board game (v2 and v3, route `#/bwrdd`): rules and content in `model/board/`, engine in `src/board/engine/`, screens in `src/board/ui/`, build in `scripts/board/`. Design: `docs/design/v2-board.md`, `docs/design/v3-wales.md`. Cross-package requests: `src/board/NEEDS.md`.
+- The board game (v2 and v3, route `#/bwrdd`): rules and content in `model/board/`, engine in `src/board/engine/`, screens in `src/board/ui/`, build in `scripts/board/`. Design: `docs/design/v2-board.md`, `docs/design/v3-wales.md`. Cross-package requests: `src/board/NEEDS.md`. To add content (a board, place, project, event, ending or word): `docs/HOW-TO-EDIT.md`.
 
 ## Built to be edited
 Luke wants every change made with future edits and maintenance in mind. Before calling work done, check:

@@ -21,7 +21,7 @@ export function keystonesStanding(model: BoardModel, state: BoardState): string[
 }
 
 /** Links whose quality is above their 2026 quality (a commuting link counts once a project raised it). */
-export function linksUpgraded(model: BoardModel, state: BoardState): number {
+function linksUpgraded(model: BoardModel, state: BoardState): number {
   return model.links.filter((l) => (linkQuality(state, l) ?? 1) > (l.quality ?? 1)).length;
 }
 

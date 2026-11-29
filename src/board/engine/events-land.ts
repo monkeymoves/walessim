@@ -35,7 +35,7 @@ export function candidates(model: BoardModel, state: BoardState, e: EventDef): C
 }
 
 /** Candidates ordered by the event's target rule, best first; ties broken by the seeded draw. */
-export function rankTargets(model: BoardModel, state: BoardState, e: EventDef, cands: CouncilCode[]): CouncilCode[] {
+function rankTargets(model: BoardModel, state: BoardState, e: EventDef, cands: CouncilCode[]): CouncilCode[] {
   const t = e.target;
   const value = (code: CouncilCode): number => {
     const c = state.councils[code]!;
@@ -52,7 +52,7 @@ export function rankTargets(model: BoardModel, state: BoardState, e: EventDef, c
  * The warned window around a landing step: two steps (one at a two year step), the landing step
  * drawn inside it by the seed, never before `now`.
  */
-export function warnWindow(model: BoardModel, state: BoardState, event: string, landing: number, now: number): { fromStep: number; toStep: number } {
+function warnWindow(model: BoardModel, state: BoardState, event: string, landing: number, now: number): { fromStep: number; toStep: number } {
   const width = Math.min(2, Math.max(1, stepsOf(model, 1) / 2));
   const offset = width > 1 ? Math.floor(uniform(state.seed, "window", landing, event) * width) : 0;
   const fromStep = Math.max(now, landing - offset);

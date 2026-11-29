@@ -18,7 +18,7 @@ export const root = join(__dirname, "..", "..", "..");
 const boardDir = join(root, "model", "board");
 const read = (rel: string): unknown => yaml.load(readFileSync(join(boardDir, rel), "utf8"));
 
-export const OWNED = [
+const OWNED = [
   "projects.yaml", "tree.yaml", "pairs.yaml", "laws.yaml", "events.yaml", "starts.yaml", "endings.yaml", "letters.yaml", "story.yaml",
 ].filter((f) => existsSync(join(boardDir, f)));
 export const placeFiles = readdirSync(join(boardDir, "places")).filter((f) => f.endsWith(".yaml")).map((f) => `places/${f}`);
