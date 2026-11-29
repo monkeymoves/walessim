@@ -101,7 +101,10 @@ export type EndCondition =
   | { kind: "keystone"; branch: BranchId | "first"; project?: never }
   /** The fairness gap (section 4.1) against 2026. */
   | { kind: "gap"; vs_2026: "closed" | "wider" }
-  /** The mean of the three lowest councils against their 2026 mean. */
+  /**
+   * The mean of the three lowest councils against their 2026 mean. The place furthest behind (the
+   * end screen's record row, end-conditions.ts `furthestBehind`) must move the same way too.
+   */
   | { kind: "lowest_three"; vs_2026: "higher" | "lower" }
   /** Over the councils of `area`, or every council in play without it. */
   | { kind: "young_adults"; area?: AreaId; vs_2026: "held" | "fell" }

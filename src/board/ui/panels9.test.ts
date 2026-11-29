@@ -75,7 +75,7 @@ describe.each(BOARDS)("board panels after playtest 9, on %s", (board) => {
           if (o.cost < p.full) {
             discounted++;
             expect(off, `${o.project} in ${code}`).toContain(String(p.full - o.cost));
-            expect(p.fresh || p.deal !== null, `${o.project} ${code} ${s.year}: a discount with no reason`).toBe(true);
+            expect(p.fresh !== null || p.deal !== null, `${o.project} ${code} ${s.year}: a discount with no reason`).toBe(true);
           } else expect(off).toBe("");
           if (o.allowed) expect(act(model, s, o.action).coins).toBeCloseTo(s.coins - o.cost, 6);
         }

@@ -70,7 +70,7 @@ function TermSheet(props: TermProps): JSX.Element {
   };
   /** Leave the report for the board, paused (to choose a law or look at a council): never runs the clock. */
   const leave = () => (props.asStop ? game.clock.look() : game.setTermOpen(null));
-  /** The foot's "Pick a deal first": back up to the deals, with the focus on their heading. */
+  /** The foot's "Pick one of the deals to carry on": back up to the deals, with the focus on their heading. */
   const toDeals = () => focusTarget({ kind: "answers", of: "deal" });
   let sheet!: HTMLDivElement;
   let scroller!: HTMLDivElement;

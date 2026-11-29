@@ -182,7 +182,6 @@
   "place.gain": "Gain:",
   "place.loss": "Cost:",
   "place.branch": "Fits: {branch}",
-  "place.judged": "How well it goes depends on what already stands here. You will see when you choose.",
   "place.choose": "Choose: {option}",
   "place.chooseBlank": "Choose this",
   "place.pickFirst": "Pick one first.",

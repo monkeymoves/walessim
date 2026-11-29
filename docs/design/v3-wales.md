@@ -77,7 +77,7 @@ The risk is attention: a season every 1.5 seconds and 22 places to watch. The an
 | Step by step mode | Next season |
 
 - One pure function, `waitingOn(session)`, returns one target or none. A test walks whole games and fails if a held clock ever has no target or two.
-- The clock chip in the top strip says the same words. Clicking it moves focus to the target.
+- The clock chip in the top strip says the same words. Clicking it presses a one-button target (Carry on, Play, Next season, a Close); on answers, a deal or a visit it moves focus to the card's heading. While a guide note shows, nothing outside a card is outlined: the note says what to do.
 - **Look:** a 3 pixel red ring with a white keyline inside it (so it reads on paper and on slate, 3 to 1 contrast or better), plus a text tab, "Waiting for you". Never colour alone.
 - **Motion:** the ring pulses once a second (far under three flashes a second) between full and 40 in 100 strength, never to nothing, for 5 seconds, then stays steady. Under `prefers-reduced-motion`, or with "Flashing outline" off in settings, it is steady from the start.
 - **Screen readers:** one polite announcement when it appears ("Waiting for you: choose an answer for Gwynedd"). Focus lands on the card's heading, never on a button that answers (playtest 10 must-fix 10).

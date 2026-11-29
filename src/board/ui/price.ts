@@ -9,7 +9,7 @@
 import { t, tn } from "./lang";
 import type { ActionOption, BoardModel, BoardState, CouncilCode, Deal, ProjectDef } from "../engine/api";
 import { councilView } from "./engine";
-import { measureName, num } from "./words";
+import { councilName, measureName, num } from "./words";
 
 export interface Price {
   /** Coins it costs now: the engine's own figure. */
@@ -19,8 +19,8 @@ export interface Price {
   /** The start's free project, the first time. */
   free: boolean;
   upgrade: boolean;
-  /** A fresh start (rule R3) at one of its site's councils. */
-  fresh: boolean;
+  /** The council a fresh start (rule R3) is for: the first of the site's councils where it holds. */
+  fresh: CouncilCode | null;
   /** The open deal (rule P6) this build would keep, if any. */
   deal: Deal | null;
 }
@@ -43,13 +43,13 @@ export function priceOf(model: BoardModel, state: BoardState, o: ActionOption): 
   const upgrade = o.action.kind === "upgrade";
   const free = o.action.kind === "build" && state.freeProject === o.project;
   const full = upgrade ? o.cost : def?.cost ?? o.cost;
-  let fresh = false;
+  let fresh: CouncilCode | null = null;
   let deal: Deal | null = null;
   if (!upgrade && !free && o.cost < full) {
     for (const code of siteCouncilsOf(model, o)) {
       try {
         const v = councilView(model, state, code);
-        fresh ||= v.freshStart;
+        if (!fresh && v.freshStart) fresh = code;
         if (!deal && v.deal && v.deal.kept === null && liftsMeasure(def, v.deal.measure)) deal = v.deal;
       } catch { /* a council outside play: no discount words */ }
     }
@@ -70,7 +70,7 @@ export function goWords(p: Price): string {
 export function offWords(model: BoardModel, p: Price): string {
   if (p.free || p.upgrade || p.cost >= p.full) return "";
   const why: string[] = [];
-  if (p.fresh) why.push(t("boardui.build.offFresh"));
+  if (p.fresh) why.push(t("boardui.build.offFresh", { council: councilName(model, p.fresh) }));
   if (p.deal) why.push(t("boardui.build.offDeal", { measure: measureName(model, p.deal.measure) }));
   return [t("boardui.build.off", { n: num(p.full - p.cost), full: num(p.full) }), ...why].join(" ");
 }
