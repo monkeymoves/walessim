@@ -82,8 +82,9 @@ for (const vp of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
 test("a held card never cuts a map callout", async ({ page }) => {
   const stops = { ...STOPS_OFF, warning: true, tipping: true, deal_due: true, finished: true };
   await resumeBoard(page, firstElection(false), { prefs: { stepByStep: false, stops } });
-  // zoomed to a group, so the map carries words (at Wales zoom it carries small marks instead)
-  await page.locator(".bw-league-row", { hasText: "Merthyr" }).click();
+  // zoomed to a group, so the map carries words (at Wales zoom it carries small marks instead);
+  // by the group strip, as an open council stops time (Luke, 29 Nov 2026)
+  await page.getByTestId("bw-group-south_east").click();
   let seen = 0;
   for (let i = 0; i < 400 && seen < 3; i++) {
     if (await page.locator("[data-needs-card]").count()) {

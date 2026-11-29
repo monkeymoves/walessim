@@ -42,8 +42,9 @@ for (const vp of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
     test.setTimeout(180_000);
     await page.setViewportSize(vp);
     await fresh(page);
-    await page.locator(".bw-league-row").first().click();
+    // time runs to a card first: an open council stops time (Luke, 29 Nov 2026)
     await untilCard(page);
+    await page.locator(".bw-league-row").first().click();
     await page.getByTestId("bw-build-here").click();
     await page.locator(".bw-ticket:not(.locked) .bw-ticket-face").first().click();
     await page.waitForTimeout(600); // the cards slide in

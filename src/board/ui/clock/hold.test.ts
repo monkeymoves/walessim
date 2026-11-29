@@ -27,6 +27,8 @@ describe("the clock's hold", () => {
       n++;
       const why = holdOf(s);
       if (why === null || why === "ended" || why === "hidden") continue;
+      // the council panel is on screen beside the map (Luke, 29 Nov 2026: stop on council)
+      if (why === "council") { expect(s.selected, JSON.stringify(s)).toBe(true); continue; }
       expect(overlays(s), JSON.stringify(s)).toContain(why as Overlay);
     }
     expect(n).toBe(3 * 2 * 2 * 2 * 5 * 2 * 2 * 2 * 2 * 2);
@@ -35,14 +37,14 @@ describe("the clock's hold", () => {
   it("lets go when nothing is open: no state leaves the clock stuck", () => {
     for (const s of every()) {
       if (s.phase !== "play" || s.hidden) continue;
-      if (overlays(s).length === 0) expect(holdOf(s), JSON.stringify(s)).toBeNull();
+      if (overlays(s).length === 0 && !s.selected) expect(holdOf(s), JSON.stringify(s)).toBeNull();
     }
   });
 
   it("lets go once each open thing is closed, one at a time", () => {
     for (const s of every()) {
       if (s.phase !== "play" || s.hidden || s.queued) continue;
-      const closed: Screenful = { ...s, sheet: null, why: false, visit: false, warning: false, term: false };
+      const closed: Screenful = { ...s, sheet: null, selected: false, why: false, visit: false, warning: false, term: false };
       expect(holdOf(closed)).toBeNull();
     }
   });
@@ -52,6 +54,15 @@ describe("the clock's hold", () => {
     expect(overlays(s)).toEqual([]);
     expect(holdOf(s)).toBeNull();
     expect(holdOf({ ...s, selected: true })).toBe("build");
+  });
+
+  it("holds while a council is open, so the player can look around, and after anything open beside it (Luke, 29 Nov 2026)", () => {
+    const s: Screenful = { phase: "play", answerWaiting: false, queued: 0, hidden: false, holdWhileReading: true, sheet: null, selected: true, why: false, visit: false, warning: false, term: false };
+    expect(holdOf(s)).toBe("council");
+    expect(holdOf({ ...s, sheet: "build" })).toBe("build");
+    expect(holdOf({ ...s, queued: 1 })).toBe("stop");
+    expect(holdOf({ ...s, holdWhileReading: false })).toBeNull();
+    expect(holdOf({ ...s, selected: false })).toBeNull();
   });
 
   it("does not hold for reading when the player switched that off", () => {

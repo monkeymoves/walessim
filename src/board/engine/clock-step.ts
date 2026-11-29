@@ -28,6 +28,7 @@ import { applyHeld, applyLinkQuality } from "./held";
 import { updateMomentum } from "./momentum";
 import { election as electionView, holdElection, judgePromise, updatePeople } from "./people";
 import { pressOn } from "./pressure";
+import { offerStandingBuilds } from "./places";
 import { growRoots } from "./roots";
 import { runSpread } from "./spread";
 import { settleCoins } from "./budget";
@@ -93,6 +94,7 @@ export function runStep(model: BoardModel, draft: BoardState, light: boolean): S
 
   draft.step = next;
   draft.year = yearOfStep(model, next);
+  offerStandingBuilds(model, draft, next);
   const closedYear = yearOfStep(model, s);
   let yearLines: ReportLine[] | undefined;
   if (years > 0) {

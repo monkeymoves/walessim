@@ -11,6 +11,10 @@
  * had open in the lane (a past term report, a warning, the branches, the laws) steps aside, still
  * open, and comes back as it was once the card is answered. So no card is ever drawn over another.
  * TermReport.tsx (package C) steps aside by the same rule.
+ *
+ * A council open holds the clock too, quietly (Luke, 29 Nov 2026: at Fast you only reacted to
+ * events). It is not an overlay: the council panel sits beside the map, so `holdOf` reads
+ * `selected` itself, after every reading, and ./waiting.ts never flashes for it. Play closes it.
  */
 
 export type SheetKind = null | "build" | "tree" | "laws" | "settings";
@@ -65,7 +69,8 @@ export function overlays(s: Screenful): Overlay[] {
 
 const READING_ORDER: Reading[] = ["visit", "why", "build", "tree", "laws", "settings", "warning", "term"];
 
-export type HoldReason = "ended" | "answer" | "stop" | "hidden" | Reading;
+/** "council": a council's panel is open, so the player can look around with time stopped (Luke, 29 Nov 2026). */
+export type HoldReason = "ended" | "answer" | "stop" | "hidden" | "council" | Reading;
 
 /** Why the clock may not run now, or null when it may. Only something on screen (or 2050, or a hidden page) can hold it. */
 export function holdOf(s: Screenful): HoldReason | null {
@@ -77,6 +82,8 @@ export function holdOf(s: Screenful): HoldReason | null {
   if (s.holdWhileReading) {
     const r = READING_ORDER.find((k) => shown.includes(k));
     if (r) return r;
+    // a council open is for looking: time stops until it is closed or Play is pressed
+    if (s.selected) return "council";
   }
   return null;
 }

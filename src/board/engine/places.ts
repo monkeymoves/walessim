@@ -19,11 +19,11 @@
  * again, a lapsed place could be offered again: never twice at once, never after its visit.
  */
 import { gradeBethesda, gradeRhondda } from "../../engine/places";
-import { allHold, trackValue } from "./conditions";
+import { allHold, siteCouncils, trackValue } from "./conditions";
 import type { StepCtx } from "./ctx";
 import { applyOnce } from "./effects";
 import { ruleParam } from "./rule-defaults";
-import { yearOfStep } from "./time";
+import { stepOfYear, yearOfStep } from "./time";
 import { GRADES } from "./types";
 import type { Action, BoardModel, BoardState, Condition, CouncilCode, EventId, Grade, Pending, PlaceDef, PlaceId, PlaceOption, PlaceReading, ProjectId } from "./types";
 
@@ -85,6 +85,17 @@ export function offerVisits(model: BoardModel, state: BoardState, by: VisitOffer
     if (!councils.includes(place.council) || !offers(place, by) || !mayOfferVisit(model, state, place.id)) continue;
     state.pending.push({ kind: "visit", place: place.id, council: place.council, offeredBy: { ...by }, since });
   }
+}
+
+/**
+ * The step visits open (game.yaml `visits_from_year`): every build already standing offers its
+ * places then, in the order built, as if built that day. A build is the usual way a place is
+ * offered, and no place is offered before that year, so without this a first-year build never
+ * offered its place at all (regions round, 29 Nov 2026). The visits a game cap still holds.
+ */
+export function offerStandingBuilds(model: BoardModel, state: BoardState, step: number): void {
+  if (step !== stepOfYear(model, model.game.visits_from_year)) return;
+  for (const p of state.projects) offerVisits(model, state, { project: p.project }, siteCouncils(model, { site: p.site }), step);
 }
 
 /** The T3 option a visit picked, if any. */

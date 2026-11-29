@@ -141,6 +141,27 @@ describe.each(BOARDS)("place visits on %s", (board, games) => {
     expect(mayOfferVisit(model, { ...fresh, step: opens }, place.id)).toBe(true);
   });
 
+  it("a build made before visits open offers its place the day they open (regions round: a 2026 build never did)", () => {
+    const s = { ...realEngine.newBoard(model, 1, startFor(model, 1)), coins: 99 };
+    // the first place with a build open at the start, in its own council, that offers it
+    const pairs = model.places.flatMap((pl) => realEngine.options(model, s)
+      .filter((o) => o.blockers.length === 0 && o.action.kind === "build" && "council" in o.action.site && o.action.site.council === pl.council && (pl.offered_by.projects ?? []).includes(o.action.project))
+      .map((o) => ({ place: pl, action: o.action })));
+    expect(pairs.length, "a place some opening build offers").toBeGreaterThan(0);
+    const { place, action } = pairs[0]!;
+    const built = realEngine.act(model, s, action);
+    expect(openVisits(built)).toEqual([]);
+    let now = built;
+    const opens = stepOfYear(model, model.game.visits_from_year);
+    for (let i = 0; i < 200 && now.step < opens && now.phase !== "ended"; i++) {
+      // an event asking for an answer gets the first one
+      const answer = realEngine.options(model, now).find((o) => o.action.kind === "respond");
+      now = answer ? realEngine.act(model, now, answer.action) : realEngine.advance(model, now, { maxSteps: 1, light: true }).state;
+    }
+    expect(now.step).toBe(opens);
+    expect(openVisits(now)).toContain(place.id);
+  });
+
   it("a visit made, the place is spent: it is never offered again, and one fewer visit is left", () => {
     const fresh = { ...realEngine.newBoard(model, 1, startFor(model, 1)), step: stepOfYear(model, model.game.visits_from_year) };
     expect(visitsLeft(model, fresh)).toBe(model.game.visits_max);

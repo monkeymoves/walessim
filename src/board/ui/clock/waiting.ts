@@ -73,7 +73,9 @@ export function heldForPlayer(s: WaitingSession): boolean {
   if (shown.includes("answer") || shown.includes("stop")) return true;
   if (s.phase !== "play" || s.guide) return false;
   if (s.stepByStep) return true;
-  return s.playing ? holdOf(s) !== null : s.justOpened || s.idle;
+  // a council open stops time quietly: the player chose to look, so nothing flashes
+  if (s.playing) { const r = holdOf(s); return r !== null && r !== "council"; }
+  return s.justOpened || s.idle;
 }
 
 /** The one thing to act on while the clock waits for the player, or null when it does not. */

@@ -5,6 +5,9 @@
  * player was reading that holds the clock (a sheet, Why?, a warning, a past term report) and time
  * runs. A card is never closed by Play: on a card Play and Space set what time does after it
  * (./session.ts). A place visit is not closed either: it covers the board, Play included.
+ *
+ * A council open holds the clock too, so the player can look around (Luke, 29 Nov 2026). Play then
+ * closes the council as well, with anything open beside it, and time runs.
  */
 import { batch } from "solid-js";
 import type { Game } from "../game";
@@ -16,8 +19,14 @@ const CLOSABLE: readonly Reading[] = ["build", "tree", "laws", "settings", "why"
 /** What Play closes first: everything the player was reading, when one of them holds the clock. Empty when Play only plays or pauses. */
 export function readingsToClose(s: Screenful): Reading[] {
   const held = holdOf(s);
-  if (!held || !CLOSABLE.includes(held as Reading)) return [];
+  if (!held || !(held === "council" || CLOSABLE.includes(held as Reading))) return [];
   return overlays(s).filter((o): o is Reading => CLOSABLE.includes(o as Reading));
+}
+
+/** Play closes the open council too, when what holds the clock is the council or something open beside it. */
+export function closesCouncil(s: Screenful): boolean {
+  const held = holdOf(s);
+  return s.selected && s.holdWhileReading && !!held && (held === "council" || CLOSABLE.includes(held as Reading));
 }
 
 function close(game: Game, r: Reading): void {
@@ -33,10 +42,13 @@ function close(game: Game, r: Reading): void {
 /** Play pressed: close what holds the clock and run, or else play or pause as before. */
 export function pressPlay(game: Game): void {
   const c = game.clock;
-  const shut = readingsToClose(c.screenful());
-  if (!shut.length) { c.toggle(); return; }
+  const s = c.screenful();
+  const shut = readingsToClose(s);
+  const council = closesCouncil(s);
+  if (!shut.length && !council) { c.toggle(); return; }
   batch(() => {
     for (const r of shut) close(game, r);
+    if (council) game.setSelected(null);
     if (!c.playing()) c.play();
   });
 }
