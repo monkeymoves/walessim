@@ -31,7 +31,8 @@ export function lensValue(by: EndLens, v: number, about: boolean): string {
   return outOf10(v, about);
 }
 
-export function ThenNow(props: { model: BoardModel; frames: Frame[]; mostChanged: CouncilCode[] }): JSX.Element {
+/** `focus`: a council picked under What you did best, ringed on both maps beside the three most changed. */
+export function ThenNow(props: { model: BoardModel; frames: Frame[]; mostChanged: CouncilCode[]; focus?: CouncilCode | null }): JSX.Element {
   const model = props.model;
   const [by, setBy] = createSignal<EndLens>("all");
   const first = () => props.frames[0]!;
@@ -45,6 +46,7 @@ export function ThenNow(props: { model: BoardModel; frames: Frame[]; mostChanged
     }
     return all.slice(0, 3);
   });
+  const ringed = () => [...rows().map((r) => r.code), ...(props.focus ? [props.focus] : [])];
   return (
     <section class="be-thennow" aria-labelledby="be-thennow-title" data-testid="be-thennow">
       <h2 class="t-2" id="be-thennow-title">{t("boardend.thenNow.title")}</h2>
@@ -60,14 +62,14 @@ export function ThenNow(props: { model: BoardModel; frames: Frame[]; mostChanged
       <div class="be-pair">
         <figure class="be-pair-map">
           <MiniMap
-            model={model} frame={first()} values={valuesOf(model, first(), by())} scale={scale()} ringed={rows().map((r) => r.code)}
+            model={model} frame={first()} values={valuesOf(model, first(), by())} scale={scale()} ringed={ringed()}
             label={t("boardend.thenNow.thenAria", { region: tx(model.game.region), by: lensName(model, by()) })} valueText={(_c, v) => lensValue(by(), v, false)}
           />
           <figcaption class="small"><span class="strong">{model.game.first_year}</span> {t("boardend.thenNow.real")}</figcaption>
         </figure>
         <figure class="be-pair-map">
           <MiniMap
-            model={model} frame={last()} values={valuesOf(model, last(), by())} scale={scale()} ringed={rows().map((r) => r.code)} showProjects
+            model={model} frame={last()} values={valuesOf(model, last(), by())} scale={scale()} ringed={ringed()} showProjects
             label={t("boardend.thenNow.nowAria", { region: tx(model.game.region), by: lensName(model, by()) })} valueText={(_c, v) => lensValue(by(), v, true)}
           />
           <figcaption class="small"><span class="strong">{model.game.end_year}</span> {t("boardend.thenNow.estimate")}</figcaption>

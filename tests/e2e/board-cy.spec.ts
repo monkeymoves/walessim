@@ -7,6 +7,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { englishOnly, welshFaults } from "../../design/scripts/board-cy-lib.mjs";
 
+import { showAllBuilds } from "./board-play";
 import { freshBoard } from "./board-fresh";
 const eng = englishOnly(process.cwd());
 
@@ -32,6 +33,7 @@ async function buildThis(page: Page, council: string, project: string): Promise<
   if (!(await shown(page, "bw-region"))) await page.locator("[data-testid=bw-council] button[aria-label]").first().click();
   await page.locator(".bw-league-row", { hasText: council }).first().click();
   await page.getByTestId("bw-build-here").click();
+  await showAllBuilds(page);
   await page.getByTestId(`bw-opt-${project}`).first().click();
   await page.locator("[data-testid=bw-build-it]:not([disabled])").first().click();
   await page.keyboard.press("Escape");

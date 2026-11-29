@@ -48,7 +48,7 @@
  "cause.deal": "Your deal with {council}",
  "why.line_up": "{cause} raised {quantity} in {council} by about {n}.",
  "why.line_down": "{cause} lowered {quantity} in {council} by about {n}.",
- "election.count": "{backers} of {councils} councils back you. They hold {people} in 100 of the people.",
+ "election.count": "{backers} of {councils} councils back you. They hold {people} in every 100 people.",
  "election.strong_win": "A strong win",
  "election.win": "You won",
  "election.lost": "You lost",

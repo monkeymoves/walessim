@@ -87,9 +87,11 @@ projects:
     # lifts that held a place against the wear of the years (rule E3), and its bot ended below
     # "good play" on both boards. Offices and shops by the station mean a town leans less on one
     # big employer, so the employer risk falls a step here. Sizes are game rules (tune).
+    # Trimmed from 1.25 and 1.0 on 29 November 2026: its bot rose to 15.5 on the South East, over
+    # the good play mark of 15 (docs/design/board-balance-log.md, after the coast fix).
     effects:
-      - { kind: measure, measure: homes, points: 1.25 }
-      - { kind: measure, measure: work, points: 1.0, jobs: true }
+      - { kind: measure, measure: homes, points: 1.18 }
+      - { kind: measure, measure: work, points: 0.94, jobs: true }
       - { kind: measure, measure: health, points: 0.195 }
       - { kind: block, spread: S2, share: 0.8 }
       - { kind: young_adults, points: 0.1 }

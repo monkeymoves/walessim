@@ -18,5 +18,5 @@ export const gapShown = (gap: number, keep = false): number =>
  * tips it", with or without a named build, so "needs 0.1 more" never shows (check to 2034, blocker 5).
  */
 export const targetKey = (c: Pick<TargetCouncil, "backing" | "gap">, at: number, keep = false): string =>
-  keep ? (gapShown(c.gap, true) > 0 ? "boardui.targets.keep" : "boardui.targets.keepOn")
-    : justUnder(c.backing, at) ? "boardclock.targets.justUnder" : "boardui.targets.need";
+  keep ? (gapShown(c.gap, true) > 0 ? "boardclock.targets.keep" : "boardclock.targets.keepOn")
+    : justUnder(c.backing, at) ? "boardclock.targets.justUnder" : "boardclock.targets.need";

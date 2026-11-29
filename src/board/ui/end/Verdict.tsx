@@ -18,7 +18,8 @@
 import { For, Show, type JSX } from "solid-js";
 import { formatNum, t } from "../lang";
 import * as api from "../../engine/api";
-import type { BoardModel, BoardState, Ending, Frame } from "../../engine/api";
+import type { BoardModel, BoardState, CouncilCode, Ending, Frame } from "../../engine/api";
+import { Best } from "./Best";
 import { councilList, councilName, fill, listOf, measureName, outOf10, projectName, tx } from "../words";
 import {
   backingAtEnd, calledOffOf, dealsOf, electionShares, electionsOf, shareShown, sharesShown, shownGap, hardGame, lowestIn, promiseOf, turnsNotTaken, verdictOf, type Turn, type Verdict as VerdictView,
@@ -31,7 +32,7 @@ import { bandLinesOf, signedTenth, tenthText as tenth, tenths } from "../clock/h
 
 const whole = (n: number) => formatNum(Math.round(n));
 
-export function Verdict(props: { model: BoardModel; state: BoardState; ending: Ending; frames: Frame[] }): JSX.Element {
+export function Verdict(props: { model: BoardModel; state: BoardState; ending: Ending; frames: Frame[]; onCouncil: (c: CouncilCode) => void }): JSX.Element {
   const model = props.model;
   const v = verdictOf(props.ending, bandLinesOf(model));
   const promise = promiseOf(model, props.state);
@@ -72,6 +73,8 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
           <p class="small">{t("boardend.verdict.nothingNote", { n: tenth(v.autopilot) })}</p>
         </div>
       </div>
+      {/* the most visible thing after the result (cold playtest 11): what you did best */}
+      <Best model={model} state={props.state} frames={props.frames} onCouncil={props.onCouncil} />
       <p class="small">{t("boardend.verdict.life", { name: t("boardui.strip.life"), life: whole(v.life) })}</p>
 
       <dl class="be-record" aria-label={t("boardend.record.title")} data-testid="be-record">

@@ -40,7 +40,7 @@ import { RULE_IDS, seasonOf, shownYear, stepOfYear, stepsOf, tick, why, yearOfSt
 import { coinNote, incomeChange, incomeParts, wholeCoins, type CoinNote, type IncomePart } from "./clock/coins";
 import { backingFall, direction, headlineIf, headway, leadsWithGap, passedOverAhead, signedTenth as signed, tenthText as f1, tenths, vsNothing, type Headway } from "./clock/headway";
 import { useGame } from "./game";
-import { backersNow, p4 } from "./electionTargets";
+import { backersNow } from "./electionTargets";
 import { ruleParamOf } from "./rules";
 import { capFirst, councilName, incomeWords, listOf, projectName } from "./words";
 import { winLever } from "./backingHolds";
@@ -268,7 +268,7 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
         </div>
       </Show>
       <Tooltip heading={t("boardui.strip.backersTip")} content={[
-        t("boardui.targets.why", { at: formatNum(p4(model).backsAt) }),
+        t("boardclock.vote.how"),
         t("boardclock.backers.tip", { year: model.game.first_year + ruleParamOf(model, "P3", "years", 8) }),
         passedSoon() ? t("boardclock.backers.passedTip", { list: listOf(passedSoon()!.councils.map((c) => councilName(model, c))), year: passedSoon()!.year }) : "",
       ].filter(Boolean).join(" ")}>

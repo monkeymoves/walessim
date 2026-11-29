@@ -1,7 +1,8 @@
 /**
- * The council panel (v2-board.md sections 3 and 6): six bars with their 2026 marks, the real
- * figures behind the coloured measure, links in and out, who backs you and why, risks, projects
- * here, and Build here. A sheet on the right of the stage; the map zooms to the council.
+ * The council panel (v2-board.md sections 3 and 6). Its top is three lines a newcomer reads: backs
+ * you or not and why, the one build that helps most here (with Build), and what it asks for. The
+ * rest folds under headings that open in one click, only the six bars open at first (cold playtest
+ * 11: "a long scroll nobody reads"). A sheet on the right of the stage; the map zooms to the council.
  */
 import { createMemo, For, Show, type JSX } from "solid-js";
 import { lang, Pair, t, tn } from "./lang";
@@ -19,6 +20,7 @@ import { visitBlockWords } from "./blockers";
 import { boardSource } from "./whyWords";
 import { dealProjectLines, dealWords } from "./dealWords";
 import { backingHolds, liftWords } from "./backingHolds";
+import { councilTop, type CouncilTop } from "./councilTop";
 import { electionTargets } from "./electionTargets";
 import { gapShown } from "./targetWords";
 import { openWhy } from "./whyWords";
@@ -104,16 +106,13 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
     if (!s || !v || v.backs || s.step === 0) return null;
     try { return backingHolds(model, s, props.code); } catch (e) { console.warn(e); return null; }
   });
-  /** The lever here (rule P7): the cheapest build that answers what this council asks for, and what it gives. */
-  const leverLine = () => {
-    const v = view();
-    const b = v?.lever?.builds[0];
-    if (!v || v.backs || !b || !v.lever.points) return "";
-    return t(b.allowed ? "boardui.holds.lever" : "boardui.holds.leverShort", {
-      council: councilName(model, props.code), measure: measureName(model, b.measure), project: projectName(model, b.project),
-      cost: tn("boardui.respond.cost", b.cost), points: num(v.lever.points), years: num(v.lever.years), year: b.readyYear, short: b.short,
-    });
-  };
+  const top = createMemo<CouncilTop>(() => {
+    const st = game.state();
+    if (!st) return { why: null, best: null };
+    try { return councilTop(model, st, props.code, holds()); } catch (e) { console.warn(e); return { why: null, best: null }; }
+  });
+  const toggleBuild = () => game.setSheet(game.sheet() === "build" ? null : "build");
+  const canBuild = () => game.screen() === "board" && game.state()?.phase !== "ended";
   const openBackingWhy = () => {
     const s = game.state();
     if (!s) return;
@@ -129,75 +128,90 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
             <Pair single={lang() === "cy"} text={v().name} as="h2" class="t-1" id="bw-council-name" />
             <CloseButton label={t("boardui.close")} onClick={() => game.setSelected(null)} />
           </header>
-          <p class="bw-backs" classList={{ yes: v().backs }}>
-            <b>{v().backs ? t("boardui.council.backs") : t("boardui.council.backsNot")}</b>{" "}
-            <span class="data">{/* just under the line reads as such, not "4.9" for years (playtest 11 recheck, blocker 2) */}{t(!v().backs && justUnder(v().backing, backsAtOf(model)) ? "boardui.council.backingJustUnder" : "boardui.council.backing", { n: num(backingShown(v().backing)), at: num(backsAtOf(model)) })}</span>
-            <span class="small bw-honest">{t("boardui.honesty.game_estimate")}</span>{" "}
-            {/* backing's own Why?: a law, a deal, a slip or a broken promise is named (playtest 9, must-fix 2) */}
-            <ThreadButton class="bw-why" onClick={openBackingWhy} data-testid="bw-backing-why">
-              {t("boardui.why.button")}
-            </ThreadButton>
-          </p>
-          <p class="small bw-backing-means">{t("boardui.council.backingMeans")}</p>
-          <Show when={targetLine()}><p class="small bw-target-here" data-testid="bw-target-here">{targetLine()}</p></Show>
-          <Show when={v().momentum !== "steady"}>
-            <p class={`bw-momentum small ${v().momentum}`}><i aria-hidden="true" /><span><b>{t(`boardui.council.momentum.${v().momentum}`)}</b> {momentumWhy(v().momentum as "rising" | "slipping")}</span></p>
-          </Show>
+          <div class="bw-council-top" data-testid="bw-council-top">
+            <p class="bw-backs" classList={{ yes: v().backs }}>
+              <b>{v().backs ? t("boardui.council.backs") : t("boardui.council.backsNot")}</b>{" "}
+              <span class="data">{/* just under the line reads as such, not "4.9" for years (playtest 11 recheck, blocker 2) */}{t(!v().backs && justUnder(v().backing, backsAtOf(model)) ? "boardui.council.backingJustUnder" : "boardui.council.backing", { n: num(backingShown(v().backing)), at: num(backsAtOf(model)) })}</span>
+              <Show when={top().why}><span class="bw-top-why"><Tinted text={top().why!} marks={measureMarks(model)} /></span></Show>
+              {/* backing's own Why?: a law, a deal, a slip or a broken promise is named (playtest 9, must-fix 2) */}
+              <ThreadButton class="bw-why" onClick={openBackingWhy} data-testid="bw-backing-why">
+                {t("boardui.why.button")}
+              </ThreadButton>
+            </p>
+            <Show when={top().best}>
+              <p class="bw-best" data-testid="bw-best-build">
+                <span><b>{t("boardui.council.bestLead")}</b> <Tinted text={top().best!} marks={measureMarks(model)} /></span>
+                <Show when={canBuild()}>
+                  <ThreadButton class="bw-best-go" onClick={toggleBuild} aria-expanded={game.sheet() === "build"}>{t("boardui.council.bestGo")}</ThreadButton>
+                </Show>
+              </p>
+            </Show>
+            <p class="bw-asking"><Tinted text={t("boardui.council.asking", { a: measureName(model, v().asking[0]!), b: measureName(model, v().asking[1]!) })} marks={v().asking.flatMap((m) => changeMarks(model, m))} /></p>
+          </div>
           <Show when={v().deal && v().deal!.kept === null}>
             <div class="warnstrip small" data-testid="bw-council-deal">
               <span><Tinted text={dealWords(model, game.state()!, v().deal!).what} marks={changeMarks(model, v().deal!.measure)} /></span>
               <For each={dealProjectLines(model, game.state()!, v().deal!)}>{(line) => <span class="bw-deal-project">{line}</span>}</For>
             </div>
           </Show>
-          <Show when={v().freshStart}>
-            <p class="bw-fresh small">{t("boardui.council.freshStart")}</p>
-          </Show>
 
           <div class="bw-council-scroll">
-            <Show when={holds() && (holds()!.lines.length || holds()!.lifts.length || leverLine())}>
-              <section class="bw-sec bw-holds" data-testid="bw-holds">
-                <h3 class="label">{t("boardui.holds.title", { at: num(backsAtOf(model)) })}</h3>
-                <Show when={leverLine()}><p class="small bw-lever" data-testid="bw-lever"><b><Tinted text={leverLine()} marks={measureMarks(model)} /></b></p></Show>
-                <ul class="small bw-holds-list"><For each={holds()!.lines}>{(line) => <li><Tinted text={line} marks={measureMarks(model)} /></li>}</For></ul>
-                <Show when={holds()!.rule}><p class="small bw-honest">{holds()!.rule}</p></Show>
-                <Show when={holds()!.lifts.length} fallback={<p class="small">{t("boardui.holds.noLift")}</p>}>
-                  <p class="small"><b>{t("boardui.holds.lift")}</b></p>
-                  <ul class="small bw-holds-lifts"><For each={holds()!.lifts}>{(l) => <li><Tinted text={liftWords(model, l)} marks={l.lifts.flatMap((x) => changeMarks(model, x.measure, x.delta))} /></li>}</For></ul>
-                </Show>
-              </section>
-            </Show>
-            <Show when={onMap().length}>
-              <section class="bw-sec bw-onmap-sec" data-testid="bw-onmap">
-                <h3 class="label">{t("boardui.council.onMap")}</h3>
-                <ul class="bw-onmap small"><For each={onMap()}>{(line) => <li>{line}</li>}</For></ul>
-              </section>
-            </Show>
-            <ul class="bw-measures">
-              <For each={v().measures}>
-                {(m) => (
-                  <li classList={{ asked: v().asking.includes(m.id) }} data-measure={m.id}>
-                    <span class="bw-m-name label m-ink">{measureName(model, m.id)}</span>
-                    <span class="bw-m-value data m-ink">{outOf10(m.score, estimate())}</span>
-                    <Bar measure={m.id} value={m.score} was={m.seed} ghost={ghost(m.id)} label={`${measureName(model, m.id)}: ${outOf10(m.score, estimate())}`} />
-                    <span class="bw-m-change small data">
-                      <Show when={Math.abs(ghost(m.id)) >= 0.05} fallback={
-                        <Show when={Math.abs(m.change) >= 0.05}>
-                          <ThreadButton class="bw-why" onClick={() => game.setWhyAt({ council: props.code, measure: m.id, fromStep: Math.max(0, step() - stepsOf(model, 1)), toStep: step() })}>
-                            {t("boardui.why.button")} {signed(m.change)}
-                          </ThreadButton>
+            {/* each fold opens in one click; only the bars start open (cold playtest 11) */}
+            <details class="bw-fold" open>
+              <summary class="label">{t("boardui.council.foldScores")}</summary>
+              <ul class="bw-measures">
+                <For each={v().measures}>
+                  {(m) => (
+                    <li classList={{ asked: v().asking.includes(m.id) }} data-measure={m.id}>
+                      <span class="bw-m-name label m-ink">{measureName(model, m.id)}</span>
+                      <span class="bw-m-value data m-ink">{outOf10(m.score, estimate())}</span>
+                      <Bar measure={m.id} value={m.score} was={m.seed} ghost={ghost(m.id)} label={`${measureName(model, m.id)}: ${outOf10(m.score, estimate())}`} />
+                      <span class="bw-m-change small data">
+                        <Show when={Math.abs(ghost(m.id)) >= 0.05} fallback={
+                          <Show when={Math.abs(m.change) >= 0.05}>
+                            <ThreadButton class="bw-why" onClick={() => game.setWhyAt({ council: props.code, measure: m.id, fromStep: Math.max(0, step() - stepsOf(model, 1)), toStep: step() })}>
+                              {t("boardui.why.button")} {signed(m.change)}
+                            </ThreadButton>
+                          </Show>
+                        }>
+                          <span class="bw-ghostnote">{t("boardui.council.ifBuilt", { d: signed(ghost(m.id)) })}</span>
                         </Show>
-                      }>
-                        <span class="bw-ghostnote">{t("boardui.council.ifBuilt", { d: signed(ghost(m.id)) })}</span>
-                      </Show>
-                    </span>
-                  </li>
-                )}
-              </For>
-            </ul>
-            <p class="small bw-asking"><Tinted text={t("boardui.council.asking", { a: measureName(model, v().asking[0]!), b: measureName(model, v().asking[1]!) })} marks={v().asking.flatMap((m) => changeMarks(model, m))} /></p>
+                      </span>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </details>
 
-            <section class="bw-sec">
-              <h3 class="label"><Tinted text={t("boardui.council.real", { measure: measureName(model, shownMeasure() ?? v().asking[0]!) })} marks={changeMarks(model, shownMeasure() ?? v().asking[0]!)} /></h3>
+            <details class="bw-fold">
+              <summary class="label">{t("boardui.council.foldBacking")}</summary>
+              <p class="small bw-backing-means">{t("boardui.council.backingMeans")} <span class="bw-honest">{t("boardui.honesty.game_estimate")}</span></p>
+              <Show when={targetLine()}><p class="small bw-target-here" data-testid="bw-target-here">{targetLine()}</p></Show>
+              <Show when={v().momentum !== "steady"}>
+                <p class={`bw-momentum small ${v().momentum}`}><i aria-hidden="true" /><span><b>{t(`boardui.council.momentum.${v().momentum}`)}</b> {momentumWhy(v().momentum as "rising" | "slipping")}</span></p>
+              </Show>
+              <Show when={holds() && (holds()!.lines.length || holds()!.lifts.length)}>
+                <div class="bw-holds" data-testid="bw-holds">
+                  <p class="small"><b>{t("boardui.holds.title", { at: num(backsAtOf(model)) })}</b></p>
+                  <ul class="small bw-holds-list"><For each={holds()!.lines}>{(line) => <li><Tinted text={line} marks={measureMarks(model)} /></li>}</For></ul>
+                  <Show when={holds()!.rule}><p class="small bw-honest">{holds()!.rule}</p></Show>
+                  <Show when={holds()!.lifts.length} fallback={<p class="small">{t("boardui.holds.noLift")}</p>}>
+                    <p class="small"><b>{t("boardui.holds.lift")}</b></p>
+                    <ul class="small bw-holds-lifts"><For each={holds()!.lifts}>{(l) => <li><Tinted text={liftWords(model, l)} marks={l.lifts.flatMap((x) => changeMarks(model, x.measure, x.delta))} /></li>}</For></ul>
+                  </Show>
+                </div>
+              </Show>
+            </details>
+
+            <Show when={onMap().length}>
+              <details class="bw-fold" data-testid="bw-onmap">
+                <summary class="label">{t("boardui.council.onMap")}</summary>
+                <ul class="bw-onmap small"><For each={onMap()}>{(line) => <li>{line}</li>}</For></ul>
+              </details>
+            </Show>
+
+            <details class="bw-fold">
+              <summary class="label"><Tinted text={t("boardui.council.real", { measure: measureName(model, shownMeasure() ?? v().asking[0]!) })} marks={changeMarks(model, shownMeasure() ?? v().asking[0]!)} /></summary>
               <ul class="bw-real">
                 <For each={real()}>
                   {(r) => (
@@ -210,12 +224,16 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
                 </For>
               </ul>
               <p class="small">{t("boardui.council.realNote")}</p>
-            </section>
+            </details>
 
-            <CouncilLinks view={v()} />
+            {/* CouncilLinks brings its own heading; the fold's summary stands in for it (panels.css) */}
+            <details class="bw-fold bw-fold-links">
+              <summary class="label">{t("boardui.council.links")}</summary>
+              <CouncilLinks view={v()} />
+            </details>
 
-            <section class="bw-sec">
-              <h3 class="label">{t("boardui.council.people")}</h3>
+            <details class="bw-fold">
+              <summary class="label">{t("boardui.council.people")}</summary>
               <ul class="bw-groups">
                 <For each={v().groups}>
                   {(g) => (
@@ -231,19 +249,20 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
               <Show when={Math.abs(youngChange()) >= 1}>
                 <p class="small bw-young">{t(youngChange() < 0 ? "boardui.council.youngGone" : "boardui.council.youngCome", { n: Math.abs(youngChange()) })} <span class="bw-honest">{t("boardui.honesty.game_estimate")}</span></p>
               </Show>
-            </section>
+            </details>
 
-            <section class="bw-sec">
-              <h3 class="label">{t("boardui.council.risks")}</h3>
+            <details class="bw-fold">
+              <summary class="label">{t("boardui.council.risks")}</summary>
               <ul class="bw-risks">
                 <For each={RISK_KINDS}>
                   {(k) => <li><span>{t(`boardui.risk.${k}`)}</span><span class="data">{t(`boardui.step.${v().risks[k]}`)}</span></li>}
                 </For>
               </ul>
-            </section>
+            </details>
 
-            <section class="bw-sec">
-              <h3 class="label">{t("boardui.council.projects")}</h3>
+            <details class="bw-fold">
+              <summary class="label">{t("boardui.council.projects")}</summary>
+              <Show when={v().freshStart}><p class="bw-fresh small">{t("boardui.council.freshStart")}</p></Show>
               <Show when={v().projects.length} fallback={<p class="small">{t("boardui.council.noProjects")}</p>}>
                 <ul class="bw-here">
                   <For each={v().projects}>
@@ -260,12 +279,12 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
                   </For>
                 </ul>
               </Show>
-            </section>
+            </details>
           </div>
 
           <footer class="bw-council-foot">
-            <Show when={game.screen() === "board" && game.state()?.phase !== "ended"}>
-              <StampButton onClick={() => game.setSheet(game.sheet() === "build" ? null : "build")} aria-expanded={game.sheet() === "build"} data-testid="bw-build-here">
+            <Show when={canBuild()}>
+              <StampButton onClick={toggleBuild} aria-expanded={game.sheet() === "build"} data-testid="bw-build-here">
                 {game.sheet() === "build" ? t("boardui.council.closeBuild") : t("boardui.council.build", { name: councilName(model, props.code) })}
               </StampButton>
             </Show>

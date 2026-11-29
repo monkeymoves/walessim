@@ -63,3 +63,7 @@
   .bw-term-name { font-size: 21px; }
   .bw-term-head .bw-honest { display: none; }
 }
+
+/* how an election is won, once, under the count (cold playtest 11) */
+.bw-election-how { margin: 0; padding: 4px 8px; border-left: 3px solid var(--ink); color: var(--ink); }
+@media (max-width: 1360px) { .bw-term .bw-election-law { margin: 4px 0; } .bw-election-how { padding: 2px 8px; } }

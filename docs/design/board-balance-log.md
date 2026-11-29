@@ -5,7 +5,7 @@ Every size in the game is a game rule; these are measures of the bots, not of Wa
 
 ## All Wales (`wales`)
 
-Model: public/board-model.wales.json (hash 4eb3ccfb592c), 22 councils. 50 game numbers, every start in turn, futures drawn from the game number. 200 random search runs, 6 games for the idle, compounding and law measures, 20 each for Skilled at random sites, for Spreader and for the lever measure, and for each group bot. Took 337 seconds.
+Model: public/board-model.wales.json (hash 86c139707a63), 22 councils. 50 game numbers, every start in turn, futures drawn from the game number. 200 random search runs, 6 games for the idle, compounding and law measures, 20 each for Skilled at random sites, for Spreader and for the lever measure, and for each group bot. Took 893 seconds.
 
 ### Pass marks: 37 of 46 met
 
@@ -13,50 +13,50 @@ Model: public/board-model.wales.json (hash 4eb3ccfb592c), 22 councils. 50 game n
 |---|---|---|---|---|
 | Nothing slides by itself | no actions, events and the years' wear (E3) off: largest change from 2026 | 0.42 | <= 0.5 | pass |
 | Doing nothing costs (note 5) | Autopilot median less 2026: all; hard future; kind future (hard wet-decades, kind quiet-years) | -6.8; -12.8; -2.9 | -8 to -4; -15 to -9; -3 to 3 | pass |
-| Careless play holds about level (note 5) | random and scatter together: median less 2026, all; hard future (random -1.7; -6.3, scatter -1.0; -6.3) | -1.4; -6.3 | -3 to 3; -11 to -5 | pass |
-| Good play gains (note 5) | Skilled and branch bots: median less 2026, lowest to highest | +9.3 (branch-landscape) to +12.5 (skilled) | 8 to 15 | pass |
-| The best is high and rare (note 5) | Skilled's top tenth in the kind future; share of Skilled runs at +20 or more | +20.5; 0.04 | >= +20; above 0 and <= 0.15 | pass |
-| Hard and kind futures part the same play (note 5) | kind future less hard future, median over the bots above (narrowest to widest) | +9.6 (+5.1 branch-landscape to +10.2 branch-homes) | 8 to 12 | pass |
-| Skill beats autopilot | Skilled beats Autopilot, same game; median gap | 1.00; 20.6 | >= 0.95; >= 15 | pass |
+| Careless play holds about level (note 5) | random and scatter together: median less 2026, all; hard future (random -1.5; -6.7, scatter +0.3; -5.2) | -0.9; -5.9 | -3 to 3; -11 to -5 | pass |
+| Good play gains (note 5) | Skilled and branch bots: median less 2026, lowest to highest | +9.0 (branch-valleys) to +12.6 (skilled) | 8 to 15 | pass |
+| The best is high and rare (note 5) | Skilled's top tenth in the kind future; share of Skilled runs at +20 or more | +20.5; 0.06 | >= +20; above 0 and <= 0.15 | pass |
+| Hard and kind futures part the same play (note 5) | kind future less hard future, median over the bots above (narrowest to widest) | +9.7 (+4.5 branch-landscape to +10.5 skilled) | 8 to 12 | pass |
+| Skill beats autopilot | Skilled beats Autopilot, same game; median gap | 1.00; 20.5 | >= 0.95; >= 15 | pass |
 | Thought beats reaction | Skilled beats Reactive, same game | 1.00 | >= 0.85 | pass |
 | Thought beats spending | Skilled beats Spender (every coin on the cheapest build), same game | 1.00 | >= 0.85 | pass |
 | Things move early | result at the 2030 election less 2026, median: Skilled; Autopilot | 3.0; -0.1 | >= 3; -1 to 1 | pass |
-| Strategies end far apart | highest bot median less lowest (skilled v autopilot) | 19.3 | >= 18 | pass |
-| Good strategies stay close | best branch median less second (branch-homes) | 1.7 | <= 6 | pass |
+| Strategies end far apart | highest bot median less lowest (skilled v autopilot) | 19.4 | >= 18 | pass |
+| Good strategies stay close | best branch median less second (branch-homes) | 2.3 | <= 6 | pass |
 | Keystones can be reached | lowest share of a branch bot's runs with its own keystone; Skilled with two | 1.00; 1.00 | >= 0.80; >= 0.60 | pass |
 | You cannot have it all | 200 random runs: four keystones; three | 0; 0.000 | 0; < 0.05 | pass |
-| Early choices compound | a free joined tier 1 project in Skilled's game: effect by 2050, 2027 over 2039 (median) | 2.90 | >= 2 | pass |
-| Together beats scattered | Skilled median less Scatter median | 13.4 | >= 6 | pass |
-| Depth beats spread | Skilled median less Spreader (always takes a fresh start when one is on offer) | -2.6 | > 0 | FAIL |
-| Place matters | Skilled median less Skilled at random sites | 4.0 | >= 8 | FAIL |
-| Paths part over time | branch bots: distance in 2050 / in 2034 | 4.08 | >= 2.0 | pass |
-| Strategies build different Waleses | branch bots: distance between / within | 2.81 | >= 2.0 | pass |
-| The difference is on the map | measures 2+ apart, branch-made_here v branch-landscape | 0.59 | >= 0.25 | pass |
-| People end up in different places | valley young adults in 2050 (in 100): highest bot median less lowest | 2.82 | >= 3 | FAIL |
+| Early choices compound | a free joined tier 1 project in Skilled's game: effect by 2050, 2027 over 2039 (median) | 2.71 | >= 2 | pass |
+| Together beats scattered | Skilled median less Scatter median | 12.3 | >= 6 | pass |
+| Depth beats spread | Skilled median less Spreader (always takes a fresh start when one is on offer) | -2.4 | > 0 | FAIL |
+| Place matters | Skilled median less Skilled at random sites | 2.1 | >= 8 | FAIL |
+| Paths part over time | branch bots: distance in 2050 / in 2034 | 3.92 | >= 2.0 | pass |
+| Strategies build different Waleses | branch bots: distance between / within | 2.97 | >= 2.0 | pass |
+| The difference is on the map | measures 2+ apart, branch-made_here v branch-landscape | 0.60 | >= 0.25 | pass |
+| People end up in different places | valley young adults in 2050 (in 100): highest bot median less lowest | 2.84 | >= 3 | FAIL |
 | No runaway | young adult share against 2026, any council, any run | 0.850 to 1.500 | 0.6 to 1.5 | pass |
-| Tipping points happen, and differ | momentum changes, median Skilled run; risen councils in common, branch bots | 13.0; 0.38 | >= 6; <= 0.5 | pass |
+| Tipping points happen, and differ | momentum changes, median Skilled run; risen councils in common, branch bots | 13.5; 0.40 | >= 6; <= 0.5 | pass |
 | Careless loses | Random loses at least one election: share of runs | 1.00 | >= 0.70 | pass |
-| Skill still wins | Skilled wins 4 of 5 elections or more: share of runs | 0.62 | >= 0.80 | FAIL |
+| Skill still wins | Skilled wins 4 of 5 elections or more: share of runs | 0.60 | >= 0.80 | FAIL |
 | Coins have a use | Skilled: coins lost to a full purse, share of coins earned | 0.000 | < 0.10 | pass |
-| A lever exists | Skilled: councils under 5 at an election (886) that one build there, paid from a year's coins, lifts to 5 within 4 years | 1.00 | >= 0.90 | pass |
-| No wipe-out | Random keeps 2 or more councils backing at every election after 2034: share of runs | 0.96 | >= 0.80 | pass |
-| Laws cost | largest change a law makes to one council's Backing 4 years on (weakest law 0.00) | 0.00 | >= 0.5 | FAIL |
-| A lost election is not the end | runs with a loss (193): next won; median result, no loss less loss | 0.81; 1.5 | >= 0.70; <= 6 | pass |
-| A late start recovers | Sleeper median less Autopilot; share of Skilled's gain | 9.1; 0.47 | >= 8; >= 0.5 | FAIL |
-| The lowest can come back | Rescue: lowest council's mean by 2050 (median change); share where it rose | 2.38; 1.00 | >= 1.5; >= 0.80 | pass |
-| Cities first does not win | Skilled median less Cardiff first; share in Two countries or City and bedrooms | 11.0; 1.00 | >= 10; > 0.5 | pass |
-| Many endings are real | endings in a tenth of some bot's runs | 10 (city-bedrooms, comeback, joined-up-valleys, workshop, green-valleys, warm-country, gamble, lost-years, patchwork, long-game) | >= 8 of 14 | pass |
+| A lever exists | Skilled: councils under 5 at an election (892) that one build there, paid from a year's coins, lifts to 5 within 4 years | 1.00 | >= 0.90 | pass |
+| No wipe-out | Random keeps 2 or more councils backing at every election after 2034: share of runs | 0.98 | >= 0.80 | pass |
+| Laws cost | largest change a law makes to one council's Backing 4 years on (weakest law 0.41) | 1.00 | >= 0.5 | pass |
+| A lost election is not the end | runs with a loss (183): next won; median result, no loss less loss | 0.84; 1.6 | >= 0.70; <= 6 | pass |
+| A late start recovers | Sleeper median less Autopilot; share of Skilled's gain | 9.2; 0.48 | >= 8; >= 0.5 | FAIL |
+| The lowest can come back | Rescue: lowest council's mean by 2050 (median change); share where it rose | 2.36; 1.00 | >= 1.5; >= 0.80 | pass |
+| Cities first does not win | Skilled median less Cardiff first; share in Two countries or City and bedrooms | 11.3; 1.00 | >= 10; > 0.5 | pass |
+| Many endings are real | endings in a tenth of some bot's runs | 11 (city-bedrooms, gamble, comeback, workshop, green-valleys, warm-country, lost-years, patchwork, joined-up-valleys, long-game, two-countries) | >= 8 of 14 | pass |
 | No ending swallows the rest | largest ending share, branch bots and Skilled | 0.34 (green-valleys) | <= 0.40 | pass |
-| Stories differ | 250 Skilled and branch runs: six-chapter sequences; largest chapter share (keystone-opened); chapters seen | 202; 0.17; 19 of 24 | >= 40; <= 0.50; all 24 | FAIL |
-| Luck does not decide | widest 10th to 90th spread (reactive) | 11.3 | <= 12 and < 20.6 | pass |
-| Each branch has its day | branches top in some start and future | 4 of 4 | all four | pass |
+| Stories differ | 250 Skilled and branch runs: six-chapter sequences; largest chapter share (keystone-opened); chapters seen | 209; 0.17; 19 of 24 | >= 40; <= 0.50; all 24 | FAIL |
+| Luck does not decide | widest 10th to 90th spread (reactive) | 11.3 | <= 12 and < 20.5 | pass |
+| Each branch has its day | branches top in some start and future | 2 of 4 | all four | FAIL |
 | The fairness rule holds | outside severity per game number, lowest to highest | 9 to 11 | 9 to 11 | pass |
 | The clock is exact | replay of a log; tick every step against advance (the two year equivalence is clock-equivalence.test.ts) | equal; equal | byte equal; byte equal | pass |
 | The player can keep up | times the clock pauses for the player on the default settings, median Skilled game | 32 | <= 40 | pass |
-| South East first does not win | Skilled median less South East first; its runs with a strong win; in Two countries or City and bedrooms | 7.3; 0.70; 0.90 | >= 10; 0; > 0.5 | FAIL |
-| Every group has a lever | a rescue in each group to 2038: its lowest 2026 council up 1.5 or more by 2050, share of runs, weakest group (North East) | 0.90 (North West 1.00, North East 0.90, Mid 1.00, South West 1.00, South East 1.00) | >= 0.8 in every group | pass |
+| South East first does not win | Skilled median less South East first; its runs with a strong win; in Two countries or City and bedrooms | 7.5; 0.75; 0.95 | >= 10; 0; > 0.5 | FAIL |
+| Every group has a lever | a rescue in each group to 2038: its lowest 2026 council up 1.5 or more by 2050, share of runs, weakest group (North West) | 1.00 (North West 1.00, North East 1.00, Mid 1.00, South West 1.00, South East 1.00) | >= 0.8 in every group | pass |
 | Trouble is shared | map groups holding the lowest council in 2050, across branch bots | 5 of 5 | >= 4 | pass |
-| The bots are fast enough | quick run, seconds | 337 | < 300 | FAIL |
+| The bots are fast enough | quick run, seconds | 893 | < 300 | FAIL |
 
 ### Range of results (Luke's note 5)
 
@@ -67,94 +67,94 @@ Futures: hard is wet-decades, kind is quiet-years (ranked by Autopilot's median 
 | Bot | Median less 2026 | Hard future | Kind future | Kind less hard |
 |---|---|---|---|---|
 | autopilot | -6.8 | -12.8 | -2.9 | +9.9 |
-| random | -1.7 | -6.3 | +1.4 | +7.7 |
-| reactive | +5.6 | -1.1 | +10.0 | +11.1 |
-| branch-valleys | +9.4 | +4.4 | +13.9 | +9.6 |
-| branch-made_here | +10.1 | +4.5 | +12.9 | +8.4 |
-| branch-landscape | +9.3 | +7.9 | +13.1 | +5.1 |
-| branch-homes | +11.8 | +6.0 | +16.2 | +10.2 |
-| cardiff-first | +1.4 | -4.2 | +4.6 | +8.8 |
-| skilled | +12.5 | +8.4 | +18.1 | +9.7 |
-| sleeper | +2.3 | -3.5 | +7.0 | +10.5 |
-| rescue | +7.0 | +3.4 | +12.9 | +9.5 |
-| scatter | -1.0 | -6.3 | +3.5 | +9.8 |
-| spender | +3.4 | -1.2 | +7.2 | +8.3 |
+| random | -1.5 | -6.7 | +1.7 | +8.4 |
+| reactive | +5.8 | -1.2 | +10.1 | +11.3 |
+| branch-valleys | +9.0 | +3.9 | +13.9 | +10.0 |
+| branch-made_here | +10.1 | +4.6 | +12.9 | +8.3 |
+| branch-landscape | +10.1 | +9.2 | +13.8 | +4.5 |
+| branch-homes | +12.4 | +6.4 | +16.3 | +9.9 |
+| cardiff-first | +1.3 | -4.2 | +4.6 | +8.8 |
+| skilled | +12.6 | +8.4 | +18.9 | +10.5 |
+| sleeper | +2.4 | -4.0 | +7.0 | +11.0 |
+| rescue | +7.1 | +2.9 | +12.9 | +10.0 |
+| scatter | +0.3 | -5.2 | +4.3 | +9.5 |
+| spender | +3.3 | -1.2 | +7.2 | +8.3 |
 
 ### Bots
 
 | Bot | Median result | 10th to 90th | Keystones (mean) | Endings |
 |---|---|---|---|---|
-| autopilot | 41.0 | 34.9 to 44.8 | 0.00 | city-bedrooms 35, lost-years 15 |
-| random | 46.0 | 41.2 to 49.0 | 0.00 | city-bedrooms 25, patchwork 12, gamble 7, comeback 6 |
-| reactive | 53.3 | 46.4 to 57.7 | 0.00 | comeback 35, patchwork 15 |
-| branch-valleys | 57.2 | 52.0 to 61.6 | 1.00 | joined-up-valleys 23, comeback 18, city-bedrooms 9 |
+| autopilot | 41.0 | 34.8 to 44.8 | 0.00 | city-bedrooms 35, lost-years 15 |
+| random | 46.3 | 41.0 to 49.4 | 0.02 | city-bedrooms 23, patchwork 9, comeback 9, gamble 8, two-countries 1 |
+| reactive | 53.6 | 46.5 to 57.8 | 0.00 | comeback 33, patchwork 17 |
+| branch-valleys | 56.7 | 51.4 to 61.6 | 1.00 | joined-up-valleys 29, comeback 14, city-bedrooms 7 |
 | branch-made_here | 57.8 | 52.2 to 60.7 | 1.00 | workshop 50 |
-| branch-landscape | 57.1 | 55.4 to 60.8 | 1.00 | green-valleys 50 |
-| branch-homes | 59.5 | 53.6 to 63.8 | 1.00 | warm-country 50 |
-| cardiff-first | 49.2 | 43.5 to 52.3 | 0.00 | city-bedrooms 50 |
-| skilled | 60.2 | 55.5 to 65.6 | 2.00 | green-valleys 36, workshop 12, bright-years 2 |
-| sleeper | 50.0 | 43.8 to 54.4 | 1.06 | green-valleys 24, comeback 8, warm-country 8, long-game 4, joined-up-valleys 3, workshop 2, city-bedrooms 1 |
-| rescue | 54.8 | 49.7 to 60.6 | 1.78 | long-game 29, green-valleys 16, workshop 3, warm-country 2 |
-| scatter | 46.8 | 40.5 to 51.2 | 0.16 | patchwork 30, comeback 11, two-countries 4, workshop 4, gamble 1 |
+| branch-landscape | 57.8 | 56.9 to 61.4 | 1.00 | green-valleys 50 |
+| branch-homes | 60.2 | 53.6 to 64.0 | 1.00 | warm-country 50 |
+| cardiff-first | 49.0 | 43.5 to 52.2 | 0.00 | city-bedrooms 50 |
+| skilled | 60.4 | 55.5 to 65.8 | 2.00 | green-valleys 35, workshop 12, bright-years 3 |
+| sleeper | 50.2 | 43.6 to 54.4 | 1.04 | green-valleys 24, comeback 8, warm-country 8, joined-up-valleys 5, long-game 3, workshop 2 |
+| rescue | 54.9 | 49.7 to 60.7 | 1.78 | long-game 29, green-valleys 16, workshop 3, warm-country 2 |
+| scatter | 48.0 | 42.2 to 52.0 | 0.42 | comeback 16, patchwork 13, warm-country 9, two-countries 8, workshop 4 |
 | spender | 51.1 | 46.5 to 54.9 | 0.00 | comeback 34, city-bedrooms 16 |
-| group-first | 52.9 | 48.7 to 57.5 | 0.10 | city-bedrooms 18, green-valleys 2 |
-| rescue-north_west | 52.2 | 44.6 to 57.9 | 2.00 | long-game 14, green-valleys 4, two-countries 2 |
-| rescue-north_east | 51.6 | 46.4 to 56.8 | 1.55 | warm-country 9, long-game 8, workshop 2, two-countries 1 |
-| rescue-mid | 50.1 | 43.6 to 56.5 | 1.90 | long-game 15, green-valleys 2, two-countries 2, workshop 1 |
-| rescue-south_west | 52.7 | 46.4 to 58.2 | 1.60 | long-game 11, warm-country 8, green-valleys 1 |
-| rescue-south_east | 55.6 | 48.5 to 61.4 | 1.70 | long-game 11, warm-country 5, green-valleys 4 |
+| group-first | 52.8 | 48.5 to 57.3 | 0.05 | city-bedrooms 19, green-valleys 1 |
+| rescue-north_west | 52.3 | 44.8 to 57.7 | 2.00 | long-game 15, green-valleys 3, workshop 2 |
+| rescue-north_east | 52.4 | 47.1 to 57.8 | 1.55 | warm-country 9, long-game 8, workshop 2, two-countries 1 |
+| rescue-mid | 50.1 | 43.3 to 56.6 | 1.90 | long-game 15, green-valleys 2, two-countries 2, workshop 1 |
+| rescue-south_west | 52.5 | 46.4 to 58.6 | 1.40 | warm-country 12, long-game 8 |
+| rescue-south_east | 55.7 | 48.2 to 61.4 | 1.70 | long-game 11, warm-country 5, green-valleys 4 |
 
 ## South East Wales (`southeast`)
 
-Model: public/board-model.southeast.json (hash 2059fa486341), 10 councils. 200 game numbers, every start in turn, futures drawn from the game number. 5000 random search runs, 20 games for the idle, compounding and law measures, 60 each for Skilled at random sites, for Spreader and for the lever measure. Took 335 seconds.
+Model: public/board-model.southeast.json (hash 1834d254c181), 10 councils. 200 game numbers, every start in turn, futures drawn from the game number. 5000 random search runs, 20 games for the idle, compounding and law measures, 60 each for Skilled at random sites, for Spreader and for the lever measure. Took 1029 seconds.
 
-### Pass marks: 40 of 43 met
+### Pass marks: 36 of 43 met
 
 | Claim | Measure | Value | Pass mark | Result |
 |---|---|---|---|---|
 | Nothing slides by itself | no actions, events and the years' wear (E3) off: largest change from 2026 | 0.46 | <= 0.5 | pass |
 | Doing nothing costs (note 5) | Autopilot median less 2026: all; hard future; kind future (hard wet-decades, kind quiet-years) | -5.7; -11.0; -2.3 | -8 to -4; -15 to -9; -3 to 3 | pass |
-| Careless play holds about level (note 5) | random and scatter together: median less 2026, all; hard future (random +3.9; +0.7, scatter -3.8; -9.5) | -0.0; -5.9 | -3 to 3; -11 to -5 | pass |
-| Good play gains (note 5) | Skilled and branch bots: median less 2026, lowest to highest | +9.6 (branch-homes) to +14.5 (skilled) | 8 to 15 | pass |
-| The best is high and rare (note 5) | Skilled's top tenth in the kind future; share of Skilled runs at +20 or more | +24.2; 0.12 | >= +20; above 0 and <= 0.15 | pass |
-| Hard and kind futures part the same play (note 5) | kind future less hard future, median over the bots above (narrowest to widest) | +8.7 (+3.7 branch-landscape to +9.8 branch-valleys) | 8 to 12 | pass |
-| Skill beats autopilot | Skilled beats Autopilot, same game; median gap | 1.00; 20.5 | >= 0.95; >= 15 | pass |
-| Thought beats reaction | Skilled beats Reactive, same game | 0.90 | >= 0.85 | pass |
+| Careless play holds about level (note 5) | random and scatter together: median less 2026, all; hard future (random +3.9; +0.5, scatter -3.8; -9.6) | -0.1; -6.0 | -3 to 3; -11 to -5 | pass |
+| Good play gains (note 5) | Skilled and branch bots: median less 2026, lowest to highest | +9.2 (branch-homes) to +15.2 (branch-landscape) | 8 to 15 | FAIL |
+| The best is high and rare (note 5) | Skilled's top tenth in the kind future; share of Skilled runs at +20 or more | +24.4; 0.12 | >= +20; above 0 and <= 0.15 | pass |
+| Hard and kind futures part the same play (note 5) | kind future less hard future, median over the bots above (narrowest to widest) | +8.5 (+3.9 branch-landscape to +9.3 scatter) | 8 to 12 | pass |
+| Skill beats autopilot | Skilled beats Autopilot, same game; median gap | 1.00; 20.6 | >= 0.95; >= 15 | pass |
+| Thought beats reaction | Skilled beats Reactive, same game | 0.81 | >= 0.85 | FAIL |
 | Thought beats spending | Skilled beats Spender (every coin on the cheapest build), same game | 1.00 | >= 0.85 | pass |
-| Things move early | result at the 2030 election less 2026, median: Skilled; Autopilot | 3.1; -0.2 | >= 3; -1 to 1 | pass |
-| Strategies end far apart | highest bot median less lowest (skilled v autopilot) | 20.2 | >= 18 | pass |
-| Good strategies stay close | best branch median less second (branch-landscape) | 3.2 | <= 6 | pass |
-| Keystones can be reached | lowest share of a branch bot's runs with its own keystone; Skilled with two | 1.00; 0.91 | >= 0.80; >= 0.60 | pass |
+| Things move early | result at the 2030 election less 2026, median: Skilled; Autopilot | 3.0; -0.2 | >= 3; -1 to 1 | pass |
+| Strategies end far apart | highest bot median less lowest (branch-landscape v autopilot) | 20.9 | >= 18 | pass |
+| Good strategies stay close | best branch median less second (branch-landscape) | 0.8 | <= 6 | pass |
+| Keystones can be reached | lowest share of a branch bot's runs with its own keystone; Skilled with two | 1.00; 0.90 | >= 0.80; >= 0.60 | pass |
 | You cannot have it all | 5000 random runs: four keystones; three | 0; 0.000 | 0; < 0.05 | pass |
-| Early choices compound | a free joined tier 1 project in Skilled's game: effect by 2050, 2027 over 2039 (median) | 2.54 | >= 2 | pass |
-| Together beats scattered | Skilled median less Scatter median | 18.3 | >= 6 | pass |
-| Depth beats spread | Skilled median less Spreader (always takes a fresh start when one is on offer) | 0.4 | > 0 | pass |
-| Place matters | Skilled median less Skilled at random sites | 6.8 | >= 8 | FAIL |
-| Paths part over time | branch bots: distance in 2050 / in 2034 | 2.83 | >= 2.0 | pass |
-| Strategies build different Waleses | branch bots: distance between / within | 2.87 | >= 2.0 | pass |
-| The difference is on the map | measures 2+ apart, branch-made_here v branch-landscape | 0.63 | >= 0.25 | pass |
-| People end up in different places | valley young adults in 2050 (in 100): highest bot median less lowest | 4.92 | >= 3 | pass |
+| Early choices compound | a free joined tier 1 project in Skilled's game: effect by 2050, 2027 over 2039 (median) | 2.43 | >= 2 | pass |
+| Together beats scattered | Skilled median less Scatter median | 18.2 | >= 6 | pass |
+| Depth beats spread | Skilled median less Spreader (always takes a fresh start when one is on offer) | 1.2 | > 0 | pass |
+| Place matters | Skilled median less Skilled at random sites | 5.7 | >= 8 | FAIL |
+| Paths part over time | branch bots: distance in 2050 / in 2034 | 2.76 | >= 2.0 | pass |
+| Strategies build different Waleses | branch bots: distance between / within | 3.00 | >= 2.0 | pass |
+| The difference is on the map | measures 2+ apart, branch-made_here v branch-landscape | 0.60 | >= 0.25 | pass |
+| People end up in different places | valley young adults in 2050 (in 100): highest bot median less lowest | 5.28 | >= 3 | pass |
 | No runaway | young adult share against 2026, any council, any run | 0.850 to 1.500 | 0.6 to 1.5 | pass |
-| Tipping points happen, and differ | momentum changes, median Skilled run; risen councils in common, branch bots | 8.0; 0.45 | >= 3; <= 0.5 | pass |
-| Careless loses | Random loses at least one election: share of runs | 0.87 | >= 0.70 | pass |
+| Tipping points happen, and differ | momentum changes, median Skilled run; risen councils in common, branch bots | 8.0; 0.46 | >= 3; <= 0.5 | pass |
+| Careless loses | Random loses at least one election: share of runs | 0.89 | >= 0.70 | pass |
 | Skill still wins | Skilled wins 4 of 5 elections or more: share of runs | 1.00 | >= 0.80 | pass |
 | Coins have a use | Skilled: coins lost to a full purse, share of coins earned | 0.000 | < 0.10 | pass |
-| A lever exists | Skilled: councils under 5 at an election (726) that one build there, paid from a year's coins, lifts to 5 within 4 years | 1.00 | >= 0.90 | pass |
-| No wipe-out | Random keeps 2 or more councils backing at every election after 2034: share of runs | 0.95 | >= 0.80 | pass |
-| Laws cost | largest change a law makes to one council's Backing 4 years on (weakest law 0.41) | 0.63 | >= 0.5 | pass |
-| A lost election is not the end | runs with a loss (390): next won; median result, no loss less loss | 1.00; 2.5 | >= 0.70; <= 6 | pass |
-| A late start recovers | Sleeper median less Autopilot; share of Skilled's gain | 12.2; 0.61 | >= 8; >= 0.5 | pass |
-| The lowest can come back | Rescue: lowest council's mean by 2050 (median change); share where it rose | 4.43; 1.00 | >= 1.5; >= 0.80 | pass |
-| Cities first does not win | Skilled median less Cardiff first; share in Two countries or City and bedrooms | 12.1; 1.00 | >= 10; > 0.5 | pass |
-| Many endings are real | endings in a tenth of some bot's runs | 11 (city-bedrooms, comeback, joined-up-valleys, workshop, green-valleys, warm-country, gamble, lost-years, long-game, patchwork, bright-years) | >= 8 of 14 | pass |
-| No ending swallows the rest | largest ending share, branch bots and Skilled | 0.30 (green-valleys) | <= 0.40 | pass |
-| Stories differ | 1000 Skilled and branch runs: six-chapter sequences; largest chapter share (keystone-opened); chapters seen | 734; 0.17; 20 of 24 | >= 40; <= 0.50; all 24 | FAIL |
-| Luck does not decide | widest 10th to 90th spread (reactive) | 12.0 | <= 12 and < 20.5 | pass |
-| Each branch has its day | branches top in some start and future | 1 of 4 | all four | FAIL |
+| A lever exists | Skilled: councils under 5 at an election (731) that one build there, paid from a year's coins, lifts to 5 within 4 years | 1.00 | >= 0.90 | pass |
+| No wipe-out | Random keeps 2 or more councils backing at every election after 2034: share of runs | 0.96 | >= 0.80 | pass |
+| Laws cost | largest change a law makes to one council's Backing 4 years on (weakest law 0.41) | 1.00 | >= 0.5 | pass |
+| A lost election is not the end | runs with a loss (388): next won; median result, no loss less loss | 1.00; 3.0 | >= 0.70; <= 6 | pass |
+| A late start recovers | Sleeper median less Autopilot; share of Skilled's gain | 12.5; 0.63 | >= 8; >= 0.5 | pass |
+| The lowest can come back | Rescue: lowest council's mean by 2050 (median change); share where it rose | 4.26; 1.00 | >= 1.5; >= 0.80 | pass |
+| Cities first does not win | Skilled median less Cardiff first; share in Two countries or City and bedrooms | 11.8; 1.00 | >= 10; > 0.5 | pass |
+| Many endings are real | endings in a tenth of some bot's runs | 11 (city-bedrooms, comeback, joined-up-valleys, workshop, green-valleys, warm-country, gamble, lost-years, patchwork, long-game, bright-years) | >= 8 of 14 | pass |
+| No ending swallows the rest | largest ending share, branch bots and Skilled | 0.31 (green-valleys) | <= 0.40 | pass |
+| Stories differ | 1000 Skilled and branch runs: six-chapter sequences; largest chapter share (keystone-opened); chapters seen | 616; 0.17; 19 of 24 | >= 40; <= 0.50; all 24 | FAIL |
+| Luck does not decide | widest 10th to 90th spread (reactive) | 12.5 | <= 12 and < 20.6 | FAIL |
+| Each branch has its day | branches top in some start and future | 2 of 4 | all four | FAIL |
 | The fairness rule holds | outside severity per game number, lowest to highest | 9 to 11 | 9 to 11 | pass |
 | The clock is exact | replay of a log; tick every step against advance (the two year equivalence is clock-equivalence.test.ts) | equal; equal | byte equal; byte equal | pass |
 | The player can keep up | times the clock pauses for the player on the default settings, median Skilled game | 33 | <= 40 | pass |
-| The bots are fast enough | full run, seconds | 335 | < 900 | pass |
+| The bots are fast enough | full run, seconds | 1029 | < 900 | FAIL |
 
 ### Range of results (Luke's note 5)
 
@@ -165,36 +165,36 @@ Futures: hard is wet-decades, kind is quiet-years (ranked by Autopilot's median 
 | Bot | Median less 2026 | Hard future | Kind future | Kind less hard |
 |---|---|---|---|---|
 | autopilot | -5.7 | -11.0 | -2.3 | +8.7 |
-| random | +3.9 | +0.7 | +7.2 | +6.5 |
-| reactive | +11.2 | +5.0 | +16.5 | +11.5 |
-| branch-valleys | +10.9 | +6.9 | +16.7 | +9.8 |
-| branch-made_here | +10.2 | +4.2 | +11.8 | +7.6 |
-| branch-landscape | +14.1 | +13.7 | +17.4 | +3.7 |
-| branch-homes | +9.6 | +4.8 | +14.0 | +9.2 |
-| cardiff-first | +2.4 | -3.5 | +5.7 | +9.2 |
-| skilled | +14.5 | +10.7 | +19.3 | +8.6 |
-| sleeper | +6.6 | +4.0 | +12.8 | +8.8 |
-| rescue | +7.4 | +4.5 | +12.7 | +8.2 |
-| scatter | -3.8 | -9.5 | -0.2 | +9.3 |
-| spender | +6.8 | +3.6 | +10.3 | +6.7 |
+| random | +3.9 | +0.5 | +7.5 | +7.0 |
+| reactive | +11.0 | +4.2 | +16.4 | +12.2 |
+| branch-valleys | +14.3 | +9.3 | +18.5 | +9.2 |
+| branch-made_here | +10.1 | +4.1 | +11.7 | +7.6 |
+| branch-landscape | +15.2 | +14.7 | +18.6 | +3.9 |
+| branch-homes | +9.2 | +4.6 | +13.5 | +8.9 |
+| cardiff-first | +2.5 | -3.6 | +5.7 | +9.3 |
+| skilled | +14.3 | +10.9 | +19.2 | +8.4 |
+| sleeper | +6.8 | +3.8 | +12.3 | +8.5 |
+| rescue | +7.5 | +4.6 | +12.6 | +8.0 |
+| scatter | -3.8 | -9.6 | -0.2 | +9.3 |
+| spender | +6.8 | +3.7 | +10.3 | +6.6 |
 
 ### Bots
 
 | Bot | Median result | 10th to 90th | Keystones (mean) | Endings |
 |---|---|---|---|---|
-| autopilot | 39.6 | 34.1 to 43.1 | 0.00 | city-bedrooms 81, patchwork 69, lost-years 48, comeback 2 |
-| random | 49.2 | 45.6 to 54.0 | 0.01 | comeback 131, patchwork 27, city-bedrooms 22, gamble 19, workshop 1 |
-| reactive | 56.5 | 49.9 to 61.9 | 0.00 | comeback 104, patchwork 95, holding-line 1 |
-| branch-valleys | 56.2 | 51.8 to 62.1 | 1.00 | joined-up-valleys 197, city-bedrooms 2, comeback 1 |
-| branch-made_here | 55.5 | 49.4 to 57.2 | 1.00 | workshop 200 |
-| branch-landscape | 59.4 | 57.7 to 62.8 | 1.00 | green-valleys 200 |
-| branch-homes | 54.9 | 49.7 to 59.4 | 1.00 | warm-country 200 |
+| autopilot | 39.6 | 34.1 to 43.1 | 0.00 | city-bedrooms 83, patchwork 69, lost-years 48 |
+| random | 49.2 | 45.6 to 53.4 | 0.01 | comeback 106, city-bedrooms 39, patchwork 37, gamble 16, warm-country 2 |
+| reactive | 56.3 | 49.3 to 61.9 | 0.00 | comeback 109, patchwork 90, holding-line 1 |
+| branch-valleys | 59.6 | 54.0 to 64.0 | 1.00 | joined-up-valleys 195, bright-years 5 |
+| branch-made_here | 55.4 | 49.3 to 57.1 | 1.00 | workshop 200 |
+| branch-landscape | 60.5 | 58.2 to 63.9 | 1.00 | green-valleys 200 |
+| branch-homes | 54.5 | 49.4 to 59.0 | 1.00 | warm-country 200 |
 | cardiff-first | 47.7 | 41.7 to 51.1 | 0.00 | city-bedrooms 200 |
-| skilled | 59.8 | 55.5 to 66.0 | 1.91 | green-valleys 102, workshop 65, bright-years 23, warm-country 10 |
-| sleeper | 51.9 | 46.3 to 58.2 | 0.79 | green-valleys 84, workshop 52, comeback 48, joined-up-valleys 9, warm-country 7 |
-| rescue | 52.7 | 49.4 to 58.1 | 1.30 | warm-country 128, long-game 45, workshop 18, green-valleys 9 |
-| scatter | 41.5 | 35.7 to 45.2 | 0.00 | patchwork 105, comeback 52, gamble 28, lost-years 15 |
-| spender | 52.1 | 48.8 to 55.7 | 0.00 | comeback 117, patchwork 76, city-bedrooms 4, holding-line 3 |
+| skilled | 59.6 | 54.9 to 66.0 | 1.90 | green-valleys 106, workshop 59, bright-years 23, warm-country 12 |
+| sleeper | 52.1 | 46.2 to 58.2 | 0.81 | green-valleys 88, workshop 55, comeback 44, joined-up-valleys 9, warm-country 4 |
+| rescue | 52.8 | 49.1 to 58.0 | 1.28 | warm-country 122, long-game 47, workshop 22, green-valleys 9 |
+| scatter | 41.4 | 35.5 to 45.1 | 0.00 | patchwork 139, gamble 28, lost-years 17, comeback 16 |
+| spender | 52.1 | 48.9 to 55.7 | 0.00 | comeback 120, patchwork 73, city-bedrooms 4, holding-line 3 |
 
 ## Balance passes (`passes`)
 
@@ -291,3 +291,15 @@ Endings marks: Many endings are real 11 on both boards (The lost years counts on
 The full runs above were played again after the tune and endings rounds joined, on hashes 4c10cdf65e01 (All Wales) and 2059fa486341 (South East): every mark and every figure is as the two rounds reported (All Wales 38 of 46, South East 40 of 43, all five note 5 marks met on both). The join then gave rule E3's card its sources (ons_affordability, nomis_mye, statswales_flood: the real figures it reads), which moves the hashes to edd59b4080a5 and ec159179b45f with no change to play, so the tables stand.
 
 Two games in the browser at Fast on All Wales (end screens in design/shots-build/range/join/): doing nothing at all in the wet decades (game 2001) ended 31.4, 16.4 below 2026, The lost years on its smoked stock, every election lost with no council behind; Skilled's choices in quiet years (game 2000) ended 64.0, 16.2 above 2026 and 18.7 above doing nothing, The workshop, elections won.
+
+### After the coast fix (29 November 2026)
+
+Carmarthenshire, Neath Port Talbot, Bridgend and Monmouthshire gained the coast flag (model/authorities.yaml). The tables above are the runs after this entry: All Wales quick (hash 86c139707a63), South East full (hash 1834d254c181). The machine was shared, so both fail the speed mark on time alone.
+
+**What the coast did.** Measured A to B on the same code, with the four flags taken out of a copy of the compiled model. All Wales quick: 37 of 46 either way, every branch bot within 0.7 points, all five note 5 marks met. Each branch has its day went 3 to 2 of 4 (a cell of one or two games each). South East quick: 36 of 43 without the flags, 37 with, Skilled 13.6 to 15.3. The coast did not cause the South East failures below: they show without it.
+
+**What had moved since the last full South East run (hash 2059fa486341).** Branch-valleys rose from 10.9 to 15.5 and branch-landscape from 14.1 to 15.2, both over the good play mark of 15 (note 5). Thought beats reaction (0.81) and luck does not decide (12.5) now fail too; both did so without the coast.
+
+**Changed: the station quarter lifts Homes 1.18 and Work 0.94** (projects.yaml, was 1.25 and 1.0). Branch-valleys 15.5 to 14.3 on the South East, 9.8 to 9.0 on All Wales (mark 8). Nothing else moved.
+
+**Still open: branch-landscape 15.2 on the South East.** Wetlands on the coast at nature 0.85 (was 0.976) brings it to 14.6 and the South East to 38 of 43, every note 5 mark met. On All Wales the same trim drops Skilled's best kind-future tenth to +18.7, with no run at +20, so the shared entry stays. NEEDS "[clear balance]" asks for a South East copy. Tried and dropped: a trimmed regional park, rivers-room, farms-hold-water and slow-the-water (each left landscape over 15 or cost Skilled the early mark).

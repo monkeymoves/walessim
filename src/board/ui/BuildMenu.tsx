@@ -8,6 +8,9 @@
  * project, which needs the keystone, so it never reads as one of the projects that open it), then
  * "Already here" (upgrades, apart from new builds). The road at the head of each branch names the
  * next gate exactly and says whether its keystone can be built in this council, and if not, why.
+ *
+ * Cold playtest 11 ("a wall of about 28 cards"): "Best here" leads with at most three builds and
+ * why (bestHere.ts). Every other build sits below under its branch, folded behind one button.
  */
 import { createMemo, createSignal, For, Show, type JSX } from "solid-js";
 import { lang, Pair, t, tn } from "./lang";
@@ -16,6 +19,7 @@ import { keystoneLastStep, type Action, type ActionOption, type ProjectDef } fro
 import { blockerWords } from "./blockers";
 import { BranchRoad } from "./BranchRoad";
 import { branchPath } from "./branchPath";
+import { bestHere } from "./bestHere";
 import { BuildTicket } from "./BuildTicket";
 import { councilView, options } from "./engine";
 import { useGame } from "./game";
@@ -23,6 +27,8 @@ import { councilName, tx, wholeCoins, whenWords } from "./words";
 
 const key = (a: Action) => JSON.stringify(a);
 const BRANCH_STOCK = ["buff", "green", "pink", "blue"];
+// Outside the component: once a player asks for every build, the menu keeps showing them this session.
+const [allShown, setAllShown] = createSignal(false);
 
 export function BuildMenu(props: { code: string }): JSX.Element {
   const game = useGame();
@@ -34,16 +40,21 @@ export function BuildMenu(props: { code: string }): JSX.Element {
     try { return options(model, s, props.code).filter((o) => o.action.kind === "build" || o.action.kind === "upgrade"); } catch (e) { console.warn(e); return []; }
   });
   const def = (o: ActionOption): ProjectDef | undefined => model.projects.find((p) => p.id === o.project);
-  const builds = (branch: string, tier: number) => opts().filter((o) => o.action.kind === "build" && o.branch === branch && o.tier === tier && !def(o)?.legacy_of);
-  const legacy = (branch: string) => opts().filter((o) => o.action.kind === "build" && o.branch === branch && !!def(o)?.legacy_of);
-  const upgrades = (branch: string) => opts().filter((o) => o.action.kind === "upgrade" && o.branch === branch && !o.blockers.some((b) => b.kind === "max_level"));
+  const best = createMemo(() => { const s = game.state(); return s ? bestHere(model, s, props.code) : []; });
+  // a build in "Best here" has one home: it is not listed again under its branch
+  const rest = createMemo(() => { const shown = new Set(best().map((b) => key(b.option.action))); return opts().filter((o) => !shown.has(key(o.action)) && !o.blockers.some((b) => b.kind === "max_level")); });
+  const folded = () => best().length > 0 && !allShown();
+  const stockOf = (o: ActionOption) => `var(--ticket-${BRANCH_STOCK[Math.max(0, model.branches.findIndex((b) => b.id === o.branch)) % 4]})`;
+  const builds = (branch: string, tier: number) => rest().filter((o) => o.action.kind === "build" && o.branch === branch && o.tier === tier && !def(o)?.legacy_of);
+  const legacy = (branch: string) => rest().filter((o) => o.action.kind === "build" && o.branch === branch && !!def(o)?.legacy_of);
+  const upgrades = (branch: string) => rest().filter((o) => o.action.kind === "upgrade" && o.branch === branch);
   const view = createMemo(() => {
     const s = game.state();
     try { return s ? councilView(model, s, props.code) : null; } catch { return null; }
   });
   /** Whether this branch's keystone can be built in this council, once its step is open. */
   const keystoneHere = (branch: string): string | undefined => {
-    const o = builds(branch, 3).find((x) => def(x)?.keystone);
+    const o = opts().find((x) => x.action.kind === "build" && x.branch === branch && x.tier === 3 && def(x)?.keystone);
     if (!o) return undefined;
     const name = councilName(model, props.code);
     if (o.allowed) return t("boardui.path.here.ready", { council: name, when: whenWords(model, keystoneLastStep(model)), years: def(o)!.build_years });
@@ -64,13 +75,13 @@ export function BuildMenu(props: { code: string }): JSX.Element {
   const build = (o: ActionOption) => {
     if (game.act(o.action)) { setQuietAt(lastPointer); setOpen(null); game.setHover(null); }
   };
-  const Tickets = (p: { list: ActionOption[]; label: string }) => (
+  const Tickets = (p: { list: ActionOption[]; label: string; why?: (o: ActionOption) => string }) => (
     <ol class="bw-tickets" aria-label={p.label} onPointerLeave={() => !open() && game.setHover(null)}>
       <For each={p.list}>
         {(o) => {
           const id = key(o.action);
           const toggle = () => { const next = open() === id ? null : id; setOpen(next); game.setHover(next ? o.action : null); };
-          return <BuildTicket o={o} def={def(o)} here={props.code} open={open() === id} quiet={quietAt() !== null} onToggle={toggle} onBuild={() => build(o)} />;
+          return <BuildTicket o={o} def={def(o)} here={props.code} best={p.why?.(o)} stock={p.why ? stockOf(o) : undefined} open={open() === id} quiet={quietAt() !== null} onToggle={toggle} onBuild={() => build(o)} />;
         }}
       </For>
     </ol>
@@ -87,27 +98,42 @@ export function BuildMenu(props: { code: string }): JSX.Element {
       <p class="small bw-build-words">{t("boardui.build.words")}</p>
       <Show when={view()?.freshStart}><p class="small bw-fresh">{t("boardui.build.freshHead")}</p></Show>
       <div class="bw-build-scroll">
-        <For each={model.branches}>
-          {(b, bi) => (
-            <section class="bw-branch" style={{ "--stock": `var(--ticket-${BRANCH_STOCK[bi() % 4]})` }}>
-              <Pair single={lang() === "cy"} text={b.name} as="h3" class="t-3 bw-branch-name" />
-              <p class="small bw-branch-note">{tx(b.note)}</p>
-              <Show when={game.state()}>{(st) => <BranchRoad model={model} path={branchPath(model, st(), b)} state={st()} here={keystoneHere(b.id)} />}</Show>
-              <For each={[1, 2, 3]}>
-                {(tier) => <Show when={builds(b.id, tier).length}><Tickets list={builds(b.id, tier)} label={t(`boardui.tierHead.${tier}`)} /></Show>}
-              </For>
-              <Show when={legacy(b.id).length}>
-                <h4 class="label bw-build-group">{t("boardui.build.afterKeystone")}</h4>
-                <Tickets list={legacy(b.id)} label={t("boardui.build.afterKeystone")} />
-              </Show>
-              <Show when={upgrades(b.id).length}>
-                <h4 class="label bw-build-group">{t("boardui.build.alreadyHere")}</h4>
-                <p class="small bw-build-groupnote">{t("boardui.build.alreadyHereNote")}</p>
-                <Tickets list={upgrades(b.id)} label={t("boardui.build.alreadyHere")} />
-              </Show>
-            </section>
-          )}
-        </For>
+        <Show when={best().length}>
+          <section class="bw-best" data-testid="bw-best">
+            <h3 class="t-3 bw-branch-name">{t("boardui.build.best.head")}</h3>
+            <Tickets list={best().map((b) => b.option)} label={t("boardui.build.best.head")} why={(o) => best().find((b) => b.option === o)?.why ?? ""} />
+          </section>
+          <Show when={rest().length}>
+          <button type="button" class="bw-build-all" aria-expanded={!folded()} aria-controls="bw-build-rest" data-testid="bw-build-all" onClick={() => setAllShown(!allShown())}>
+            {folded() ? tn("boardui.build.all", rest().length) : t("boardui.build.fewer")}
+          </button>
+          </Show>
+        </Show>
+        <div id="bw-build-rest">
+          <Show when={!folded()}>
+          <For each={model.branches}>
+            {(b, bi) => (
+              <section class="bw-branch" style={{ "--stock": `var(--ticket-${BRANCH_STOCK[bi() % 4]})` }}>
+                <Pair single={lang() === "cy"} text={b.name} as="h3" class="t-3 bw-branch-name" />
+                <p class="small bw-branch-note">{tx(b.note)}</p>
+                <Show when={game.state()}>{(st) => <BranchRoad model={model} path={branchPath(model, st(), b)} state={st()} here={keystoneHere(b.id)} />}</Show>
+                <For each={[1, 2, 3]}>
+                  {(tier) => <Show when={builds(b.id, tier).length}><Tickets list={builds(b.id, tier)} label={t(`boardui.tierHead.${tier}`)} /></Show>}
+                </For>
+                <Show when={legacy(b.id).length}>
+                  <h4 class="label bw-build-group">{t("boardui.build.afterKeystone")}</h4>
+                  <Tickets list={legacy(b.id)} label={t("boardui.build.afterKeystone")} />
+                </Show>
+                <Show when={upgrades(b.id).length}>
+                  <h4 class="label bw-build-group">{t("boardui.build.alreadyHere")}</h4>
+                  <p class="small bw-build-groupnote">{t("boardui.build.alreadyHereNote")}</p>
+                  <Tickets list={upgrades(b.id)} label={t("boardui.build.alreadyHere")} />
+                </Show>
+              </section>
+            )}
+          </For>
+          </Show>
+        </div>
       </div>
       <Show when={game.error()}>
         <p class="warnstrip small" role="alert"><span>{game.error()}</span></p>

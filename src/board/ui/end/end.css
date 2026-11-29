@@ -22,6 +22,12 @@
 /* Left for 2050 decides the result: the side box (doing nothing) is smaller and lighter (playtest 9) */
 .be-score-side { border-left-color: var(--ink-2); }
 .be-score-mid { font-family: var(--font-print); font-stretch: normal; font-weight: 700; font-size: var(--size-title-2); line-height: 1.1; font-variant-numeric: var(--figures-print); color: var(--ink-2); }
+/* What you did best: the boldest thing after the result (cold playtest 11) */
+.be-best { width: 100%; display: grid; gap: 8px; padding: 14px 18px 16px; background: var(--paper-2); border-left: 4px solid var(--stitch-deep); }
+.be-best-list { display: grid; gap: 6px; margin: 0; padding-left: 20px; list-style: disc; font-family: var(--font-print); font-size: var(--size-title-3); line-height: 1.35; }
+.be-best-link { all: unset; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.be-best-link:hover { text-decoration-thickness: 2px; }
+.be-best-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .be-notbuilt-name { margin-top: -4px; }
 .be-record { width: 100%; display: grid; gap: 0; border-top: 1px solid var(--rule-strong); margin-top: 6px; }
 .be-record-row { display: grid; grid-template-columns: 200px 1fr; column-gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--rule); }

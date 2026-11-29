@@ -60,3 +60,12 @@
 @media (max-width: 1360px) {
   .bw-build { width: 392px; }
 }
+
+/* "Best here": at most three tickets, each on its own branch's stock, with why on its face; the
+   rest folds behind one button (cold playtest 11: a wall of about 28 tickets) */
+.bw-best { padding: 12px 0 4px; }
+.bw-ticket-best { color: var(--ink); font-weight: var(--wght-grot-strong); }
+.bw-build-all { display: block; width: 100%; margin: 6px 0 4px; padding: 9px 12px; border: 1.5px solid var(--ink); border-radius: var(--radius-worn); background: var(--paper) var(--grain); color: var(--ink); font: inherit; font-weight: var(--wght-grot-strong); text-align: left; cursor: pointer; }
+.bw-build-all::after { content: " \25BE"; }
+.bw-build-all[aria-expanded="true"]::after { content: " \25B4"; }
+.bw-build-all:hover { background-color: var(--paper-2); }

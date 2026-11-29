@@ -19,6 +19,9 @@
  *
  * On a board in groups (All Wales) the election lists councils by group, and each line says which
  * part of Wales its council is in.
+ *
+ * After a lost election the report is headed with the loss, and the chapter name follows as a
+ * smaller line (cold playtest 11: "Holding on" over a loss read as cheerful).
  */
 import { createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
 import { t } from "./lang";
@@ -62,6 +65,7 @@ function TermSheet(props: TermProps): JSX.Element {
     const st = game.state(), sp = span();
     return st ? st.deals.filter((d) => d.madeStep <= sp.toStep && d.dueStep >= sp.fromStep).map((d) => ({ d, w: dealWords(model, st, d) })) : [];
   };
+  const lost = () => r().election.result === "lost";
   const mustDeal = () => props.asStop && !props.ended && dealPending(game);
   const close = () => (props.asStop ? game.clock.carryOn() : game.setTermOpen(null));
   /** The election just held, with the board still in its term: the card can say what to do next. */
@@ -90,8 +94,14 @@ function TermSheet(props: TermProps): JSX.Element {
     <div ref={sheet} tabindex="-1" class="bw-term sheet-held" role="dialog" aria-labelledby="bw-term-name" data-testid="bw-term" data-needs-card data-needs-close={props.asStop ? undefined : "term"}>
       <header class="bw-term-head">
         <p class="label">{t("boardui.term.label", { n: r().term, from: r().fromYear, to: r().toYear })}</p>
-        <h2 class="t-1 bw-term-name" id="bw-term-name" tabindex="-1">{chapterName(model, r().chapter)}</h2>
-        <Show when={chapterLine(model, r().chapter)}><p class="story-small">{chapterLine(model, r().chapter)}</p></Show>
+        {/* a lost election heads the card, never a cheerful chapter name; the chapter follows on one smaller line (cold playtest 11) */}
+        <Show when={lost()} fallback={<>
+          <h2 class="t-1 bw-term-name" id="bw-term-name" tabindex="-1">{chapterName(model, r().chapter)}</h2>
+          <Show when={chapterLine(model, r().chapter)}><p class="story-small">{chapterLine(model, r().chapter)}</p></Show>
+        </>}>
+          <h2 class="t-1 bw-term-name" id="bw-term-name" tabindex="-1" data-testid="bw-term-lost">{t("boardclock.vote.lostHead", { year: r().election.year })}</h2>
+          <p class="story-small">{t("boardclock.vote.chapter", { chapter: chapterName(model, r().chapter) })} {chapterLine(model, r().chapter)}</p>
+        </Show>
         <p class="small bw-honest">{t("boardui.term.honest")}</p>
         <Show when={!props.asStop}><CloseButton label={t("boardui.close")} onClick={close} /></Show>
       </header>

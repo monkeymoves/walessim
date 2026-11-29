@@ -1,6 +1,6 @@
 /**
  * The end of a game of the board (docs/design/v2-board.md 16.5.3), in order: the result (the
- * verdict, both scores, your record, and in a hard game the turns you could have taken), the
+ * verdict, both scores, what you did best, your record, and in a hard game the turns you could have taken), the
  * time-lapse with its turning points, the name of the Wales you built, your Wales in six chapters,
  * then and now, the letter, the Wales you did not build, the count (folded), and the run code.
  * The screen carries the result band (`data-band`), so the rare extremes, The lost years and The
@@ -15,7 +15,7 @@ import { createEffect, createMemo, createSignal, ErrorBoundary, For, Show, type 
 import { lang, Pair, t } from "../lang";
 import { LangToggle, PaperSheet, ThreadButton } from "../../../ui/parts";
 import * as api from "../../engine/api";
-import type { BoardModel, BoardState, Ending, EvidenceLine } from "../../engine/api";
+import type { BoardModel, BoardState, CouncilCode, Ending, EvidenceLine } from "../../engine/api";
 import { useGame } from "../game";
 import { say, tx } from "../words";
 import { gameOverrides, ruleChanges, rulesModel } from "../ruleChanges";
@@ -94,12 +94,14 @@ function Body(props: { view: View; base: BoardModel; opened: boolean; found: str
   const story = ending.story ?? api.story(model, state);
   const points = turningFrames(frames, story.turningPoints);
   const terms = termsOf(model, story.chapters).map((x) => ({ ...x, name: chapterName(model, x.rec, x.fromYear, x.toYear) }));
+  const [focus, setFocus] = createSignal<CouncilCode | null>(null);
+  const showCouncil = (c: CouncilCode) => { setFocus(c); document.querySelector("[data-testid=be-thennow]")?.scrollIntoView?.({ behavior: "smooth", block: "start" }); };
   return (
     <main class="be-main" aria-labelledby="be-name" data-band={ending.scores.band}>
       <Show when={props.opened}>
         <p class="be-opened small" role="status">{t("boardend.code.viewing", { n: String(state.gameNumber) })}</p>
       </Show>
-      <Verdict model={model} state={state} ending={ending} frames={frames} />
+      <Verdict model={model} state={state} ending={ending} frames={frames} onCouncil={showCouncil} />
       <ChangedRules base={props.base} state={state} />
       <ErrorBoundary fallback={<p class="small">{t("boardend.lapse.failed")}</p>}>
         <TimeLapse model={model} state={state} frames={frames} points={points} terms={terms} />
@@ -113,7 +115,7 @@ function Body(props: { view: View; base: BoardModel; opened: boolean; found: str
         </ul>
       </section>
       <Chapters model={model} chapters={story.chapters} />
-      <ThenNow model={model} frames={frames} mostChanged={ending.mostChanged} />
+      <ThenNow model={model} frames={frames} mostChanged={ending.mostChanged} focus={focus()} />
       <Letter model={model} ending={ending} state={state} opened={props.opened} />
       <NotBuilt model={model} ending={ending} last={frames[frames.length - 1]!} />
       <Count model={model} ending={ending} found={props.found} changed={props.view.changed} />

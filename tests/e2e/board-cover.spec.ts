@@ -6,6 +6,7 @@
 //   clock's lesson keeps clear of the colour key, and a held card never cuts a map callout.
 import { expect, test, type Page } from "@playwright/test";
 
+import { runOn, showAllBuilds } from "./board-play";
 import { freshBoard, STOPS_OFF } from "./board-fresh";
 import { firstElection, resumeBoard } from "./board-saved";
 
@@ -19,15 +20,16 @@ async function openVisit(page: Page): Promise<void> {
   await council.click();
   await page.getByTestId("bw-build-here").click();
   const tickets = page.locator("[data-testid=bw-build] [data-testid^=bw-opt-]");
+  await showAllBuilds(page);
   for (let i = 0; i < (await tickets.count()); i++) {
     await tickets.nth(i).click();
     const build = page.locator('[data-testid="bw-build-it"]:not([disabled])');
     if (!(await build.count())) continue;
     await build.first().click();
-    for (let k = 0; k < 4 && !(await page.getByTestId("bp-visit").count()); k++) {
+    for (let k = 0; k < 8 && !(await page.getByTestId("bp-visit").count()); k++) {
       if (await page.getByTestId("bw-stop-visit").count()) await page.getByTestId("bw-stop-visit").click();
       else if (await page.getByTestId("bw-stop-on").count()) await page.getByTestId("bw-stop-on").first().click();
-      else await page.getByTestId("bw-run-next").click();
+      else await runOn(page);
     }
     if (await page.getByTestId("bp-visit").count()) return;
     await council.click().catch(() => undefined);

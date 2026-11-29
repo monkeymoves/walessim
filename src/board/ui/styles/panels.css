@@ -15,20 +15,26 @@
 .bw-right > * { pointer-events: auto; }
 .bw-council { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .bw-council-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 14px 12px 6px 16px; }
-.bw-backs { padding: 0 16px 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+/* the top: backs you or not and why, the best build here, and what it asks for (cold playtest 11) */
+.bw-council-top { display: grid; gap: 7px; padding: 0 16px 12px; }
+.bw-backs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.bw-top-why { flex-basis: 100%; color: var(--ink-2); font-size: var(--size-small); }
+.bw-best { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.bw-best-go { font-weight: var(--wght-grot-strong); }
 .bw-backs b { font-weight: var(--wght-grot-strong); }
 .bw-council > .warnstrip { display: block; margin: 0 16px 8px; }
-.bw-council > .bw-backing-means, .bw-council > .bw-target-here { padding: 0 16px 6px; color: var(--ink-2); }
-.bw-council > .bw-target-here { color: var(--ink); font-weight: var(--wght-grot-strong); }
+.bw-backing-means { color: var(--ink-2); }
+.bw-target-here { font-weight: var(--wght-grot-strong); }
 .bw-deal-project { display: block; margin-top: 4px; font-weight: var(--wght-grot-strong); }
 /* rising or slipping, and what is new here */
-.bw-momentum { margin: 0 16px 8px; display: flex; align-items: baseline; gap: 8px; }
+.bw-momentum { margin: 0; display: flex; align-items: baseline; gap: 8px; }
 .bw-momentum i { width: 0; height: 0; flex: none; border-left: 5px solid transparent; border-right: 5px solid transparent; }
 .bw-momentum.rising i { border-bottom: 8px solid var(--ink); }
 .bw-momentum.slipping i { border-top: 8px solid var(--warn); }
 .bw-fresh { margin: 0 16px 8px; padding: 4px 8px; background: var(--paper-2); }
 .bw-young { color: var(--ink); }
 /* what holds a council under the line, and what would lift it (playtest 10, must-fix 3 and 4) */
+.bw-holds { display: grid; gap: 6px; }
 .bw-holds-list, .bw-holds-lifts, .bw-why-holds ul { display: grid; gap: 3px; padding-left: 14px; list-style: disc; }
 .bw-why-holds { margin: 10px 18px 0; padding: 8px 12px 10px; border-left: 3px solid var(--ink-2); display: grid; gap: 5px; }
 /* the next election, council by council (the critic's one change) */
@@ -58,7 +64,20 @@
 .bw-m-change:empty { display: none; }
 .bw-why { font-size: var(--size-small); }
 .bw-ghostnote { color: var(--stitch-deep); font-weight: var(--wght-grot-strong); }
-.bw-asking { padding: 4px 0 2px; }
+/* the folds: a heading that opens in one click, a mark that turns when open */
+.bw-fold { border-top: 1px solid var(--rule); }
+.bw-fold:first-child { border-top: 0; }
+.bw-fold > summary { display: flex; align-items: center; gap: 8px; padding: 9px 0; cursor: pointer; list-style: none; color: var(--ink); }
+.bw-fold > summary::-webkit-details-marker { display: none; }
+.bw-fold > summary::before { content: ""; width: 0; height: 0; flex: none; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 6px solid var(--ink); transition: transform var(--dur-slide) var(--ease-paper); }
+.bw-fold[open] > summary::before { transform: rotate(90deg); }
+.bw-fold > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bw-fold[open] { display: grid; gap: 6px; padding-bottom: 10px; }
+.bw-fold .bw-measures { padding-top: 0; }
+.bw-fold .bw-fresh { margin: 0; }
+/* CouncilLinks brings its own section and heading; inside a fold the summary is the heading */
+.bw-fold-links > .bw-sec { border-top: 0; margin-top: 0; padding-top: 0; }
+.bw-fold-links > .bw-sec > h3 { display: none; }
 .bw-sec { padding-top: 12px; margin-top: 10px; border-top: 1px solid var(--rule); display: grid; gap: 6px; }
 .bw-real li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--rule); }
 .bw-real li .docket-host { grid-column: 1 / -1; justify-self: start; }

@@ -137,7 +137,7 @@
   "backers.fallTerm": "{n} fewer than in {year}: people expect more each term",
   "backers.lever": "To win: {project} in {council}",
   "targets.build": "Build {project} here ({cost}): backing +{points} once it works.",
-  "targets.justUnder": "{council}: just under {at}. One working project there tips it. {people} in 100 of the people.",
+  "targets.justUnder": "{council}: just under {at}. One working project there tips it. It holds {people} in every 100 people.",
   "targets.buildFree": "Build {project} here (free): backing +{points} once it works.",
   "backers.fallTermPassed": "{n} fewer than in {year}: nothing built near them",
   "backers.passedSoon": "Passed over by {year}: {list}. Build in or next to them.",
@@ -150,5 +150,16 @@
   "lost.deal": "{council}: a deal was broken.",
   "lost.law": "{council}: a law people there dislike.",
   "lost.slipping": "{council}: it was slipping.",
-  "backers.passedTip": "With nothing built in or near them, {list} slip under the line by {year}."
+  "backers.passedTip": "With nothing built in or near them, {list} slip under the line by {year}.",
+  "vote.how": "You win if councils holding more than half the people back you. Big councils count for more.",
+  "vote.backsAt": "A council backs you at {n} out of 10 or more.",
+  "vote.count": "of {of} councils back you. They hold {people} in every 100 people.",
+  "vote.lostHead": "You lost the {year} election",
+  "vote.chapter": "The game calls these years {chapter}.",
+  "targets.now.strong_win": "Held now, you would win well. Your councils hold {people} in every 100 people.",
+  "targets.now.win": "Held now, you would win. Your councils hold {people} in every 100 people.",
+  "targets.now.lost": "Held now, you would lose. Your councils hold only {people} in every 100 people.",
+  "targets.need": "{council}: {n} out of 10, needs {gap} more. It holds {people} in every 100 people.",
+  "targets.keep": "{council}: {n} out of 10, {gap} above the line. It holds {people} in every 100 people.",
+  "targets.keepOn": "{council}: {n} out of 10, right on the line. It holds {people} in every 100 people."
 }

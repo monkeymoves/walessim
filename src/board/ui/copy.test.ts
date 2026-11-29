@@ -61,7 +61,6 @@ describe("board screen copy", () => {
     "momentum": ["rising", "slipping"],
     "stop.tipping": ["rising", "slipping"],
     "why.span": ["year", "term", "all"],
-    "targets.now": ["strong_win", "win", "lost"],
     "targets.holdHead": ["win", "strong_win"],
     "targets.here.hold": ["win", "strong_win"],
     "map.key": KEY_ITEMS,

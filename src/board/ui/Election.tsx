@@ -75,7 +75,11 @@ export function Election(props: { view: ElectionView; latest?: boolean; onLeave?
       </h3>
       <p class="bw-election-count">
         <span class="figure-big">{v().backers}</span>{" "}
-        <span>{t("boardui.election.count", { of: v().councilCount, people: formatNum(v().peopleShare * 100, { maximumFractionDigits: 0 }) })}</span>
+        <span>{t("boardclock.vote.count", { of: v().councilCount, people: formatNum(v().peopleShare * 100, { maximumFractionDigits: 0 }) })}</span>
+      </p>
+      {/* how an election is won, said once and near the top (cold playtest 11: "67 in 100 of the people" confused) */}
+      <p class="small bw-election-how" data-testid="bw-election-how">
+        {t("boardclock.vote.how")}
       </p>
       <Show when={counts()?.differs}>
         <p class="small" data-testid="bw-election-now">{t("boardui.election.nowCount", { n: counts()!.now, of: v().councilCount })}</p>
@@ -136,7 +140,7 @@ export function Election(props: { view: ElectionView; latest?: boolean; onLeave?
           </Show>
         )}
       </Show>
-      <p class="small">{t("boardui.election.rule", { n: num(ruleParamOf(model, "P4", "backs_at", 5)) })} <span class="bw-honest">{t("boardui.election.honest")}</span></p>
+      <p class="small">{t("boardclock.vote.backsAt", { n: num(ruleParamOf(model, "P4", "backs_at", 5)) })} <span class="bw-honest">{t("boardui.election.honest")}</span></p>
     </section>
   );
 }

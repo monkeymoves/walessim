@@ -4,6 +4,7 @@
  * Each council is a button that opens it on the map. Read from `electionTargets` (pure, tested).
  * Each council to bring round also names its one best build, the council panel's lever, and opens
  * its build menu (cold playtest 11 recheck, blocker 1: players lost with no lever in sight).
+ * How an election is won is said once, at the top of the election card (Election.tsx), not here.
  */
 import { createMemo, For, Show, type JSX } from "solid-js";
 import { formatNum, t, tn } from "./lang";
@@ -52,7 +53,7 @@ export function TargetsCard(props: { targets: ElectionTargets; onLook?: () => vo
   return (
     <section class="bw-targets" aria-labelledby="bw-targets-title" data-testid="bw-targets">
       <h4 class="label" id="bw-targets-title">{t("boardui.targets.title", { year: tg().year })}</h4>
-      <p class="small">{t(`boardui.targets.now.${tg().result}`, { people: num(peopleShown(model, tg().peopleShare, tg().result)) })}</p>
+      <p class="small">{t(`boardclock.targets.now.${tg().result}`, { people: num(peopleShown(model, tg().peopleShare, tg().result)) })}</p>
       <Show when={tg().win === null}><p class="small">{t("boardui.targets.none")}</p></Show>
       <Show when={tg().win?.length}>
         <p class="small bw-targets-head">{t("boardui.targets.winHead")}</p>
@@ -66,7 +67,6 @@ export function TargetsCard(props: { targets: ElectionTargets; onLook?: () => vo
         <p class="small bw-targets-head">{t(tg().win?.length ? "boardui.targets.wellTooHead" : "boardui.targets.wellHead")}</p>
         <ul class="bw-targets-list"><For each={wellMore()}>{(c) => <Row c={c} />}</For></ul>
       </Show>
-      <p class="small bw-honest">{t("boardui.targets.why", { at: num(at()) })}</p>
     </section>
   );
 }

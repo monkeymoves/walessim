@@ -138,7 +138,7 @@
   "backers.fallTerm": "{n} yn llai nag yn {year}: mae pobl yn disgwyl mwy bob tymor",
   "backers.lever": "I ennill: {project}, {council}",
   "targets.build": "Adeiladwch {project} yma ({cost}): cefnogaeth +{points} unwaith y bydd yn gweithio.",
-  "targets.justUnder": "{council}: ychydig o dan {at}. Mae un prosiect sy'n gweithio yno yn ei droi. Cartref i {people} o bob 100 o bobl.",
+  "targets.justUnder": "{council}: ychydig o dan {at}. Mae un prosiect sy'n gweithio yno yn ei droi. Mae'n dal {people} o bob 100 o bobl.",
   "targets.buildFree": "Adeiladwch {project} yma (am ddim): cefnogaeth +{points} unwaith y bydd yn gweithio.",
   "backers.fallTermPassed": "{n} yn llai nag yn {year}: dim wedi'i adeiladu gerllaw",
   "backers.passedSoon": "Wedi'u hanwybyddu erbyn {year}: {list}. Adeiladwch ynddyn nhw neu gerllaw.",
@@ -151,5 +151,16 @@
   "lost.deal": "{council}: torrwyd bargen.",
   "lost.law": "{council}: cyfraith nad yw pobl yno yn ei hoffi.",
   "lost.slipping": "{council}: roedd yn llithro.",
-  "backers.passedTip": "Heb ddim wedi'i adeiladu yno nac yn agos, mae {list} yn llithro dan y llinell erbyn {year}."
+  "backers.passedTip": "Heb ddim wedi'i adeiladu yno nac yn agos, mae {list} yn llithro dan y llinell erbyn {year}.",
+  "vote.how": "Rydych chi'n ennill os yw cynghorau sy'n dal mwy na hanner y bobl yn eich cefnogi. Mae cynghorau mawr yn cyfrif mwy.",
+  "vote.backsAt": "Mae cyngor yn eich cefnogi ar {n} allan o 10 neu fwy.",
+  "vote.count": "o {of} cyngor yn eich cefnogi. Maen nhw'n dal {people} o bob 100 o bobl.",
+  "vote.lostHead": "Fe golloch chi etholiad {year}",
+  "vote.chapter": "Enw'r gêm ar y blynyddoedd hyn yw {chapter}.",
+  "targets.now.strong_win": "Petai'r etholiad heddiw, byddech chi'n ennill yn dda. Mae'ch cynghorau yn dal {people} o bob 100 o bobl.",
+  "targets.now.win": "Petai'r etholiad heddiw, byddech chi'n ennill. Mae'ch cynghorau yn dal {people} o bob 100 o bobl.",
+  "targets.now.lost": "Petai'r etholiad heddiw, byddech chi'n colli. Dim ond {people} o bob 100 o bobl y mae'ch cynghorau yn eu dal.",
+  "targets.need": "{council}: {n} allan o 10, angen {gap} yn rhagor. Mae'n dal {people} o bob 100 o bobl.",
+  "targets.keep": "{council}: {n} allan o 10, {gap} uwchben y llinell. Mae'n dal {people} o bob 100 o bobl.",
+  "targets.keepOn": "{council}: {n} allan o 10, yn union ar y llinell. Mae'n dal {people} o bob 100 o bobl."
 }

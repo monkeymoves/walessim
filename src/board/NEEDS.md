@@ -167,8 +167,8 @@ Stub meanwhile: n/a.
 3. Notice: the end verdict line is now "About n points better than doing nothing. [A hard 24 years.] You left Wales ...". `boardend.bandBut.*` and `Verdict.leadNothing` are gone; the side box no longer repeats the gap sentence.
 
 ## [win laws] People share in the laws preview  (for the coordinator and the owner of TargetsCard.tsx)  (done 29 Nov 2026 at the win join: CouncilPanel says "just under", the election card shows the people share as the laws sheet does; the panel and the card read the same engine lever)
-1. Notice: `laws.backers` and `laws.ask.pass/repeal` now take `peopleNow` and `peopleAfter` ("They hold 63 in 100 of the people now, 70 after."). tests/e2e/board-cold4-sheets.spec.ts reads them from the new `bw-law-backers` test id.
-2. One home for "n in 100 of the people": lawCost.ts `peopleShown` keeps a share on the side of the win line its result is on (50.3, never a rounded 50 for a win). TargetsCard.tsx `pct` rounds plainly, so a narrow win reads "50 in 100" beside "you would win". Please move `peopleShown` to words.ts and use it there too.
+1. Notice: `laws.backers` and `laws.ask.pass/repeal` now take `peopleNow` and `peopleAfter` ("They hold 63 in every 100 people now, 70 after."). tests/e2e/board-cold4-sheets.spec.ts reads them from the new `bw-law-backers` test id.
+2. One home for "n in every 100 people": lawCost.ts `peopleShown` keeps a share on the side of the win line its result is on (50.3, never a rounded 50 for a win). TargetsCard.tsx `pct` rounds plainly, so a narrow win reads "50 in 100" beside "you would win". Please move `peopleShown` to words.ts and use it there too.
 
 ## [polish 4-5] A won chapter over a lost term, the panel's "needs 0.1 more", and Flintshire's coast  (for the owners of TermReport.tsx, the engine's story-terms.ts, CouncilPanel.tsx and scripts/board/data.ts)  (done 29 Nov 2026 at the polish join: law outline landed with its test; the panel says "turns on this council" when just under; data.ts comment fixed. The won-chapter-over-lost-term heading is left: the chapter belongs to the next term by design)
 
@@ -189,6 +189,12 @@ Then a waiting.test.ts case (a term card with `lawWaiting` targets `answers-law`
 
 - Notice: All Wales now stops the clock once a game for a full purse (boards/wales/board.yaml `stops.purse_full: { on: true }`; the session's `purseOnce` keeps it to one card). The South East is unchanged. Specs that need no purse card already pass `STOPS_OFF`.
 - Notice: the Next line leads with "12 coins idle: build now, time is running." once coins reach half the purse (nextWords.ts `coinsIdle`, `IDLE_SHARE`; `boardui.next.idle.*`). The term report shows the targets for the next election before what each result means (styles/term.css `order`), checked by tests/e2e/board-term-fold.spec.ts at 1440 by 900 and 1280 by 800.
+
+## [clear balance] The South East's own coast wetlands  (for the owner of model/board/boards/southeast/branch.yaml)  (open)
+After the coast fix the South East's landscape bot ends 15.2 above 2026, over the good play mark of 15 (Luke's note 5). Wetlands on the coast is now buildable in Bridgend and Monmouthshire too.
+1. Add `coast-wetlands` to boards/southeast/branch.yaml as a replacement by id (as All Wales replaces `valleys-park`), the same as the shared entry but with nature `points: 0.85` (shared stays 0.976).
+2. Measured (full run, 200 game numbers): landscape 15.2 to 14.6, South East 36 to 38 of 43, every note 5 mark met. Do not change the shared entry: on All Wales the same trim takes Skilled's best kind-future tenth from +20.5 to +18.7 and no run reaches +20 ("The best is high and rare" fails).
+3. Then run `npx tsx scripts/board-balance.ts --board southeast` and note it in docs/design/board-balance-log.md.
 
 ## Done
 
@@ -363,3 +369,6 @@ Closed entries, one line each: the heading says what was done and where.
 - [win cover] Notice: a light place's visit (place.css) now lays the head and council down the left and the choices down the whole right, and the sheet is up to 1240 wide. At 1280 by 800 in Welsh, Port Talbot's third choice still runs about 40px under the foot; its name and lines show and fade into the foot, which now fades in (for the owner of model/board/places: a shorter Welsh gain or loss there would make it fit).
 - [polish blocker1] One home for rule P3 (for the engine owner: src/board/engine/people-moods.ts). src/board/ui/clock/headway.ts `passedOverAhead` mirrors `passedOver` (its two modes, `lastReachedStep`, the P3 ledger sum) to project the loss to the next count. An exported `passedOverAhead(model, state, toStep)` in the engine would let the strip read it instead.
 - [polish blocker1] Notice: in the year before a count, the backers note can name passed over councils and run to three lines, so at 1440 by 900 the top strip is about 15px taller then (for the owner of src/board/ui/styles/strip.css: a wider `.bw-backers` would keep its height). The election card now lists each council lost since the count before, with why (`bw-election-lost`), above the targets (for the owner of the term report's fold, blocker 3: it adds a line per council lost; at 6 lost the targets' first lines still sit above the fold at 1440).
+
+- [clear election] Target rows use boardclock.targets.*, the win rule has one home (boardclock.vote.how, also in TopStrip), old boardui keys deleted, one phrase "in every 100 people" (done in the clear join)
+- [clear build-menu] showAllBuilds in the e2e that click a named ticket; runOn in board-play.ts answers what the clock waits on (done in the clear join)

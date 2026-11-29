@@ -20,6 +20,22 @@ async function activate(page: Page, loc: ReturnType<Page["locator"]>): Promise<v
 export const visible = async (page: Page, id: string) => page.getByTestId(id).first().isVisible().catch(() => false);
 export const enabled = (page: Page, id: string) => page.locator(`[data-testid="${id}"]:not([disabled])`);
 
+/** Unfold every build under "Best here" in the open build menu (a no-op when already shown). */
+export async function showAllBuilds(page: Page): Promise<void> {
+  const fold = page.locator('[data-testid="bw-build-all"][aria-expanded="false"]');
+  if (await fold.count()) await fold.click();
+}
+
+/** Run to the next moment; if the clock waits on an answer or a deal, go there and take the first one. */
+export async function runOn(page: Page): Promise<void> {
+  const run = page.getByTestId("bw-run-next");
+  if (await run.isEnabled()) { await run.click(); return; }
+  await page.getByTestId("bw-needs-chip").click();
+  const pick = enabled(page, "bw-respond-pick");
+  if (await pick.count()) await pick.first().click();
+  else if (await enabled(page, "bw-deal").count()) await enabled(page, "bw-deal").first().click();
+}
+
 /** Start a game with the first start, then build one project in a council by its row in the region panel. */
 export async function startAndBuild(page: Page, council: RegExp, project: string): Promise<void> {
   await page.getByTestId("bw-go").click();
@@ -28,6 +44,7 @@ export async function startAndBuild(page: Page, council: RegExp, project: string
   await expect(page.getByTestId("bw-council")).toBeVisible();
   await page.getByTestId("bw-build-here").click();
   await expect(page.getByTestId("bw-build")).toBeVisible();
+  await showAllBuilds(page);
   await page.getByTestId(`bw-opt-${project}`).click();
   await enabled(page, "bw-build-it").first().click();
 }

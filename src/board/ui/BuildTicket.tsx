@@ -7,6 +7,8 @@
  *
  * A build that a live warning names says, beside its button, whether it works before the event is
  * due and which warned councils it calls it off in (luke-notes.md item 3; protectWords.ts).
+ *
+ * In "Best here" a ticket carries `best` (why it is best here) on its face and its branch's `stock`, as it sits outside its branch.
  */
 import { For, onMount, Show, type JSX } from "solid-js";
 import { t, tn } from "./lang";
@@ -36,7 +38,7 @@ function siteWords(model: BoardModel, o: ActionOption, here: string): string {
   return "";
 }
 
-export function BuildTicket(props: { o: ActionOption; def: ProjectDef | undefined; here: string; open: boolean; quiet?: boolean; onToggle: () => void; onBuild: () => void }): JSX.Element {
+export function BuildTicket(props: { o: ActionOption; def: ProjectDef | undefined; here: string; open: boolean; quiet?: boolean; best?: string; stock?: string; onToggle: () => void; onBuild: () => void }): JSX.Element {
   const game = useGame();
   const model = game.model;
   const o = () => props.o;
@@ -55,7 +57,7 @@ export function BuildTicket(props: { o: ActionOption; def: ProjectDef | undefine
   /** Whether it counts for an open deal here, as the engine will judge it (playtest 10, must-fix 1). */
   const dealLine = () => { const s = game.state(); return s ? dealBuildWords(model, s, o()) : ""; };
   return (
-    <li class="bw-ticket" classList={{ locked: !o().allowed, open: props.open, keystone: !!d()?.keystone, upgrade: upgrade() }}>
+    <li class="bw-ticket" classList={{ locked: !o().allowed, open: props.open, keystone: !!d()?.keystone, upgrade: upgrade() }} style={props.stock ? { "--stock": props.stock } : undefined}>
       <button
         type="button"
         class="bw-ticket-face"
@@ -77,6 +79,7 @@ export function BuildTicket(props: { o: ActionOption; def: ProjectDef | undefine
             <Show when={d()?.quick && !upgrade()}><span class="small bw-keystone">{t("boardui.build.quick")}</span></Show>
           </span>
           <Show when={upgrade()}><span class="small bw-ticket-up">{t("boardui.build.upgradeLine", { from: level(), to: level() + 1 })}</span></Show>
+          <Show when={props.best}><span class="small bw-ticket-best" data-testid="bw-ticket-best">{props.best}</span></Show>
           <span class="small bw-ticket-site">{siteWords(model, o(), props.here)}</span>
           <Show when={offWords(model, price())}><span class="small bw-ticket-off">{offWords(model, price())}</span></Show>
           <Show when={dealLine()}><span class="small bw-ticket-deal" data-testid="bw-ticket-deal"><Tinted text={dealLine()} marks={measureMarks(model)} /></span></Show>

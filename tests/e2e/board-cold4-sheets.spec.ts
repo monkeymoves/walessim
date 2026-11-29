@@ -10,6 +10,7 @@
 // - should fix 4: each figure in the region list says what it is.
 import { expect, test, type Page } from "@playwright/test";
 
+import { runOn, showAllBuilds } from "./board-play";
 import { freshBoard } from "./board-fresh";
 import { firstElection, resumeBoard } from "./board-saved";
 
@@ -44,17 +45,18 @@ async function openVisit(page: Page): Promise<void> {
   await page.locator(".bw-league-row", { hasText: "Blaenau Gwent" }).click();
   await page.getByTestId("bw-build-here").click();
   const tickets = page.locator("[data-testid=bw-build] [data-testid^=bw-opt-]");
+  await showAllBuilds(page);
   for (let i = 0; i < (await tickets.count()); i++) {
     await tickets.nth(i).click();
     const build = page.locator('[data-testid="bw-build-it"]:not([disabled])');
     if (!(await build.count())) continue;
     await build.first().click();
     const ask = page.getByTestId("bw-council-visit");
-    for (let k = 0; k < 4 && !(await page.getByTestId("bp-visit").count()); k++) {
+    for (let k = 0; k < 8 && !(await page.getByTestId("bp-visit").count()); k++) {
       if (await page.getByTestId("bw-stop-visit").count()) await page.getByTestId("bw-stop-visit").click();
       else if ((await ask.count()) && (await ask.isEnabled())) await ask.click();
       else if (await page.getByTestId("bw-stop-on").count()) await page.getByTestId("bw-stop-on").first().click();
-      else await page.getByTestId("bw-run-next").click();
+      else await runOn(page);
     }
     if (await page.getByTestId("bp-visit").count()) return;
     await page.locator(".bw-league-row", { hasText: "Blaenau Gwent" }).click().catch(() => undefined);
@@ -123,9 +125,9 @@ test("the laws sheet keeps Close in view and asks once before a law is passed", 
   // Pass asks once, with the same counts the sheet gives; Not now changes nothing
   const law = page.locator(".bw-law").first();
   // the line gives the people share too (cold recheck, new 3), and the ask says the same
-  const counts = (await law.getByTestId("bw-law-backers").textContent())!.match(/(\d+) of (\d+) now, (\d+) after\. They hold ([\d.]+) in 100 of the people now, ([\d.]+) after/)!;
+  const counts = (await law.getByTestId("bw-law-backers").textContent())!.match(/(\d+) of (\d+) now, (\d+) after\. They hold ([\d.]+) in every 100 people now, ([\d.]+) after/)!;
   await law.getByTestId("bw-law-act").click();
-  await expect(law.getByTestId("bw-law-ask")).toContainText(`${counts[1]} of ${counts[2]} councils back you now, ${counts[3]} after. They hold ${counts[4]} in 100 of the people now, ${counts[5]} after. Pass it?`);
+  await expect(law.getByTestId("bw-law-ask")).toContainText(`${counts[1]} of ${counts[2]} councils back you now, ${counts[3]} after. They hold ${counts[4]} in every 100 people now, ${counts[5]} after. Pass it?`);
   await law.getByTestId("bw-law-back").click();
   await expect(law.getByTestId("bw-law-ask")).toHaveCount(0);
   await expect(law).toContainText("Not in force.");

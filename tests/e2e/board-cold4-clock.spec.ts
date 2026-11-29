@@ -10,6 +10,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BOARDS, freshBoard, keyOf } from "./board-fresh";
 import { firstElection } from "./board-saved";
+import { showAllBuilds } from "./board-play";
 
 test.skip(!BOARDS.includes("wales"), "All Wales is not built");
 
@@ -178,6 +179,7 @@ test("a locked ticket is flat, not a raised ticket to click", async ({ page }) =
   await freshBoard(page, { board: "wales", prefs: { stepByStep: false }, go: "play" });
   await page.locator(".bw-league-row").first().click();
   await page.getByTestId("bw-build-here").click();
+  await showAllBuilds(page);
   const locked = page.locator(".bw-ticket.locked").first();
   const open = page.locator(".bw-ticket:not(.locked)").first();
   await expect(locked).toBeVisible();

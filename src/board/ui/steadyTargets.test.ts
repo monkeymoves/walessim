@@ -56,7 +56,7 @@ describe("a council's target line never says needs 0.1 more once met or just und
   it("over backings from 0 to the line", () => {
     for (let i = 0; i < 5000; i += 3) {
       const b = i / 1000, gap = 5 - b;
-      if (targetKey({ backing: b, gap }, 5) === "boardui.targets.need") {
+      if (targetKey({ backing: b, gap }, 5) === "boardclock.targets.need") {
         expect(gapShown(gap)).toBeGreaterThanOrEqual(0.2);
         // the gap adds up with the backing shown beside it
         expect(backingShown(b) + gapShown(gap), `backing ${b}`).toBeGreaterThanOrEqual(5 - 1e-9);

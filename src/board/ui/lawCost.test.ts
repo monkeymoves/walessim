@@ -41,7 +41,7 @@ describe.each(BOARDS)("the laws preview on %s", (board) => {
           expect(result === "lost" ? shown <= line : shown > line, `${law.id} at ${s.step}: ${share} shown ${shown}, ${result}`).toBe(true);
         }
         const vars = { now: c.backersNow, after: c.backersAfter, of: model.game.councils.length, peopleNow: num(peopleShown(model, c.peopleNow, c.resultNow)), peopleAfter: num(peopleShown(model, c.peopleAfter, c.resultAfter)) };
-        const people = `${vars.peopleNow} in 100 of the people now, ${vars.peopleAfter} after`;
+        const people = `${vars.peopleNow} in every 100 people now, ${vars.peopleAfter} after`;
         expect(t("boardui.laws.backers", vars)).toContain(people);
         expect(t("boardui.laws.ask.pass", vars)).toContain(people);
         expect(t("boardui.laws.ask.repeal", vars)).toContain(people);

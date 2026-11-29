@@ -31,6 +31,7 @@ const families: Record<string, readonly string[]> = {
   card: ["runs", "runsLook", "paused", "step", "count", "all", "stayPaused", "runAfter"],
   // the needs-you outline (./NeedsYou.tsx): the Close of each reading but a visit, which has its own words
   "needs.what": ["build", "tree", "laws", "settings", "why", "warning", "term"],
+  "targets.now": ["strong_win", "win", "lost"],
 };
 
 describe("board clock copy", () => {
@@ -53,6 +54,15 @@ describe("board clock copy", () => {
     const ck = Object.keys(cy).filter((k) => !k.startsWith("_")).sort();
     expect(ck).toEqual(ek);
     expect(cy["_cy_review"]).toBe(true);
+  });
+
+  // cold playtest 11: "67 in 100 of the people" confused, and a loss sat under a cheerful chapter name
+  it("says how an election is won once, in plain words, and heads a lost term with the loss", () => {
+    const src = (f: string) => readFileSync(join(__dirname, "..", f), "utf8");
+    expect(src("Election.tsx")).toContain('"boardclock.vote.how"');
+    expect(src("TargetsCard.tsx")).not.toContain("targets.why");
+    expect(src("TermReport.tsx")).toContain('"boardclock.vote.lostHead"');
+    for (const [k, v] of Object.entries(en)) if (typeof v === "string" && /\{people\}/.test(v)) expect(v, k).toMatch(/\{people\} in every 100 people/);
   });
 
   it("has no em or en dash", () => {
