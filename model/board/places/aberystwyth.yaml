@@ -1,0 +1,66 @@
+# Aberystwyth (Ceredigion): T3 "one hard choice" (docs/design/v2-board.md section 9, next-boards.md
+# section 2). The university town at the end of the Cambrian line: students fill it in term
+# (Census 2021 TS068), and young locals look for homes in the same streets. Homes in Ceredigion
+# cost more against pay than the Wales average (ons_affordability via la-indicators.json). No
+# figure is shown. On every board that holds Ceredigion (a board takes the places on its councils).
+# Which builds and events offer it: `offered_by` below.
+# Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
+id: aberystwyth
+council: W06000008
+template: T3
+scales: social-homes
+name: { en: "Aberystwyth", cy: "Aberystwyth", cy_review: true }
+prompt: { en: "Students fill the town in term. Young locals want homes in the same streets. Who comes first?", cy: "Mae myfyrwyr yn llenwi'r dref yn ystod y tymor. Mae pobl ifanc leol eisiau cartrefi yn yr un strydoedd. Pwy sy'n dod gyntaf?", cy_review: true }
+why_hard: { en: "Students bring the trade and the jobs. Homes for locals take rooms from them. Work for graduates draws newcomers too.", cy: "Mae myfyrwyr yn dod â'r fasnach a'r swyddi. Mae cartrefi i bobl leol yn cymryd ystafelloedd oddi arnyn nhw. Mae gwaith i raddedigion yn denu newydd-ddyfodiaid hefyd.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`).
+offered_by:
+  projects: [social-homes, skills-college, station-quarter, frequent-trains, trunk-road-buses, repairs-team, welsh-school]
+  events: [young-leave, families-return, young-come-home, second-homes]
+options:
+  - id: homes-back
+    branch: homes
+    name: { en: "Shared houses become homes", cy: "Tai a rennir yn troi'n gartrefi", cy_review: true }
+    gain: { en: "Shared student houses become homes for local rent. Young families stay in town, and Welsh stays on the street.", cy: "Mae tai myfyrwyr a rennir yn troi'n gartrefi i'w rhentu'n lleol. Mae teuluoedd ifanc yn aros yn y dref, ac mae'r Gymraeg yn aros ar y stryd.", cy_review: true }
+    loss: { en: "Students look further out, and rents in the villages rise. Landlords object.", cy: "Mae myfyrwyr yn edrych ymhellach allan, ac mae rhenti yn y pentrefi'n codi. Mae landlordiaid yn gwrthwynebu.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.4 }
+      - { kind: measure, measure: welsh, points: 0.1 }
+      - { kind: young_adults, points: 0.1 }
+    grades:
+      - when: [{ kind: project, project: social-homes, where: here }]
+        grade: very_well
+      - when: [{ kind: project, tag: homes, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: graduates-stay
+    branch: made_here
+    name: { en: "Work for graduates", cy: "Gwaith i raddedigion", cy_review: true }
+    gain: { en: "Workspace and firms that grow out of the university. Graduates find skilled work without leaving.", cy: "Gweithle a chwmnïau sy'n tyfu o'r brifysgol. Mae graddedigion yn cael gwaith medrus heb adael.", cy_review: true }
+    loss: { en: "It keeps graduates, not always local ones. Rents rise faster still.", cy: "Mae'n cadw graddedigion, nid rhai lleol bob tro. Mae rhenti'n codi'n gynt fyth.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.3, jobs: true }
+      - { kind: young_adults, points: 0.2 }
+      - { kind: measure, measure: homes, points: -0.1 }
+    grades:
+      - when: [{ kind: project, tag: college, where: here }]
+        grade: very_well
+      - when: [{ kind: link_quality, at_least: 2 }]
+        grade: well
+    default_grade: adequately
+  - id: buses-along-coast
+    branch: valleys
+    name: { en: "Fast buses along the coast", cy: "Bysiau cyflym ar hyd yr arfordir", cy_review: true }
+    gain: { en: "Fast buses to the coast villages, so students and workers can live there. Rooms in town free up.", cy: "Bysiau cyflym i bentrefi'r arfordir, fel y gall myfyrwyr a gweithwyr fyw yno. Mae ystafelloedd yn y dref yn dod yn rhydd.", cy_review: true }
+    loss: { en: "It costs every year, and village rents rise instead.", cy: "Mae'n costio bob blwyddyn, ac mae rhenti'r pentrefi'n codi yn lle hynny.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.2 }
+      - { kind: measure, measure: health, points: 0.1 }
+      - { kind: measure, measure: climate, points: 0.1 }
+    grades:
+      - when: [{ kind: project, project: trunk-road-buses, where: here }]
+        grade: very_well
+      - when: [{ kind: project, project: buses-meet-trains, where: here }]
+        grade: well
+    default_grade: adequately
+sources: [nomis_census_ts068, ons_affordability, nomis_census_ts033, transport-labour]
+confidence: low

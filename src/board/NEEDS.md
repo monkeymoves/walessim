@@ -190,6 +190,22 @@ Then a waiting.test.ts case (a term card with `lawWaiting` targets `answers-law`
 - Notice: All Wales now stops the clock once a game for a full purse (boards/wales/board.yaml `stops.purse_full: { on: true }`; the session's `purseOnce` keeps it to one card). The South East is unchanged. Specs that need no purse card already pass `STOPS_OFF`.
 - Notice: the Next line leads with "12 coins idle: build now, time is running." once coins reach half the purse (nextWords.ts `coinsIdle`, `IDLE_SHARE`; `boardui.next.idle.*`). The term report shows the targets for the next election before what each result means (styles/term.css `order`), checked by tests/e2e/board-term-fold.spec.ts at 1440 by 900 and 1280 by 800.
 
+## [Board midwest] Shared text that still says "the city" on a board with no city  (for the content owner of model/board/events.yaml and endings.yaml)  (open)
+
+The Mid and West (boards/midwest) sets `core` to Carmarthenshire and Pembrokeshire by council code, as no council there is a city. Its words.yaml renames every top-level field that says "city", but words.yaml cannot reach nested text, so these still read wrong there:
+
+1. events.yaml `city-rents` responses: "Let the city grow" and "the people the city runs on". On this board the event is named "The busy towns price people out". A board-neutral wording ("Let the boom run", "the people the town runs on") would serve every board.
+2. endings.yaml evidence lines: `joined-up-valleys` and `city-bedrooms` `gap_change` say "the cities and the towns beyond them". On the Mid and West the cities are off the board (Swansea is a stub).
+
+Either reword these to fit every board, or let words.yaml rename a response or an evidence line by id (a code change in scripts/board/board-content.ts).
+
+## [Board midwest] Two shared tests assume the old board list  (for the owners of scripts/board/assemble.test.ts and src/board/engine/event-words.test.ts)  (open)
+
+Adding `midwest` to game.yaml `boards:` fails two tests for reasons only test code can fix:
+
+1. scripts/board/assemble.test.ts line 24: `expect(boardIds(inputs)).toEqual(["wales", "southeast"])`. Either add "midwest" or check only that "wales" comes first and "southeast" is listed.
+2. src/board/engine/event-words.test.ts line 81 to 82: `riverAt(model, "W06000015")` (Cardiff) runs on every board, and Cardiff is not on the Mid and West. Run that line only when Cardiff is in `model.game.councils`, or take a council from `onRivers`.
+
 ## Done
 
 Closed entries, one line each: the heading says what was done and where.

@@ -1,0 +1,75 @@
+# The Mid and West board (docs/design/next-boards.md section 2, ADR 0009): five rural councils, four
+# of them where most people speak Welsh, and no city. Its own branch is branch.yaml, its starts
+# starts.yaml, its names words.yaml. Everything else is shared, in model/board/, or taken from
+# model/board/optional.yaml by `uses` below.
+note: The Mid and West board. Councils and flags are real (model/authorities.yaml); stub centres are real positions.
+name: { en: Mid and West Wales, cy: Canolbarth a Gorllewin Cymru, cy_review: true }
+# The picker's two lines about the board.
+about: { en: "Five councils of hills, coast and market towns. Few trains run, and the young leave for work.", cy: "Pum cyngor o fryniau, arfordir a threfi marchnad. Ychydig o drenau sy'n rhedeg, ac mae'r ifanc yn gadael am waith.", cy_review: true }
+# The five councils in play, north to south: Gwynedd, Ceredigion, Powys, Carmarthenshire, Pembrokeshire.
+councils:
+  - W06000002
+  - W06000008
+  - W06000023
+  - W06000010
+  - W06000009
+# The areas shared content names. No council here has the `city` flag, so the areas name councils
+# (an area may list council codes as well as flags, ADR 0009).
+# core: Carmarthenshire and Pembrokeshire, the south west on the main roads and lines to Swansea,
+#   with Llanelli, Carmarthen and the Haven ports. The busiest places, where rents rise first.
+# edge: Gwynedd, Ceredigion and Powys, the hills and the far towns, where young people leave
+#   (Powys has the smallest share of young adults in Wales, nomis_mye via la-indicators.json).
+#   Three councils, so the chapter The leaving years (3 councils at least) can be told here.
+# heartland: the councils where most people speak Welsh (Gwynedd, Ceredigion, Carmarthenshire),
+#   for the start A living language and the event Young people come home.
+areas:
+  core: [W06000010, W06000009]
+  edge: [W06000002, W06000008, W06000023]
+  heartland: [heartland]
+# Five councils read whole on the map, so this board has no map groups.
+map_groups: []
+# The board's own rule numbers (ADR 0009): each sets that param's default on this board only.
+# Game rules (tune), set by the balance bots (scripts/board-balance.ts --board midwest).
+# - E3 the wear of the years: weather and the economy wear a little harder than the shared card,
+#   and a place needs four of your projects (not three) to hold off less of it (held_share 0.45,
+#   not 0.65). With five councils each build reaches about a fifth of the people, so good play
+#   gained about +20 on the shared card and doing nothing cost too little (Autopilot -3.6, hard
+#   future -8.2). This puts Autopilot at -6.1 (hard -13.1) and the best branch at +18.7.
+# - Tried and dropped: fewer coins (B1 base 3 or 3.5) cut the gap, but then the branch bots missed
+#   their keystones (15 to 45 in 100 runs); a gentler P3 passed over moved nothing.
+# - G1 much worse: 12 points (shared card 10). One bad year in one council moves a fifth of the
+#   people here, so a lone employer leaving read as The lost years, never The gamble (the endings
+#   truth test's gambler games found no gamble at 10). The bot marks did not move.
+rules:
+  E3: { weather_per_year: 0.42, economy_per_year: 0.34, held_share: 0.45, held_projects: 4 }
+  G1: { band_much: 12 }
+# Content this board takes from model/board/optional.yaml (ADR 0009). The trunk road buses are its
+# lever, as few railways run here. Each event needs a real feature of a council on this board:
+# farms and market towns (all five are rural), second homes on the coast (Gwynedd, Ceredigion,
+# Pembrokeshire), the ferry ports of Pembrokeshire (Fishguard and Pembroke Dock), the Haven's new
+# trade, seaside towns, and the Welsh speaking heartland. The bridge to the island is left out:
+# Anglesey is not on this board.
+uses: [trunk-road-buses, second-homes, ferry-trade, farm-incomes, last-bank, seaside-season, port-new-trade, young-come-home]
+# Places off the board, shown at the map edge (scripts/board/commute-cut.ts). Commute links are cut
+# from the Census counts in model/data/board-commute-wales.json at 1 in 100 resident workers.
+# - Swansea and Neath Port Talbot are one stub: 10.4 in 100 of Carmarthenshire's workers and 2.0
+#   in 100 of Powys's work there. Centre: Swansea city centre (51.6214, -3.9436).
+# - Anglesey: 4.5 in 100 of Gwynedd's workers. Centre: Llangefni (53.2558, -4.3115).
+# - Conwy and Denbighshire are one stub, the north coast: 3.4 in 100 of Gwynedd's workers.
+#   Centre: Conwy (53.2829, -3.8295).
+# - Shropshire (4.3 in 100 of Powys) and Herefordshire (1.8 in 100) are shared stubs, by id alone.
+stubs:
+  - id: "stub:swansea-bay"
+    name: { en: "Swansea and Neath Port Talbot", cy: "Abertawe a Chastell-nedd Port Talbot", cy_review: true }
+    centre: [98.9, 208.9]
+    folds: [W06000011, W06000012]
+  - id: "stub:anglesey"
+    name: { en: "Isle of Anglesey", cy: "Ynys Môn", cy_review: true }
+    centre: [73.9, 27.2]
+    folds: [W06000001]
+  - id: "stub:north-coast"
+    name: { en: "Conwy and Denbighshire", cy: "Conwy a Sir Ddinbych", cy_review: true }
+    centre: [106.7, 24.1]
+    folds: [W06000003, W06000004]
+  - id: "stub:shropshire"
+  - id: "stub:herefordshire"

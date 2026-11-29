@@ -1,0 +1,21 @@
+# The Mid and West's first branch, Market towns (docs/design/next-boards.md section 2, ADR 0009).
+# The same tree shape and tier gates as the South East's Joined-up valleys, and the same projects:
+# they are shared, in model/board/projects.yaml (branch 1), and this board renames them in
+# words.yaml (the keystone is "Towns that keep their young"). The trunk road buses come from
+# model/board/optional.yaml (board.yaml `uses`). The id `valleys` is the one the shared projects
+# name; the screen shows this board's name. The tier gates are game rules (tune). Welsh is a draft
+# (cy_review: true).
+note: "The Mid and West's first branch. Its projects are shared, in model/board/projects.yaml and optional.yaml."
+branch:
+  id: valleys
+  name: { en: "Market towns", cy: "Trefi marchnad", cy_review: true }
+  note: { en: "Trains, buses and towns. Young people stay where work and college are a short ride away.", cy: "Trenau, bysiau a threfi. Mae pobl ifanc yn aros lle mae gwaith a choleg yn daith fer i ffwrdd.", cy_review: true }
+  tiers:
+    - { tier: 1, opens: [] }
+    - tier: 2
+      opens:
+        - { kind: project, branch: valleys, tier: 1, where: anywhere, at_least: 3 }
+    - tier: 3
+      opens:
+        - { kind: project, project: station-quarter, branch: valleys, tier: 2, where: anywhere, at_least: 2 }
+projects: []

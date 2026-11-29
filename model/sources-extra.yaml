@@ -269,3 +269,11 @@ sources:
     licence: NRW website. No licence stated on the page; facts only, no text copied. to check
     accessed: '2026-11-28'
     note: Development in SAC river catchments has been on hold since the 2021 report; NRW is reviewing 171 water company permits for wastewater treatment works in SAC rivers.
+  - id: nomis_census_ts068
+    title: Census 2021 TS068 Schoolchildren and full-time students via Nomis
+    publisher: Office for National Statistics, via Nomis
+    url: https://www.nomisweb.co.uk/census/2021/ts068
+    year: 2022
+    licence: Open Government Licence v3.0 (ONS Crown copyright)
+    licence_url: https://www.nomisweb.co.uk/home/copyright.asp
+    note: Cited for the place Aberystwyth (model/board/places/aberystwyth.yaml), that full-time students are a large part of the town in term. No figure is shown.

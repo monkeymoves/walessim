@@ -3,7 +3,7 @@
 # The build copies v1's PlaceBoard into `board` (model/places/bethesda.yaml, frozen with v1). The
 # board's own words for it are boardend.json `bethesda.*`: the history line says "the Great Strike,
 # 1900 to 1903" where v1 says "lockout", and the small area ranks are WIMD 2025, where v1's place
-# data are WIMD 2019 (docs/research/v3-places.md section 4). On All Wales only. Which builds and
+# data are WIMD 2019 (docs/research/v3-places.md section 4). On All Wales and the Mid and West. Which builds and
 # events offer it: `offered_by` below. Graded with v1's Bethesda rules over the board's `reads` (engine/places.ts); the
 # visit screen is src/board/ui/place/Threads.tsx.
 id: bethesda
