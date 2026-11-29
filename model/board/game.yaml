@@ -23,10 +23,9 @@ keystone_last_start_year: 2044
 visit_open_years: 25
 # Game rule (tune): a game holds at most this many place visits, each to a different place (Luke's notes, item 4).
 visits_max: 4
-# Game rule (tune): no place is offered before May of this year, so the first year is for building
-# (the fun round: too many stops held the clock before the first build; a visit is the most praised
-# moment, so the plateau round brought it a year sooner).
-visits_from_year: 2027
+# Game rule (tune): no place is offered before May of this year, so the first two years are for
+# building (the fun round: too many stops held the clock before the first build).
+visits_from_year: 2028
 # Game rule (tune): law changes in the first term. 0: laws open at the first election, so the
 # first term is for building (the fun round). Each later term's changes are set by its election.
 law_changes_first_term: 0
