@@ -8,11 +8,12 @@
  * full purse stop (v3-wales.md section 2). The words are in ./nextWords.ts.
  * The hour round: it is the one place for advice, so the election move (what wins the next count)
  * moved here from the backers chip, and a line naming a council opens the build menu there.
+ * The hour recheck: idle coins give the line a red edge so a full purse is hard to miss (blocker 3).
  */
 import { createMemo, Show, type JSX } from "solid-js";
 import { t } from "./lang";
 import { useGame } from "./game";
-import { behindCouncil, nextMove } from "./nextWords";
+import { behindCouncil, coinsIdle, nextMove } from "./nextWords";
 import { councilName } from "./words";
 import "./styles/next.css";
 
@@ -34,7 +35,7 @@ export function NextLine(): JSX.Element {
   };
   return (
     <Show when={live()}>
-      <button type="button" class="bw-next small" onClick={open} title={t("boardui.next.open", { council: councilName(model, target()) })} data-testid="bw-next-line">
+      <button type="button" class="bw-next small" classList={{ "bw-next-idle": coinsIdle(model, live()!.coins) }} onClick={open} title={t("boardui.next.open", { council: councilName(model, target()) })} data-testid="bw-next-line">
         <b class="bw-next-label">{t("boardui.next.label")}</b> <span>{move()?.words}</span>
       </button>
     </Show>

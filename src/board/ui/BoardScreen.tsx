@@ -118,11 +118,12 @@ export function BoardScreen(props: { fixture: boolean }): JSX.Element {
         <Show when={shows("term") && pastTerm()} keyed>{(r) => <TermReport report={r} asStop={false} />}</Show>
         {/* one card in the lane, and only while nothing the player opened sits there (./clock/hold.ts) */}
         <Switch>
-          <Match when={shows("answer") && respond()} keyed>
-            {(p) => (p.kind === "respond" ? <Respond event={p.event} councils={p.councils} /> : null)}
-          </Match>
+          {/* the election card first: an event that lands with the count waits until it is closed (recheck after the hour round) */}
           <Match when={shows("stop") && head()?.term && head()} keyed>
             {(q) => <TermReport report={q.term!} asStop ended={q.stop.kind === "ended"} />}
+          </Match>
+          <Match when={shows("answer") && respond()} keyed>
+            {(p) => (p.kind === "respond" ? <Respond event={p.event} councils={p.councils} /> : null)}
           </Match>
           <Match when={shows("stop") && head()} keyed>
             {(q) => <StopCard item={q} />}

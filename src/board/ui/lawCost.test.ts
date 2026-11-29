@@ -12,9 +12,9 @@ import { act } from "../engine/api";
 import { acceptBoardModel } from "../model";
 import { backersNow, p4 } from "./electionTargets";
 import { t } from "./lang";
-import { lawCost, peopleShown } from "./lawCost";
+import { flipWords, lawCost, peopleShown } from "./lawCost";
 import { statesForTest } from "./testStates";
-import { nameIdsFrom, num } from "./words";
+import { councilName, nameIdsFrom, num } from "./words";
 
 const root = join(__dirname, "..", "..", "..");
 const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
@@ -56,4 +56,28 @@ describe.each(BOARDS)("the laws preview on %s", (board) => {
     expect(peopleShown(model, 0.497, "lost")).toBe(50);
     expect(peopleShown(model, 0.536, "win")).toBe(54);
   });
+});
+
+describe.each(BOARDS)("who a law turns, on %s", (board) => {
+  const model: BoardModel = acceptBoardModel(JSON.parse(readFileSync(realPath(board), "utf8")));
+  nameIdsFrom(model);
+  const states = statesForTest(model, 2026).filter((s) => s.phase !== "ended");
+
+  // check to 2034, blocker 2: a group's count held while Newport stopped backing you, unnamed
+  it("names every council that would stop or start backing you, and says nothing when none would", () => {
+    let named = 0;
+    for (const s of states) {
+      for (const law of model.laws) {
+        const c = lawCost(model, s, law.id, !s.laws.includes(law.id));
+        if (!c) continue;
+        const w = flipWords(model, c);
+        expect(w.stops === null).toBe(c.lost.length === 0);
+        expect(w.starts === null).toBe(c.won.length === 0);
+        for (const x of c.lost) expect(w.stops).toContain(councilName(model, x));
+        for (const x of c.won) expect(w.starts).toContain(councilName(model, x));
+        named += c.lost.length + c.won.length;
+      }
+    }
+    expect(named).toBeGreaterThan(0);
+  }, 60_000);
 });

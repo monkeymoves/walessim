@@ -70,3 +70,8 @@
 
 /* The lost list right under the targets, not under what each result means (Election.tsx). */
 .bw-term .bw-targets ~ .bw-election-lost { order: 0; }
+
+/* while a law change waits to be chosen, it wears the stamp and Carry on steps back to a tab, so
+   the law reads as the first step (hour round: both looked equal) */
+.bw-term:has([data-needs="law"]) .btn-tab[data-needs="law"] { background: var(--slate); color: var(--on-slate); box-shadow: var(--shadow-slate); }
+.bw-term:has([data-needs="law"]) .bw-term-foot .btn-stamp { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }

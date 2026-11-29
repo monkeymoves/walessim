@@ -9,6 +9,9 @@
   background: var(--paper) var(--grain); color: var(--ink); box-shadow: var(--lit-edge), var(--shadow-flat);
 }
 .bw-next-label { color: var(--thread-deep); font-weight: var(--wght-grot-strong); }
+/* idle coins (nextWords.ts coinsIdle): the line takes the warning edge so a full purse is hard to miss */
+.bw-stage .bw-next-idle { box-shadow: inset 3px 0 0 var(--thread-red), var(--lit-edge), var(--shadow-flat); }
+.bw-next-idle .bw-next-label { color: var(--thread-red); }
 .bw-next:hover .bw-next-label, .bw-next:focus-visible .bw-next-label { text-decoration: underline; }
 /* warnings pinned at the head of the lane (cards.css .bw-unread) start below it, never on it */
 .bw-stage:has(> .bw-next) .bw-unread { top: 58px; }

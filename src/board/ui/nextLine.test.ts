@@ -13,11 +13,12 @@ import { act, advance, newBoard, options, stepsOf } from "../engine/api";
 import { acceptBoardModel } from "../model";
 import { branchPath, gateLeft, nextGate, strongestRoad } from "./branchPath";
 import { defaultPrefs } from "./clock/prefs";
-import { behindCouncil, coinsIdle, nextMove } from "./nextWords";
+import { behindCouncil, coinsIdle, IDLE_SHARE, nextMove } from "./nextWords";
 import { statesForTest } from "./testStates";
 import { winLever } from "./backingHolds";
 import { nextElectionYear } from "./electionTargets";
 import { nameIdsFrom, projectName } from "./words";
+import { councilMean as councilMeanOf } from "./mapLinks";
 
 const root = join(__dirname, "..", "..", "..");
 const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
@@ -52,17 +53,30 @@ describe.each(BOARDS)("the Next line, on %s", (board) => {
     expect(defaultPrefs(model, false).stops.purse_full).toBe(board === "wales");
   });
 
-  it("leads with the idle coins once they reach half the purse, and only then", () => {
+  it("leads with the idle coins once they reach the idle share of the purse, and only then", () => {
     setLang("en");
     const purse = model.rules.find((r) => r.id === "B1")!.params["purse_max"]!.default;
     let idle = 0;
     for (const s of states) {
       const line = nextMove(model, s).words, coins = Math.floor(s.coins);
-      expect(coinsIdle(model, s.coins)).toBe(coins >= purse / 2);
+      expect(IDLE_SHARE).toBeLessThan(0.5);
+      expect(coinsIdle(model, s.coins)).toBe(coins >= purse * IDLE_SHARE);
       if (coinsIdle(model, s.coins)) { idle++; expect(line.startsWith(`${coins} coins idle: build now`), line).toBe(true); }
       else expect(line).not.toContain("idle");
     }
     expect(idle).toBeGreaterThan(0);
+  });
+
+  it("never names a council behind while a build is under way or just working there (hour recheck, blocker 5)", () => {
+    let skipped = 0;
+    for (const s of states) {
+      const lately = new Set(s.projects.filter((p) => p.site.council && (p.status === "building" || p.readyStep >= s.step - stepsOf(model, 4))).map((p) => p.site.council!));
+      const c = behindCouncil(model, s)!;
+      if (lately.size < model.game.councils.length) expect(lately.has(c), c).toBe(false);
+      const lowest = [...model.game.councils].sort((a, b) => councilMeanOf(s, a) - councilMeanOf(s, b))[0]!;
+      if (lowest !== c) skipped++;
+    }
+    expect(skipped).toBeGreaterThan(0);
   });
 
   it("leads with the build that wins the next election whenever you would lose it now (the hour round)", () => {

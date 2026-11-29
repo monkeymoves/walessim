@@ -15,7 +15,8 @@
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 96% 100%, 91% calc(100% - 6px), 86% calc(100% - 1px), 80% calc(100% - 7px), 73% calc(100% - 2px), 67% calc(100% - 8px), 60% calc(100% - 3px), 53% calc(100% - 7px), 46% calc(100% - 1px), 39% calc(100% - 6px), 32% calc(100% - 2px), 25% calc(100% - 8px), 18% calc(100% - 3px), 11% calc(100% - 7px), 5% calc(100% - 1px), 0 calc(100% - 5px));
   animation: bw-in var(--dur-slide) var(--ease-paper);
 }
-.bw-respond { z-index: 23; }
+/* under the term and election card (z 22): an event never hides an election; it shows once that card closes (hour round) */
+.bw-respond { z-index: 21; }
 .bw-slip-pin { position: absolute; left: 50%; top: 6px; width: 11px; height: 11px; border-radius: var(--radius-round); background: var(--brass); box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.28), 1px 2px 0 rgba(20, 24, 26, 0.45); }
 .bw-slip-from { color: var(--on-slate-2); }
 .bw-slip-title { display: block; margin-top: 4px; color: var(--on-slate); }
@@ -43,6 +44,8 @@
 /* the Next line steps out too: wider than a card, it showed cut off at both sides ("Next: 16 coins
    idl", hour round); it is back when the card goes */
 .bw-stage:has(.bw-lane, .bw-respond) .bw-next { visibility: hidden; }
+/* the map's hover label (z 25) steps out under any card: it painted over a card's answers (hour round) */
+.bw-stage:has(.bw-lane, .bw-respond, .bw-term) .bw-maptip { display: none; }
 
 /* ---------- a soft stop: one line, Look and Carry on ---------- */
 .bw-stop {

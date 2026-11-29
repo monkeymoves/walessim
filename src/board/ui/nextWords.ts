@@ -4,10 +4,11 @@
  * to bring round (./backingHolds.ts `winLever`); else councils passed over (rule P3) before the
  * count, and the build that stops it (./clock/headway.ts `passedOverAhead`). Otherwise the move
  * that pays, from the road to each branch's keystone (./branchPath.ts `strongestRoad`). Then the
- * coins to spend; coins piled up past half the purse lead the line (check to 2034, blocker 2).
+ * coins to spend; coins piled up past IDLE_SHARE of the purse lead the line (check to 2034, blocker 2).
  * Pure, so it is tested over whole games in nextLine.test.ts.
  */
 import type { BoardModel, BoardState, CouncilCode, Tier } from "../engine/api";
+import { stepsOf } from "../engine/api";
 import { t, tn } from "./lang";
 import { gateLeft, strongestRoad } from "./branchPath";
 import { winLever } from "./backingHolds";
@@ -17,18 +18,34 @@ import { councilMean } from "./mapLinks";
 import { ruleParamOf } from "./rules";
 import { branchName, councilName, listOf, projectName, tx, whenWords } from "./words";
 
-/** Coins held at this share of the purse (B1 `purse_max`) are idle: the line leads with them. A screen rule. */
-export const IDLE_SHARE = 0.5;
+/**
+ * Coins held at this share of the purse (B1 `purse_max`) are idle: the line leads with them. A screen
+ * rule. Lowered from a half after the hour round: three players still sat on 18 to 20 of 24.
+ */
+export const IDLE_SHARE = 0.4;
 
-/** True when the coins held have piled up: half the purse or more. */
+/** True when the coins held have piled up: IDLE_SHARE of the purse or more. */
 export function coinsIdle(model: BoardModel, coins: number): boolean {
   const purse = ruleParamOf(model, "B1", "purse_max", 0);
   return purse > 0 && Math.floor(coins) >= purse * IDLE_SHARE;
 }
 
-/** The council furthest behind: the lowest mean of its measures, as the region list sorts it. */
-export const behindCouncil = (model: BoardModel, state: BoardState): CouncilCode | null =>
-  [...model.game.councils].sort((a, b) => councilMean(state, a) - councilMean(state, b))[0] ?? null;
+/** Years after a build starts working in a council before the line may name that council again. */
+const FRESH_YEARS = 4;
+
+/** A build is under way in the council, or started working there in the last FRESH_YEARS. */
+const builtLately = (model: BoardModel, state: BoardState, code: CouncilCode): boolean =>
+  state.projects.some((p) => p.site.council === code && (p.status === "building" || p.readyStep >= state.step - stepsOf(model, FRESH_YEARS)));
+
+/**
+ * The council furthest behind: the lowest mean of its measures, as the region list sorts it,
+ * skipping councils with a build under way or just working (the hour recheck, blocker 5), unless
+ * every council has one.
+ */
+export function behindCouncil(model: BoardModel, state: BoardState): CouncilCode | null {
+  const ranked = [...model.game.councils].sort((a, b) => councilMean(state, a) - councilMean(state, b));
+  return ranked.find((c) => !builtLately(model, state, c)) ?? ranked[0] ?? null;
+}
 
 /** What a gate opens: the one project of that tier when there is one, or the tier by name. */
 function opensWords(model: BoardModel, branch: string, tier: Tier): string {

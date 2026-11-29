@@ -57,5 +57,12 @@ export function guideAfter(n: number, c: GuideCtx): number {
   return n;
 }
 
+/**
+ * True while the guide walks the first build, with or without a note up (a "Got it" can leave a
+ * gap until the next note's subject is on screen). The needs-you outline stays off Start time till
+ * then, so it never contradicts a build menu that says "build any time" (hour round recheck).
+ */
+export const guideWalks = (n: number, c: GuideCtx): boolean => n >= 0 && !c.built && !c.started;
+
 /** "Got it" on the note showing at `index`: the next note, or done after the last. */
 export const guideGotIt = (index: number): number => (index + 1 >= GUIDE_NOTES.length ? GUIDE_DONE : index + 1);

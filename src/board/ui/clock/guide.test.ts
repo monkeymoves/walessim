@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { GUIDE_DONE, GUIDE_NOTES, guideAfter, guideGotIt, guideNote, type GuideCtx } from "./guide";
+import { GUIDE_DONE, GUIDE_NOTES, guideAfter, guideGotIt, guideNote, guideWalks, type GuideCtx } from "./guide";
 
 const bools = [false, true];
 function* every(): Generator<GuideCtx> {
@@ -51,6 +51,17 @@ describe("the guide", () => {
       expect(guideAfter(n, { ...none, built: true, started: true })).toBe(GUIDE_DONE);
     }
     expect(guideGotIt(built)).toBe(GUIDE_DONE);
+  });
+
+  // hour round recheck: "Got it" left a gap with no note, and the red label said Start time over a build menu
+  it("holds the needs-you outline off Start time until the first build, even between notes", () => {
+    for (let n = GUIDE_DONE; n < GUIDE_NOTES.length; n++) {
+      for (const c of every()) expect(guideWalks(n, c), `${n} ${JSON.stringify(c)}`).toBe(n >= 0 && !c.built && !c.started);
+    }
+    const afterGotIt = guideGotIt(GUIDE_NOTES.indexOf("map"));
+    expect(guideNote(afterGotIt, none)).toBeNull();
+    expect(guideWalks(afterGotIt, none)).toBe(true);
+    expect(guideWalks(GUIDE_NOTES.indexOf("built"), { ...none, built: true })).toBe(false);
   });
 
   it("meets a player who opened a council first at the council note", () => {

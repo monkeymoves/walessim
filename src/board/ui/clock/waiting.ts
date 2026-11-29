@@ -14,9 +14,10 @@
  * | The game has just opened, or paused and idle for 8 seconds  | Play (or Start time)     |
  * | Step by step mode                                           | Next season              |
  *
- * A guide note up is the thing to read (../Guide.tsx): while one shows, nothing outside a card is
- * outlined, so the outline never says "press Play" while the note says "click a council" (cold
- * playtest 11, must fix 2). Cards hide the guide, so they are outlined as ever.
+ * While the guide walks the first build (../Guide.tsx), nothing outside a card is outlined, so the
+ * outline never says "press Start time" while a note or the build menu says build first (cold
+ * playtest 11, must fix 2; hour round recheck). Once the first build is chosen, Start time is.
+ * Cards hide the guide, so they are outlined as ever.
  *
  * What sits on top wins, so the outline is never drawn round something covered: a visit covers
  * the board, and Why? or the clock settings sit over a card in the lane.
@@ -55,7 +56,7 @@ export interface WaitingSession extends Screenful {
   justOpened: boolean;
   /** The player has touched nothing for `IDLE_MS`. */
   idle: boolean;
-  /** A guide note is showing: it says what to do, so Play, Next season and a sheet's Close are not outlined. */
+  /** The guide walks the first build: it says what to do, so Play, Next season and a sheet's Close are not outlined. */
   guide: boolean;
 }
 

@@ -220,3 +220,31 @@ Both below the bars (fun 8, clarity 7, play again 8). Both name a next try: the 
 3. **Group chips say Waiting when nothing holds the clock.** `waitingCouncils` counts every pending visit and deal; mark only what `waitingOn` names. `src/board/ui/groups.ts`.
 4. **Clicks miss.** The top strip grows as lines wrap, moving the stage about 12 px (map top 73 px in `17-play1`, 85 px in `27-state`); a second click on an open ticket closes it; nothing confirms a build. `src/board/ui/styles/strip.css`, `src/board/ui/BuildTicket.tsx`, `src/board/ui/BuildMenu.tsx`.
 5. **The result card contradicts itself.** "You lost the 2034 election" under "A promise kept" (`55-s34`), like "turns a corner" last time; "To win" sits under "More below". `model/board/story.yaml`, `src/board/ui/TermReport.tsx`, `src/board/ui/Election.tsx`.
+
+## Recheck after the hour round
+
+*Parent, student, farmer: live build, All Wales, Fast, to 2034. Shots in the scratchpad `checkhour/`.*
+
+**Verdict: nobody doomed, every election won and read; scores flat.**
+
+- **Doomed:** 0 of 3 (was 1). All three dipped 18 to 15 councils by 2027 (farmer `16-r2`, parent `014`, student `12`) and recovered.
+- **Waits:** none past 3 actions. Causes: the red Start time label while the first build menu says "build any time" (farmer `06`, student `06`); an event card over the 2034 election card (farmer `47`); the map hover label painted over a card's options (student `14`); time left paused on Laws after a law change (student `35` to `38`).
+- **Elections:** 6 of 6 won, all understood. The card names the councils and the build that tips each (student `56`, farmer `48`).
+- **Scores** (fun, clarity, play again): parent 7/7/7, student 7/6/7, farmer 7/6/7. Medians 7, 6, 7, unchanged; best 7, 7, 7 against 8, 6, 8. The parent is the first to reach the clarity bar; nobody reached fun or play again.
+
+### What still blocks a newcomer, worst first
+
+1. **Why backing fell is hover only.** The fall line lives only in the backers chip's tooltip, so the 2027 drop reads as unexplained (farmer: "never told why"). Show it under the chip and name the councils. `src/board/ui/TopStrip.tsx` (`fallWords`), `src/board/ui/clock/headway.ts` `backingFall`.
+2. **Laws flip councils unseen.** The preview counts by region; passing the local homes rule showed "South East: 8 now, 8 after" while Newport fell from 5.5 to just under 5 (student `35`, `37`). Name who goes and comes. `src/board/ui/LawsSheet.tsx`, `boardui.json` `laws.group`.
+3. **Coins still idle.** All three held 18 to 20 of 24 under "Purse nearly full" and each named spending sooner as their next try. The purse stop fires once a game. Pace is Luke's call: `model/board/boards/wales/board.yaml` `stops`, `src/board/ui/nextWords.ts` `IDLE_SHARE`.
+4. **Cards stack wrong.** Event cards (`.bw-respond`, z 23) sit over the term card (z 22), and the map hover label shows through. `src/board/ui/styles/cards.css`, `term.css`, `src/board/ui/MapStage.tsx` (hide `bw-maptip` under a card).
+5. **The Next line goes stale.** `behindCouncil` ranks by scores only, so it said "Build in Blaenau Gwent" two years after a working build there (parent `021`). Skip councils with a build under way or just working. `src/board/ui/nextWords.ts`.
+
+## Fixed after the recheck (plateau round, 29 November 2026)
+
+- Why backing fell: a note under the backers chip names the councils that went and why, for a year (TopStrip.tsx, clock/headway.ts).
+- Laws: the preview names every council that would stop or start backing you (lawCost.ts flipWords, LawsSheet.tsx).
+- Idle coins: the idle share is 0.4, the purse card re-arms after a spend, and the Next line skips councils with a build under way or just working (nextWords.ts, clock/session.ts).
+- Cards: the election card comes first in the lane and sits over event cards; the map tip hides under a card; a waiting law change is the stamped button (BoardScreen.tsx, cards.css, term.css).
+- First minute: no outline while the guide walks the first build or a note is up (Guide.tsx guideNow).
+- Fun (Fable's read: fun follows how often the praised moments come, not the stakes): trouble the board grows comes every year on All Wales (boards/wales/board.yaml E1 grown_gap_years 1), and visits open from 2027. Fable's other idea, six visits a game in place of four, is Luke's call (his note 4). Not yet rechecked by fresh players.

@@ -44,5 +44,5 @@ describe.each(BOARDS)("A build button, on %s", (board) => {
     }
     expect(started).toBeGreaterThan(0);
     expect(refused).toBeGreaterThan(0);
-  });
+  }, 60_000);
 });

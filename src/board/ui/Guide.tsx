@@ -9,7 +9,7 @@
 import { createEffect, createMemo, Show, type JSX } from "solid-js";
 import { t } from "./lang";
 import { TabButton } from "../../ui/parts";
-import { GUIDE_DONE, GUIDE_NOTES, guideAfter, guideGotIt, guideNote, type GuideCtx, type GuideNote } from "./clock/guide";
+import { GUIDE_DONE, GUIDE_NOTES, guideAfter, guideGotIt, guideNote, guideWalks, type GuideCtx, type GuideNote } from "./clock/guide";
 import { useGame, type Game } from "./game";
 import { behindCouncil } from "./nextWords";
 import { councilName } from "./words";
@@ -43,9 +43,14 @@ function guideCtx(game: Game): GuideCtx {
   };
 }
 
-/** The guide note showing now, or null. The needs-you outline reads it too (clock/NeedsYou.tsx): no outline on Play while a note says what to do. */
-export const guideNow = (game: Game): ReturnType<typeof guideNote> =>
-  game.screen() === "board" && game.state()?.phase === "play" ? guideNote(game.guide(), guideCtx(game)) : null;
+const onBoard = (game: Game): boolean => game.screen() === "board" && game.state()?.phase === "play";
+
+/** The guide note showing now, or null. */
+const noteNow = (game: Game): ReturnType<typeof guideNote> => (onBoard(game) ? guideNote(game.guide(), guideCtx(game)) : null);
+
+/** True while the guide walks the first build or a note is up. The needs-you outline reads it (clock/NeedsYou.tsx): no outline on Start time till the first build, then Start time is the one next step. */
+// a note on screen says what to do, so no outline beside it either (cold playtest 11, must fix 2)
+export const guideNow = (game: Game): boolean => onBoard(game) && (guideWalks(game.guide(), guideCtx(game)) || noteNow(game) !== null);
 
 export function Guide(): JSX.Element {
   const game = useGame();
@@ -55,7 +60,7 @@ export function Guide(): JSX.Element {
     const next = guideAfter(n, guideCtx(game));
     if (next !== n) game.guideTo(next);
   });
-  const current = createMemo(() => guideNow(game));
+  const current = createMemo(() => noteNow(game));
   return (
     <Show when={current()} keyed>
       {(c) => <Note note={c.note} index={c.index} onGotIt={() => game.guideTo(guideGotIt(c.index))} onSkip={() => game.guideTo(GUIDE_DONE)} />}

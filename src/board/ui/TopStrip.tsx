@@ -30,7 +30,8 @@
  * wraps in its own width (must fix 6, styles/strip.css).
  *
  * The hour round (always know the next step): the backers chip says the next election and how it
- * would go if held now, and nothing else; why backing fell is in its tip. What to do about it (the
+ * would go if held now; why backing fell is in its tip, and after a fall it hangs under the chip
+ * for a year, naming the councils that went (recheck after the hour round, blocker 1). What to do about it (the
  * build that wins the count, or stops councils being passed over) is said once, on the Next line.
  */
 import { createEffect, createMemo, createSignal, Match, onCleanup, onMount, Show, Switch, type JSX } from "solid-js";
@@ -43,7 +44,7 @@ import { backingFall, direction, headlineIf, headway, leadsWithGap, signedTenth 
 import { useGame } from "./game";
 import { backersNow, nextElectionYear } from "./electionTargets";
 import { ruleParamOf } from "./rules";
-import { capFirst, incomeWords, listOf, projectName } from "./words";
+import { capFirst, councilList, incomeWords, listOf, projectName } from "./words";
 import { NeedsChip, type Needs } from "./clock/NeedsYou";
 import { RulesMark } from "./ChangedRules";
 import { gameOverrides } from "./ruleChanges";
@@ -81,9 +82,27 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
   onMount(() => { const id = window.setTimeout(() => setWithNothing(true), 400); onCleanup(() => clearTimeout(id)); });
   const head = createMemo<Headway | null>(() => { try { return headway(model, s(), withNothing()); } catch (e) { console.warn(e); return null; } });
   const fall = () => backingFall(model, s(), backers());
-  const fallWords = (f: NonNullable<ReturnType<typeof backingFall>>) =>
-    f.since !== null ? t(f.passed ? "boardclock.backers.fallTermPassed" : "boardclock.backers.fallTerm", { n: f.fewer, year: f.since })
-      : t(f.passed ? "boardclock.backers.fallPassed" : "boardclock.backers.fall", { n: f.fewer });
+  type Fall = NonNullable<ReturnType<typeof backingFall>>;
+  const fallWords = (f: Fall) => {
+    const names = councilList(model, f.gone);
+    return f.since !== null ? t(f.passed ? "boardclock.backers.fallTermPassed" : "boardclock.backers.fallTerm", { n: f.fewer, year: f.since, names })
+      : t(f.passed ? "boardclock.backers.fallPassed" : "boardclock.backers.fall", { n: f.fewer, names });
+  };
+  /** The last fall in backing, said under the chip until the count moves again or a year has passed (recheck, blocker 1). */
+  const [fallNote, setFallNote] = createSignal<{ fall: Fall; step: number } | null>(null);
+  let lastCount: number | null = null;
+  createEffect(() => {
+    const n = backers(), step = s().step;
+    if (lastCount !== null && n !== lastCount) {
+      const f = n < lastCount ? fall() : null;
+      setFallNote(f ? { fall: f, step } : null);
+    }
+    lastCount = n;
+  });
+  const fallShown = () => {
+    const note = fallNote();
+    return note && s().step >= note.step && s().step < note.step + stepsOf(model, 1) ? note.fall : null;
+  };
   /** Coins in and out over one step: the last step run, or (before the first) a step tried on a copy. */
   const step = createMemo<CoinsReport | null>(() => {
     const last = game.clock.last();
@@ -271,6 +290,10 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
               {(y) => <span class="bw-backers-why" data-testid="bw-backers-vote">{t("boardui.strip.vote", { year: y(), would: t(`boardui.timeline.would.${now().result}`) })}</span>}
             </Show>
           </span>
+          {/* hangs under the chip over the map, so the strip keeps its height */}
+          <Show when={fallShown()}>
+            {(f) => <span class="bw-backers-fall" role="status" data-testid="bw-backers-fall">{`${capFirst(fallWords(f()))}.`}</span>}
+          </Show>
         </button>
       </Tooltip>
       <LangToggle class="bw-lang" />

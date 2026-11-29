@@ -21,7 +21,8 @@
  *   says which and offers the other (must fix 10, should fix 5).
  * - "Carry on past all" and "Look" never drop a warning unread: each warning passed stays as a
  *   slip pinned to the board until read or landed (`unread`, should fix 5).
- * - The purse card (off by default since playtest 11) stops time once a game; a ticker line is
+ * - The purse card (off by default since playtest 11) stops time once, and once more each time the
+ *   coins are spent below the idle share (the hour recheck, blocker 3: `purseCarded`); a ticker line is
  *   dropped once its fact is no longer true; a "purse nearly full" line stays in the ticker while
  *   it is so, at any speed (should fix 1). There is no run-up card: the board's Next line says it.
  * - The game is saved after every step, so leaving for the rule book and coming back finds the
@@ -35,6 +36,7 @@ import { holdOf, overlays, type HoldReason, type Overlay, type Screenful } from 
 import { msPerStep, readPrefs, startSpeed, stopOnList, type Prefs } from "./prefs";
 import { ruleParamOf } from "../rules";
 import { ClockRunner } from "./runner";
+import { coinsIdle } from "../nextWords";
 import { keepAfterLook, keepHard, liveQueue, newsTrue, passedWarnings, perYearOf, purseOnce, purseSoon, stopsToShow, tickerLines, type QueuedStop, type TickerLine } from "./stops";
 
 const TICKER_KEEP = 40;
@@ -52,6 +54,9 @@ export interface ClockDeps {
   store: { get(k: string): string | null; set(k: string, v: string): void };
 }
 
+/** Spending the coins below the idle share lets the purse card stop time again when the purse next fills. */
+export const purseRearms = (model: BoardModel, coins: number): boolean => !coinsIdle(model, coins);
+
 export function createClock(model: BoardModel, deps: ClockDeps) {
   const prefsKey = `${model.game.save_key}prefs`;
   const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -67,8 +72,9 @@ export function createClock(model: BoardModel, deps: ClockDeps) {
   const [tickerAll, setTicker] = createSignal<TickerLine[]>([]);
   /** Warnings passed by unread (Carry on past all, Look): slips pinned to the board until read or landed. */
   const [unreadAll, setUnread] = createSignal<string[]>([]);
-  /** The purse card has stopped time once in this game. */
+  /** The purse card has stopped time since the coins were last spent below the idle share. */
   let purseCarded = false;
+  createEffect(() => { const s = deps.state(); purseCarded = purseCarded && !!s && !purseRearms(model, s.coins); });
   const [terms, setTerms] = createSignal<Record<number, TermReport>>({});
   const [last, setLast] = createSignal<StepReport | null>(null);
   /** Each step's coins, by step, so the income line can compare a year with the year before. */

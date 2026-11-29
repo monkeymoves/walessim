@@ -372,3 +372,5 @@ Closed entries, one line each: the heading says what was done and where.
 - [hour again] freshNumber has one home in startOffer.ts (done in the hour join)
 - [hour layout] next.css comment reworded; the Welsh answer card title spacing at 1280x800 is unchecked (done in the hour join, second half open)
 - [hour strip] Five unread backers.* keys deleted from boardclock.json (done in the hour join)
+- [plateau idle] Not done: the idle line already leads into the move, which names the build and council (nextWords.ts nextMove), so a second build line would repeat it
+- [plateau cards] The election card comes first in the lane Switch (BoardScreen.tsx); an event waits until it is closed (done in the plateau join)

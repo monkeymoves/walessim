@@ -15,6 +15,8 @@ import { act } from "../engine/api";
 import type { BoardModel, BoardState, CouncilCode, ElectionResult } from "../engine/api";
 import { backersNow, p4 } from "./electionTargets";
 import { councilView } from "./engine";
+import { t } from "./lang";
+import { councilName, listOf } from "./words";
 
 export interface LawCost {
   /** Backing change in each council that moves by at least 0.05, largest fall first. */
@@ -60,6 +62,19 @@ export function lawCost(model: BoardModel, state: BoardState, law: string, pass:
   } catch {
     return null;
   }
+}
+
+/**
+ * Who would stop and who would start backing you, by name, shown above any count by group: a
+ * group's count can hold while its councils swap (check to 2034, blocker 2: Newport fell out under
+ * "South East: 8 now, 8 after").
+ */
+export function flipWords(model: BoardModel, c: Pick<LawCost, "lost" | "won">): { stops: string | null; starts: string | null } {
+  const names = (list: CouncilCode[]) => listOf(list.map((x) => councilName(model, x)));
+  return {
+    stops: c.lost.length ? t("boardui.laws.stops", { list: names(c.lost) }) : null,
+    starts: c.won.length ? t("boardui.laws.starts", { list: names(c.won) }) : null,
+  };
 }
 
 /**

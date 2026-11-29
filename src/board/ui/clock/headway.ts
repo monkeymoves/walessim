@@ -149,9 +149,10 @@ const startBackers = (model: BoardModel, state: BoardState): CouncilCode[] => {
  * first election, and against the last election after it (recheck, blocker 1: the 2034 to 2042
  * falls had no note). `passed` when rule P3 tipped a council that has gone (check to 2034,
  * blocker 1: the note said "people expect more" when passed over did it). `since` is that
- * election's year, or null. Null when no fewer councils back you.
+ * election's year, or null. `gone`: the councils then backing you that no longer do, for the note
+ * under the chip (recheck after the hour round, blocker 1). Null when no fewer councils back you.
  */
-export function backingFall(model: BoardModel, state: BoardState, backers: number): { fewer: number; passed: boolean; since: number | null } | null {
+export function backingFall(model: BoardModel, state: BoardState, backers: number): { fewer: number; passed: boolean; since: number | null; gone: CouncilCode[] } | null {
   const at = ruleParamOf(model, "P4", "backs_at", 5);
   const last = state.election.records.at(-1);
   if (!last && !state.history[0]) return null;
@@ -159,7 +160,7 @@ export function backingFall(model: BoardModel, state: BoardState, backers: numbe
   if (backers >= was.length) return null;
   const gone = was.filter((c) => (state.councils[c]?.backing ?? 0) < at);
   const passed = gone.some((c) => lostCause(model, state, c, last?.step ?? 0, Infinity, state.councils[c]!.backing) === "passed");
-  return { fewer: was.length - backers, passed, since: last?.year ?? null };
+  return { fewer: was.length - backers, passed, since: last?.year ?? null, gone };
 }
 
 /**

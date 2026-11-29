@@ -102,6 +102,10 @@ describe("the first fall in backing says why (must fix 9)", () => {
         else {
           if (last) fellSince++; else fell++;
           expect(f).toMatchObject({ fewer: then - backers(s), since: last?.year ?? null });
+          // the note under the chip names every council that went, and only those (recheck, blocker 1)
+          const was0 = last ? last.backers : model.game.councils.filter((c) => (s.history[0]!.councils[c]?.backing ?? 0) >= at);
+          expect(f!.gone).toEqual(was0.filter((c) => (s.councils[c]?.backing ?? 0) < at));
+          expect(f!.gone.length).toBeGreaterThanOrEqual(f!.fewer);
           // passed over (rule P3) acts only from its year
           if (f!.passed) expect(s.year).toBeGreaterThanOrEqual(passedFrom);
         }

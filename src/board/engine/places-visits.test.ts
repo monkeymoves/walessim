@@ -130,9 +130,9 @@ describe.each(BOARDS)("place visits on %s", (board, games) => {
     expect(checked).toBeGreaterThan(0);
   }, 300_000);
 
-  // the fun round: the first two years are for building, so no place is offered before 2028
+  // the fun round: the first year is for building, so no place is offered before 2027 (plateau round)
   it("offers no place before visits_from_year, and the same place from then on", () => {
-    expect(model.game.visits_from_year).toBe(2028);
+    expect(model.game.visits_from_year).toBe(2027);
     const fresh = realEngine.newBoard(model, 1, startFor(model, 1));
     const place = model.places[0]!;
     const opens = stepOfYear(model, model.game.visits_from_year);
