@@ -5,7 +5,7 @@
 # May 2050. An election is held on the first step of its year, so on steps 16, 32, 48, 64 and 80.
 # The boards to build, in the order the picker shows them; the first opens at #/bwrdd. Each is a
 # folder under model/board/boards/ (ADR 0009). A folder not listed here is not built.
-boards: [wales, southeast, north]
+boards: [wales, north, southwest, southeast]
 first_year: 2026
 end_year: 2050
 years_per_step: 0.25

@@ -1,0 +1,64 @@
+# The lower Swansea valley (Swansea): T3 "one hard choice" (docs/design/v2-board.md section 9,
+# docs/design/next-boards.md section 3). On every board that holds Swansea (the South West, All
+# Wales). Which builds and events offer it: `offered_by` below.
+# Facts, each from a source below; no company, scheme or figure is named:
+# - In the 1800s the lower Tawe was a world centre of copper smelting. The ruins of the copperworks
+#   are protected (cadw_scheduled_monuments, cadw_listed_buildings).
+# - Parts of the city by the river are among the most deprived in Wales (wimd_2025).
+# Effect sizes and grade rules are GAME RULES (tune). No real body has agreed to any option.
+id: lower-swansea-valley
+council: W06000011
+template: T3
+scales: back-local-firms
+name: { en: "The lower Swansea valley", cy: "Cwm Tawe isaf", cy_review: true }
+prompt: { en: "The lower Tawe once smelted copper for the world. Its old works stand empty by the river. What are they for now?", cy: "Roedd y Tawe isaf yn toddi copr i'r byd. Mae ei hen weithfeydd yn wag wrth yr afon. I beth maen nhw nawr?", cy_review: true }
+why_hard: { en: "Work, homes and the river all want the same land. Whatever goes first sets the rest.", cy: "Mae gwaith, cartrefi a'r afon i gyd eisiau'r un tir. Beth bynnag sy'n mynd gyntaf sy'n gosod y gweddill.", cy_review: true }
+# Offered by any of these built touching the council, or landing there (places.ts `offerVisits`).
+offered_by:
+  projects: [back-local-firms, cluster-roots, skills-college, rivers-room, social-homes, station-quarter]
+  events: [river-dirty, work-changes, city-rents]
+options:
+  - id: works-to-work
+    branch: made_here
+    name: { en: "Firms in the old works", cy: "Cwmnïau yn yr hen weithfeydd", cy_review: true }
+    gain: { en: "Small firms and makers move into the old buildings. Visitors come to see where copper was made.", cy: "Mae cwmnïau bach a gwneuthurwyr yn symud i'r hen adeiladau. Mae ymwelwyr yn dod i weld lle gwnaed copr.", cy_review: true }
+    loss: { en: "Old buildings are slow and dear to mend. The jobs are small ones.", cy: "Mae hen adeiladau'n araf ac yn ddrud i'w trwsio. Swyddi bach ydyn nhw.", cy_review: true }
+    effects:
+      - { kind: measure, measure: work, points: 0.3, jobs: true }
+      - { kind: risk, risk: employer, steps: -1 }
+    grades:
+      - when: [{ kind: project, project: back-local-firms, where: here }]
+        grade: very_well
+      - when: [{ kind: project, tag: college, where: within_link }]
+        grade: well
+    default_grade: adequately
+  - id: homes-by-river
+    branch: homes
+    name: { en: "Homes by the river", cy: "Cartrefi wrth yr afon", cy_review: true }
+    gain: { en: "New homes on the cleared land, close to the centre and the trains.", cy: "Cartrefi newydd ar y tir wedi'i glirio, yn agos at y canol a'r trenau.", cy_review: true }
+    loss: { en: "The old works make way. Homes on the low ground need the river held back.", cy: "Mae'r hen weithfeydd yn gwneud lle. Mae angen dal yr afon yn ôl i gartrefi ar y tir isel.", cy_review: true }
+    effects:
+      - { kind: measure, measure: homes, points: 0.4 }
+      - { kind: measure, measure: nature, points: -0.1 }
+    grades:
+      - when: [{ kind: project, project: station-quarter, where: within_link }]
+        grade: very_well
+      - when: [{ kind: project, tag: homes, where: here }]
+        grade: well
+    default_grade: adequately
+  - id: green-river
+    branch: landscape
+    name: { en: "A green river from the hills to the bay", cy: "Afon werdd o'r bryniau i'r bae", cy_review: true }
+    gain: { en: "Paths, trees and wetland along the Tawe, from the old works to the sea.", cy: "Llwybrau, coed a gwlyptir ar hyd y Tawe, o'r hen weithfeydd i'r môr.", cy_review: true }
+    loss: { en: "Little new work, and the land is gone from building for good.", cy: "Ychydig o waith newydd, ac mae'r tir wedi mynd o adeiladu am byth.", cy_review: true }
+    effects:
+      - { kind: measure, measure: nature, points: 0.3 }
+      - { kind: measure, measure: health, points: 0.2 }
+    grades:
+      - when: [{ kind: project, project: rivers-room, where: here }]
+        grade: very_well
+      - when: [{ kind: project, branch: landscape, where: here }]
+        grade: well
+    default_grade: adequately
+sources: [cadw_scheduled_monuments, cadw_listed_buildings, wimd_2025]
+confidence: low
