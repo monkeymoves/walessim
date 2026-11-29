@@ -4,7 +4,11 @@ Things Luke noticed while playing the live game. The next fix round reads this f
 
 ## Open
 
-None from the play notes (item 5 is done below; items 6 to 9 are further down).
+From Luke's play of 29 November 2026, evening (after the regions went live).
+
+- **10. Laws are unfairly penalised.** "It also unfairly penalises the law to stop building on valley floor." Measured (bot games, law passed just after 2030, builds kept): the flood plain law adds about 0.2 to 0.3 to the 2050 result but costs 2.3 councils' backing on the South East. No law is worth more than 0.3; the local homes rule is slightly negative. The balance marks only check that a law costs ("Laws cost"), never that it pays.
+- **11. Not enough trade-offs.** "Game is cool, but seems like there are not enough trade offs." Only 2 of 25 builds have any downside, so a build's choice is where, never what to give up.
+- **12. All Wales is a treadmill.** "You are running around like an idiot trying to balance all councils, seems too hard like that." Rule P3 (passed over: nothing built in or near a council for six years and it backs you less) asks for a touch in each of 22 councils every term.
 
 ## Done
 
