@@ -13,10 +13,11 @@ import { bestBuild } from "./backingHolds";
 import { BEST_SHOWN, bestHere } from "./bestHere";
 import { statesForTest } from "./testStates";
 import { nameIdsFrom } from "./words";
+import { BOARD_IDS } from "../boardIds";
 
 const root = join(__dirname, "..", "..", "..");
 const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
-const BOARDS = ["southeast", "wales"].filter((b) => existsSync(realPath(b)));
+const BOARDS = BOARD_IDS.filter((b) => existsSync(realPath(b)));
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 describe.each(BOARDS)("Best here, on %s", (board) => {

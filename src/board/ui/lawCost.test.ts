@@ -15,10 +15,11 @@ import { t } from "./lang";
 import { flipWords, lawCost, peopleShown } from "./lawCost";
 import { statesForTest } from "./testStates";
 import { councilName, nameIdsFrom, num } from "./words";
+import { BOARD_IDS } from "../boardIds";
 
 const root = join(__dirname, "..", "..", "..");
 const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
-const BOARDS = ["southeast", "wales"].filter((b) => existsSync(realPath(b)));
+const BOARDS = BOARD_IDS.filter((b) => existsSync(realPath(b)));
 
 describe.each(BOARDS)("the laws preview on %s", (board) => {
   const model: BoardModel = acceptBoardModel(JSON.parse(readFileSync(realPath(board), "utf8")));

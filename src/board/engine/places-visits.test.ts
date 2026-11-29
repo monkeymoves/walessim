@@ -15,9 +15,10 @@ import { gradeBacking, mayOfferVisit, placesVisited, visitsLeft } from "./places
 import { stepOfYear, yearOfStep } from "./time";
 import { visitResult } from "./visit-result";
 import type { Action, BoardModel, BoardState, PlaceId } from "./types";
+import { BOARD_IDS } from "../boardIds";
 
 /** Every board, with how many game numbers each bot plays there (All Wales games take longer). */
-const BOARDS: [string, number][] = [["southeast", 10], ["wales", 3]];
+const BOARDS: [string, number][] = BOARD_IDS.map((b) => [b, b === "wales" ? 3 : 10]);
 
 const openVisits = (s: BoardState): PlaceId[] => s.pending.flatMap((p) => (p.kind === "visit" ? [p.place] : []));
 

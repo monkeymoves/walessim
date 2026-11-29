@@ -19,10 +19,11 @@ import { winLever } from "./backingHolds";
 import { nextElectionYear } from "./electionTargets";
 import { nameIdsFrom, projectName } from "./words";
 import { councilMean as councilMeanOf } from "./mapLinks";
+import { BOARD_IDS } from "../boardIds";
 
 const root = join(__dirname, "..", "..", "..");
 const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
-const BOARDS = ["southeast", "wales"].filter((b) => existsSync(realPath(b)));
+const BOARDS = BOARD_IDS.filter((b) => existsSync(realPath(b)));
 
 /** A player who keeps to one branch: builds its cheapest project every other year. */
 function focused(model: BoardModel, gameNumber: number, branch: string): BoardState[] {

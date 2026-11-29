@@ -252,3 +252,38 @@ describe("lines naming another board's projects", () => {
     expect(() => assembleBoardModel({ ...inputs, files: typo, strict: true })).toThrow(/buses-meet-trainz/);
   });
 });
+
+/**
+ * Content some boards take (model/board/optional.yaml, board.yaml `uses`): a board that names an
+ * entry has it as its own, a board that does not never sees it nor the shared lines naming an
+ * unused project, and a stale name fails the build (docs/design/next-boards.md, the first seam).
+ */
+describe("optional content taken by uses", () => {
+  const opt = () => inputs.files["optional.yaml"] as { projects: ProjectDef[]; events: { id: string }[] };
+
+  it("is on a board that names it and on no board that does not", () => {
+    const wales = assembleBoardModel({ ...inputs, board: "wales" }).model;
+    for (const p of opt().projects) {
+      expect(wales.projects.some((x) => x.id === p.id), p.id).toBe(true);
+      expect(southEast.projects.some((x) => x.id === p.id), p.id).toBe(false);
+      expect(JSON.stringify(southEast.pairs).includes(`"${p.id}"`), p.id).toBe(false);
+    }
+    for (const e of opt().events) {
+      expect(wales.events.some((x) => x.id === e.id), e.id).toBe(true);
+      expect(southEast.events.some((x) => x.id === e.id), e.id).toBe(false);
+    }
+  });
+
+  it("refuses a uses name that is not in optional.yaml", () => {
+    const se = folder("southeast");
+    const board = { ...(se["board.yaml"] as BoardFile), uses: ["atlantis"] };
+    expect(() => assembleBoardModel({ ...inputs, boards: { ...inputs.boards, southeast: { ...se, "board.yaml": board } } })).toThrow(/atlantis/);
+  });
+
+  it("an area may name councils outright, on a board with no city", () => {
+    const se = folder("southeast");
+    const board = { ...(se["board.yaml"] as BoardFile), areas: { core: ["W06000024", "W06000019"], edge: ["valley"] } };
+    const m = assembleBoardModel({ ...inputs, boards: { ...inputs.boards, southeast: { ...se, "board.yaml": board } } }).model;
+    expect(m.game.areas.core).toEqual(["W06000019", "W06000024"]);
+  });
+});

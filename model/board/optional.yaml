@@ -1,17 +1,48 @@
-# All Wales's own events (docs/design/v3-wales.md section 3), added to the 24 shared events in
-# model/board/events.yaml. Owner: content (package 17). All grow from the board: each needs a real
-# feature of the council (its flags in model/authorities.yaml), so it lands only where it could
-# happen: the island, the ferry ports, the seaside, the farms and market towns, the places where
-# most people speak Welsh. A region that wants one of these should move it to the shared file
-# rather than copy it.
+# Content some boards take and others do not (ADR 0009, docs/design/next-boards.md "Fix two seams
+# first"). One home for each entry: a board takes one by naming its id in board.yaml `uses:`, and
+# the build adds it as if it were the board's own (scripts/board/board-content.ts `foldBoard`). A
+# board that does not name it never sees it, and shared lines that name an unused project are left
+# out there (scripts/board/other-boards.ts), so the South East's bot table does not move.
 #
+# Projects: fast buses on the trunk road, a link project that stands on a commuting link
+# (`link_kinds`, engine/link-sites.ts), so places with few railways have a lever (v3-wales.md
+# section 3). Costs, times and effect sizes are game rules (tune), as model/board/projects.yaml says.
+#
+# Events: all grow from the board. Each needs a real feature of the council (its flags in
+# model/authorities.yaml), so it lands only where it could happen: the island, the ferry ports,
+# the seaside, the farms and market towns, the places where most people speak Welsh.
 # Honesty: severities, effect sizes, thresholds and response costs are GAME RULES (tune). `sources`
 # name the evidence that this kind of thing happens in Wales, not its size. No figure from them is
-# shown. Welsh is a draft (cy_review: true). Slots: {council} the target.
-# Protection follows the shared rule in model/board/events.yaml's header: one of an event's
-# `prepared_by` working in a council when it is due calls it off there, and a grown event is
-# also called off where its trigger no longer holds.
-note: "Severities, sizes, thresholds and response costs are game rules (tune)."
+# shown. Welsh is a draft (cy_review: true). Slots: {council} the target. Protection follows the
+# shared rule in model/board/events.yaml's header.
+note: "Content some boards take (board.yaml uses). Costs, sizes, thresholds and response costs are game rules (tune)."
+projects:
+  - id: trunk-road-buses
+    branch: valleys
+    tier: 1
+    keystone: false
+    site: link
+    link_kinds: [commute]
+    cost: 3
+    build_years: 2
+    running: { coins_per_year: 0.125 }
+    name: { en: "Fast buses on the trunk road", cy: "Bysiau cyflym ar y briffordd", cy_review: true }
+    what: { en: "Fast, frequent buses between two towns on the main road. Work and college get easier to reach where no train runs.", cy: "Bysiau cyflym, aml rhwng dwy dref ar y brif ffordd. Mae'n haws cyrraedd gwaith a choleg lle nad oes trên.", cy_review: true }
+    example: { en: "The A470 from Newtown to Llandrindod Wells. The A487 from Aberystwyth to Cardigan.", cy: "Yr A470 o'r Drenewydd i Landrindod. Yr A487 o Aberystwyth i Aberteifi.", cy_review: true }
+    catch: { en: "Buses cost coins to keep running, and a bus carries fewer people than a train.", cy: "Mae bysiau'n costio darnau arian i'w cadw i redeg. Mae bws yn cario llai o bobl na thrên.", cy_review: true }
+    needs: []
+    # Balance pass (docs/design/board-balance-log.md): the bus lifts the link, not the towns
+    # directly. A faster link carries jobs home along it (rule S1) and opens Work moves out, so
+    # its effect on Work comes through the link. With measure points of its own on every one of
+    # about fifty commuting pairs it outweighed every other branch's starters together, and the
+    # Skilled bot, which picks its branches by what their starters lift at every site, chose
+    # this branch on every start and scored below the other branch bots.
+    effects:
+      - { kind: link_quality, steps: 1 }
+    upgrade_costs: [3, 4]
+    level_factor: [1, 2.2, 3.5]
+    tags: [bus]
+    sources: [transport-labour, transport-health-access]
 events:
   - id: second-homes
     name: { en: "Second homes take the village", cy: "Ail gartrefi'n llyncu'r pentref", cy_review: true }

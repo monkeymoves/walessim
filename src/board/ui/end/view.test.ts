@@ -13,10 +13,11 @@ import {
 } from "./view";
 import { playForTest } from "../testPlay";
 import { linksOf, markersOf, stitchesOf } from "./lapseMap";
+import { BOARD_IDS } from "../../boardIds";
 
 const realPath = (board: string) => join(__dirname, "..", "..", "..", "..", "public", `board-model.${board}.json`);
 const models: [string, () => BoardModel][] = [["fixture", () => api.boardFixture()]];
-for (const board of ["southeast", "wales"]) {
+for (const board of BOARD_IDS) {
   if (existsSync(realPath(board))) models.push([`real model, ${board}`, () => acceptBoardModel(JSON.parse(readFileSync(realPath(board), "utf8")))]);
 }
 

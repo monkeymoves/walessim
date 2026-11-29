@@ -11,8 +11,9 @@ import { hasKey, setLang, t } from "../../../i18n";
 import { acceptBoardModel } from "../../model/load";
 import { act, advance, newBoard, visitResult, type BoardModel, type BoardState, type Condition, type PlaceDef, type VisitResult } from "../../engine/api";
 import { changedLines, changeWords, factorWords, oddsLines, reasonClause, whyLines } from "./visitWords";
+import { BOARD_IDS } from "../../boardIds";
 
-const BOARDS = ["southeast", "wales"];
+const BOARDS = BOARD_IDS;
 const load = (board: string): BoardModel =>
   acceptBoardModel(JSON.parse(readFileSync(join(__dirname, "..", "..", "..", "..", "public", `board-model.${board}.json`), "utf8")));
 

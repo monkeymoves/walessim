@@ -6,6 +6,7 @@ import { advance, newBoard } from "./clock";
 import { copyState } from "./copy-state";
 import { boardFixture } from "./fixture";
 import type { BoardModel, BoardState } from "./types";
+import { BOARD_IDS } from "../boardIds";
 
 /** Freeze an object and everything inside it, so a change in place throws (modules run in strict mode). */
 function deepFreeze(x: unknown): void {
@@ -63,7 +64,7 @@ describe("copyState", () => {
   });
 
   // The real boards have rules the fixture lacks (map groups, fresh starts on 22 councils).
-  it.each(["southeast", "wales"])("Skilled and Random play a whole game on %s without changing one", (board) => {
+  it.each(BOARD_IDS)("Skilled and Random play a whole game on %s without changing one", (board) => {
     const real = assembleBoardModel({ ...readBoardInputs(), board }).model;
     for (const bot of [skilled(), random]) expect(frozenGame(real, bot, 5).phase).toBe("ended");
   }, 120_000);

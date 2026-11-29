@@ -22,11 +22,12 @@ import { lawCost } from "./lawCost";
 import { statesForTest } from "./testStates";
 import { boardSource, openWhy, shownReasons } from "./whyWords";
 import { nameIdsFrom } from "./words";
+import { BOARD_IDS } from "../boardIds";
 
 const root = join(__dirname, "..", "..", "..");
 /** The South East and All Wales: each panel rule holds on every board. */
 const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
-const BOARDS = ["southeast", "wales"].filter((b) => existsSync(realPath(b)));
+const BOARDS = BOARD_IDS.filter((b) => existsSync(realPath(b)));
 
 /** A careless player: builds the cheapest thing every third year and takes any deal, so elections are lost. */
 function careless(model: BoardModel, gameNumber: number, every = 3): BoardState[] {

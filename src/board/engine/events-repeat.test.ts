@@ -14,9 +14,10 @@ import { playGame } from "./test-play";
 import { stepsOf } from "./time";
 import type { BoardModel } from "./types";
 import { RULE_IDS } from "./types";
+import { BOARD_IDS } from "../boardIds";
 
 /** Every board: the South East and All Wales. Whole games on 22 councils take longer. */
-const BOARDS = ["southeast", "wales"];
+const BOARDS = BOARD_IDS;
 
 describe.each(BOARDS)("on %s", (board) => {
   let model: BoardModel;

@@ -15,6 +15,7 @@ import { act, advance, forecast, options, playPrepper, warningCover } from "../e
 import type { Action, BoardModel, BoardState, WarningCover } from "../engine/api";
 import { coverSay, coverWords } from "./protectWords";
 import { councilName, whenWords } from "./words";
+import { BOARD_IDS } from "../boardIds";
 
 /** Play a copy of the board on past the warned window, answering what must be answered. */
 function pastWindow(model: BoardModel, s: BoardState, toStep: number): BoardState {
@@ -36,7 +37,7 @@ function stoppedBy(s: BoardState, c: WarningCover, id: string): string[] {
   return (s.calledOff ?? []).filter((r) => r.event === c.event && r.step >= c.fromStep && r.step <= c.toStep && r.by.includes(id)).map((r) => r.council);
 }
 
-describe.each(["southeast", "wales"])("build card warning lines on %s", (board) => {
+describe.each(BOARD_IDS)("build card warning lines on %s", (board) => {
   let model: BoardModel;
   beforeAll(() => {
     setLang("en");

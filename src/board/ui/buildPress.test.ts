@@ -12,10 +12,11 @@ import { acceptBoardModel } from "../model";
 import { buildBlockWords, startedWords } from "./blockers";
 import { statesForTest } from "./testStates";
 import { nameIdsFrom, projectName, whenWords } from "./words";
+import { BOARD_IDS } from "../boardIds";
 
 const root = join(__dirname, "..", "..", "..");
 const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
-const BOARDS = ["southeast", "wales"].filter((b) => existsSync(realPath(b)));
+const BOARDS = BOARD_IDS.filter((b) => existsSync(realPath(b)));
 
 describe.each(BOARDS)("A build button, on %s", (board) => {
   const model: BoardModel = acceptBoardModel(JSON.parse(readFileSync(realPath(board), "utf8")));

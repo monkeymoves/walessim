@@ -31,6 +31,7 @@ describe("board model checks", () => {
       "starts.yaml": { starts: m.starts },
       "endings.yaml": { endings: m.endings },
       "letters.yaml": { letters: m.letters },
+      "optional.yaml": { projects: m.projects.slice(0, 1), events: m.events.slice(0, 1) },
       "story.yaml": { chapters: [{ id: "holding-on", name: { en: "Holding on", cy: "Dal ati" }, line: { en: "You held on.", cy: "Fe wnaethoch chi ddal ati." }, priority: 99, when: [] }] },
       "data/board-commute-wales.json": {
         residents: { W06000024: 25631 }, flows: { W06000024: { W06000016: 2202 } },

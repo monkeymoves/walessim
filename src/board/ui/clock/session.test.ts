@@ -9,9 +9,10 @@ import { acceptBoardModel } from "../../model";
 import { IDLE_SHARE } from "../nextWords";
 import { ruleParamOf } from "../rules";
 import { purseRearms } from "./session";
+import { BOARD_IDS } from "../../boardIds";
 
 const root = join(__dirname, "..", "..", "..", "..");
-const BOARDS = ["southeast", "wales"].map((b) => join(root, "public", `board-model.${b}.json`)).filter(existsSync);
+const BOARDS = BOARD_IDS.map((b) => join(root, "public", `board-model.${b}.json`)).filter(existsSync);
 
 describe.each(BOARDS)("the purse card's re-arm, %s", (path) => {
   const model = acceptBoardModel(JSON.parse(readFileSync(path, "utf8")));

@@ -33,6 +33,8 @@ export const BOARD_FILES: Record<string, Shape> = {
   /** Starts every board offers. Optional: each board adds its own in its folder. */
   "starts.yaml": list("starts", shapes.start),
   "endings.yaml": list("endings", shapes.ending),
+  /** Projects and events some boards take, by id in board.yaml `uses` (ADR 0009). Optional. */
+  "optional.yaml": obj({ projects: arr(shapes.project), events: arr(shapes.event) }, { note: str }),
   "letters.yaml": list("letters", shapes.letter),
   /** Chapters (16.5.1, package 10). Optional until written: then every term is "Holding on". */
   "story.yaml": list("chapters", shapes.chapter),

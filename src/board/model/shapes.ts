@@ -16,6 +16,10 @@ const grade = lit(...GRADES);
 const tier = int(1, 3);
 const step = int(0, 3);
 const flag = lit(...COUNCIL_FLAGS);
+/** A council code from model/authorities.yaml (an area on a board with no city names its councils). */
+const councilCode: Shape = (v, path, out) => {
+  if (typeof v !== "string" || !/^W06\d{6}$/.test(v)) out.push({ path, message: `expected a council flag or a council code, got ${JSON.stringify(v)}` });
+};
 const feature = lit("rail", "river", "coal_tips", "coast", "city", "port", "valley");
 const track = lit("weather", "economy", "prices");
 const quantity = lit(...MEASURE_IDS, "young_adults", "backing", "risk_flood", "risk_tip", "risk_employer");
@@ -190,9 +194,9 @@ export const shapes = {
   }, { note: str, about: text, offered: bool }),
   /** model/board/boards/<id>/board.yaml. */
   board: obj({
-    name: text, councils: arr(str, { min: 1 }), areas: rec(arr(flag)),
+    name: text, councils: arr(str, { min: 1 }), areas: rec(arr(anyOf(flag, councilCode))),
     map_groups: arr(obj({ id: str, name: text, councils: arr(str, { min: 1 }) })), stubs: arr(boardStub),
-  }, { note: str, stops, about: text, offered: bool, rules: rec(rec(num)) }),
+  }, { note: str, stops, about: text, offered: bool, rules: rec(rec(num)), uses: strs }),
   /** model/data/board-commute-wales.json: Census counts, cut per board by scripts/board/commute-cut.ts. */
   commuteFile: obj({
     residents: rec(int(1)), flows: rec(rec(int(1))),

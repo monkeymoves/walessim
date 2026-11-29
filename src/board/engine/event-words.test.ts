@@ -15,6 +15,7 @@ import { playGame } from "./test-play";
 import { timeline } from "./timeline";
 import type { BoardModel, Say } from "./types";
 import type { PlayResult } from "./test-play";
+import { BOARD_IDS } from "../boardIds";
 
 const words = (lang: "en" | "cy") => JSON.parse(readFileSync(resolve(__dirname, `../../../model/i18n/${lang}/board.json`), "utf8")) as Record<string, string>;
 const en = words("en");
@@ -22,7 +23,7 @@ const cy = words("cy");
 const fill = (line: string, vars: Record<string, string>) => line.replace(/\{(\w+)\}/g, (all, k: string) => vars[k] ?? all);
 
 /** Every board: the South East and All Wales. Whole games on 22 councils take longer. */
-const BOARDS = ["southeast", "wales"];
+const BOARDS = BOARD_IDS;
 
 describe.each(BOARDS)("on %s", (board) => {
   let model: BoardModel;

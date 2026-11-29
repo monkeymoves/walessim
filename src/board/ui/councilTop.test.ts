@@ -14,10 +14,11 @@ import { backingHolds, bestBuild, liftsHere } from "./backingHolds";
 import { councilTop } from "./councilTop";
 import { statesForTest } from "./testStates";
 import { nameIdsFrom, projectName } from "./words";
+import { BOARD_IDS } from "../boardIds";
 
 const root = join(__dirname, "..", "..", "..");
 const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
-const BOARDS = ["southeast", "wales"].filter((b) => existsSync(realPath(b)));
+const BOARDS = BOARD_IDS.filter((b) => existsSync(realPath(b)));
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
 describe.each(BOARDS)("the council panel's top, on %s", (board) => {

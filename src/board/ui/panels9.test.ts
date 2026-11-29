@@ -23,11 +23,12 @@ import { fareWords, goWords, offWords, priceOf } from "./price";
 import { statesForTest } from "./testStates";
 import { boardSource, ruleLabel } from "./whyWords";
 import { feltStep, nameIdsFrom, say, takesWords, whenWords } from "./words";
+import { BOARD_IDS } from "../boardIds";
 
 const root = join(__dirname, "..", "..", "..");
 /** The South East and All Wales: each panel rule holds on every board. */
 const realPath = (board: string) => join(root, "public", `board-model.${board}.json`);
-const BOARDS = ["southeast", "wales"].filter((b) => existsSync(realPath(b)));
+const BOARDS = BOARD_IDS.filter((b) => existsSync(realPath(b)));
 const digits = (s: string) => (s.match(/\d+(\.\d+)?/g) ?? []).map(Number);
 
 /** A careless player: builds the cheapest thing every third year, takes any deal, so elections are lost and deals made. */

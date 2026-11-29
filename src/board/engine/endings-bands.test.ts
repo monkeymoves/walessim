@@ -18,8 +18,9 @@ import { nearestNotBuilt } from "./endings-not-built";
 import { scores } from "./score";
 import type { BoardModel, BoardState, EndingDef, ResultBand } from "./types";
 import { RULE_IDS } from "./types";
+import { BOARD_IDS } from "../boardIds";
 
-const BOARDS = ["southeast", "wales"];
+const BOARDS = BOARD_IDS;
 
 /** The ending the data names for a band: the first by priority whose only test is that band. */
 function endingForBand(model: BoardModel, band: ResultBand): EndingDef | undefined {

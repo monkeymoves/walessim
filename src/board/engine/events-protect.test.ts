@@ -15,6 +15,7 @@ import { ctxOf, handState, standing } from "./hand-state";
 import { seedPeople } from "./people";
 import { playPrepper } from "./test-prepper";
 import type { BoardModel, BoardState, CouncilCode, ForecastedEvent } from "./types";
+import { BOARD_IDS } from "../boardIds";
 
 const { merthyr, rct, cardiff } = FIXTURE_COUNCILS;
 const fixture = boardFixture();
@@ -165,7 +166,7 @@ function checkGame(model: BoardModel, s: BoardState, label: string): { off: numb
   return { off: off.length, byProject: off.filter((r) => r.by.length > 0).length };
 }
 
-describe.each(["southeast", "wales"])("whole games on %s", (board) => {
+describe.each(BOARD_IDS)("whole games on %s", (board) => {
   let model: BoardModel;
   beforeAll(() => {
     model = assembleBoardModel({ ...readBoardInputs(), board }).model;

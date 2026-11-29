@@ -12,7 +12,7 @@
  * name (an ending's keystone, a start's free project) are not touched and fail the cross check.
  */
 import type { BoardId, EventDef, PairDef, PlaceDef, ProjectDef } from "../../src/board/engine/types";
-import type { BoardFolder } from "./board-content";
+import { optionalFor, type BoardFolder } from "./board-content";
 
 type Raw = Record<string, unknown>;
 
@@ -30,6 +30,15 @@ export const sharedProjectIds = (files: Raw): string[] =>
 export function otherBoardsProjects(boards: Record<BoardId, BoardFolder>, id: BoardId, shared: Iterable<string> = []): Set<string> {
   const mine = new Set([...branchProjects(boards[id]), ...shared]);
   return new Set(Object.entries(boards).filter(([b]) => b !== id).flatMap(([, f]) => branchProjects(f)).filter((p) => !mine.has(p)));
+}
+
+/**
+ * Every project this board does not have: other boards' own, and the optional projects
+ * (model/board/optional.yaml) it does not take. The one list the build and the content tests use.
+ */
+export function awayFrom(files: Raw, boards: Record<BoardId, BoardFolder>, id: BoardId): Set<string> {
+  const unused = optionalFor(files, boards[id] ?? {}, id).unused;
+  return new Set([...otherBoardsProjects(boards, id, sharedProjectIds(files)), ...unused]);
 }
 
 /** A pair with no other board's project in it. */

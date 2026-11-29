@@ -9,9 +9,10 @@ import { readBoardInputs } from "../../../scripts/board/read-inputs";
 import { playGame, random, startFor } from "./bots";
 import { eventRiver, isRiverEvent } from "./event-river";
 import type { BoardModel } from "./types";
+import { BOARD_IDS } from "../boardIds";
 
 /** Every board: the South East and All Wales. Whole games on 22 councils take longer. */
-const BOARDS = ["southeast", "wales"];
+const BOARDS = BOARD_IDS;
 
 describe.each(BOARDS)("on %s", (board) => {
   let model: BoardModel;

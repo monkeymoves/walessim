@@ -37,9 +37,10 @@ import { behindChecks } from "./behind";
 import { chapterChecks } from "./chapters";
 import { gamesPerBot, playTruthGames, type Truth } from "./games";
 import { letterChecks } from "./letters";
+import { BOARD_IDS } from "../boardIds";
 
 /** Every board: the South East and All Wales. Whole games on 22 councils take longer. */
-const BOARDS = ["southeast", "wales"];
+const BOARDS = BOARD_IDS;
 
 describe.each(BOARDS)("on %s", (board) => {
   let truth: Truth;

@@ -9,7 +9,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
 import { boardPlaces, foldBoard } from "../../../scripts/board/board-content";
-import { otherBoardsProjects, sharedProjectIds, withoutOtherBoards } from "../../../scripts/board/other-boards";
+import { awayFrom, withoutOtherBoards } from "../../../scripts/board/other-boards";
 import { BOARD_FOLDER_FILES } from "../model";
 import { boardFixture, gateRules } from "../engine/fixture";
 import type { BoardModel, CouncilCode, CouncilDef, EventDef, PlaceDef, ProjectDef, Text } from "../engine/types";
@@ -19,7 +19,7 @@ const boardDir = join(root, "model", "board");
 const read = (rel: string): unknown => yaml.load(readFileSync(join(boardDir, rel), "utf8"));
 
 const OWNED = [
-  "projects.yaml", "tree.yaml", "pairs.yaml", "laws.yaml", "events.yaml", "starts.yaml", "endings.yaml", "letters.yaml", "story.yaml",
+  "projects.yaml", "tree.yaml", "pairs.yaml", "laws.yaml", "events.yaml", "starts.yaml", "endings.yaml", "letters.yaml", "story.yaml", "optional.yaml",
 ].filter((f) => existsSync(join(boardDir, f)));
 export const placeFiles = readdirSync(join(boardDir, "places")).filter((f) => f.endsWith(".yaml")).map((f) => `places/${f}`);
 /** The boards game.yaml lists, the first the default, then any other board folder (a board being written is checked too). */
@@ -43,8 +43,10 @@ export const boardFile = (id: string) => read(`boards/${id}/board.yaml`) as { co
 
 /** The shared content files with one board's folder folded in, as the build does. */
 function folded(id: string): Record<string, Record<string, unknown>> {
-  const own = foldBoard(Object.fromEntries(OWNED.map((f) => [f, parsed[f]])), folders[id]!);
-  return withoutOtherBoards(own, {}, otherBoardsProjects(folders, id, sharedProjectIds(parsed))).files as Record<string, Record<string, unknown>>;
+  const files = Object.fromEntries(OWNED.map((f) => [f, parsed[f]]));
+  // board.yaml carries `uses`, what the board takes from optional.yaml
+  const withBoard = Object.fromEntries(boardIds.map((b) => [b, { ...folders[b], "board.yaml": boardFile(b) }]));
+  return withoutOtherBoards(foldBoard(files, withBoard[id]!, id), {}, awayFrom(files, withBoard, id)).files as Record<string, Record<string, unknown>>;
 }
 
 /**

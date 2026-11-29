@@ -20,7 +20,7 @@ import { BoardBuildError } from "./build-error";
 import { checkFiles } from "./check-files";
 import { buildData, type Data, type DataInputs } from "./data";
 import { contentHash, cyReviewPaths } from "./meta";
-import { otherBoardsProjects, sharedProjectIds, withoutOtherBoards } from "./other-boards";
+import { awayFrom, withoutOtherBoards } from "./other-boards";
 import { pickSources, sourceIdsUsed } from "./sources";
 
 export { BoardBuildError } from "./build-error";
@@ -171,7 +171,13 @@ export function assembleBoardModel(given: BoardInputs): BoardBuild {
     throw e;
   }
   // Lines of shared content that name another board's projects are left out (other-boards.ts).
-  const own = withoutOtherBoards(foldBoard(checked.files, folder), checked.places, otherBoardsProjects(given.boards, id, sharedProjectIds(checked.files)));
+  let own: ReturnType<typeof withoutOtherBoards>;
+  try {
+    own = withoutOtherBoards(foldBoard(checked.files, folder, id), checked.places, awayFrom(checked.files, { ...given.boards, [id]: folder }, id));
+  } catch (e) {
+    if (e instanceof BoardFolderError) throw new BoardBuildError(e.message);
+    throw e;
+  }
   const inp: BoardInputs = { ...given, ...own, commute: checked.commute };
   const data = buildData(inp, game, boardFile.stubs);
   const warnings = [...checked.warnings, ...data.warnings];

@@ -29,8 +29,11 @@ export interface BoardFile {
   name: Text;
   /** Councils in play, in display order. */
   councils: CouncilCode[];
-  /** Each area as the flags (model/authorities.yaml) that put a council of the board in it: any one of them. */
-  areas: Record<AreaId, CouncilFlag[]>;
+  /**
+   * Each area as the flags (model/authorities.yaml) that put a council of the board in it, any one
+   * of them, or council codes named outright (a board with no city names its core councils).
+   */
+  areas: Record<AreaId, (CouncilFlag | CouncilCode)[]>;
   /** The map groups, in order. Empty on a board small enough to read whole. */
   map_groups: MapGroupDef[];
   /** Places off the board, shown at the map edge (scripts/board/commute-cut.ts). */
@@ -47,6 +50,8 @@ export interface BoardFile {
    * param's range to hold it and fails on a rule or param that is not there. Dials still override it.
    */
   rules?: Record<string, Record<string, number>>;
+  /** Ids of projects and events in model/board/optional.yaml this board takes, as if they were its own. */
+  uses?: string[];
 }
 
 /**
