@@ -4,7 +4,7 @@
  * warning is a slate slip, pinned and askew, as the forecast was; everything else is a paper slip.
  *
  * After cold playtest 9:
- * - It sits in the lane between the build menu and the council panel (clock.css), so it never
+ * - It sits in the lane between the build menu and the council panel (styles/cards.css), so it never
  *   covers the build menu or its Build button, and it scrolls inside itself rather than clip.
  * - Its note says what time will do after it: run again if it was running, stay paused if the
  *   player had paused it; Look pauses (should fix 4).
@@ -30,11 +30,13 @@ import { StampButton, TabButton } from "../../ui/parts";
 import { eventNoun, keystoneLastStep, type BoardModel, type BoardState, type ProjectState, type Stop } from "../engine/api";
 import { visitBlockWords } from "./blockers";
 import { useGame } from "./game";
+import { Tinted } from "./Tinted";
+import { measureMarks } from "./measureColours";
 import { keystoneOffer, openedBy } from "./clock/opened";
 import { electionTargets } from "./electionTargets";
 import { TargetsCard } from "./TargetsCard";
 import { branchName, councilName, listOf, projectName, say, tx, whenWords } from "./words";
-import type { QueuedStop } from "./clock/stops";
+import { stopStep, type QueuedStop } from "./clock/stops";
 
 /** The fallback line while the engine's sentence (`board.stop.<kind>`, package 10) is not written. */
 function fallbackLine(model: BoardModel, stop: Stop): string {
@@ -151,7 +153,7 @@ export function StopCard(props: { item: QueuedStop }): JSX.Element {
     <div ref={card} tabindex="-1" class={`bw-stop bw-lane bw-stop-${stop().kind}`} classList={{ "on-slate": stop().kind === "warning" }} role="alertdialog" aria-labelledby="bw-stop-title" aria-describedby="bw-stop-line" data-testid="bw-stop" data-needs-card>
       <Show when={stop().kind === "warning"}><span class="bw-slip-pin" aria-hidden="true" /></Show>
       <p class="label bw-stop-when">
-        {whenWords(model, props.item.step + 1, true)}. {title()}
+        {whenWords(model, stopStep(props.item.step, stop().kind), true)}. {title()}
         <Show when={waiting() > 1}><span class="bw-stop-count" data-testid="bw-stop-count">. {t("boardclock.card.count", { n: 1, of: waiting() })}</span></Show>
       </p>
       <Show when={run()} keyed>
@@ -180,7 +182,7 @@ export function StopCard(props: { item: QueuedStop }): JSX.Element {
       </Show>
       </Show>
       <Show when={stop().kind === "purse_full" && game.state() ? purseLever(model, game.state()!) : ""}>
-        {(line) => <p class="small bw-stop-lever" data-testid="bw-stop-lever">{line()}</p>}
+        {(line) => <p class="small bw-stop-lever" data-testid="bw-stop-lever"><Tinted text={line()} marks={measureMarks(model)} /></p>}
       </Show>
       <Show when={window()} keyed>
         {(w) => <p class="small bw-stop-window" data-testid="bw-stop-window">{t("boardclock.warn.window", { from: whenWords(model, w.fromStep), to: whenWords(model, w.toStep) })}</p>}

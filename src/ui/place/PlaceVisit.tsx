@@ -3,6 +3,7 @@
 // The grade is never previewed as a "right answer": the tests are named, not scored, until the
 // choice is made.
 import { createResource, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { Portal } from "solid-js/web";
 import { Pair, t } from "../../i18n";
 import { tw } from "../game/cymraeg";
 import { loadPlace, type PlaceData } from "../../map";
@@ -13,6 +14,7 @@ import { useGame } from "../game/context";
 import { visitWhy } from "../game/Steps";
 import { RhonddaBoard } from "./Rhondda";
 import { BethesdaBoard } from "./Bethesda";
+import { PlaceKey } from "./PlaceKey";
 
 const cache = new Map<string, Promise<PlaceData>>();
 export function placeData(id: "rhondda" | "bethesda"): Promise<PlaceData> {
@@ -112,6 +114,9 @@ export function PlaceVisit(): JSX.Element {
           <Show when={id === "rhondda"} fallback={<BethesdaBoard data={data()!} api={api} />}>
             <RhonddaBoard data={data()!} api={api} />
           </Show>
+          <Portal mount={document.querySelector(".yf-stage") ?? document.body}>
+            <PlaceKey data={data()!} numbered={id === "rhondda" ? "tip" : "choice"} />
+          </Portal>
         </Show>
       </div>
       <Show when={!result()}>

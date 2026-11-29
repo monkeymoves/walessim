@@ -1,0 +1,9 @@
+/* Motion (design-system 4.14), last so it wins: sheets fall in, stops slide in without fading so
+   their words are at full strength from the first frame, and nothing moves for reduced motion. */
+
+@keyframes bw-in { from { translate: 0 -24px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes bw-slide { from { translate: 0 -24px; } to { translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-slip, .bw-respond, .bw-build, .bw-note, .bw-slip-line, .bw-tree, .bw-laws, .bw-why-panel, .bw-settings, .bw-stop, .bw-term { animation: none; }
+}

@@ -1,5 +1,6 @@
 // The loaded model and national geography, shared by every screen (and by UI lead B's game).
-// Loaded once by the shell; read with model() and geo(), which are null until ready.
+// Loaded once: the geography for every map (startGeo), the model when a screen needs it
+// (startLoading). Read with model() and geo(), which are null until ready.
 import { createRoot, createSignal } from "solid-js";
 import { loadModel } from "../../model/load";
 import type { CompiledModel, Source } from "../../model/schema";
@@ -22,15 +23,24 @@ export const modelError = store.error;
 
 const base = (): string => (import.meta.env?.BASE_URL ?? "/");
 
+let geoStarted: Promise<void> | null = null;
 let started: Promise<void> | null = null;
 
-/** Start loading the model and the map geography (idempotent). */
-export function startLoading(): Promise<void> {
-  if (started) return started;
-  started = (async () => {
+const failed = (e: unknown): void => {
+  console.error(e);
+  store.setError(e instanceof Error ? e.message : String(e));
+  store.setStatus("error");
+};
+
+/**
+ * Start loading the map geography alone (idempotent). The title and the board need only this,
+ * so they never wait for the model (the atlas, the rule book and the first game do).
+ */
+export function startGeo(): Promise<void> {
+  if (geoStarted) return geoStarted;
+  geoStarted = (async () => {
     try {
-      const [m, rawGeo, rail] = await Promise.all([
-        loadModel(),
+      const [rawGeo, rail] = await Promise.all([
         fetch(base() + "data/wales-geo.json").then((r) => {
           if (!r.ok) throw new Error(`wales-geo.json ${r.status}`);
           return r.json();
@@ -38,12 +48,24 @@ export function startLoading(): Promise<void> {
         fetch(base() + "data/wales-rail.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
       store.setGeo(decodeGeo(rawGeo, rail));
+    } catch (e) {
+      failed(e);
+    }
+  })();
+  return geoStarted;
+}
+
+/** Start loading the model and the map geography (idempotent). */
+export function startLoading(): Promise<void> {
+  if (started) return started;
+  started = (async () => {
+    try {
+      const [m] = await Promise.all([loadModel(), startGeo()]);
+      if (!store.geo()) return;
       store.setModel(m);
       store.setStatus("ready");
     } catch (e) {
-      console.error(e);
-      store.setError(e instanceof Error ? e.message : String(e));
-      store.setStatus("error");
+      failed(e);
     }
   })();
   return started;

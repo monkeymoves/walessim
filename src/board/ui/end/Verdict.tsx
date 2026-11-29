@@ -19,6 +19,8 @@ import {
   backingAtEnd, calledOffOf, dealsOf, electionShares, electionsOf, shareShown, sharesShown, shownGap, hardGame, littleOf, lowestIn, promiseOf, turnsNotTaken, verdictOf, type Turn,
 } from "./record";
 import { bandKey } from "./view";
+import { Tinted } from "../Tinted";
+import { changeMarks, measureMarks } from "../measureColours";
 import { byGroupLine, GroupRecord } from "./GroupRecord";
 import { tenths } from "../clock/headway";
 
@@ -75,7 +77,7 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
           <div class="be-record-row">
             <dt class="label">{t("boardend.record.promise")}</dt>
             <dd class="story-small">
-              {tx(promise!.text)}{" "}
+              <Tinted text={tx(promise!.text)} marks={measureMarks(model)} />{" "}
               <span class="strong">{promise!.kept === true ? t("boardend.record.promiseKept", { year: promise!.byYear })
                 : promise!.kept === false ? t("boardend.record.promiseBroken", { year: promise!.byYear }) : t("boardend.record.promiseOpen")}</span>
             </dd>
@@ -119,9 +121,9 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
             <dt class="label">{t("boardend.record.deals")}</dt>
             <dd class="story-small">
               <ul class="be-record-list" data-testid="be-record-deals">
-                <For each={deals}>{(d) => <li>{t(d.kept ? "boardend.record.dealKept" : "boardend.record.dealBroken", {
+                <For each={deals}>{(d) => <li><Tinted text={t(d.kept ? "boardend.record.dealKept" : "boardend.record.dealBroken", {
                   year: d.year, made: d.made, council: councilName(model, d.council), measure: measureName(model, d.measure),
-                })}</li>}</For>
+                })} marks={changeMarks(model, d.measure)} /></li>}</For>
               </ul>
             </dd>
           </div>

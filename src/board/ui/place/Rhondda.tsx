@@ -9,7 +9,7 @@ import { formatNum, t, tn } from "../lang";
 import { StampButton, TabButton } from "../../../ui/parts";
 import type { BoardModel, PlaceDef, V1PlaceBoard } from "../../engine/api";
 import { councilName, tx } from "../words";
-import { CouncilClose } from "./LightPlace";
+import { CouncilClose } from "./CouncilClose";
 
 type Tip = NonNullable<V1PlaceBoard["tips"]>[number];
 
@@ -38,16 +38,12 @@ export function RhonddaPlace(props: { model: BoardModel; place: PlaceDef; onChoo
   return (
     <div class="bp-rhondda" data-testid="bp-rhondda">
       <Show when={tips().length} fallback={<NoBoard onChoose={() => props.onChoose([])} onLeave={props.onLeave} />}>
-        <CouncilClose model={props.model} code={props.place.council} label={t("boardend.rhondda.mapAria", { council: councilName(props.model, props.place.council) })}>
-          <For each={tips()}>
-            {(tip) => (
-              <g class="bp-tip" classList={{ picked: picks().includes(tip.id), [`risk-${tip.risk}`]: true }} onClick={() => toggle(tip.id)} aria-hidden="true">
-                <circle cx={tip.x} cy={tip.y} r={0.55 + tip.risk * 0.2} />
-                <text x={tip.x + 0.9} y={tip.y + 0.35} font-size="1.1">{tip.n}</text>
-              </g>
-            )}
-          </For>
-        </CouncilClose>
+        <CouncilClose
+          code={props.place.council}
+          focus={props.place.name.en}
+          label={t("boardend.rhondda.mapAria", { council: councilName(props.model, props.place.council) })}
+          marks={tips().map((tip) => ({ id: tip.id, x: tip.x, y: tip.y, n: tip.n, shade: tip.risk, picked: picks().includes(tip.id), onClick: () => toggle(tip.id) }))}
+        />
         <div class="bp-light-side">
           <p class="small" role="status">{t("boardend.rhondda.picked", { n: picks().length, max: max() })}</p>
           <ol class="bp-tips" aria-label={t("boardend.rhondda.list")} data-needs="visit">

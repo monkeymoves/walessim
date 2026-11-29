@@ -12,7 +12,9 @@ import { decodeGeo } from "../../map/geo";
 import { LaIndex } from "../../map/hit";
 import type { BoardModel, LinkDef } from "../engine/api";
 import { boardFixture } from "../engine/api";
-import { acrossKm, boxesOverlap, MARK_PX, MIN_COUNCIL_PX, MIN_TARGET_PX, oneMarkEach, placeMarks, tooSmallToPick, walesLinks, type WalesMark } from "./mapDensity";
+import { clearSpots } from "../../map/clearSpots";
+import type { Stitch } from "../../map";
+import { acrossKm, boxesOverlap, MARK_PX, MIN_COUNCIL_PX, MIN_TARGET_PX, oneMarkEach, oneStitchEach, placeMarks, tooSmallToPick, walesLinks, type WalesMark } from "./mapDensity";
 
 const root = join(__dirname, "..", "..", "..");
 const geo = decodeGeo(JSON.parse(readFileSync(join(root, "public", "data", "wales-geo.json"), "utf8")));
@@ -103,7 +105,33 @@ describe("map density at 1280 by 800", () => {
     for (let i = 0; i < placed.length; i++) {
       for (let j = i + 1; j < placed.length; j++) expect(boxesOverlap(placed[i]!.box, placed[j]!.box), `${placed[i]!.council} and ${placed[j]!.council}`).toBe(false);
       const p = placed[i]!, home = at(p.council);
-      expect(Math.abs(p.y - (home[1] + 12))).toBeLessThanOrEqual(MARK_PX * 3);
+      expect(Math.hypot(p.x - home[0], p.y - (home[1] + 12))).toBeLessThanOrEqual(MARK_PX * 3);
+    }
+  });
+
+  it("draws one stitch a council at Wales zoom, counting the rest", () => {
+    const st = (id: string, la: string): Stitch => ({ id, at: { la }, kind: "built" });
+    const one = oneStitchEach([st("a", "W1"), st("b", "W2"), st("c", "W1"), st("d", "W1")]);
+    expect(one.map((x) => [x.id, x.count ?? 1])).toEqual([["a", 3], ["b", 1]]);
+  });
+
+  it("lays the stitches clear of each other at Wales zoom and at every group's zoom, however many projects", () => {
+    const STITCH = 30;
+    const check = (v: { s: number; ox: number; oy: number }, codes: string[], each: number, what: string) => {
+      const asks = codes.flatMap((c) => {
+        const p = index.byCode.get(c)!.label;
+        return Array.from({ length: each }, () => ({ x: v.ox + p[0] * v.s, y: v.oy + p[1] * v.s, w: STITCH, h: STITCH }));
+      });
+      const spots = clearSpots(asks, [], { gap: 2, within: [0, 0, 1280, 800] });
+      for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+        expect(boxesOverlap(spots[i]!.box, spots[j]!.box), `${what}: stitches ${i} and ${j}`).toBe(false);
+      }
+    };
+    // Wales zoom: one stitch a council (oneStitchEach); a group: up to four projects a council
+    check(walesView, geo.las.map((l) => l.code), 1, "Wales");
+    for (const [id, codes] of Object.entries(GROUPS)) {
+      const v = fit(focusBox(codes));
+      check(v.s >= walesView.s ? v : walesView, codes, 4, id);
     }
   });
 

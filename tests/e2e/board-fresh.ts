@@ -5,6 +5,7 @@
 // never cleared: other apps share this origin.
 import { readFileSync, existsSync } from "fs";
 import { expect, type Page } from "@playwright/test";
+import { PICKED_KEY } from "../../src/board/ui/saveKeys";
 
 /** The built files the preview serves: E2E_DIST when set, else dist/ (npm run e2e builds it), else public/. */
 const BUILT = process.env["E2E_DIST"] ? `${process.env["E2E_DIST"].replace(/\/$/, "")}/` : existsSync(new URL("../../dist/boards.json", import.meta.url)) ? new URL("../../dist/", import.meta.url).pathname : new URL("../../public/", import.meta.url).pathname;
@@ -22,8 +23,6 @@ const SHARED = defaultModel.game.save_key.slice(0, -`${defaultModel.game.board}.
 /** A board's save prefix, "etifeddiaeth.board.v2.wales.". */
 export const keyOf = (board: string): string => `${SHARED}${board}.`;
 
-/** The key the board route reads to open on the board last played (src/board/ui/game.ts PICKED_KEY). */
-const PICKED_KEY = "etifeddiaeth.board.picked";
 /** The board's changed rules (src/ui/book/board/overrides.ts). */
 export const BOARD_RULES_KEY = "etifeddiaeth.board.v1.overrides";
 
@@ -36,8 +35,8 @@ export interface Fresh {
   lang?: "en" | "cy";
   /** Saved settings (`stepByStep`, `holdWhileReading`, `stops` and so on); `holdWhileReading` is on unless set. */
   prefs?: Record<string, unknown>;
-  /** Also forget the clock lesson (it shows again) and the endings found. */
-  forget?: ("clocktaught" | "endings")[];
+  /** Also forget the guide or the clock lesson (each shows again as to a newcomer) and the endings found. */
+  forget?: ("guide" | "clocktaught" | "endings")[];
   /** Keep the board's changed rules (a spec about them); they are removed otherwise. */
   keepRules?: boolean;
   /** Press Start and wait for the clock: "clock" for its strip, "play" for the play button. */
@@ -52,8 +51,8 @@ export async function freshBoard(page: Page, f: Fresh = {}): Promise<string[]> {
   const board = f.board ?? defaultModel.game.board;
   await page.goto("/#/bwrdd");
   await page.evaluate(({ key, board, picked, rulesKey, f }) => {
-    for (const k of ["run", "prefs", ...(f.forget ?? [])]) localStorage.removeItem(key + k);
-    localStorage.setItem(key + "guide", "done");
+    for (const k of ["run", "ended", "prefs", ...(f.forget ?? [])]) localStorage.removeItem(key + k);
+    if (!f.forget?.includes("guide")) localStorage.setItem(key + "guide", "done");
     if (!f.forget?.includes("clocktaught")) localStorage.setItem(key + "clocktaught", "done");
     localStorage.setItem("etifeddiaeth.v1.lang", f.lang ?? "en");
     localStorage.setItem(picked, board);

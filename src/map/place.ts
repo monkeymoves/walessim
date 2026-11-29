@@ -10,7 +10,9 @@ import { pointInRings } from "./hit";
 import { rampColours, type Palette } from "./palette";
 import { grainOver, haloText, linePath, multiPolygonPath, newCanvas, ringsPath, setShadow, sheet, type Ctx, type View } from "./paper";
 import { preparePlaceRelief, type PlaceRelief } from "./relief";
-import { facilityGlyph, numberTag, routePill, stationTicket, stitchRing, tipMound, tipOutline } from "./glyphs";
+import { clearSpots } from "./clearSpots";
+import { textBox, type Box } from "./declutter";
+import { busStop, facilityGlyph, numberTag, routePill, stationTicket, stitchRing, TAG_PX, tagFont, tagWidth, tipMound, tipOutline } from "./glyphs";
 import type { BelowMask, Lang, Padding, PlaceData, PlaceSelectable, Pt, Ring } from "./types";
 
 export interface PlaceViewState extends View { W: number; H: number; dpr: number }
@@ -18,6 +20,8 @@ export interface PlaceViewState extends View { W: number; H: number; dpr: number
 interface SheetCache { canvas: HTMLCanvasElement; s: number; ox: number; oy: number; x0: number; y0: number; w: number; h: number; lang: Lang; fonts: number }
 
 const MAX_ZOOM = 7;
+/** Schools, chapels and surgeries drawn this much over their plain size, so each reads (item 7). */
+const FACILITY_AT_FIT = 1.25, FACILITY_ZOOMED = 1.6;
 
 export class PlaceSheet {
   readonly prep: PreparedPlace;
@@ -35,7 +39,7 @@ export class PlaceSheet {
   below: BelowMask | Ring[] | null = null;
   lastSheetMs = 0;
   private cache: SheetCache | null = null;
-  private tags: { id: string; x: number; y: number; tx: number; ty: number; w: number }[] = [];
+  private tags: { id: string; x: number; y: number; box: Box }[] = [];
   private busColour = new Map<string, string>();
   private itemPaths = new Map<string, { key: string; path: Path2D }>();
 
@@ -222,8 +226,7 @@ export class PlaceSheet {
     const sans = pal.fontSans, serif = pal.fontSerif;
     ctx.save();
     for (const b of place.busStops ?? []) {
-      const [x, y] = P(b.x, b.y); if (!inView(x, y)) continue;
-      ctx.beginPath(); ctx.arc(x, y, zoomed ? 2.2 : 1.5, 0, Math.PI * 2); ctx.fillStyle = "#FBFBF8"; ctx.fill(); ctx.strokeStyle = "#3A4247"; ctx.lineWidth = 0.7; ctx.stroke();
+      const [x, y] = P(b.x, b.y); if (inView(x, y)) busStop(ctx, x, y, zoomed ? 2.2 : 1.5);
     }
     const seen = new Set<string>();
     for (const br of [...(place.busRoutes ?? [])].sort((a, b) => (b.lengthKmInBbox ?? 0) - (a.lengthKmInBbox ?? 0))) {
@@ -235,7 +238,7 @@ export class PlaceSheet {
       const [x, y] = P(p[0], p[1]);
       if (inView(x, y)) routePill(ctx, x, y, br.ref, this.busColour.get(br.ref) ?? "#555", `700 9.5px ${sans}`);
     }
-    for (const f of place.facilities ?? []) { const [x, y] = P(f.x, f.y); if (inView(x, y)) facilityGlyph(ctx, f.kind, x, y, pal, !zoomed); }
+    for (const f of place.facilities ?? []) { const [x, y] = P(f.x, f.y); if (inView(x, y)) facilityGlyph(ctx, f.kind, x, y, pal, zoomed ? FACILITY_ZOOMED : FACILITY_AT_FIT); }
     const placeNames = (place.places ?? []).map((p) => p.en.toLowerCase());
     for (const st of place.stations ?? []) {
       if (st.kind && st.kind !== "rail_station") continue;
@@ -249,16 +252,27 @@ export class PlaceSheet {
       const [x, y] = P(r.x, r.y); if (!inView(x, y)) continue;
       haloText(ctx, r.name, x, y, { font: `italic 400 11.5px ${serif}`, fill: "#2E5C70", halo: "rgba(240,240,232,.8)", haloW: 2.4, rotate: r.angle, align: "center" });
     }
-    for (const p of place.places ?? []) {
-      const [x, y] = P(p.x, p.y); if (!inView(x, y, -10)) continue;
-      const big = p.kind === "town", small = p.kind === "hamlet" || p.kind === "suburb";
-      if (small && !zoomed) continue;
-      haloText(ctx, lang === "cy" ? p.cy || p.en : p.en, x, y - 6, {
-        font: big ? `700 13.5px ${sans}` : small ? `500 10.5px ${sans}` : `600 12px ${sans}`,
-        fill: small ? "#3B464D" : pal.ink, halo: "rgba(246,246,240,.9)", haloW: 3, align: "center",
-      });
+    for (const l of this.nameLabels(ctx, V, W, H)) {
+      haloText(ctx, l.text, l.x, l.y, { font: l.font, fill: l.small ? "#3B464D" : pal.ink, halo: "rgba(246,246,240,.9)", haloW: 3, align: "center" });
     }
     ctx.restore();
+  }
+
+  /** The place names shown at this zoom, where they print and the box each takes (the number tags keep clear of them). */
+  private nameLabels(ctx: Ctx, V: View, W: number, H: number): { text: string; x: number; y: number; font: string; small: boolean; box: Box }[] {
+    const sans = this.pal.fontSans, out: { text: string; x: number; y: number; font: string; small: boolean; box: Box }[] = [];
+    for (const p of this.place.places ?? []) {
+      const x = V.ox + p.x * V.s, y = V.oy + p.y * V.s - 6;
+      if (x < 10 || y < 10 || x > W - 10 || y > H - 10) continue;
+      const big = p.kind === "town", small = p.kind === "hamlet" || p.kind === "suburb";
+      if (small && !this.zoomed) continue;
+      const size = big ? 13.5 : small ? 10.5 : 12;
+      const font = `${big ? 700 : small ? 500 : 600} ${size}px ${sans}`;
+      const text = this.lang === "cy" ? p.cy || p.en : p.en;
+      ctx.save(); ctx.font = font; const w = ctx.measureText(text).width; ctx.restore();
+      out.push({ text, x, y, font, small, box: textBox(x, y, w, size, "center") });
+    }
+    return out;
   }
 
   private riverLabelCache: { name: string; x: number; y: number; angle: number }[] | null = null;
@@ -345,33 +359,29 @@ export class PlaceSheet {
     return path;
   }
 
+  /**
+   * Each item: its outline or mound, then its number tag, laid out by `clearSpots` so no tag sits on
+   * another, on a place name, a station or another item's point (item 7), with a leader line back.
+   */
   private drawItems(ctx: Ctx): void {
-    const pal = this.pal, s = this.view.s, W = this.view.W, H = this.view.H;
-    const tags: typeof this.tags = [];
-    for (const it of this.selectable) {
-      const [x, y] = this.project(it.x, it.y);
-      if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
+    const pal = this.pal, v = this.view, font = tagFont(pal.fontSans);
+    const shown = this.selectable.map((it) => ({ it, at: this.project(it.x, it.y) })).filter(({ at: [x, y] }) => x > -40 && y > -40 && x < v.W + 40 && y < v.H + 40);
+    for (const { it, at } of shown) {
       const p = this.itemPath(it);
       if (p) tipOutline(ctx, p);
-      else tipMound(ctx, x, y, Math.max(4.2, Math.min(9, s * 0.09)));
-      tags.push({ id: it.id, x, y, tx: x + 9, ty: y - 13, w: 17 });
+      else tipMound(ctx, at[0], at[1], Math.max(4.2, Math.min(9, v.s * 0.09)));
     }
-    // keep tags apart
-    for (let it = 0; it < 80; it++) for (let a = 0; a < tags.length; a++) for (let b = a + 1; b < tags.length; b++) {
-      const A = tags[a]!, B = tags[b]!, dx = B.tx - A.tx, dy = B.ty - A.ty;
-      if (Math.abs(dx) < 21 && Math.abs(dy) < 17) {
-        const push = (17 - Math.abs(dy)) / 2 + 0.5, sgn = dy >= 0 ? 1 : -1;
-        A.ty -= push * sgn; B.ty += push * sgn;
-        if (Math.abs(dx) < 4) { A.tx -= 3; B.tx += 3; }
-      }
-    }
-    for (const t of tags) if (this.tokens.has(t.id)) stitchRing(ctx, t.x, t.y, Math.max(11, s * 0.14), 14, pal);
-    const font = `700 10.5px ${pal.fontSans}`;
-    for (const t of tags) {
-      const it = this.selectable.find((i) => i.id === t.id)!;
-      const sel = this.selected.has(t.id), tok = this.tokens.has(t.id), hov = this.hover === t.id;
+    ctx.save(); ctx.font = font;
+    const asks = shown.map(({ it, at }) => ({ x: at[0], y: at[1], w: tagWidth(ctx, it.tag ?? ""), h: TAG_PX, dx: 16, dy: -18 }));
+    ctx.restore();
+    const stations = (this.place.stations ?? []).filter((st) => !st.kind || st.kind === "rail_station").map((st): Box => { const [x, y] = this.project(st.x, st.y); return [x - 6, y - 5, x + 6, y + 5]; });
+    const spots = clearSpots(asks, [...this.nameLabels(ctx, v, v.W, v.H).map((l) => l.box), ...stations], { gap: 3, dot: 10, within: [4, 4, v.W - 4, v.H - 4] });
+    const tags = shown.map(({ it, at }, i) => ({ id: it.id, x: at[0], y: at[1], box: spots[i]!.box }));
+    for (const t of tags) if (this.tokens.has(t.id)) stitchRing(ctx, t.x, t.y, Math.max(11, v.s * 0.14), 14, pal);
+    for (const { it, x, y, box } of tags.map((t, i) => ({ ...t, it: shown[i]!.it }))) {
+      const sel = this.selected.has(it.id), tok = this.tokens.has(it.id), hov = this.hover === it.id;
       const fill = tok ? pal.threadStitch : sel ? pal.threadRed : hov ? "#3A4A54" : pal.ink;
-      numberTag(ctx, t.x, t.y, t.tx, t.ty, it.tag ?? "", fill, sel ? "#FBFBF8" : null, font);
+      numberTag(ctx, x, y, box, it.tag ?? "", fill, sel ? "#FBFBF8" : null, font);
     }
     this.tags = tags;
   }
@@ -379,8 +389,8 @@ export class PlaceSheet {
   /** The item under a px point: its tag first, then its outline or mound. */
   hit(px: number, py: number): string | null {
     for (let i = this.tags.length - 1; i >= 0; i--) {
-      const t = this.tags[i]!;
-      if (Math.abs(px - t.tx) <= 10 && Math.abs(py - t.ty) <= 9) return t.id;
+      const b = this.tags[i]!.box;
+      if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]) return this.tags[i]!.id;
     }
     let best: string | null = null, bestD = 11;
     for (const t of this.tags) { const d = Math.hypot(px - t.x, py - t.y); if (d < bestD) { bestD = d; best = t.id; } }
@@ -393,7 +403,7 @@ export class PlaceSheet {
   /** Where an item's tag sits, in host px (for popovers). */
   tagAnchor(id: string): Pt | null {
     const t = this.tags.find((g) => g.id === id);
-    return t ? [t.tx, t.ty] : null;
+    return t ? [(t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2] : null;
   }
 
   invalidate(): void { this.cache = null; this.itemPaths.clear(); }

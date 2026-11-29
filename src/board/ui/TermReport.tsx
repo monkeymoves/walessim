@@ -28,6 +28,8 @@ import { dealWords } from "./dealWords";
 import { Election } from "./Election";
 import { useGame } from "./game";
 import { groupOf } from "./groups";
+import { MeasureInk, Tinted } from "./Tinted";
+import { changeMarks, measureMarks } from "./measureColours";
 import { chapterLine, chapterName, councilName, measureName, say, signed, tx } from "./words";
 import { AfterCard } from "./clock/AfterCard";
 
@@ -79,7 +81,7 @@ function TermSheet(props: TermProps): JSX.Element {
     onCleanup(() => watch?.disconnect());
   });
   return (
-    <div ref={sheet} tabindex="-1" class="bw-term bw-term-wide sheet-held" role="dialog" aria-labelledby="bw-term-name" data-testid="bw-term" data-needs-card data-needs-close={props.asStop ? undefined : "term"}>
+    <div ref={sheet} tabindex="-1" class="bw-term sheet-held" role="dialog" aria-labelledby="bw-term-name" data-testid="bw-term" data-needs-card data-needs-close={props.asStop ? undefined : "term"}>
       <header class="bw-term-head">
         <p class="label">{t("boardui.term.label", { n: r().term, from: r().fromYear, to: r().toYear })}</p>
         <h2 class="t-1 bw-term-name" id="bw-term-name" tabindex="-1">{chapterName(model, r().chapter)}</h2>
@@ -87,7 +89,7 @@ function TermSheet(props: TermProps): JSX.Element {
         <p class="small bw-honest">{t("boardui.term.honest")}</p>
         <Show when={!props.asStop}><CloseButton label={t("boardui.close")} onClick={close} /></Show>
       </header>
-      <div ref={scroller} class="bw-term-scroll bw-term-cols" onScroll={measure}>
+      <div ref={scroller} class="bw-term-scroll" onScroll={measure}>
         <div class="bw-term-col"><Election view={r().election} latest={latest()} onLeave={mustDeal() ? undefined : leave} /></div>
         <div class="bw-term-col">
           <Show when={deals().length}>
@@ -95,7 +97,7 @@ function TermSheet(props: TermProps): JSX.Element {
               <For each={deals()}>
                 {(x) => (
                   <li class={`bw-term-deal ${x.w.state}`}>
-                    <p class="small"><b>{x.w.what}</b> {x.w.backing}</p>
+                    <p class="small"><b><Tinted text={x.w.what} marks={changeMarks(model, x.d.measure)} /></b> {x.w.backing}</p>
                   </li>
                 )}
               </For>
@@ -107,9 +109,9 @@ function TermSheet(props: TermProps): JSX.Element {
               {(l) => (
                 <li class="bw-slip-line">
                   <Show when={l.council ? groupOf(model, l.council) : null}>{(g) => <p class="label bw-term-group">{tx(g().name)}</p>}</Show>
-                  <p class="t-3">{councilName(model, l.council)}: {measureName(model, l.quantity)} <span class="data">{signed(l.delta)}</span></p>
-                  <p class="story-small">{lineText(l)}</p>
-                  <p class="small">{whyCauseWords(model, l.why, game.state()!)}</p>
+                  <p class="t-3">{councilName(model, l.council)}: <MeasureInk measure={l.quantity}>{measureName(model, l.quantity)} <span class="data">{signed(l.delta)}</span></MeasureInk></p>
+                  <p class="story-small"><Tinted text={lineText(l)} marks={changeMarks(model, l.quantity, l.delta)} /></p>
+                  <p class="small"><Tinted text={whyCauseWords(model, l.why, game.state()!)} marks={measureMarks(model)} /></p>
                   <ThreadButton onClick={() => game.setWhyAt({ council: l.council ?? undefined, measure: l.quantity, ...span() })}>{t("boardui.why.button")}</ThreadButton>
                 </li>
               )}

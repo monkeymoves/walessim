@@ -130,6 +130,22 @@
   --twist-culture:    repeating-linear-gradient(115deg, rgba(255,255,255,.36) 0 1.2px, transparent 1.2px 4px);
   --twist-global:     repeating-linear-gradient(65deg,  rgba(0,0,0,.26) 0 2.4px, transparent 2.4px 6px);
 
+  /* ---------- 6a. Board measures ------------------------------------------ */
+  /* The one home for a measure's colour (luke-notes.md item 8). Each of the board's six measures
+     wears the yarn of the goal it grew from: its fill and twist for bars, -ink for its name,
+     figures and changes on every light ground (paper, the second sheet, tracing paper, warn
+     paper, the board and the four ticket stocks: 4.6:1 or better on each), -on-slate for the
+     same on slate (4.6:1 or better). Colour is never the only cue: the measure's name or its bar
+     always sits beside it. src/board/ui/measureColours.test.ts fails below 4.5:1, and checks the
+     map's ramps (measureColours.ts) wear the same goal. Climate's ink is a steel blue, not the
+     sky's own deep, so it is never read as the player's cobalt. Use through [data-measure] below. */
+  --measure-work: var(--yarn-prosperous);   --measure-work-twist: var(--twist-prosperous);   --measure-work-ink: #6B4F00;    --measure-work-on-slate: #D9A21B;
+  --measure-homes: var(--yarn-cohesive);    --measure-homes-twist: var(--twist-cohesive);    --measure-homes-ink: #883C2C;   --measure-homes-on-slate: #D6988A;
+  --measure-health: var(--yarn-healthier);  --measure-health-twist: var(--twist-healthier);  --measure-health-ink: #1B5D57;  --measure-health-on-slate: #5EB4AB;
+  --measure-nature: var(--yarn-resilient);  --measure-nature-twist: var(--twist-resilient);  --measure-nature-ink: #295D37;  --measure-nature-on-slate: #5DB875;
+  --measure-welsh: var(--yarn-culture);     --measure-welsh-twist: var(--twist-culture);     --measure-welsh-ink: #232C63;   --measure-welsh-on-slate: #9AA3DB;
+  --measure-climate: var(--yarn-global);    --measure-climate-twist: var(--twist-global);    --measure-climate-ink: #30556E; --measure-climate-on-slate: #8FC0E0;
+
   /* ---------- 7. Trust, warnings ------------------------------------------ */
   /* Trust lives on slate and reads by needle position and a word, not by hue. */
   --trust-ground: var(--slate);
@@ -254,6 +270,17 @@
 [data-era="yfory"] {
   --paper-2: var(--paper-yfory);
 }
+
+/* A measure's colours on anything that names it (section 6a): --m fill, --m-twist, and the text
+   shade for its ground. `.m-ink` puts a name, figure or change in its measure's colour. */
+[data-measure="work"]    { --m: var(--measure-work);    --m-twist: var(--measure-work-twist);    --m-ink: var(--measure-work-ink);    --m-on-slate: var(--measure-work-on-slate); }
+[data-measure="homes"]   { --m: var(--measure-homes);   --m-twist: var(--measure-homes-twist);   --m-ink: var(--measure-homes-ink);   --m-on-slate: var(--measure-homes-on-slate); }
+[data-measure="health"]  { --m: var(--measure-health);  --m-twist: var(--measure-health-twist);  --m-ink: var(--measure-health-ink);  --m-on-slate: var(--measure-health-on-slate); }
+[data-measure="nature"]  { --m: var(--measure-nature);  --m-twist: var(--measure-nature-twist);  --m-ink: var(--measure-nature-ink);  --m-on-slate: var(--measure-nature-on-slate); }
+[data-measure="welsh"]   { --m: var(--measure-welsh);   --m-twist: var(--measure-welsh-twist);   --m-ink: var(--measure-welsh-ink);   --m-on-slate: var(--measure-welsh-on-slate); }
+[data-measure="climate"] { --m: var(--measure-climate); --m-twist: var(--measure-climate-twist); --m-ink: var(--measure-climate-ink); --m-on-slate: var(--measure-climate-on-slate); }
+.m-ink { color: var(--m-ink, currentColor); }
+.on-slate .m-ink, .m-ink.on-slate { color: var(--m-on-slate, currentColor); }
 
 /* Reduced motion: nothing travels. Things change state in place. */
 @media (prefers-reduced-motion: reduce) {

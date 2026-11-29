@@ -23,7 +23,7 @@ import { ColourKey } from "./ColourKey";
 import { useGame } from "./game";
 import { groupOf, groupsOf } from "./groups";
 import { GroupStrip } from "./GroupStrip";
-import { acrossKm, tooSmallToPick } from "./mapDensity";
+import { acrossKm, oneStitchEach, tooSmallToPick } from "./mapDensity";
 import { MapMarks } from "./MapMarks";
 import { backsAtOf, lensFor, linksFor } from "./mapLinks";
 import { backingShown, measureName, num, outOf10, tx } from "./words";
@@ -68,7 +68,7 @@ export function MapStage(): JSX.Element {
   const leftPad = () => (game.sheet() === "build" ? 470 : grouped ? 236 : 40);
   /**
    * A board in groups is tall (All Wales): keep its south coast clear of the ticker's slips, which
-   * sit over the foot of the map (clock.css `.bw-ticker`, three lines at most).
+   * sit over the foot of the map (styles/timeline.css `.bw-ticker`, three lines at most).
    */
   const bottomPad = grouped ? 124 : 4;
   /** Wales zoom: a board in groups, seen whole (./mapDensity.ts). */
@@ -128,7 +128,8 @@ export function MapStage(): JSX.Element {
   createEffect(() => {
     const s = game.state(), m = map();
     if (!m || !s) return;
-    m.setStitches(s.projects.filter((p) => p.status !== "building").map((p) => stitchOf(model, p)).filter((x): x is Stitch => !!x));
+    const stitches = s.projects.filter((p) => p.status !== "building").map((p) => stitchOf(model, p)).filter((x): x is Stitch => !!x);
+    m.setStitches(walesZoom() ? oneStitchEach(stitches) : stitches);
     const warn = game.forecast()?.warnings ?? [];
     const markers: Marker[] = warn.flatMap((w) => w.councils.slice(0, 1).flatMap((code) => {
       const c = model.councils.find((x) => x.code === code);

@@ -51,6 +51,13 @@ export async function doVisit(page: Page, checkAxe: boolean): Promise<string | n
   }
   const kind = (await page.getByTestId("bp-rhondda").count()) ? "rhondda" : (await page.getByTestId("bp-threads").count()) ? "threads" : "light";
   if (kind === "rhondda") {
+    // the tips' numbered marks on the map: each a 24 pixel target, none on another (Luke's notes, item 7)
+    const marks = await page.getByTestId("bp-mark").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as { x: number; y: number; width: number; height: number }));
+    expect(marks.length).toBeGreaterThan(0);
+    for (const [i, a] of marks.entries()) {
+      expect(Math.min(a.width, a.height), `tip mark ${i + 1} is big enough to click`).toBeGreaterThanOrEqual(23.5);
+      for (const b of marks.slice(i + 1)) expect(a.x + a.width <= b.x + 0.5 || b.x + b.width <= a.x + 0.5 || a.y + a.height <= b.y + 0.5 || b.y + b.height <= a.y + 0.5, `tip mark ${i + 1} overlaps another`).toBe(true);
+    }
     const tips = page.getByTestId("bp-tip");
     for (const i of [0, 1, 2]) await tips.nth(i).check();
   } else if (kind === "threads") {

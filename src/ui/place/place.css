@@ -223,3 +223,13 @@
 .pl-rhondda .pl-ledger th.flag { writing-mode: horizontal-tb; transform: none; height: auto; vertical-align: bottom; text-align: center; padding: 0 0 3px; line-height: 1; }
 .pl-rhondda .pl-flaghead { max-height: 64px; }
 .pl-rhondda .pl-ledger th.num { min-width: 66px; }
+
+/* the map key down the left of the stage while a place is open (PlaceKey.tsx, Luke's notes item 7):
+   each mark drawn by the map's own glyph beside what it is */
+.pl-key { position: absolute; left: 14px; top: 14px; z-index: 4; padding: 10px 12px 12px; display: grid; gap: 6px; max-height: calc(100% - 28px); overflow-y: auto; }
+.pl-key h3 { margin: 0; }
+.pl-key ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pl-key li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: center; }
+.pl-key-swatch { display: block; }
+/* an open choice card or the rule card takes the same corner: the key steps aside until it closes */
+.yf-stage:has(.pl-below, .pl-rule) .pl-key { display: none; }

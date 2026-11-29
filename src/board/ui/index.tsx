@@ -15,11 +15,11 @@ import { boardFixture, type BoardModel } from "../engine/api";
 import { loadBoardIndex, loadBoardModel, type BoardIndex } from "../model";
 import { BoardScreen } from "./BoardScreen";
 import { BoardsContext, boardsWithSaves, offeredBoards, openingBoard, sharedPrefix, type Boards } from "./boards";
-import { createGame, GameContext, PICKED_KEY, store } from "./game";
+import { createGame, GameContext, store } from "./game";
+import { PICKED_KEY } from "./saveKeys";
 import { StartScreen } from "./StartScreen";
 import { nameIdsFrom, tx } from "./words";
-import "./board.css";
-import "./clock.css";
+import "./styles/index.css";
 import "./wales.css";
 
 /** The end screen (time-lapse, chapters, then and now, the letter), loaded when a game ends. */

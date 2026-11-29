@@ -94,6 +94,7 @@
 .be-lenses { display: flex; flex-wrap: wrap; gap: 6px; }
 .be-lens { border: 1.5px solid var(--ink); background: var(--paper); padding: 4px 10px; min-height: 34px; font: var(--wght-grot-strong) var(--size-ui) / 1.2 var(--font-grot); cursor: pointer; }
 .be-lens[aria-checked="true"] { background: var(--slate); color: var(--on-slate); border-color: var(--slate); }
+.be-lens[aria-checked="true"][data-measure] { color: var(--m-on-slate); }
 .be-most { display: grid; gap: 4px; padding-left: 20px; }
 
 /* ---------- the letter ---------- */

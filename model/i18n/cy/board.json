@@ -78,7 +78,7 @@
  "stop.election": "Mae etholiad {year} wedi bod. Gwelwch pwy sy'n eich cefnogi.",
  "stop.ended": "Mae'n fis Mai 2050. Mae eich amser ar ben.",
  "stop.warning": "Yn dod i {council} cyn bo hir: {event}.",
- "stop.warning.gathered": "Rhybuddion am y flwyddyn i ddod: {n}.",
+ "stop.warning.gathered": "Rhybuddion am y flwyddyn i ddod.",
  "stop.warning.line": "{event}, yn {council}.",
  "stop.warning.line_group": "{group}: {event}, yn {council}.",
  "stop.called_off": "Wedi'i ganslo yn {council}: {event}. Wedi'i atal gan yr hyn a adeiladwyd gennych yno: {project}.",

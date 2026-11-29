@@ -1,0 +1,100 @@
+/* The right column: the council panel and the region list, with the measures as yarn on pegs. */
+
+/* ---------- bars: yarn on pegs, in the measure's colour (--m, --m-twist: tokens.css 6a) ---------- */
+.bw-bar { display: grid; gap: 2px; min-width: 0; }
+.bw-bar-track { position: relative; display: block; height: 9px; background: repeating-linear-gradient(90deg, rgba(27, 34, 38, 0.28) 0 2px, transparent 2px 5px) center / 100% 1px no-repeat; }
+.bw-bar-small .bw-bar-track { height: 7px; }
+.bw-bar-yarn { position: absolute; left: 0; top: 0; bottom: 0; background: var(--m-twist), var(--m); box-shadow: inset 0 0 0 1px var(--yarn-keyline); transition: width var(--dur-slide) var(--ease-paper); }
+.bw-bar-ghost { position: absolute; top: -2px; bottom: -2px; outline: 2px dashed var(--stitch); outline-offset: -2px; background: rgba(220, 230, 247, 0.55); }
+.bw-bar-ghost.down { background: repeating-linear-gradient(135deg, rgba(27, 34, 38, 0.35) 0 1.5px, transparent 1.5px 4px); }
+.bw-bar-was { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+.bw-bar-pegs { display: block; height: 4px; background: repeating-linear-gradient(90deg, var(--ink-2) 0 1px, transparent 1px calc(10% - 0.1px)); }
+
+/* ---------- the column and the council panel ---------- */
+.bw-right { position: absolute; right: 14px; top: 14px; bottom: 14px; width: 372px; z-index: 10; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+.bw-right > * { pointer-events: auto; }
+.bw-council { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.bw-council-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 14px 12px 6px 16px; }
+.bw-backs { padding: 0 16px 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.bw-backs b { font-weight: var(--wght-grot-strong); }
+.bw-council > .warnstrip { display: block; margin: 0 16px 8px; }
+.bw-council > .bw-backing-means, .bw-council > .bw-target-here { padding: 0 16px 6px; color: var(--ink-2); }
+.bw-council > .bw-target-here { color: var(--ink); font-weight: var(--wght-grot-strong); }
+.bw-deal-project { display: block; margin-top: 4px; font-weight: var(--wght-grot-strong); }
+/* rising or slipping, and what is new here */
+.bw-momentum { margin: 0 16px 8px; display: flex; align-items: baseline; gap: 8px; }
+.bw-momentum i { width: 0; height: 0; flex: none; border-left: 5px solid transparent; border-right: 5px solid transparent; }
+.bw-momentum.rising i { border-bottom: 8px solid var(--ink); }
+.bw-momentum.slipping i { border-top: 8px solid var(--warn); }
+.bw-fresh { margin: 0 16px 8px; padding: 4px 8px; background: var(--paper-2); }
+.bw-young { color: var(--ink); }
+/* what holds a council under the line, and what would lift it (playtest 10, must-fix 3 and 4) */
+.bw-holds-list, .bw-holds-lifts, .bw-why-holds ul { display: grid; gap: 3px; padding-left: 14px; list-style: disc; }
+.bw-why-holds { margin: 10px 18px 0; padding: 8px 12px 10px; border-left: 3px solid var(--ink-2); display: grid; gap: 5px; }
+/* the next election, council by council (the critic's one change) */
+.bw-targets { display: grid; gap: 4px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.bw-targets-head { margin-top: 4px; font-weight: var(--wght-grot-strong); }
+.bw-targets-list { display: grid; gap: 2px; }
+.bw-target-look { background: none; border: 0; padding: 2px 0; text-align: left; font: inherit; font-size: var(--size-small); color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.bw-target-look:hover, .bw-target-look:focus-visible { text-decoration-thickness: 2px; }
+.bw-build-words { padding: 0 16px 8px; color: var(--ink-2); }
+.bw-visit-note { flex-basis: 100%; color: var(--ink-2); }
+.bw-council-scroll { flex: 1; min-height: 0; overflow: auto; padding: 2px 16px 12px; border-top: 1px solid var(--rule); }
+.bw-council-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px 14px; border-top: 1px solid var(--rule); }
+/* "Close the build menu" never wraps; the visit button goes to the next line instead (cold playtest 10, must fix 11) */
+.bw-council-foot .btn-stamp { flex: 1 0 auto; white-space: nowrap; }
+.bw-council-foot .btn-tab { flex: 1 1 auto; }
+/* a list longer than the panel fades into its foot instead of stopping mid line (playtest 10, should-fix 9: "On its way" clipped); the padding lets the last line clear the fade */
+.bw-region .bw-council-scroll, .bw-council .bw-council-scroll { padding-bottom: 30px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent); }
+
+/* ---------- the measures ---------- */
+.bw-measures { display: grid; gap: 7px; padding: 10px 0 4px; }
+.bw-measures li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name value" "bar bar" "change change"; gap: 2px 8px; }
+.bw-measures li.asked .bw-m-name::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; background: var(--ink); transform: rotate(45deg) translateY(-1px); }
+.bw-m-name { grid-area: name; }
+.bw-m-value { grid-area: value; font-size: var(--size-label); }
+.bw-measures .bw-bar { grid-area: bar; }
+.bw-m-change { grid-area: change; min-height: 0; }
+.bw-m-change:empty { display: none; }
+.bw-why { font-size: var(--size-small); }
+.bw-ghostnote { color: var(--stitch-deep); font-weight: var(--wght-grot-strong); }
+.bw-asking { padding: 4px 0 2px; }
+.bw-sec { padding-top: 12px; margin-top: 10px; border-top: 1px solid var(--rule); display: grid; gap: 6px; }
+.bw-real li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.bw-real li .docket-host { grid-column: 1 / -1; justify-self: start; }
+.bw-real-val { font-weight: var(--wght-grot-strong); text-align: right; }
+
+/* ---------- links: rail, commute and river ---------- */
+.bw-linkkind { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: var(--wght-grot-strong); margin-top: 4px; }
+.bw-linkkind i { width: 26px; height: 6px; flex: none; }
+.bw-linkkind-rail i { background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat, repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 6px); }
+.bw-linkkind-commute i { background: repeating-linear-gradient(90deg, var(--ink-2) 0 2px, transparent 2px 5px) center / 100% 2px no-repeat; }
+.bw-linkkind-river i { background: linear-gradient(#2C5778, #2C5778) center / 100% 2.5px no-repeat; }
+.bw-links li { display: grid; gap: 1px; padding: 3px 0 3px 34px; cursor: default; }
+.bw-links li:hover { background: var(--paper-2); }
+
+/* ---------- groups, risks, what is here, and the mood ---------- */
+.bw-groups li, .bw-risks li, .bw-here li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--rule); }
+.bw-here li { display: grid; grid-template-columns: 1fr auto; }
+.bw-groups li { flex-wrap: wrap; }
+.bw-g-why { flex-basis: 100%; color: var(--ink-2); }
+.bw-onmap { display: grid; gap: 2px; margin: 0; padding: 6px 0 0; }
+.bw-onmap li { list-style: none; }
+.bw-mood { font-weight: var(--wght-grot-strong); font-size: var(--size-label); font-stretch: var(--wdth-label); }
+.mood-unhappy { color: var(--ink); text-decoration: underline wavy var(--warn); text-underline-offset: 3px; }
+.mood-uneasy { color: var(--warn); }
+.mood-content, .mood-pleased { color: var(--ink); }
+
+/* ---------- the region list: the place furthest behind first ---------- */
+.bw-region-ask { padding: 0 16px 10px; color: var(--ink); }
+.bw-league { display: grid; padding-top: 6px; }
+.bw-league-row { display: grid; grid-template-columns: 18px 1fr auto auto; gap: 8px; align-items: baseline; width: 100%; border: 0; background: none; padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--rule); }
+.bw-league-row:hover { background: var(--paper-2); }
+.bw-league-name { font-weight: var(--wght-grot-strong); }
+.bw-league-backs { min-width: 70px; text-align: right; }
+.bw-league-backs.yes { color: var(--ink); font-weight: var(--wght-grot-strong); }
+
+/* 1280 x 800 */
+@media (max-width: 1360px) {
+  .bw-right { width: 336px; }
+}

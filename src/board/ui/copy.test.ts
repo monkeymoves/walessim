@@ -4,6 +4,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { STOP_KINDS } from "../engine/api";
+import { HOW_TO_PLAY } from "../../ui/book/board/HowToPlay";
+import { KEY_ITEMS } from "../../map/placeKey";
 
 const root = join(__dirname, "..", "..", "..");
 const load = (lang: string) => JSON.parse(readFileSync(join(root, "model", "i18n", lang, "boardui.json"), "utf8")) as Record<string, unknown>;
@@ -47,6 +49,7 @@ describe("board screen copy", () => {
   // keys built from a value at run time: every member of each family must exist in both languages
   const families: Record<string, readonly string[]> = {
     "season": ["summer", "autumn", "winter", "spring"],
+    "how": HOW_TO_PLAY.flatMap((k) => [k, `${k}.lead`]),
     "clock.speed": ["steady", "brisk", "fast"],
     "settings.stop": STOP_KINDS,
     "timeline.would": ["strong_win", "win", "lost"],
@@ -61,6 +64,7 @@ describe("board screen copy", () => {
     "targets.now": ["strong_win", "win", "lost"],
     "targets.holdHead": ["win", "strong_win"],
     "targets.here.hold": ["win", "strong_win"],
+    "map.key": KEY_ITEMS,
     "cause": ["group", "groupOne", "groupMood", "groupMoodOne", "groupExpect", "groupExpectOne", "groupSettle", "groupSettleOne"],
     // every stop kind but an answer (shown on its own card from the state) has a title and a line
     ...Object.fromEntries(STOP_KINDS.filter((k) => k !== "respond").map((k) => [`stop.${k}`, ["title", "line"]])),

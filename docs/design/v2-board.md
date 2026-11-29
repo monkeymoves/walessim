@@ -747,6 +747,8 @@ Everything in section 5.1 can be done at any time, running or paused. An action 
 
 A build shows on the map as a ring that fills, a quarter turn of the ring for each quarter of its build time, with the year it will open beside it. Effects travel along links as pulses in the step they happen, not in a batch.
 
+**The first minute** (first-impressions round, November 2026). Time starts stopped behind one button, Start time. The start sheet and the head of the rule book's board page carry the same four lines of how to play (src/ui/book/board/HowToPlay.tsx). The guide is five notes, one at a time, each under 18 words, never shown again once done or skipped (src/board/ui/clock/guide.ts): two read notes pinned under the top strip's scores wait for Got it (the aim, Left for 2050; Life in the region scores life now), then the map, the council and the build menu, each moved on by doing what it says. The first time time runs, one sentence on Pause, the Space bar and Steady (`boardclock.lesson.text`). Until then the ticker says where the season's lines will show. A stop card and its ticker line name their season through one helper (clock/stops.ts `stopStep`).
+
 #### 16.2.4 How the two-year turn becomes steps
 
 The rule for package 7: **no new rules, only rates.** Every number that was "per turn" becomes "per year" by dividing by 2, and the engine multiplies by `years_per_step`. Every duration that was "turns" becomes "years" by multiplying by 2, and the engine turns years into steps. Two helpers in a new `src/board/engine/time.ts` are the only places that know the step length:

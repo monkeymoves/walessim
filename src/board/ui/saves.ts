@@ -8,10 +8,10 @@
  * so it is the newer value and replaces the board's.
  */
 
-/** The prefix every board's own prefix starts with: game.yaml's `save_key`. */
-const OLD = "etifeddiaeth.board.v2.";
+import { SAVE_PREFIX as OLD } from "./saveKeys";
+
 /** An old key: the prefix and one word, with no board id between them. */
-const OLD_KEY = /^etifeddiaeth\.board\.v2\.([a-z]+)$/;
+const isOldKey = (k: string): boolean => k.startsWith(OLD) && /^[a-z]+$/.test(k.slice(OLD.length));
 /** Old keys that are dropped instead of moved. */
 const DROP = new Set(["run"]);
 
@@ -29,7 +29,7 @@ export function moveOldSaves(boardPrefix: string, store: KeyStore | null = local
     const old: string[] = [];
     for (let i = 0; i < store.length; i++) {
       const k = store.key(i);
-      if (k && OLD_KEY.test(k)) old.push(k);
+      if (k && isOldKey(k)) old.push(k);
     }
     for (const k of old) {
       const name = k.slice(OLD.length);

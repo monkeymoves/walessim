@@ -15,18 +15,23 @@ import { warningCover, type ActionOption, type BoardModel, type ProjectDef } fro
 import { blockerWords } from "./blockers";
 import { dealBuildWords } from "./dealWords";
 import { useGame } from "./game";
+import { Tinted } from "./Tinted";
+import { measureMarks } from "./measureColours";
 import { iconFor } from "./icons";
 import { PreviewLines } from "./PreviewLines";
 import { fareWords, goWords, offWords, priceOf } from "./price";
 import { coverWords } from "./protectWords";
 import { councilName, num, takesWords, tx, whenWords } from "./words";
 
-/** Where a project would stand, in words: the rail link and the other end, or "" for a council. */
+/** Where a project would stand, in words: the link and its other end, or "" for a council. */
 function siteWords(model: BoardModel, o: ActionOption, here: string): string {
   const a = o.action;
   if ((a.kind === "build" || a.kind === "upgrade") && a.site.link) {
     const l = model.links.find((x) => x.id === a.site.link);
-    if (l) return t("boardui.build.onLink", { line: tx(l.name ?? ""), other: councilName(model, l.from === here ? l.to : l.from) });
+    if (!l) return "";
+    // a rail line or river has a name; a commuting link (a fast bus on the trunk road) has none
+    const other = councilName(model, l.from === here ? l.to : l.from);
+    return l.name ? t("boardui.build.onLink", { line: tx(l.name), other }) : t("boardui.build.between", { other });
   }
   return "";
 }
@@ -74,7 +79,7 @@ export function BuildTicket(props: { o: ActionOption; def: ProjectDef | undefine
           <Show when={upgrade()}><span class="small bw-ticket-up">{t("boardui.build.upgradeLine", { from: level(), to: level() + 1 })}</span></Show>
           <span class="small bw-ticket-site">{siteWords(model, o(), props.here)}</span>
           <Show when={offWords(model, price())}><span class="small bw-ticket-off">{offWords(model, price())}</span></Show>
-          <Show when={dealLine()}><span class="small bw-ticket-deal" data-testid="bw-ticket-deal">{dealLine()}</span></Show>
+          <Show when={dealLine()}><span class="small bw-ticket-deal" data-testid="bw-ticket-deal"><Tinted text={dealLine()} marks={measureMarks(model)} /></span></Show>
           <Show when={!o().allowed}><span class="small bw-ticket-why">{why()}</span></Show>
         </span>
         <span class="bw-ticket-fare">

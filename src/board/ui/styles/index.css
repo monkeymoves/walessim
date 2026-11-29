@@ -1,0 +1,17 @@
+/* The board's look (v2 and v3), one sheet to a job, in cascade order. Materials, type and motion
+   come from docs/design/design-system.md: paper sheets and strips, slate slips, ticket stock by
+   branch, hard south-east shadows, no radius except tickets and round things, red only for
+   provenance, cobalt only for the player's own preview. Shared tokens live in
+   docs/design/tokens.css; the measures' colours in its section 6a. wales.css (v3) loads after. */
+@import "./start.css";
+@import "./frame.css";
+@import "./strip.css";
+@import "./panels.css";
+@import "./build.css";
+@import "./cards.css";
+@import "./sheets.css";
+@import "./guide.css";
+@import "./timeline.css";
+@import "./term.css";
+@import "./marks.css";
+@import "./motion.css";

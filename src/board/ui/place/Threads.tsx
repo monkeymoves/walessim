@@ -11,7 +11,7 @@ import { hasKey, t, tn } from "../lang";
 import { StampButton, TabButton } from "../../../ui/parts";
 import type { BoardModel, PlaceDef } from "../../engine/api";
 import { councilName, tx } from "../words";
-import { CouncilClose } from "./LightPlace";
+import { CouncilClose } from "./CouncilClose";
 import { PlaceFacts } from "./PlaceFacts";
 import { threadNotes } from "./placeWords";
 
@@ -33,7 +33,7 @@ export function ThreadsPlace(props: { model: BoardModel; place: PlaceDef; onChoo
       <Show when={options().length} fallback={<NoBoard onChoose={() => props.onChoose([])} onLeave={props.onLeave} />}>
         {/* the council, the tests and the facts on the left, so the choices and Go sit in view at 1280 by 800 */}
         <div class="bp-light-side bp-threads-about">
-          <CouncilClose model={props.model} code={props.place.council} label={t("boardend.place.mapAria", { council: councilName(props.model, props.place.council) })} />
+          <CouncilClose code={props.place.council} focus={props.place.name.en} label={t("boardend.place.mapAria", { council: councilName(props.model, props.place.council) })} />
           <h3 class="t-3">{t("boardend.threads.tests")}</h3>
           <ul class="bp-tests">
             <For each={board()?.tests ?? []}>{(x) => <li><span class="strong">{tx(x.name)}</span> <span class="small">{tx(x.description)}</span></li>}</For>

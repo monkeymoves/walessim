@@ -1,4 +1,5 @@
-// The board's section of the rule book (docs/design/v2-board.md section 10): the boards and their
+// The board's section of the rule book (docs/design/v2-board.md section 10): how to play (the same
+// four lines as the start sheet, ./HowToPlay.tsx), the boards and their
 // map groups, the clock, the six measures and the real figures that seed them, the links and their
 // sources, every rule (game rules marked, and those you changed), every project, event trigger,
 // ending and chapter, and your changes. Each Why? on the board ends at one of these rule pages:
@@ -9,6 +10,7 @@ import { ConfidenceMark } from "../../parts";
 import { BookPage, MarginNote } from "../BookPage";
 import { BoardRulePage } from "./BoardRule";
 import { BoardsSection } from "./BoardsSection";
+import { HowToPlay } from "./HowToPlay";
 import { ChangedPage, ruleChanged } from "./BoardChanged";
 import { ChaptersPage, EndingsPage, EventsPage, LinksPage, ProjectsPage } from "./BoardLists";
 import { boardModel, boardModelError, ruleHref, rulesByTheme, sourceTitle, type BModel } from "./data";
@@ -74,6 +76,8 @@ function Contents(props: { m: BModel } & Nav): JSX.Element {
       margin={<MarginNote thread={false}><p class="small">{t("boardend.book.labels")}</p></MarginNote>}
     >
       <p class="story">{t("boardend.book.intro")}</p>
+      <h2 class="t-3">{t("boardui.how.title")}</h2>
+      <HowToPlay />
       <Show when={props.m.meta.fixture}><p class="small">{t("boardend.book.fixture")}</p></Show>
       <BoardsSection m={props.m} />
 

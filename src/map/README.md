@@ -15,6 +15,8 @@ A framework-free canvas renderer for the Papur v2 look (design/mockups/papur-v2.
 | `lens.ts` | Indicator value to sheet colour (sequential, diverging about a centre). Pure. |
 | `palette.ts` | Reads the CSS custom properties below, colour parsing and OKLab ramps. |
 | `hit.ts` | Point-in-polygon, label points, keyboard order and arrow-key neighbours. Pure. |
+| `declutter.ts`, `clearSpots.ts` | Keeping print apart: which names keep clear of each other, and where each mark (a place's number tags, the stitches, the board's marks) sits as near its point as it fits, clear of names and other marks. Pure. |
+| `placeKey.ts` | A place map's key: the lines it needs and each line's mark, drawn by the map's own glyphs. |
 | `geo.ts` | Loads and decodes `public/data/wales-geo.json`, the optional national rail file and place files. |
 | `fold.ts` | The fold-down and fold-up animation (Web Animations API, 1.2 s). |
 | `types.ts`, `index.ts` | Public types and exports. |
@@ -59,7 +61,7 @@ The map fills `host` (which it makes `position: relative` if static) and follows
 | `setSelected(code \| null)` | Lifts the authority and outlines it in twisted red thread. |
 | `setHighlight(codes)` | A region: other authorities wash pale, these are outlined in ink. `[]` clears. |
 | `focusLas(codes \| null)` | Eases the national view to fit these authorities (a council area or region, at most 4 times closer), or back to all of Wales with `null`. Markers of kind `stamp` draw a small inked tick in a circle (the notebook). |
-| `setStitches([{ id, at: { la } \| { x, y }, kind, label? }])` | Rings of cross-stitches; `kind` is `made-safe`, `planted`, `built` or `generic` (a small sign in the ring). Several at one place spiral apart. |
+| `setStitches([{ id, at: { la } \| { x, y }, kind, label?, count? }])` | Rings of cross-stitches; `kind` is `made-safe`, `planted`, `built` or `generic` (a small sign in the ring); `count` over 1 shows as a number on the ring. Each sits on its point or as near as it fits, clear of the names and of each other, with a fine thread back when moved. |
 | `setMarkers([{ id, x, y, kind, label?, size?, glyph? }])` | `tip` (a coal tip mound), `warning` (dashed amber circle, `size` x 6 km radius), `site` (a disc with `glyph`: coal, slate, copper, steel, energy, heritage, water), `town`, `pin`. Drawn under the names. |
 | `setLayers({ rail, towns, sites, peaks, labels, markers, stitches })` | Booleans, merged. |
 | `setThread({ la, to: [px, py] } \| null)` | A red thread from an authority to a point in host px (a panel's edge), as in the mockup. |
@@ -68,6 +70,7 @@ The map fills `host` (which it makes `position: relative` if static) and follows
 | `laOrder` | Authority codes in reading order (north to south in 30 km bands, west to east). |
 | `neighbour(code, "up" \| "down" \| "left" \| "right")` | Nearest authority that way, for arrow keys. |
 | `anchorOf(code)`, `project(x, y)`, `unproject(px, py)` | km frame and host px conversions for popovers. |
+| `takenBoxes()`, `clearBox()` | What the national sheet prints (names, houses, stitches) as host px boxes, and the part of the host clear of the padding, so marks drawn over the map keep clear of both. |
 
 **Events**: `map.on(name, fn)` returns an unsubscribe function.
 
@@ -92,6 +95,8 @@ map.on("placeItem", (id) => {
 map.place.setTokens(ids);             // the player's stitched items
 await map.exitPlace();
 ```
+
+Each selectable item's number tag is a 24 px target laid clear of the other tags, the place names and the stations, with a leader line back to the item. `keyItems(place, "tip" | "choice")` and `drawKeySwatch(ctx, item, palette, w, h)` give the key beside the map.
 
 `map.place` also has `zoomIn()`, `zoomOut()`, `resetZoom()`, `zoomTo(x, y, zoom)`, `focusItem(id)`, `anchorOf(id)` (an item's tag in host px) and `zoom`. Wheel zooms about the pointer, drag pans when zoomed in, two-finger pinch zooms. `map.zoomIn()` and `map.zoomOut()` forward to the place. `setBelowZone` also accepts polygon rings in km. Place state set before `enterPlace` is kept.
 

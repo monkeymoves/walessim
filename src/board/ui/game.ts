@@ -20,6 +20,7 @@ import { replayWithReports } from "./clock/replay";
 import { boardRules } from "../../ui/book/board/overrides";
 import { gameOverrides, rulesModel } from "./ruleChanges";
 import { moveOldSaves } from "./saves";
+import { endedKey, PICKED_KEY, runKey as runKeyOf } from "./saveKeys";
 
 export type Screen = "start" | "board" | "end";
 export type ColourBy = MeasureId | "backing" | "behind" | "none";
@@ -36,7 +37,8 @@ export const store = {
 
 export function createGame(model: BoardModel) {
   moveOldSaves(model.game.save_key);
-  const runKey = `${model.game.save_key}run`;
+  const runKey = runKeyOf(model.game.save_key);
+  const endedAt = endedKey(model.game.save_key);
   const guideKey = `${model.game.save_key}guide`;
 
   const [state, setState] = createSignal<BoardState | null>(null);
@@ -65,6 +67,8 @@ export function createGame(model: BoardModel) {
 
   const save = (s: BoardState) => {
     try { store.set(runKey, eng.encodeRun(s)); } catch (e) { console.warn("board: could not save", e); }
+    if (s.phase === "ended") store.set(endedAt, "1");
+    else store.remove(endedAt);
   };
 
   /**
@@ -145,6 +149,7 @@ export function createGame(model: BoardModel) {
     } catch (e) {
       console.warn("board: the saved game could not be replayed", e);
       store.remove(runKey);
+      store.remove(endedAt);
       return false;
     }
   }
@@ -165,6 +170,7 @@ export function createGame(model: BoardModel) {
 
   function newGame(): void {
     store.remove(runKey);
+    store.remove(endedAt);
     batch(() => { setState(null); clock.restore([]); setSelected(null); closeAll(); setScreen("start"); setSaveVersion((n) => n + 1); });
   }
 
@@ -209,8 +215,6 @@ export function createGame(model: BoardModel) {
 
 export type Game = ReturnType<typeof createGame>;
 
-/** The board last opened in this browser, so the picker opens on it and its saved game (a convenience only). */
-export const PICKED_KEY = "etifeddiaeth.board.picked";
 function rememberBoard(id: string): void { store.set(PICKED_KEY, id); }
 
 export const GameContext = createContext<Game>();

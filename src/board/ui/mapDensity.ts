@@ -3,8 +3,8 @@
  * is under 3 pixels a km, so the smallest councils are under 30 pixels across.
  *
  * - "Wales zoom" is the whole board of a board in groups, with no group and no council in focus.
- * - At Wales zoom a council shows its fill and at most one mark; build rings, pulses and momentum
- *   marks show only from group zoom in.
+ * - At Wales zoom a council shows its fill and at most one mark, and one stitch for its working
+ *   projects (with how many); build rings, pulses and momentum marks show only from group zoom in.
  * - A council drawn under 28 pixels across is not a click target at Wales zoom: a click on it
  *   zooms to its group. Every target is 24 pixels or more.
  * - Links at Wales zoom: rivers, and the strongest commuting link from each council.
@@ -12,6 +12,8 @@
  * Pure, tested in mapDensity.test.ts.
  */
 import type { BoardModel, CouncilCode, LinkDef } from "../engine/api";
+import type { Stitch } from "../../map";
+import { clearSpots } from "../../map/clearSpots";
 
 /** A council narrower than this, in pixels, is not a click target at Wales zoom. */
 export const MIN_COUNCIL_PX = 28;
@@ -103,19 +105,25 @@ export function oneMarkEach(marks: readonly WalesMark[]): WalesMark[] {
 }
 
 type Box = [number, number, number, number];
-const boxAt = (x: number, y: number): Box => [x - MARK_PX / 2, y - MARK_PX / 2, x + MARK_PX / 2, y + MARK_PX / 2];
 export const boxesOverlap = (a: Box, b: Box): boolean => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
 /**
- * Place the marks so no two overlap: each sits on its council's point and, if that is taken, moves
- * down a little at a time (never more than `MARK_PX * 3`) until it is clear.
+ * Place the marks so none overlaps another or what the map prints (`taken`: its names, houses
+ * and stitches): each sits on its council's point or as near as it fits (src/map/clearSpots.ts).
  */
-export function placeMarks(marks: readonly WalesMark[]): (WalesMark & { box: Box })[] {
-  const out: (WalesMark & { box: Box })[] = [];
-  for (const m of [...marks].sort((a, b) => RANK[a.kind] - RANK[b.kind] || a.council.localeCompare(b.council))) {
-    let y = m.y, box = boxAt(m.x, y);
-    for (let i = 0; i < 12 && out.some((p) => boxesOverlap(p.box, box)); i++) { y += MARK_PX / 4; box = boxAt(m.x, y); }
-    out.push({ ...m, y, box });
+export function placeMarks(marks: readonly WalesMark[], taken: readonly Box[] = []): (WalesMark & { box: Box })[] {
+  const sorted = [...marks].sort((a, b) => RANK[a.kind] - RANK[b.kind] || a.council.localeCompare(b.council));
+  const spots = clearSpots(sorted.map((m) => ({ x: m.x, y: m.y, w: MARK_PX, h: MARK_PX })), taken, { gap: 2 });
+  return sorted.map((m, i) => ({ ...m, x: spots[i]!.x, y: spots[i]!.y, box: spots[i]!.box }));
+}
+
+/** At Wales zoom, one stitch a place: the first there stands for the rest, with how many in all. */
+export function oneStitchEach(stitches: readonly Stitch[]): Stitch[] {
+  const out = new Map<string, Stitch>();
+  for (const st of stitches) {
+    const key = "la" in st.at ? st.at.la : `${st.at.x},${st.at.y}`;
+    const had = out.get(key);
+    out.set(key, had ? { ...had, count: (had.count ?? 1) + 1 } : { ...st });
   }
-  return out;
+  return [...out.values()];
 }

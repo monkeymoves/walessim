@@ -1,0 +1,35 @@
+/* Over the map: build rings, tip marks, news slips (MapMarks.tsx, placed by ../markLayout.ts), and
+   the colour picker with its key. They hide while the map moves. */
+
+.bw-marks { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; transition: opacity var(--dur-lift, 160ms) ease-out; }
+.bw-marks.moving { opacity: 0; transition: none; }
+.bw-marks-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* a build under way: a ring filling as it grows, with the season it opens beside it */
+.bw-ring-track { fill: var(--paper); stroke: rgba(27, 34, 38, 0.3); stroke-width: 3.5; }
+.bw-ring-fill { fill: none; stroke: var(--stitch-deep); stroke-width: 3.5; stroke-linecap: butt; }
+.bw-ring.keystone .bw-ring-track { stroke-width: 5; }
+.bw-ring.keystone .bw-ring-fill { stroke-width: 5; }
+.bw-ring-lead { stroke: var(--stitch-deep); stroke-width: 1; stroke-dasharray: 2 2; }
+.bw-ring-count { font-family: var(--font-grot); font-weight: var(--wght-grot-strong); font-size: 11px; fill: var(--ink); }
+.bw-ring-year { position: absolute; line-height: 1; padding: 1px 3px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-flat); font-weight: var(--wght-grot-strong); white-space: nowrap; }
+
+/* a council rising or slipping */
+.bw-tip-mark path { stroke: var(--paper); stroke-width: 2.5; stroke-linejoin: miter; paint-order: stroke; filter: drop-shadow(1px 1.5px 0 rgba(30, 36, 34, 0.35)); }
+.bw-tip-mark.rising path { fill: var(--ink); }
+.bw-tip-mark.slipping path { fill: var(--warn); }
+
+/* news on the map: a paper slip, slate for an event; a measure's words wear its ink (.m-ink) */
+.bw-news { position: absolute; white-space: nowrap; padding: 2px 6px; background: var(--paper) var(--grain); color: var(--ink); box-shadow: var(--shadow-flat); font-weight: var(--wght-grot-strong); }
+.bw-news.event { background: var(--slate); color: var(--on-slate); }
+
+/* ---------- colour the map by, and its key ---------- */
+.bw-colour { position: absolute; left: 16px; bottom: 14px; z-index: 8; width: 232px; padding: 10px 12px 10px; display: grid; gap: 6px; }
+.bw-select {
+  font-size: var(--size-ui); font-stretch: var(--wdth-ui); font-weight: var(--wght-grot-strong);
+  background: var(--paper); border: 0; border-radius: var(--radius-cut); padding: 5px 8px; min-height: 32px;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+/* the widest offcut is 60px (atlas.css), so the key keeps the atlas's column and no swatch touches its words */
+.bw-offcuts li { height: 18px; }
+.bw-colour-note { color: var(--ink-2); }

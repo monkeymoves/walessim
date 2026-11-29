@@ -1,0 +1,101 @@
+/* Cards in the lane: warnings on slate (pinned, torn, askew), the soft clock stops on paper, the
+   answer to an event, and the tabs of warnings passed by unread.
+
+   The lane (cold playtest 9, must fix 4: cards sat over the build menu and its Build button) runs
+   between the left column and the right column (frame.css names their widths). A card is centred
+   in it, never wider than it, and scrolls inside itself rather than run under the ticker. */
+
+/* ---------- the slate slip: a warning, or an event to answer ---------- */
+.bw-slip, .bw-respond {
+  position: absolute; left: 18px; top: 22px; width: 292px; z-index: 12;
+  background: var(--slate) var(--grain); background-blend-mode: overlay; color: var(--on-slate);
+  padding: 18px 18px 26px;
+  transform: rotate(-1.3deg);
+  filter: drop-shadow(3px 5px 0 rgba(30, 36, 34, 0.34));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 96% 100%, 91% calc(100% - 6px), 86% calc(100% - 1px), 80% calc(100% - 7px), 73% calc(100% - 2px), 67% calc(100% - 8px), 60% calc(100% - 3px), 53% calc(100% - 7px), 46% calc(100% - 1px), 39% calc(100% - 6px), 32% calc(100% - 2px), 25% calc(100% - 8px), 18% calc(100% - 3px), 11% calc(100% - 7px), 5% calc(100% - 1px), 0 calc(100% - 5px));
+  animation: bw-in var(--dur-slide) var(--ease-paper);
+}
+.bw-respond { z-index: 23; }
+.bw-slip-pin { position: absolute; left: 50%; top: 6px; width: 11px; height: 11px; border-radius: var(--radius-round); background: var(--brass); box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.28), 1px 2px 0 rgba(20, 24, 26, 0.45); }
+.bw-slip-from { color: var(--on-slate-2); }
+.bw-slip-title { display: block; margin-top: 4px; color: var(--on-slate); }
+.bw-slip-say { font-weight: 540; line-height: 1.35; }
+.bw-slip-where, .bw-slip-ready, .bw-slip-future { color: var(--on-slate-2); }
+.bw-slip-ready { padding-top: 8px; border-top: 1px solid var(--slate-2); }
+.bw-slip .small, .bw-respond .small { color: var(--on-slate-2); }
+.bw-slip-game { color: var(--on-slate-2); margin-top: 2px; }
+.bw-slip-held { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--slate-2); }
+.bw-slip-close { position: absolute; right: 8px; top: 8px; color: var(--on-slate); }
+.bw-respond-list { display: grid; gap: 8px; margin-top: 8px; }
+.bw-respond-list li { display: grid; gap: 3px; justify-items: start; }
+
+/* ---------- in the lane ---------- */
+.bw-stage .bw-lane, .bw-stage .bw-respond {
+  position: absolute; top: 18px; bottom: auto;
+  left: calc(var(--bw-left-col) + var(--bw-lane-gap)); right: calc(var(--bw-right-col) + var(--bw-lane-gap));
+  width: auto; max-width: 360px; margin: 0 auto; box-sizing: border-box;
+  max-height: calc(100% - 18px - var(--bw-lane-foot)); overflow-y: auto; overscroll-behavior: contain;
+}
+.bw-stage .bw-slip.bw-lane, .bw-stage .bw-respond { max-width: 340px; }
+
+/* ---------- a soft stop: one line, Look and Carry on ---------- */
+.bw-stop {
+  z-index: 22; padding: 14px 16px 14px;
+  display: grid; gap: 6px; justify-items: start;
+  background: var(--paper) var(--grain); box-shadow: var(--lit-edge), var(--shadow-held);
+  animation: bw-slide var(--dur-slide) var(--ease-paper);
+}
+.bw-stop.on-slate {
+  background: var(--slate) var(--grain); background-blend-mode: overlay; color: var(--on-slate); transform: rotate(-1.3deg);
+  box-shadow: none; filter: drop-shadow(3px 5px 0 rgba(30, 36, 34, 0.34)); padding-top: 20px;
+}
+.bw-stop.on-slate .bw-stop-when, .bw-stop.on-slate .bw-stop-note { color: var(--on-slate-2); }
+.bw-stop.on-slate .bw-stop-title { color: var(--on-slate); }
+.bw-stop-when { color: var(--ink-2); }
+.bw-stop-line { font-family: var(--font-print); font-size: 15px; line-height: 1.45; max-width: 34ch; }
+/* the top margin is the room the needs-you tab takes above Carry on (clock/needs.css) */
+.bw-stop-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 24px; }
+.bw-stop-choose { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bw-stop-note { color: var(--ink-2); }
+.bw-stop-keystone { border-top: 4px solid var(--ink); }
+.bw-stop-runup { border-top: 4px solid var(--slate); }
+.bw-stop-runup .bw-stop-lines .small { color: var(--ink-2); }
+.bw-stop-count { color: var(--ink-2); font-weight: var(--wght-grot-strong); }
+.bw-stop.on-slate .bw-stop-count { color: var(--on-slate-2); }
+.bw-stop-lines { display: grid; gap: 6px; }
+.bw-stop-window { color: var(--ink-2); }
+.bw-stop.on-slate .bw-stop-window { color: var(--on-slate-2); }
+.bw-stop-all { margin-top: 2px; }
+.bw-stop.on-slate .bw-stop-all { color: var(--on-slate); }
+.bw-stop-flip { margin-left: 2px; white-space: nowrap; }
+.bw-after { color: var(--ink-2); margin-top: 6px; }
+.on-slate .bw-after { color: var(--on-slate-2); }
+/* an ink link drawn as a button has no button face (the browser's white face hid its light words
+   on the slate warning card), and on slate it reads light (cold playtest 10, must fix 5).
+   tests/e2e/board-fix3.spec.ts checks the contrast of every button and link on every card. */
+.bw button.inklink { background: none; border: 0; padding: 0; border-radius: 0; }
+.bw .on-slate .inklink { color: var(--on-slate); }
+/* a card takes the focus itself (must fix 10): no ring for a focus the player did not move */
+.bw-stop:focus:not(:focus-visible), .bw-respond:focus:not(:focus-visible), .bw-term:focus:not(:focus-visible) { outline: none; }
+
+/* ---------- warnings passed by unread: slate tabs pinned at the head of the lane while it is free ---------- */
+.bw-stage .bw-unread {
+  position: absolute; top: 18px; z-index: 12;
+  left: calc(var(--bw-left-col) + var(--bw-lane-gap)); right: calc(var(--bw-right-col) + var(--bw-lane-gap));
+  max-width: 360px; margin: 0 auto; display: grid; gap: 4px; justify-items: start; pointer-events: none;
+}
+.bw-unread > * { pointer-events: auto; }
+.bw-unread-title { color: var(--ink); background: var(--paper); padding: 1px 6px; box-shadow: var(--shadow-flat); }
+.bw-unread-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.bw-unread-slip {
+  position: relative; border: 0; cursor: pointer; text-align: left; padding: 7px 12px 7px 22px;
+  background: var(--slate) var(--grain); background-blend-mode: overlay; color: var(--on-slate);
+  font: inherit; font-size: var(--size-label); font-weight: var(--wght-grot-strong); box-shadow: var(--shadow-slate); transform: rotate(-0.8deg);
+}
+.bw-unread-slip:hover { background-color: #3f4652; }
+.bw-unread-slip .bw-slip-pin { position: absolute; left: 8px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: var(--radius-round); background: var(--brass); }
+
+/* 1280 x 800 */
+@media (max-width: 1360px) {
+  .bw-slip, .bw-respond { width: 262px; }
+}

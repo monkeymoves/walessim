@@ -1,0 +1,53 @@
+/* The start: the sheet with how to play, the promises and Start, over the map. The board picker
+   and the four-promise layout are in ../wales.css. */
+
+.bw { position: relative; min-height: 100vh; }
+.bw-notice { max-width: 520px; margin: 48px auto; padding: 22px 24px; display: grid; gap: 12px; justify-items: start; }
+.bw-honest { color: var(--ink-2); font-style: italic; }
+.bw-catch { color: var(--warn-on-stock); }
+
+.bw-start { position: relative; height: 100vh; min-height: 640px; overflow: hidden; }
+.bw-start-map { position: absolute; inset: 0; box-shadow: var(--shadow-well); }
+.bw-start-sheet {
+  position: absolute; left: 36px; top: 28px; bottom: 28px; width: 600px; z-index: 5;
+  padding: 18px 34px 20px; overflow: auto;
+  display: flex; flex-direction: column; gap: 10px;
+  animation: settle var(--dur-fold) var(--ease-paper) both;
+}
+.bw-start-top { display: flex; justify-content: space-between; align-items: center; }
+.bw-start-title { padding-bottom: 10px; border-bottom: 3px solid var(--ink); }
+.bw-start-title .other { font-size: 19px; }
+.bw-start-pitch { font-size: 18px; line-height: 1.45; max-width: 40ch; }
+/* how to play (src/ui/book/board/HowToPlay.tsx): four short lines on a ruled edge, as the build menu's branch note */
+.bw-how { display: grid; gap: 3px; margin: 0; padding: 2px 0 2px 12px; list-style: none; border-left: 3px solid var(--ink); color: var(--ink); font-size: 14px; line-height: 1.4; }
+.bw-how b { font-weight: var(--wght-grot-strong); }
+@media (max-height: 860px) { .bw-how { font-size: 13px; line-height: 1.3; gap: 2px; } .bw-start-pitch { font-size: 16px; } }
+.bw-fixture { background: var(--warn-paper); color: var(--ink); padding: 5px 10px 5px 26px; position: relative; }
+.bw-fixture::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 16px; background: var(--warn-hatch); }
+.bw-start-resume { display: flex; align-items: center; gap: 14px; }
+.bw-start-ask { margin-top: 6px; }
+.bw-starts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.bw-startcard {
+  display: grid; align-content: start; gap: 6px; text-align: left;
+  border: 0; padding: 12px 12px 12px; min-height: 186px;
+  background: var(--paper-2) var(--grain); color: var(--ink);
+  box-shadow: var(--lit-edge), var(--shadow-sheet);
+  border-radius: var(--radius-worn);
+  transition: transform var(--dur-lift) var(--ease-paper), box-shadow var(--dur-lift) var(--ease-paper);
+}
+.bw-startcard:hover { transform: translate(var(--lift-x), var(--lift-y)); box-shadow: var(--lit-edge), var(--shadow-lifted); }
+.bw-startcard.chosen { background-color: var(--ticket-buff); box-shadow: var(--lit-edge), var(--shadow-lifted), inset 0 0 0 2px var(--ink); transform: translate(var(--lift-x), var(--lift-y)); }
+.bw-startcard-icon { color: var(--ink); }
+.bw-startcard-name { display: block; }
+.bw-startcard-pitch { color: var(--ink); }
+.bw-startcard-free { color: var(--ink-2); margin-top: auto; padding-top: 6px; border-top: var(--perforation); }
+.bw-start-promise { color: var(--ink); }
+.bw-start-go { display: flex; align-items: center; gap: 16px; margin-top: 4px; }
+.bw-start-go .btn { min-width: 200px; }
+.bw-start-honest { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--rule); }
+
+/* 1280 x 800 */
+@media (max-width: 1360px) {
+  .bw-start-top { gap: 12px; }
+  .bw-start-sheet { width: 540px; }
+}

@@ -18,10 +18,14 @@ import type { BoardModel, CouncilCode, ProjectState, Site } from "../engine/api"
 import { stepsOf } from "../engine/api";
 import { useGame } from "./game";
 import { oneMarkEach, placeMarks, MARK_PX, type WalesMark } from "./mapDensity";
-import { groupBy, layoutSlips, type Slip } from "./markLayout";
+import { groupBy, HEIGHT, layoutSlips, widthOf, type Slip } from "./markLayout";
+import { clearSpots } from "../../map/clearSpots";
+import { isMeasure } from "./measureColours";
 import { councilName, measureName, projectName, signed, tx, whenWords } from "./words";
 
 const RING_R = 9;
+/** A momentum mark's box, in px (its triangle is 16 across). */
+const TIP_PX = 18;
 
 /** Host pixels of a site: a council's label point, or the middle of its rail link. */
 function siteAt(model: BoardModel, map: PaperMap, site: Site): [number, number] | null {
@@ -48,8 +52,15 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
   const model = game.model;
   const wales = () => !!props.wales?.();
 
+  /** What the map prints under the marks (names, houses, stitches), so the marks keep clear of it. */
+  const taken = createMemo(() => {
+    props.view();
+    game.state();
+    return props.map()?.takenBoxes() ?? [];
+  });
+
   /** One ring per site: the soonest build there leads, the rest are counted. */
-  const rings = createMemo<Ring[]>(() => {
+  const rawRings = createMemo<Ring[]>(() => {
     props.view();
     const m = props.map(), s = game.state();
     if (!m || !s || wales()) return [];
@@ -67,7 +78,7 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
     });
   });
 
-  const tips = createMemo(() => {
+  const rawTips = createMemo(() => {
     props.view();
     const m = props.map(), s = game.state();
     if (!m || !s || wales()) return [];
@@ -78,6 +89,20 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
     });
   });
 
+  /** Rings and momentum marks, each where it asks to sit or as near as it fits, clear of each other and of the map's print. */
+  const placed = createMemo(() => {
+    const rs = rawRings(), ts = rawTips();
+    const ringPx = (r: Ring) => 2 * (r.keystone ? RING_R + 3 : RING_R) + 4;
+    const spots = clearSpots([...rs.map((r) => ({ x: r.x, y: r.y, w: ringPx(r), h: ringPx(r) })), ...ts.map((m) => ({ x: m.x, y: m.y, w: TIP_PX, h: TIP_PX }))], taken(), { gap: 2, within: props.map()?.clearBox() });
+    return {
+      rings: rs.map((r, i) => ({ ...r, x: spots[i]!.x, y: spots[i]!.y, from: Math.hypot(spots[i]!.x - r.x, spots[i]!.y - r.y) > 14 ? [r.x, r.y - 22] as const : null })),
+      tips: ts.map((m, i) => ({ ...m, x: spots[rs.length + i]!.x, y: spots[rs.length + i]!.y })),
+      boxes: spots.map((p) => p.box),
+    };
+  });
+  const rings = () => placed().rings;
+  const tips = () => placed().tips;
+
   /**
    * The words on the map: what finished and landed in the step that has just run, the year's
    * biggest changes on the councils they happened in (the same lines as the ticker), and each
@@ -87,7 +112,7 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
     props.view();
     const m = props.map(), s = game.state();
     if (!m || !s || wales()) return [];
-    const out: (Slip & { kind: SlipKind })[] = [];
+    const out: (Slip & { kind: SlipKind; measure?: string })[] = [];
     const r = game.clock.last();
     if (r && r.step === s.step - 1) {
       for (const id of r.finished) {
@@ -107,11 +132,16 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
     for (const l of lines) {
       if (l.kind !== "year" || l.step !== latest || !l.line.council) continue;
       const at = m.anchorOf(l.line.council);
-      if (at) out.push({ key: `y${l.id}`, x: at[0], y: at[1] - 46, centre: true, up: true, rank: 0, kind: l.line.delta >= 0 ? "up" : "down", text: `${measureName(model, l.line.quantity)} ${signed(l.line.delta)}` });
+      if (at) out.push({ key: `y${l.id}`, x: at[0], y: at[1] - 46, centre: true, up: true, rank: 0, kind: l.line.delta >= 0 ? "up" : "down", text: `${measureName(model, l.line.quantity)} ${signed(l.line.delta)}`, measure: l.line.quantity });
     }
-    for (const g of rings()) out.push({ key: `r${g.id}`, x: g.x + (g.keystone ? 15 : 12), y: g.y - 8, rank: 2, kind: "ring", text: g.label });
     const kinds = new Map(out.map((x) => [x.key, x.kind]));
-    return layoutSlips(out).map((p) => ({ ...p, kind: kinds.get(p.key)! }));
+    const measures = new Map(out.map((x) => [x.key, x.measure]));
+    const news = layoutSlips(out, [...taken(), ...placed().boxes]).map((p) => ({ ...p, kind: kinds.get(p.key)!, measure: measures.get(p.key) }));
+    // each ring's season beside it, on whichever side is clear (src/map/clearSpots.ts)
+    const rs = rings();
+    const at = clearSpots(rs.map((g) => ({ x: g.x, y: g.y, w: widthOf(g.label), h: HEIGHT, dx: widthOf(g.label) / 2 + (g.keystone ? 15 : 12), dy: 0 })), [...taken(), ...placed().boxes, ...news.map((n) => n.box)], { gap: 2, within: props.map()?.clearBox() });
+    const years = rs.map((g, i) => ({ key: `r${g.id}`, x: at[i]!.box[0], y: at[i]!.box[1], rank: 2, text: g.label, box: at[i]!.box, kind: "ring" as SlipKind, measure: undefined }));
+    return [...news, ...years];
   });
 
   /** At Wales zoom: the same news as the slips, one small mark a council, its words in the tip. */
@@ -144,12 +174,16 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
     }
     // a council with a warned event already carries the map's warning circle: that is its one mark
     const warned = new Set((game.forecast()?.warnings ?? []).map((w) => w.councils[0]));
-    return placeMarks(oneMarkEach(out.filter((x) => model.game.councils.includes(x.council) && !warned.has(x.council))));
+    return placeMarks(oneMarkEach(out.filter((x) => model.game.councils.includes(x.council) && !warned.has(x.council))), taken());
   });
 
   return (
     <div class="bw-marks" classList={{ moving: !!props.moving?.() }} aria-hidden="true">
       <svg class="bw-marks-svg">
+        {/* a ring moved off its site to keep clear keeps a fine thread back to it */}
+        <For each={rings().filter((r) => r.from)}>
+          {(r) => <line class="bw-ring-lead" x1={r.from![0]} y1={r.from![1]} x2={r.x} y2={r.y} />}
+        </For>
         <For each={rings()}>
           {(r) => (
             <g transform={`translate(${r.x} ${r.y})`} class="bw-ring" classList={{ keystone: r.keystone }}>
@@ -182,7 +216,8 @@ export function MapMarks(props: { map: Accessor<PaperMap | null>; view: Accessor
         {(n) => (
           <span
             class={n.kind === "ring" ? "bw-ring-year small data" : `bw-news bw-news-${n.kind} small`}
-            classList={{ event: n.kind === "event" }}
+            classList={{ event: n.kind === "event", "m-ink": isMeasure(n.measure) }}
+            data-measure={isMeasure(n.measure) ? n.measure : undefined}
             style={{ left: `${n.box[0]}px`, top: `${n.box[1]}px` }}
           >{n.text}</span>
         )}

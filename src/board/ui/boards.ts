@@ -8,6 +8,7 @@
  */
 import { createContext, useContext, type Accessor } from "solid-js";
 import type { BoardIndex } from "../model";
+import { runKey } from "./saveKeys";
 
 /** One board as the picker shows it. `about` is the board's two lines, when the build writes them. */
 export type BoardEntry = BoardIndex["boards"][number];
@@ -33,7 +34,7 @@ export function sharedPrefix(boardSaveKey: string, boardId: string): string {
 
 /** The boards with a game saved in this browser, by id. */
 export function boardsWithSaves(offered: readonly BoardEntry[], prefix: string, get: (key: string) => string | null): Set<string> {
-  return new Set(offered.filter((b) => !!get(`${prefix}${b.id}.run`)).map((b) => b.id));
+  return new Set(offered.filter((b) => !!get(runKey(`${prefix}${b.id}.`))).map((b) => b.id));
 }
 
 /** What the picker needs from the route: the boards, the one chosen, and how to choose. */

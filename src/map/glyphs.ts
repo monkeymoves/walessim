@@ -130,6 +130,16 @@ export function stitchSign(ctx: Ctx, x: number, y: number, kind: string, pal: Pa
   ctx.restore();
 }
 
+/** A small ink disc with a number: how many marks one stands for. */
+export function countBadge(ctx: Ctx, x: number, y: number, text: string, pal: Palette): void {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fillStyle = pal.ink; ctx.fill();
+  ctx.strokeStyle = pal.paper; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.font = `700 10.5px ${pal.fontSans}`; ctx.fillStyle = pal.paper; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, x, y + 0.5);
+  ctx.restore();
+}
+
 /** A dashed amber circle, for warnings and ripples. */
 export function warningCircle(ctx: Ctx, x: number, y: number, r: number, pal: Palette): void {
   ctx.save();
@@ -153,11 +163,16 @@ export function stationTicket(ctx: Ctx, x: number, y: number, pal: Palette, scal
   ctx.beginPath(); ctx.arc(x, y, 1.3 * scale, 0, Math.PI * 2); ctx.fillStyle = pal.threadRed; ctx.fill();
 }
 
-export function facilityGlyph(ctx: Ctx, kind: string, x: number, y: number, pal: Palette, small: boolean): void {
+/** A bus stop: a small white disc with a dark rim. */
+export function busStop(ctx: Ctx, x: number, y: number, r: number): void {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = "#FBFBF8"; ctx.fill(); ctx.strokeStyle = "#3A4247"; ctx.lineWidth = 0.7; ctx.stroke();
+}
+
+/** A school, chapel, surgery, institute or other public building, drawn `scale` times its plain size. */
+export function facilityGlyph(ctx: Ctx, kind: string, cx: number, cy: number, pal: Palette, scale = 1): void {
   ctx.save();
-  if (small && kind === "place_of_worship") {
-    ctx.beginPath(); ctx.arc(x, y, 1.7, 0, Math.PI * 2); ctx.fillStyle = "#4A4F52"; ctx.fill(); ctx.restore(); return;
-  }
+  ctx.translate(cx, cy); ctx.scale(scale, scale);
+  const x = 0, y = 0;
   switch (kind) {
     case "school":
       ctx.fillStyle = "#FBFBF8"; ctx.fillRect(x - 3, y - 3, 6, 6); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.strokeRect(x - 3, y - 3, 6, 6);
@@ -177,22 +192,30 @@ export function facilityGlyph(ctx: Ctx, kind: string, x: number, y: number, pal:
       ctx.beginPath(); ctx.moveTo(x - 2.4, y + 2.2); ctx.lineTo(x - 2.4, y - 0.4); ctx.arc(x, y - 0.4, 2.4, Math.PI, 0); ctx.lineTo(x + 2.4, y + 2.2); ctx.lineWidth = 1; ctx.stroke();
       break;
     default:
-      ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fillStyle = pal.ink3; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fillStyle = pal.ink3; ctx.fill(); ctx.strokeStyle = "#FBFBF8"; ctx.lineWidth = 0.6; ctx.stroke();
   }
   ctx.restore();
 }
 
-/** A small square number tag with a leader line to its item. */
-export function numberTag(ctx: Ctx, x: number, y: number, tx: number, ty: number, text: string, fill: string, ring: string | null, font: string): void {
+/** The least side of a number tag, in px: a target big enough to read and click (item 7). */
+export const TAG_PX = 24;
+/** The number tags' type: bold, and big enough to read at a glance. */
+export const tagFont = (sans: string): string => `700 13px ${sans}`;
+
+/** How wide a number tag is for its text (set `ctx.font` to `tagFont` first). */
+export const tagWidth = (ctx: Ctx, text: string): number => Math.max(TAG_PX, Math.ceil(ctx.measureText(text).width) + 12);
+
+/** A square number tag in its box, with a leader line back to its item at (x, y). */
+export function numberTag(ctx: Ctx, x: number, y: number, box: readonly [number, number, number, number], text: string, fill: string, ring: string | null, font: string): void {
+  const [l, t, r, b] = box, tx = (l + r) / 2, ty = (t + b) / 2;
   ctx.save();
-  ctx.strokeStyle = "#1F2A30"; ctx.lineWidth = 0.8;
+  ctx.strokeStyle = "#1F2A30"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
+  withShadow(ctx, () => { ctx.fillStyle = fill; ctx.fillRect(l, t, r - l, b - t); });
+  ctx.strokeStyle = ring ?? "rgba(250,250,246,.7)"; ctx.lineWidth = ring ? 2 : 1; ctx.strokeRect(l + 1.5, t + 1.5, r - l - 3, b - t - 3);
   ctx.font = font;
-  const w = Math.max(17, ctx.measureText(text).width + 8);
-  withShadow(ctx, () => { ctx.fillStyle = fill; ctx.fillRect(tx - w / 2, ty - 7.5, w, 15); });
-  if (ring) { ctx.strokeStyle = ring; ctx.lineWidth = 1.2; ctx.strokeRect(tx - w / 2, ty - 7.5, w, 15); }
   ctx.fillStyle = "#FAFAF6"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(text, tx + 0.5, ty + 0.8);
+  ctx.fillText(text, tx + 0.5, ty + 1);
   ctx.restore();
 }
 

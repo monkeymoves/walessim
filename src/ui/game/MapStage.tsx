@@ -13,6 +13,7 @@ import { useGame } from "./context";
 import { cardRegions, regionLas } from "./names";
 import { cardIndicator } from "./mapFacts";
 import { inplay, noteArea, noteSource, resetInplay } from "./inplay";
+import { PLACE_KEY_PX } from "../place/PlaceKey";
 import {
   AreaPanel, chooseRegion, CompareKey, focusCard, LookUpOverlay, MapControls, NotebookKeeper, openArea, RegionCompare, SelectionLine, showWales, stampMarkers, WalesPanel,
 } from "./MapPanels";
@@ -152,7 +153,8 @@ export function MapStage(props: { children?: JSX.Element }): JSX.Element {
     const s = game.state();
     const card = !ui.inPlace() && !ended && s?.step === "plan" && !!game.selected() && !game.trace() && !game.ledgerOpen();
     const w = host.clientWidth, h = host.clientHeight;
-    const left = ui.inPlace() || ended ? 16 : panel ? (ui.regionPick() ? (w < 1000 ? 306 : 326) : 364) : Math.min(300, Math.round(w * 0.3));
+    // a place open: its map key sits down the left (place/PlaceKey.tsx), so the map starts after it
+    const left = ended ? 16 : ui.inPlace() ? PLACE_KEY_PX + 30 : panel ? (ui.regionPick() ? (w < 1000 ? 306 : 326) : 364) : Math.min(300, Math.round(w * 0.3));
     const bottom = ui.inPlace() || ended ? 16 : 40;
     // playtest 7, item 10: the card gets room only so far as Wales keeps about three quarters of the
     // size it has at full height; past that the card sits over Wales's eastern edge, never squeezing it

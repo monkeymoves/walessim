@@ -10,6 +10,8 @@ import type { Source } from "../../model/schema";
 import type { BoardModel, CouncilView, MeasureId, PreviewChange } from "../engine/api";
 import { eventNoun, RISK_KINDS, stepsOf } from "../engine/api";
 import { Bar } from "./Bar";
+import { Tinted } from "./Tinted";
+import { changeMarks, measureMarks } from "./measureColours";
 import * as eng from "./engine";
 import { useGame } from "./game";
 import { CouncilLinks } from "./CouncilLinks";
@@ -142,7 +144,7 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
           </Show>
           <Show when={v().deal && v().deal!.kept === null}>
             <div class="warnstrip small" data-testid="bw-council-deal">
-              <span>{dealWords(model, game.state()!, v().deal!).what}</span>
+              <span><Tinted text={dealWords(model, game.state()!, v().deal!).what} marks={changeMarks(model, v().deal!.measure)} /></span>
               <For each={dealProjectLines(model, game.state()!, v().deal!)}>{(line) => <span class="bw-deal-project">{line}</span>}</For>
             </div>
           </Show>
@@ -154,12 +156,12 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
             <Show when={holds() && (holds()!.lines.length || holds()!.lifts.length || leverLine())}>
               <section class="bw-sec bw-holds" data-testid="bw-holds">
                 <h3 class="label">{t("boardui.holds.title", { at: num(backsAtOf(model)) })}</h3>
-                <Show when={leverLine()}><p class="small bw-lever" data-testid="bw-lever"><b>{leverLine()}</b></p></Show>
-                <ul class="small bw-holds-list"><For each={holds()!.lines}>{(line) => <li>{line}</li>}</For></ul>
+                <Show when={leverLine()}><p class="small bw-lever" data-testid="bw-lever"><b><Tinted text={leverLine()} marks={measureMarks(model)} /></b></p></Show>
+                <ul class="small bw-holds-list"><For each={holds()!.lines}>{(line) => <li><Tinted text={line} marks={measureMarks(model)} /></li>}</For></ul>
                 <Show when={holds()!.rule}><p class="small bw-honest">{holds()!.rule}</p></Show>
                 <Show when={holds()!.lifts.length} fallback={<p class="small">{t("boardui.holds.noLift")}</p>}>
                   <p class="small"><b>{t("boardui.holds.lift")}</b></p>
-                  <ul class="small bw-holds-lifts"><For each={holds()!.lifts}>{(l) => <li>{liftWords(model, l)}</li>}</For></ul>
+                  <ul class="small bw-holds-lifts"><For each={holds()!.lifts}>{(l) => <li><Tinted text={liftWords(model, l)} marks={l.lifts.flatMap((x) => changeMarks(model, x.measure, x.delta))} /></li>}</For></ul>
                 </Show>
               </section>
             </Show>
@@ -172,9 +174,9 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
             <ul class="bw-measures">
               <For each={v().measures}>
                 {(m) => (
-                  <li classList={{ asked: v().asking.includes(m.id) }}>
-                    <span class="bw-m-name label">{measureName(model, m.id)}</span>
-                    <span class="bw-m-value data">{outOf10(m.score, estimate())}</span>
+                  <li classList={{ asked: v().asking.includes(m.id) }} data-measure={m.id}>
+                    <span class="bw-m-name label m-ink">{measureName(model, m.id)}</span>
+                    <span class="bw-m-value data m-ink">{outOf10(m.score, estimate())}</span>
                     <Bar measure={m.id} value={m.score} was={m.seed} ghost={ghost(m.id)} label={`${measureName(model, m.id)}: ${outOf10(m.score, estimate())}`} />
                     <span class="bw-m-change small data">
                       <Show when={Math.abs(ghost(m.id)) >= 0.05} fallback={
@@ -191,10 +193,10 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
                 )}
               </For>
             </ul>
-            <p class="small bw-asking">{t("boardui.council.asking", { a: measureName(model, v().asking[0]!), b: measureName(model, v().asking[1]!) })}</p>
+            <p class="small bw-asking"><Tinted text={t("boardui.council.asking", { a: measureName(model, v().asking[0]!), b: measureName(model, v().asking[1]!) })} marks={v().asking.flatMap((m) => changeMarks(model, m))} /></p>
 
             <section class="bw-sec">
-              <h3 class="label">{t("boardui.council.real", { measure: measureName(model, shownMeasure() ?? v().asking[0]!) })}</h3>
+              <h3 class="label"><Tinted text={t("boardui.council.real", { measure: measureName(model, shownMeasure() ?? v().asking[0]!) })} marks={changeMarks(model, shownMeasure() ?? v().asking[0]!)} /></h3>
               <ul class="bw-real">
                 <For each={real()}>
                   {(r) => (

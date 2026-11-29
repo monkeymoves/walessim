@@ -77,7 +77,7 @@
  "stop.election": "The {year} election is in. See who backs you.",
  "stop.ended": "It is May 2050. Your time is up.",
  "stop.warning": "Coming to {council} soon: {event}.",
- "stop.warning.gathered": "Warnings for the year ahead: {n}.",
+ "stop.warning.gathered": "Warnings for the year ahead.",
  "stop.warning.line": "{event}, in {council}.",
  "stop.warning.line_group": "{group}: {event}, in {council}.",
  "stop.called_off": "Called off in {council}: {event}. Stopped by what you built there: {project}.",

@@ -17,6 +17,8 @@ const signed1 = (n: number): string => {
   return (r > 0 ? "+" : r < 0 ? "\u2212" : "") + formatNum(Math.abs(r), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 };
 import { changes, END_LENSES, scaleOf, valuesOf, type EndLens } from "./view";
+import { MeasureInk } from "../Tinted";
+import { isMeasure } from "../measureColours";
 
 export function lensName(model: BoardModel, by: EndLens): string {
   if (by === "all") return t("boardend.lens.all");
@@ -49,7 +51,7 @@ export function ThenNow(props: { model: BoardModel; frames: Frame[]; mostChanged
       <div class="be-lenses" role="radiogroup" aria-label={t("boardend.thenNow.by")}>
         <For each={END_LENSES}>
           {(l) => (
-            <button type="button" role="radio" class="be-lens" aria-checked={by() === l} onClick={() => setBy(l)}>
+            <button type="button" role="radio" class="be-lens" classList={{ "m-ink": isMeasure(l) }} data-measure={isMeasure(l) ? l : undefined} aria-checked={by() === l} onClick={() => setBy(l)}>
               {lensName(model, l)}
             </button>
           )}
@@ -77,7 +79,7 @@ export function ThenNow(props: { model: BoardModel; frames: Frame[]; mostChanged
           {(r) => (
             <li>
               <span class="strong">{councilName(model, r.code)}</span>{" "}
-              <span class="small">{t("boardend.thenNow.change", { from: lensValue(by(), r.from, false), to: lensValue(by(), r.to, true), d: signed1(r.delta) })}</span>
+              <MeasureInk measure={by()} class="small">{t("boardend.thenNow.change", { from: lensValue(by(), r.from, false), to: lensValue(by(), r.to, true), d: signed1(r.delta) })}</MeasureInk>
             </li>
           )}
         </For>
@@ -100,9 +102,9 @@ function ByGroup(props: { model: BoardModel; first: Frame; last: Frame; by: EndL
           {(g) => (
             <li data-group={g.id}>
               <details class="be-group">
-                <summary><span class="strong">{tx(g.name)}</span>{" "}<span class="small">{change(g.from, g.to, g.delta)}</span></summary>
+                <summary><span class="strong">{tx(g.name)}</span>{" "}<MeasureInk measure={props.by} class="small">{change(g.from, g.to, g.delta)}</MeasureInk></summary>
                 <ul class="small be-group-councils">
-                  <For each={g.councils}>{(c) => <li>{councilName(props.model, c.code)}: {change(c.from, c.to, c.delta)}</li>}</For>
+                  <For each={g.councils}>{(c) => <li>{councilName(props.model, c.code)}: <MeasureInk measure={props.by}>{change(c.from, c.to, c.delta)}</MeasureInk></li>}</For>
                 </ul>
               </details>
             </li>

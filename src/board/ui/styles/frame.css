@@ -1,0 +1,27 @@
+/* The board's frame: the top strip, the stage with the map, the time line along the foot. */
+
+.bw-board { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; min-height: 640px; }
+/* The stage holds three columns: the build menu on the left, the council panel on the right and
+   the lane between them, where cards sit (cards.css). The column sizes are named here once:
+   build.css .bw-build is 14px in and 432px wide (392px at 1280), panels.css .bw-right 14px in and
+   372px wide (336px at 1280). tests/e2e/board-lane.spec.ts measures the real boxes at 1280 x 800
+   and 1440 x 900 and fails if a card touches either column or leaves the stage. */
+.bw-stage {
+  position: relative; margin: 0 var(--margin); min-height: 0; overflow: hidden; box-shadow: var(--shadow-well);
+  --bw-left-col: 446px; --bw-right-col: 386px; --bw-lane-gap: 14px; --bw-lane-foot: 132px;
+}
+.bw-mapstage { position: absolute; inset: 0; }
+.bw-map { position: absolute; inset: 0; }
+.bw-maptip { pointer-events: none; }
+
+/* the fixture note: the three council stand-in board is never shown as real */
+.bw-standin { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 9; max-width: 520px; background: var(--warn-paper); color: var(--ink); padding: 4px 10px 4px 26px; box-shadow: var(--shadow-flat); }
+.bw-standin::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 16px; background: var(--warn-hatch); }
+
+/* errors from the engine */
+.bw-error { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 40; max-width: 520px; }
+
+/* 1280 x 800 */
+@media (max-width: 1360px) {
+  .bw-stage { --bw-left-col: 406px; --bw-right-col: 350px; --bw-lane-gap: 12px; }
+}

@@ -33,6 +33,17 @@ describe("map slips", () => {
     for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) expect(overlap(out[i]!.box, out[j]!.box)).toBe(false);
   });
 
+  it("keeps clear of what the map prints, moving a line down, then up", () => {
+    const name: [number, number, number, number] = [100, 95, 200, 115];
+    const [s] = layoutSlips([{ key: "n", x: 112, y: 100, text: "Health +0.3", rank: 0 }], [name]);
+    expect(s!.y).toBe(118);
+    // the line below and the line above are taken too: two lines down is the nearest clear line
+    const below: [number, number, number, number] = [100, 115, 200, 135];
+    const [t] = layoutSlips([{ key: "n", x: 112, y: 100, text: "Health +0.3", rank: 0 }], [name, below]);
+    expect(t!.y).toBe(136);
+    expect(overlap(t!.box, name) || overlap(t!.box, below)).toBe(false);
+  });
+
   it("groups builds by site, so one council shows one ring", () => {
     const g = groupBy([{ s: "a" }, { s: "b" }, { s: "a" }, { s: "a" }], (x) => x.s);
     expect(g.map((x) => x.length)).toEqual([3, 1]);

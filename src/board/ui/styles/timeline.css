@@ -1,0 +1,152 @@
+/* The time line along the foot, with the clock at its left end and the ticker above it. The past
+   is printed paper, the future tracing paper, now is the red pin (the origin of every thread),
+   builds are bars on their branch's ticket stock, warnings are hatched. Nothing animates while the
+   clock is paused. */
+
+/* ---------- the time line: one strip along the foot ---------- */
+.bw-timeline {
+  margin: 8px var(--margin) 10px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px;
+  align-items: stretch; padding: 6px 12px 6px 8px; background: var(--paper-2) var(--grain); box-shadow: var(--lit-edge), var(--shadow-flat);
+}
+/* without the clock beside it (the end screen) the strip takes the whole width */
+.bw-timeline:not(:has(> .bw-tl-lead)) { grid-template-columns: minmax(0, 1fr); }
+.bw-tl-lead { display: flex; align-items: center; }
+.bw-tl-track {
+  position: relative; height: 80px; margin: 0 26px 0 6px;
+  background: var(--paper-yfory) var(--grain); box-shadow: inset 0 0 0 1px var(--rule);
+}
+/* the past is printed paper up to the pin */
+.bw-tl-past { position: absolute; left: 0; top: 0; bottom: 0; width: var(--now); background: var(--paper) var(--grain); box-shadow: inset 0 0 0 1px var(--rule); }
+.bw-tl-years { position: absolute; left: 0; right: 0; bottom: 0; height: 15px; border-top: 1px solid var(--rule-strong); }
+.bw-tl-years li { position: absolute; bottom: 1px; transform: translateX(-50%); color: var(--ink-2); line-height: 1; }
+.bw-tl-years li::before { content: ""; position: absolute; left: 50%; top: -5px; height: 4px; border-left: 1px solid var(--rule-strong); }
+.bw-tl-years li:first-child { transform: none; }
+.bw-tl-years li:last-child { transform: translateX(-100%); }
+.bw-tl-years li.under-now { visibility: hidden; }
+.bw-tl-items { position: absolute; inset: 0; }
+.bw-tl-li { display: contents; }
+.bw-tl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bw-tl-items button { position: absolute; border: 0; padding: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+
+/* terms: a band for each, with the name the game gave it */
+.bw-tl-term { top: 2px; height: 17px; text-align: left; border-left: 1.5px solid var(--ink) !important; background: rgba(27, 34, 38, 0.06) !important; overflow: hidden; }
+.bw-tl-term:hover { background: rgba(27, 34, 38, 0.12) !important; }
+.bw-tl-term-name { display: block; padding: 1px 6px 0 18px; font-family: var(--font-print); font-style: italic; font-size: 12.5px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* elections: a slate diamond, filled when held, outlined ahead */
+.bw-tl-election { top: 3px; display: flex; align-items: center; gap: 3px; transform: translateX(-6px); z-index: 3; }
+.bw-tl-election i { width: 10px; height: 10px; flex: none; transform: rotate(45deg); background: var(--paper-yfory); box-shadow: inset 0 0 0 1.5px var(--slate); }
+.bw-tl-election.held i { background: var(--slate); box-shadow: 1px 1px 0 var(--slate-deep); }
+.bw-tl-election.held.lost i { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--slate); background-image: var(--warn-hatch); }
+.bw-tl-election span { font-size: 11.5px; line-height: 14px; white-space: nowrap; background: var(--paper-yfory); padding: 0 3px; color: var(--ink); }
+.bw-tl-election.held span { display: none; }
+
+/* pips for what happened */
+.bw-tl-pip { top: 22px; width: 10px; height: 9px; transform: translateX(-5px); z-index: 2; }
+.bw-tl-pip i { display: block; width: 8px; height: 8px; margin: 0 auto; background: var(--slate); }
+.bw-tl-pip-event i { background: #2C5778; }
+/* a warning called off: the event's pip left hollow, it never landed */
+.bw-tl-pip-calledOff i { background: var(--paper); box-shadow: inset 0 0 0 2px #2C5778; }
+.bw-tl-pip-keystone i, .bw-tl-pip-tier_open i { background: var(--ink); transform: rotate(45deg); }
+.bw-tl-pip-tipped i, .bw-tl-pip-region_turn i { width: 0; height: 0; background: none; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 8px solid var(--ink); }
+
+/* builds under way: three lanes, filled as far as now */
+.bw-tl-bar {
+  --lane-top: calc(37px + var(--lane) * 8px);
+  top: var(--lane-top); height: 5px; min-width: 6px;
+  background: var(--stock) !important; box-shadow: inset 0 0 0 1px rgba(27, 34, 38, 0.55); z-index: 2;
+}
+.bw-tl-bar.keystone { top: calc(var(--lane-top) - 1.5px); height: 8px; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.bw-tl-bar-done { position: absolute; left: 0; top: 0; bottom: 0; width: var(--done); background: rgba(27, 34, 38, 0.62); }
+.bw-tl-bar:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.bw-tl-more { top: 38px; margin-left: 6px; padding: 0 4px !important; background: var(--paper) !important; box-shadow: var(--shadow-flat); z-index: 3; line-height: 16px; }
+
+/* warned events: a hatched block over the window, with its council */
+.bw-tl-warning { top: 20px; height: 13px; min-width: 14px; display: flex; align-items: center; z-index: 2;
+  background: var(--warn-paper) var(--warn-hatch) !important; box-shadow: inset 0 0 0 1px var(--warn); color: var(--ink); }
+.bw-tl-warning.good { background: var(--paper) !important; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.bw-tl-warning svg { margin: 0 auto; flex: none; background: var(--warn-paper); }
+.bw-tl-warning.late .bw-tl-warning-where { left: auto; right: calc(100% + 3px); }
+.bw-tl-warning-where { position: absolute; left: calc(100% + 3px); top: -1px; white-space: nowrap; background: var(--paper-yfory); padding: 0 3px; line-height: 14px; }
+
+/* dates that matter ahead */
+.bw-tl-mark { top: 21px; display: flex; align-items: center; gap: 3px; z-index: 1; }
+.bw-tl-mark i { width: 2px; height: 11px; background: var(--ink); }
+.bw-tl-mark span { font-size: 11.5px; line-height: 12px; white-space: nowrap; color: var(--ink-2); }
+.bw-tl-mark.late { flex-direction: row-reverse; transform: translateX(calc(-100% + 2px)); }
+.bw-tl-mark-end { transform: translateX(-100%); }
+.bw-tl-mark-end span { display: none; }
+
+/* now: the red pin, with the date */
+.bw-tl-now { position: absolute; top: -6px; bottom: 0; left: var(--now); width: 2px; margin-left: -1px; background: var(--thread); z-index: 5; pointer-events: none; }
+.bw-tl-now::before { content: ""; position: absolute; left: -4.5px; top: -4px; width: 11px; height: 11px; border-radius: var(--radius-round); background: var(--thread); box-shadow: 1px 2px 0 rgba(20, 24, 26, 0.35); }
+.bw-tl-now-tag { position: absolute; bottom: 0; left: 4px; white-space: nowrap; background: var(--paper); color: var(--ink); font-weight: var(--wght-grot-strong); padding: 0 4px; line-height: 14px; box-shadow: var(--shadow-flat); }
+.bw-tl-now.late .bw-tl-now-tag { left: auto; right: 4px; }
+.bw-tl-scrub { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 6; margin: 0; }
+.bw-tl-scrub:focus-visible { opacity: 0.001; }
+.bw-tl-track:has(.bw-tl-scrub:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
+
+/* ---------- the clock, at the left end of the time line ----------
+   Time starts stopped behind one big, plain button (playtest 8). The status line under the
+   controls always says what time is doing; held is said on the button too. */
+.bw-clock { position: relative; display: grid; grid-template-columns: auto auto auto; grid-template-rows: auto auto; gap: 4px 6px; align-items: center; width: 268px; }
+.bw-clock > button { border: 0; font: inherit; cursor: pointer; }
+.bw-clock-play, .bw-clock-step, .bw-clock-run {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 12px 5px;
+  background: var(--slate) var(--grain); background-blend-mode: overlay; color: var(--on-slate);
+  font-family: var(--font-print) !important; font-weight: 700; font-size: 15px; box-shadow: var(--shadow-slate);
+}
+/* the button's word stays on one line in both languages ("Yn aros" wrapped in two) */
+.bw-clock-play { min-width: 92px; width: max-content; white-space: nowrap; }
+.bw-clock-play svg { flex: none; }
+.bw-clock-play.on { background-color: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink), var(--shadow-flat); }
+.bw-clock-play:disabled, .bw-clock-step:disabled, .bw-clock-run:disabled { opacity: 0.45; cursor: default; }
+.bw-clock-run { font-size: 13.5px; background-color: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink), var(--shadow-flat); }
+.bw-clock-speeds { display: flex; box-shadow: var(--shadow-well); background: var(--board-deep); }
+.bw-clock-speed { border: 0; background: none; padding: 5px 7px 4px; min-height: 30px; font-size: var(--size-label); font-stretch: var(--wdth-label); font-weight: var(--wght-grot-strong); color: var(--ink); cursor: pointer; }
+.bw-clock-speed[aria-checked="true"] { background: var(--paper) var(--grain); box-shadow: var(--lit-edge), var(--shadow-flat); }
+.bw-clock-set { display: grid; place-items: center; width: 32px; height: 32px; background: transparent; color: var(--ink); }
+.bw-clock-set:hover, .bw-clock-set[aria-expanded="true"] { background: var(--paper) var(--grain); box-shadow: var(--shadow-flat); }
+/* the status line wraps to the controls' width rather than widening the clock */
+.bw-clock-held { grid-column: 1 / -1; min-height: 15px; color: var(--ink-2); line-height: 15px; contain: inline-size; }
+.bw-clock-held:empty::before { content: "\a0"; }
+.bw-clock.fresh { grid-template-columns: auto auto; }
+.bw-clock.fresh .bw-clock-play { grid-column: 1 / -1; justify-content: center; min-height: 46px; font-size: 19px; gap: 10px; box-shadow: var(--shadow-slate), 0 0 0 3px var(--brass); }
+.bw-clock.fresh .bw-clock-play svg { width: 15px; height: 15px; }
+.bw-clock.fresh .bw-clock-speeds { justify-self: start; }
+.bw-clock.fresh .bw-clock-held { color: var(--ink); font-weight: var(--wght-grot-strong); }
+.bw-clock-play.held { background: var(--paper-2) var(--grain); color: var(--ink); box-shadow: inset 0 0 0 2px var(--warn), var(--shadow-flat); }
+.bw-clock.held .bw-clock-held { color: var(--warn); font-weight: var(--wght-grot-strong); }
+@media (prefers-reduced-motion: no-preference) {
+  .bw-clock.fresh .bw-clock-play { animation: bw-beckon 2.4s ease-in-out infinite; }
+  .bw-clock-lesson { animation: bw-slide var(--dur-slide) var(--ease-paper); }
+}
+@keyframes bw-beckon { 0%, 100% { box-shadow: var(--shadow-slate), 0 0 0 3px var(--brass); } 50% { box-shadow: var(--shadow-slate), 0 0 0 6px rgba(217, 162, 27, 0.45); } }
+
+/* the first time time runs: a note pinned to the clock on pause and speed */
+.bw-clock-lesson {
+  position: absolute; left: -4px; bottom: calc(100% + 16px); z-index: 30; width: 300px; padding: 12px 14px 12px;
+  display: grid; gap: 8px; justify-items: start; background: var(--paper) var(--grain);
+  box-shadow: var(--lit-edge), var(--shadow-lifted), inset 0 3px 0 var(--ink);
+}
+.bw-clock-lesson::after { content: ""; position: absolute; left: 44px; top: 100%; border: 11px solid transparent; border-top-color: var(--paper); filter: drop-shadow(0 2px 0 rgba(20, 24, 26, 0.25)); }
+
+/* ---------- the ticker, by the time line ---------- */
+.bw-ticker { position: absolute; left: 262px; right: 404px; bottom: 14px; z-index: 7; display: flex; justify-content: flex-start; pointer-events: none; }
+.bw-ticker > *, .bw-ticker ul { pointer-events: auto; }
+.bw-ticker ul { display: grid; gap: 3px; }
+.bw-ticker-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; max-width: 640px; padding: 4px 10px 5px; background: var(--paper) var(--grain); box-shadow: var(--shadow-flat); color: var(--ink); }
+.bw-ticker-line.news { background-color: var(--paper-2); }
+.bw-ticker-when { color: var(--ink-2); min-width: 0; font-weight: var(--wght-grot-strong); }
+.bw-ticker-first { font-family: var(--font-print); font-size: 15px; font-weight: 600; padding: 7px 14px 8px; box-shadow: var(--lit-edge), var(--shadow-sheet); }
+/* with the build menu open the ticker moves into the lane, so its lines are not hidden under the menu */
+.bw-stage:has(> .bw-build) .bw-ticker { left: calc(var(--bw-left-col) + var(--bw-lane-gap)); }
+/* while the lesson on pause and speed shows, the ticker moves right of it: two notes never stack */
+.bw-board:has(.bw-clock-lesson) .bw-ticker { left: 380px; }
+
+/* 1280 x 800 */
+@media (max-width: 1360px) {
+  .bw-clock { width: auto; min-width: 240px; }
+  .bw-clock-play { min-width: 80px; }
+  .bw-ticker { right: 364px; }
+}

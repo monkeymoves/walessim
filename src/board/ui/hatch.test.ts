@@ -43,7 +43,7 @@ function allowed(r: Rule): boolean {
 
 describe("hatching on the board screens", () => {
   it("reads the board's style sheets and the shared parts, the tree's and the disabled button among them", () => {
-    expect(cssFiles.map((f) => relative(dir, f))).toContain("board.css");
+    expect(cssFiles.map((f) => relative(dir, f))).toContain(join("styles", "sheets.css"));
     expect(rules().some((r) => r.selector === ".btn:disabled")).toBe(true);
     expect(rules().some((r) => r.selector.startsWith(".bw-tree-tier"))).toBe(true);
   });

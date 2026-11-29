@@ -8,7 +8,7 @@
  * and by which project (`CalledOffSlip`), opened from a tab at the head of the lane.
  *
  * After cold playtest 9: it sits in the lane between the build menu and the council panel
- * (clock.css `.bw-lane`), so a warning read while building never covers the menu, and it says its
+ * (styles/cards.css `.bw-lane`), so a warning read while building never covers the menu, and it says its
  * window is game time, which moves only while the clock runs.
  */
 import { createMemo, createSignal, For, Show, type JSX } from "solid-js";

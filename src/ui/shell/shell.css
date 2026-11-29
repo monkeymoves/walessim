@@ -55,28 +55,37 @@
 .phone-notice { margin: 0 14px 14px; padding: 12px 14px; display: grid; gap: 6px; justify-items: start; }
 
 /* ---------- title screen ---------- */
-.title { position: relative; height: 100vh; min-height: 640px; overflow: hidden; }
-.title-map { position: absolute; inset: 0 0 96px 0; animation: settle var(--dur-fold) var(--ease-paper) both; box-shadow: var(--shadow-well); }
+/* One grid: the map with the sheet over its left (row 1), the time strip (row 2), the credits (row 3).
+   The sheet sits in the map's cell, so a tall sheet makes the page taller; it never covers the strip. */
+.title { position: relative; min-height: 100vh; display: grid; grid-template-rows: 1fr auto auto; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+.title .title-map { grid-area: 1 / 1; position: relative; inset: auto; min-height: 0; animation: settle var(--dur-fold) var(--ease-paper) both; box-shadow: var(--shadow-well); }
 @keyframes settle { from { transform: translate(-6px, -10px); opacity: 0; } to { transform: none; opacity: 1; } }
 .title-sheet {
-  position: absolute; left: 40px; top: 40px; width: 590px; z-index: 5;
-  padding: 22px 40px 26px;
+  grid-area: 1 / 1; align-self: start; justify-self: start; position: relative; z-index: 5;
+  width: min(590px, calc(100% - 80px)); margin: 32px 0 24px 40px;
+  padding: 18px 40px 22px;
   animation: settle var(--dur-fold) var(--ease-paper) 160ms both;
 }
 .title-lang { position: relative; z-index: 2; display: flex; justify-content: flex-end; margin-right: -24px; }
-.title-name { padding-bottom: 8px; margin-top: 10px; }
-.title-sub { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-bottom: 16px; border-bottom: 3px solid var(--ink); font-family: var(--font-print); font-stretch: normal; font-style: italic; font-size: 19px; line-height: 1.3; }
-.title-hook { font-size: 21px; line-height: 1.45; margin: 20px 0 24px; max-width: 34ch; }
-.title-ways { display: grid; gap: 12px; }
+.title-name { padding-bottom: 8px; margin-top: 6px; }
+.title-sub { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-bottom: 14px; border-bottom: 3px solid var(--ink); font-family: var(--font-print); font-stretch: normal; font-style: italic; font-size: 19px; line-height: 1.3; }
+.title-hook { font-size: 21px; line-height: 1.45; margin: 18px 0 20px; max-width: 34ch; }
+.title-phone { margin: -6px 0 18px; padding: 10px 12px; background: var(--paper-2); color: var(--ink); }
+.title-ways { display: grid; gap: 10px; }
 .title-ways li { display: grid; grid-template-columns: 220px 1fr; align-items: center; gap: 18px; }
 .title-ways .btn { width: 100%; }
 .title-ways .small { color: var(--ink-2); }
-.title-honest { margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--ink-2); }
+.title-ways .title-way-main { margin-bottom: 6px; }
+.title-ways .title-way-main .btn { min-height: 56px; font-size: 19px; }
+.title-ways .title-way-main .small { color: var(--ink); }
+/* the two ways to look round, after the two ways to play */
+.title-ways li[data-way="heddiw"]:not(:first-child) { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.title-honest { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--ink-2); }
 .title .maptip { position: absolute; z-index: 6; }
 
 .title-line {
   --tl-start: 78px; --tl-end: 64px;
-  position: absolute; left: var(--margin); right: var(--margin); bottom: 30px; height: 54px; z-index: 4;
+  grid-row: 2; position: relative; height: 54px; margin: 12px var(--margin) 0; z-index: 4;
   display: grid; grid-template-columns: var(--tl-start) 1fr; padding: 0;
   background: var(--paper-yfory) var(--grain);
 }
@@ -92,16 +101,17 @@
 .tl-now::before { content: ""; position: absolute; left: -4.5px; top: -4px; width: 11px; height: 11px; border-radius: var(--radius-round); background: var(--thread); box-shadow: 1px 2px 0 rgba(20, 24, 26, 0.35); }
 .tl-letter { position: absolute; right: calc(var(--tl-end) - 15px); top: 2px; color: var(--ink); }
 .tl-letter-note { position: absolute; right: calc(var(--tl-end) + 24px); top: 8px; color: var(--ink-2); font-style: italic; }
-.title-foot { position: absolute; left: var(--margin); right: var(--margin); bottom: 0; padding: 2px 0 7px; text-align: right; color: var(--ink-2); z-index: 4; }
+.title-foot { grid-row: 3; margin: 0 var(--margin); padding: 6px 0 7px; text-align: right; color: var(--ink-2); }
 
-/* narrow screens */
-.title.narrow { height: auto; min-height: 100vh; overflow: visible; display: flex; flex-direction: column; }
-.title.narrow .title-map { position: relative; height: 72vw; max-height: 460px; order: 2; }
-.title.narrow .title-sheet { position: relative; left: auto; top: auto; width: auto; margin: 14px; padding: 22px 18px 18px; order: 1; }
-.title.narrow .t-poster { font-size: 52px; }
+/* narrow screens: the sheet, then the map to touch, then the credits; no time strip */
+.title.narrow { display: flex; flex-direction: column; overflow: visible; }
+.title.narrow .title-map { height: 72vw; max-height: 460px; order: 2; }
+.title.narrow .title-sheet { width: auto; margin: 14px; padding: 18px 18px 18px; order: 1; }
+.title.narrow .t-poster { font-size: clamp(40px, 13vw, 52px); }
+.title.narrow .title-lang { margin-right: -6px; }
 .title.narrow .title-ways li { grid-template-columns: 1fr; gap: 4px; }
 .title.narrow .title-line { display: none; }
-.title.narrow .title-foot { position: static; order: 3; text-align: left; padding: 8px 14px 14px; }
+.title.narrow .title-foot { order: 3; text-align: left; margin: 0; padding: 8px 14px 14px; }
 
 @media (max-width: 899px) {
   .topbar { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }

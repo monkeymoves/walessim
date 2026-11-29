@@ -114,12 +114,7 @@ export function Clock(): JSX.Element {
       <p class="bw-clock-held small" id="bw-clock-status" role="status" aria-live="polite" data-testid="bw-clock-status">{status()}</p>
       <Show when={lesson()}>
         <aside class="bw-clock-lesson sheet" role="note" aria-label={t("boardclock.lesson.aria")} data-testid="bw-clock-lesson">
-          <p class="t-3 bw-clock-lesson-title">{t("boardclock.lesson.title")}</p>
-          <ul class="bw-clock-lesson-list">
-            <li><b>{t("boardclock.lesson.pauseLead")}</b> {t("boardclock.lesson.pause")}</li>
-            <li><b>{t("boardclock.lesson.speedLead")}</b> {t("boardclock.lesson.speed")}</li>
-            <li class="small">{t("boardclock.lesson.stops")}</li>
-          </ul>
+          <p class="story-small">{t("boardclock.lesson.text")}</p>
           <TabButton onClick={() => c.markTaught()}>{t("boardclock.lesson.ok")}</TabButton>
         </aside>
       </Show>

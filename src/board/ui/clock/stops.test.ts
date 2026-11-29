@@ -1,9 +1,10 @@
 // Which stops pause the clock, in what order, and what the ticker is told.
 import { describe, expect, it } from "vitest";
 import type { Stop, StepReport, StopKind } from "../../engine/api";
-import { act, boardFixture, newBoard, options, STOP_KINDS, tick } from "../../engine/api";
+import { act, boardFixture, forecast, newBoard, options, STOP_KINDS, tick } from "../../engine/api";
+import type { BoardModel, BoardState } from "../../engine/api";
 import { defaultPrefs, pausesOn, readPrefs, startSpeed, stopOnList } from "./prefs";
-import { keepAfterLook, keepHard, liveQueue, newsTrue, passedWarnings, perYearOf, purseOnce, purseSoon, runUpStops, stopsToShow, tickerLines, type QueuedStop, type TickerLine } from "./stops";
+import { keepAfterLook, keepHard, liveQueue, newsTrue, passedWarnings, perYearOf, purseOnce, purseSoon, runUpStops, stopStep, stopsToShow, tickerLines, type QueuedStop, type TickerLine } from "./stops";
 import { opensRunUp } from "./runup";
 
 const model = boardFixture();
@@ -185,5 +186,45 @@ describe("cold playtest 10: the purse, the ticker, passed warnings and the run-u
     }
     const expected = Array.from({ length: model.game.steps }, (_, k) => k).filter((k) => opensRunUp(model, k));
     expect(raised).toEqual(expected);
+  });
+});
+
+describe("the season a stop names (one helper for card, ticker, slip and time line)", () => {
+  /** A step on: answer what must be answered, build what the live warnings ask for where they warn, then tick. */
+  function stepPrepared(m: BoardModel, s: BoardState): ReturnType<typeof tick> | null {
+    for (let i = 0; i < 4 && s.phase === "respond"; i++) {
+      const o = options(m, s).find((x) => x.allowed && x.action.kind === "respond");
+      if (!o) return null;
+      s = act(m, s, o.action);
+    }
+    if (s.phase !== "play") return null;
+    for (const w of forecast(m, s).warnings.filter((x) => !x.good)) {
+      const o = w.councils.flatMap((c) => options(m, s, c)).find((x) => x.allowed && x.action.kind === "build" && !!x.project && w.preparedBy.includes(x.project));
+      if (o) { s = act(m, s, o.action); break; }
+    }
+    return tick(m, s);
+  }
+
+  it("over whole games, a called-off event names the season it was due on its card and line, as its slip does; other stops the season reached", () => {
+    const all = { ...defaultPrefs(model, false), stops: Object.fromEntries(STOP_KINDS.map((k) => [k, true])) } as ReturnType<typeof defaultPrefs>;
+    let calledOff = 0;
+    for (const g of [1, 2, 3, 4]) {
+      let s = newBoard(model, g, model.starts[g % model.starts.length]!.id);
+      for (let guard = 0; guard < model.game.steps * 2 && s.phase !== "ended"; guard++) {
+        const r = stepPrepared(model, s);
+        if (!r) break;
+        s = r.state;
+        for (const card of stopsToShow(model, all, [r.report])) {
+          if (card.stop.kind !== "called_off") { expect(stopStep(card.step, card.stop.kind)).toBe(s.step); continue; }
+          calledOff++;
+          const slip = forecast(model, s).calledOff.find((c) => c.event === card.stop.ref && c.step === card.step);
+          expect(slip, `${card.stop.ref} at ${card.step}`).toBeDefined();
+          expect(stopStep(card.step, card.stop.kind)).toBe(slip!.step);
+          const line = tickerLines([r.report]).find((l) => l.kind === "news" && l.stop?.kind === "called_off")!;
+          expect(stopStep(line.step, line.kind === "news" ? line.stop?.kind : undefined)).toBe(slip!.step);
+        }
+      }
+    }
+    expect(calledOff).toBeGreaterThan(0);
   });
 });
