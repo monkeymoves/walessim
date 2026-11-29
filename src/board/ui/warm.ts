@@ -1,5 +1,5 @@
 /**
- * The title's view of the board (ADR 0012), reached only through App.tsx and loaded only when
+ * The title's view of the board (ADR 0015), reached only through App.tsx and loaded only when
  * asked: the name of a saved board, and getting the board ready while the title is read. Warming
  * fetches the board's code and strings, the list of boards and the model of the board #/bwrdd will open on,
  * so Play opens the start at once; the fetched files come back from the browser's cache.

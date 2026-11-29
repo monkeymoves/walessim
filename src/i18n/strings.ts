@@ -1,6 +1,6 @@
 // Every area's strings but the title's, both languages (./index.ts loads shell, parts and play2).
 // Each lazily loaded screen imports this module first, so its strings come in the same download as
-// its code and are in place before it draws; the title never imports it (ADR 0012). Tests load it
+// its code and are in place before it draws; the title never imports it (ADR 0015). Tests load it
 // through the vitest setup (./test-setup.ts).
 import { addStrings, type StringFiles } from "./index";
 

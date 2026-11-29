@@ -1,4 +1,4 @@
-# 0012: The title loads only the map, and gets the board ready
+# 0015: The title loads only the map, and gets the board ready
 
 *29 November 2026. Accepted. From Luke's notes 6 and 9 (`docs/design/luke-notes.md`), the first-impressions round.*
 

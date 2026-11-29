@@ -1,4 +1,4 @@
-# 0013: Marks on a map keep clear by one rule, and may move off their point
+# 0016: Marks on a map keep clear by one rule, and may move off their point
 
 *29 November 2026. Accepted. From Luke's notes 7 (`docs/design/luke-notes.md`), the first-impressions round.*
 

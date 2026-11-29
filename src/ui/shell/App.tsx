@@ -17,7 +17,7 @@ import "./shell.css";
 
 /**
  * Every screen but the title brings its strings with it, fetched beside its code and in place
- * before it draws (src/i18n/strings.ts, ADR 0012). No module reads a string as it loads, so the
+ * before it draws (src/i18n/strings.ts, ADR 0015). No module reads a string as it loads, so the
  * two can arrive in either order.
  */
 function withStrings<T>(load: () => Promise<T>): () => Promise<T> {
@@ -32,7 +32,7 @@ const Board = lazy(withStrings(() => import("../../board/ui")));
 const Atlas = lazy(withStrings(() => import("../atlas/Atlas").then((m) => ({ default: m.Atlas }))));
 const Book = lazy(withStrings(() => import("../book/Book").then((m) => ({ default: m.Book }))));
 
-/** The title's one way to the board (ADR 0012): which board holds a game, its name, and getting the board ready while the title is read. */
+/** The title's one way to the board (ADR 0015): which board holds a game, its name, and getting the board ready while the title is read. */
 const titleBoard: TitleBoard = {
   name: (id) => import("../../board/ui/warm").then((m) => m.boardName(id)),
   warm: () => import("../../board/ui/warm").then((m) => m.warmBoard()),

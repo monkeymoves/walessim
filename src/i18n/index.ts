@@ -5,7 +5,7 @@
 //
 // Only the title's areas load here (shell, parts, play2). Every other area arrives with the screen
 // that needs it: each lazily loaded screen imports ./strings, so its strings come in the same
-// download as its code and the title's first script stays small (ADR 0012).
+// download as its code and the title's first script stays small (ADR 0015).
 import { createRoot, createSignal } from "solid-js";
 import type { Text } from "../model/schema";
 
