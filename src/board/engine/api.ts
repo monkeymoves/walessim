@@ -102,6 +102,7 @@ export { cleanRules, ruledModel } from "./rule-overrides";
  * election card, the run-up targets and the end screen.
  */
 export { groupCounts, groupsForStrongWin, groupsWinWell, mapGroupOf } from "./map-groups";
+export { passedOverByGroup, reachesForP3 } from "./passed-reach";
 
 /**
  * A new game at step 0 (May 2026): the real board, the chosen start, and a future drawn from the

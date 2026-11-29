@@ -63,7 +63,8 @@ describe.skipIf(!existsSync(REAL))("gates, laws and deals on the real board", ()
   it("a law moves Backing by exactly what the laws sheet says, at once, still there four years on, and gives it back on repeal", () => {
     for (const law of model.laws) {
       const said = lawBacking(model, law.id);
-      expect(said.some((x) => Math.abs(x.points) >= 0.3), `${law.id} costs something real`).toBe(true);
+      // Luke's note 10 (ADR 0018): laws cost about half what they did, so they can also pay
+      expect(said.some((x) => Math.abs(x.points) >= 0.2), `${law.id} costs something real`).toBe(true);
       let base = runYears(model, newBoard(model, 11, model.starts[0]!.id), 4.25);
       base = answerAll(realEngine, model, base);
       const passed = act(model, base, { kind: "law", law: law.id, pass: true });

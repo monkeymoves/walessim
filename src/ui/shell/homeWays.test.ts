@@ -1,6 +1,5 @@
-// The title's ways in, for every kind of visitor: one stamp, the board first on a big screen, the
-// retired four-year turns game only to carry on a saved one (ADR 0017), no game on a phone, and
-// every word in English and Welsh.
+// The title's ways in, for every kind of visitor: one stamp, the board first on a big screen, never
+// the retired four-year turns game (ADR 0017), no game on a phone, and every word in English and Welsh.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -10,7 +9,7 @@ const root = join(__dirname, "..", "..", "..");
 const shell = (lang: string) => JSON.parse(readFileSync(join(root, "model", "i18n", lang, "shell.json"), "utf8")) as Record<string, unknown>;
 
 const visitors: Visitor[] = [];
-for (const narrow of [false, true]) for (const boardSaved of [false, true]) for (const turnsSaved of [false, true]) visitors.push({ narrow, boardSaved, turnsSaved });
+for (const narrow of [false, true]) for (const boardSaved of [false, true]) visitors.push({ narrow, boardSaved });
 
 describe("the title's ways in", () => {
   for (const v of visitors) {
@@ -21,7 +20,7 @@ describe("the title's ways in", () => {
     });
     it(`says Carry on only for a saved game: ${name}`, () => {
       const carry = ways.filter((w) => /Resume$/.test(w.label)).map((w) => w.id).sort();
-      const saved = v.narrow ? [] : [...(v.boardSaved ? ["bwrdd"] : []), ...(v.turnsSaved ? ["yfory"] : [])].sort();
+      const saved = v.narrow || !v.boardSaved ? [] : ["bwrdd"];
       expect(carry).toEqual(saved);
     });
     it(`always offers the atlas and the rule book: ${name}`, () => {
@@ -33,8 +32,8 @@ describe("the title's ways in", () => {
         expect(ways[0]!.main).toBe(true);
       });
     } else {
-      it(`leads with the board, and offers the four-year turns game only to carry one on: ${name}`, () => {
-        expect(ways.map((w) => w.id)).toEqual(["bwrdd", ...(v.turnsSaved ? ["yfory"] : []), "heddiw", "llyfr"]);
+      it(`leads with the board, and never offers the four-year turns game: ${name}`, () => {
+        expect(ways.map((w) => w.id)).toEqual(["bwrdd", "heddiw", "llyfr"]);
         expect(ways[0]!.main).toBe(true);
       });
     }
@@ -49,13 +48,6 @@ describe("the title's ways in", () => {
       const missing = [...keys].filter((k) => typeof d[k.replace(/^shell\./, "")] !== "string");
       expect(missing, lang).toEqual([]);
     }
-  });
-
-  it("names the two games differently, and neither says Wales", () => {
-    const d = shell("en");
-    const games = ["title.board", "title.boardResume", "title.turnsResume"].map((k) => String(d[k]));
-    expect(games.filter((s) => /Wales/.test(s))).toEqual([]);
-    expect(new Set(games).size).toBe(games.length);
   });
 
   it("never uses an em or en dash in the shell's words", () => {

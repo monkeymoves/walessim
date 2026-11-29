@@ -32,7 +32,7 @@ import { balanceTable, tableMarkdown } from "../src/board/engine/bots-marks";
 import { groupRows } from "../src/board/engine/bots-marks-groups";
 import { rangeMarkdown } from "../src/board/engine/bots-marks-range";
 import { boardModelUrl } from "../src/board/model/load";
-import { clockExact, compoundRatio, idleDrift, lawCost } from "../src/board/engine/bots-probes";
+import { clockExact, compoundRatio, idleDrift, lawCost, lawPay } from "../src/board/engine/bots-probes";
 import { leverWatch } from "../src/board/engine/bots-levers";
 import { keystonesStanding } from "../src/board/engine/end-conditions";
 import { drawFuture, scheduledSeverity } from "../src/board/engine/events";
@@ -75,6 +75,8 @@ const GAMES = num("games", quick ? (GROUPED ? 50 : 20) : 200);
 /** Games for the measures with their own games (idle drift, early choices compound), and for Skilled at random sites. */
 const PROBE_GAMES = Math.min(GAMES, quick ? 6 : 20);
 const SHUFFLE_GAMES = Math.min(GAMES, quick ? 20 : 60);
+/** Games for Laws pay: each plays Skilled once per law and once without (Luke's note 10). */
+const LAWPAY_GAMES = Math.min(GAMES, quick ? 12 : 40);
 
 type Job =
   | { kind: "bots"; game: number }
@@ -83,7 +85,8 @@ type Job =
   | { kind: "levers"; game: number }
   | { kind: "groups"; game: number }
   | { kind: "search"; from: number; to: number }
-  | { kind: "probe"; game: number };
+  | { kind: "probe"; game: number }
+  | { kind: "lawpay"; game: number };
 type Out =
   | { kind: "bots"; runs: RunResult[] }
   | { kind: "shuffled"; result: number }
@@ -91,7 +94,8 @@ type Out =
   | { kind: "levers"; cases: number; lifted: number }
   | { kind: "groups"; runs: RunResult[] }
   | { kind: "search"; runs: number; four: number; three: number }
-  | { kind: "probe"; drift: number; ratio: number | null; law: { most: number; least: number } };
+  | { kind: "probe"; drift: number; ratio: number | null; law: { most: number; least: number } }
+  | { kind: "lawpay"; pay: Record<string, number> };
 
 /** One job, in whichever process runs it. */
 function runJob(model: BoardModel, job: Job): Out {
@@ -132,6 +136,7 @@ function runJob(model: BoardModel, job: Job): Out {
     }
     return out;
   }
+  if (job.kind === "lawpay") return { kind: "lawpay", pay: lawPay(model, job.game) };
   return { kind: "probe", drift: idleDrift(model, job.game), ratio: compoundRatio(model, job.game), law: lawCost(model, job.game) };
 }
 
@@ -139,6 +144,7 @@ function jobs(): Job[] {
   const out: Job[] = [];
   for (let g = 1; g <= PROBE_GAMES; g++) out.push({ kind: "probe", game: g });
   for (let g = 1; g <= GAMES; g++) out.push({ kind: "bots", game: g });
+  for (let g = 1; g <= LAWPAY_GAMES; g++) out.push({ kind: "lawpay", game: g });
   for (let g = 1; g <= SHUFFLE_GAMES; g++) out.push({ kind: "shuffled", game: g });
   for (let g = 1; g <= SHUFFLE_GAMES; g++) out.push({ kind: "spreader", game: g });
   for (let g = 1; g <= SHUFFLE_GAMES; g++) out.push({ kind: "levers", game: g });
@@ -156,6 +162,7 @@ function size(job: Job): number {
   if (job.kind === "bots") return 25;
   if (job.kind === "groups") return 19;
   if (job.kind === "levers" || job.kind === "probe") return 7;
+  if (job.kind === "lawpay") return 4 * (MODEL.model.laws.length + 1);
   return 3;
 }
 
@@ -194,6 +201,13 @@ async function runAll(model: BoardModel, all: Job[]): Promise<Out[]> {
 
 function worker(): void {
   parentPort!.on("message", (job: Job) => parentPort!.postMessage(runJob(MODEL.model, job)));
+}
+
+/** Each law's mean result change over the Laws pay games, or undefined with none run. */
+function lawPayMeans(pays: Record<string, number>[]): Record<string, number> | undefined {
+  if (!pays.length) return undefined;
+  const ids = Object.keys(pays[0]!);
+  return Object.fromEntries(ids.map((id) => [id, pays.reduce((a, p) => a + (p[id] ?? 0), 0) / pays.length]));
 }
 
 /** The log with this board's section put in place of its old one (or added); other boards' sections are kept. */
@@ -236,6 +250,7 @@ async function main(): Promise<void> {
     spreaderMedian: median(spread),
     compoundRatio: ratios.length ? median(ratios) : NaN,
     lawCost: probes.length ? { most: median(probes.map((p) => p.law.most)), least: median(probes.map((p) => p.law.least)) } : undefined,
+    lawPay: lawPayMeans(outs.flatMap((o) => (o.kind === "lawpay" ? [o.pay] : []))),
     searchKeystones: search,
     severity: { min: Math.min(...sev), max: Math.max(...sev), lo: param(model, RULE_IDS.severity, "min"), hi: param(model, RULE_IDS.severity, "max") },
     endingsTotal: model.endings.length,

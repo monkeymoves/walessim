@@ -11,6 +11,7 @@ import { PaperSheet, StampButton, TabButton } from "../../ui/parts";
 import { geo } from "../../ui/shell/model";
 import { navigate } from "../../ui/shell/router";
 import { useNarrow } from "../../ui/shell/viewport";
+import { isStaleBuild } from "../../ui/shell/staleBuild";
 import { boardFixture, type BoardModel } from "../engine/api";
 import { loadBoardIndex, loadBoardModel, type BoardIndex } from "../model";
 import { BoardScreen } from "./BoardScreen";
@@ -126,12 +127,16 @@ function Game(props: { model: BoardModel; fixture: boolean; narrow: boolean; onS
   );
 }
 
+/** Something broke. A file from an older build (staleBuild.ts) only needs a reload, and the saved game carries on. */
 function Broken(props: { message: string; reset: () => void }): JSX.Element {
+  const stale = isStaleBuild(props.message);
   return (
     <PaperSheet class="bw-notice" role="alert">
-      <p class="t-3">{t("boardui.error.broken")}</p>
-      <p class="small">{props.message}</p>
-      <StampButton onClick={props.reset}>{t("boardui.error.newGame")}</StampButton>
+      <p class="t-3">{t(stale ? "boardui.error.newBuild" : "boardui.error.broken")}</p>
+      <p class="small">{stale ? t("boardui.error.newBuildNote") : props.message}</p>
+      <Show when={stale} fallback={<StampButton onClick={props.reset}>{t("boardui.error.newGame")}</StampButton>}>
+        <StampButton onClick={() => location.reload()} data-testid="bw-reload">{t("boardui.error.reload")}</StampButton>
+      </Show>
     </PaperSheet>
   );
 }

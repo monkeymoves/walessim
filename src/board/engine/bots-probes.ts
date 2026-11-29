@@ -161,6 +161,34 @@ export function lawCost(model: BoardModel, game: number): { most: number; least:
   return { most: Math.max(0, ...costs), least: costs.length ? Math.min(...costs) : 0 };
 }
 
+/**
+ * Laws pay (Luke's note 10: a law cost backing and gave almost nothing back): Skilled plays the game
+ * as usual, but passes one law at its first chance from the first election on, and keeps building.
+ * For each law, the 2050 result less the same game without it. A law may still cost an election.
+ */
+export function lawPay(model: BoardModel, game: number): Record<string, number> {
+  const start = startFor(model, game);
+  const plain = scores(model, playGame(model, skilled(), game, start)).result;
+  const first = model.game.election_years[0] ?? model.game.first_year;
+  const out: Record<string, number> = {};
+  for (const law of model.laws) {
+    const base = skilled();
+    let asked = false;
+    const bot: Bot = {
+      ...base,
+      next: (v) => {
+        if (!asked && v.state.year >= first && v.state.lawChangesLeft > 0) {
+          asked = true;
+          return { action: { kind: "law", law: law.id, pass: true }, cost: 0, blockers: [], allowed: true };
+        }
+        return base.next(v);
+      },
+    };
+    out[law.id] = scores(model, playGame(model, bot, game, start)).result - plain;
+  }
+  return out;
+}
+
 /** The clock is exact (16.6): a bot's log replays byte equal, and ticking every step equals advancing. */
 export function clockExact(model: BoardModel, game: number): { replay: boolean; tickAdvance: boolean } {
   const start = startFor(model, game);

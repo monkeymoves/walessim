@@ -1,6 +1,5 @@
 // The title screen. The paper Wales of 2026 settles onto the board; the name in Besley 800;
-// the hook; the ways in (./homeWays.ts: the game on the map, the retired four-year turns game
-// only to carry on a saved one); and along the foot, the generation from
+// the hook; the ways in (./homeWays.ts: the game on the map, Carry on only for a saved game); and along the foot, the generation from
 // 2026 to a sealed letter in 2050. The sheet, the map and the time strip each have their own place
 // in a grid, so none covers another at any size. Touching any authority opens it in the atlas.
 import { createResource, createSignal, For, onCleanup, Show, type JSX } from "solid-js";
@@ -11,7 +10,6 @@ import "../atlas/atlas.css";
 import { Icon, LangToggle, StampButton, TabButton, TipSlip } from "../parts";
 import { homeWays, type Way } from "./homeWays";
 import { navigate } from "./router";
-import { hasSavedGame } from "./saves";
 import { useNarrow } from "./viewport";
 import type { Text } from "../../model/schema";
 
@@ -43,8 +41,7 @@ export function TitleScreen(props: { geo: WalesGeo | null; board: TitleBoard }):
   let sheet!: HTMLElement;
   const [hover, setHover] = createSignal<HoverInfo | null>(null);
   const board = props.board.saved();
-  const turnsSaved = hasSavedGame();
-  const ways = () => homeWays({ narrow: narrow(), boardSaved: !!board, turnsSaved });
+  const ways = () => homeWays({ narrow: narrow(), boardSaved: !!board });
   // the saved board's name, from the list of boards, only when there is one to name
   const [boardName] = createResource(() => board, (id) => props.board.name(id).catch(() => null));
   /** The line beside a way; a saved board's names its board once the list of boards is in. */

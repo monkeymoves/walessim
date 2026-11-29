@@ -1,7 +1,8 @@
 /**
  * Laws (v2-board.md section 5.1): Wales wide rules. One change per election term. A law costs
  * backing somewhere, never coins, and the sheet says where, council by council, and how many
- * councils would back you after, before you choose (playtest 9, must-fix 2). The figures come from
+ * councils would back you after, before you choose (playtest 9, must-fix 2). What it gives to the
+ * measures is listed from its effects, gains first (lawDoes.ts, Luke's note 10). The figures come from
  * the engine applying the change to a copy of the board (lawCost.ts).
  *
  * On a board in groups (All Wales) the count before and after is given by group, and each group
@@ -23,6 +24,7 @@ import * as eng from "./engine";
 import { useGame } from "./game";
 import { groupsOf } from "./groups";
 import { flipWords, lawCost, peopleShown, type LawCost } from "./lawCost";
+import { lawDoes } from "./lawDoes";
 import { councilName, listOf, num, tx } from "./words";
 
 export function LawsSheet(): JSX.Element {
@@ -72,6 +74,12 @@ export function LawsSheet(): JSX.Element {
               <li class="bw-law">
                 <Pair single={lang() === "cy"} text={law.name} class="t-3" />
                 <p class="story-small">{tx(law.what)}</p>
+                <div class="bw-law-does small" data-testid="bw-law-does">
+                  <p class="label">{t("boardui.laws.does")}</p>
+                  <ul>
+                    <For each={lawDoes(model, law)}>{(l) => <li classList={{ "bw-law-fall": l.down }}>{l.text}</li>}</For>
+                  </ul>
+                </div>
                 <p class="small bw-catch">{t("boardui.build.catch", { text: tx(law.catch) })}</p>
                 <p class="small">{inForce(law.id) ? t("boardui.laws.inForce") : t("boardui.laws.notInForce")}</p>
                 <Show when={cost()}>

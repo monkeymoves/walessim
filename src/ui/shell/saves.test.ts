@@ -1,18 +1,11 @@
-// The title reads the first game's save without loading the game. Its copy of the prefix is pinned
-// here; the board's saved game is read on the board's side (src/board/ui/saveKeys.test.ts).
+// The first game's save key keeps the engine's prefix (saves.ts holds a copy).
 import { describe, expect, it } from "vitest";
 import { SAVE_PREFIX } from "../../engine/api";
-import { hasSavedGame, STORAGE_PREFIX } from "./saves";
+import { SAVE_KEY, STORAGE_PREFIX } from "./saves";
 
-describe("the title's view of the first game's save", () => {
-  const store = (entries: Record<string, string>) => (k: string) => entries[k] ?? null;
-
+describe("the first game's save key", () => {
   it("uses the first game's prefix", () => {
     expect(STORAGE_PREFIX).toBe(SAVE_PREFIX);
-  });
-
-  it("sees the first game's save", () => {
-    expect(hasSavedGame(store({}))).toBe(false);
-    expect(hasSavedGame(store({ [`${STORAGE_PREFIX}save`]: "x" }))).toBe(true);
+    expect(SAVE_KEY).toBe(`${SAVE_PREFIX}save`);
   });
 });

@@ -9,6 +9,7 @@
  */
 import { neighbours, siteCouncils } from "./conditions";
 import type { StepCtx } from "./ctx";
+import { reachesForP3 } from "./passed-reach";
 import { frameAtYear } from "./frame";
 import { stepsOf, yearOfStep } from "./time";
 import { optParam, param } from "./rules";
@@ -88,12 +89,11 @@ export function syncMoods(model: BoardModel, state: BoardState, code: CouncilCod
   for (const g of model.groups) c.moods[g.id] = { ...c.moods[g.id]!, mood: round4(clamp10(c.moods[g.id]!.mood + gap)) };
 }
 
-/** The last step a project was started here or one link away, or null. */
+/** The last step a project was started within rule P3's reach of this council (passed-reach.ts), or null. */
 function lastReached(model: BoardModel, state: BoardState, code: CouncilCode): number | null {
-  const reach = new Set([code, ...neighbours(model, code)]);
   let last: number | null = null;
   for (const p of state.projects) {
-    if (siteCouncils(model, p).some((s) => reach.has(s)) && (last === null || p.startedStep > last)) last = p.startedStep;
+    if (reachesForP3(model, p, code) && (last === null || p.startedStep > last)) last = p.startedStep;
   }
   return last;
 }

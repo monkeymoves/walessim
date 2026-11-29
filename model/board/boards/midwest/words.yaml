@@ -20,7 +20,7 @@ projects:
     name: { en: "Towns that keep their young", cy: "Trefi sy'n cadw eu pobl ifanc", cy_review: true }
     what: { en: "Public bodies and firms take offices in market towns on good lines. Young people find skilled work at home.", cy: "Mae cyrff cyhoeddus a chwmnïau'n agor swyddfeydd mewn trefi marchnad ar linellau da. Mae pobl ifanc yn cael gwaith medrus gartref.", cy_review: true }
     example: { en: "Offices in Aberystwyth, Newtown, Dolgellau and Lampeter.", cy: "Swyddfeydd yn Aberystwyth, y Drenewydd, Dolgellau a Llanbedr Pont Steffan.", cy_review: true }
-    catch: { en: "It only works where fast trains or buses already run.", cy: "Dim ond lle mae trenau neu fysiau cyflym yn rhedeg yn barod y mae'n gweithio.", cy_review: true }
+    catch: { en: "It only works where fast trains or buses already run. Newcomers push prices up, so Homes falls here.", cy: "Dim ond lle mae trenau neu fysiau cyflym yn rhedeg yn barod y mae'n gweithio. Mae pobl newydd yn codi prisiau, felly mae Cartrefi'n gostwng yma.", cy_review: true }
   evening-trains:
     example: { en: "Late trains home to Aberystwyth, Pwllheli, Llandrindod Wells and Fishguard.", cy: "Trenau hwyr adref i Aberystwyth, Pwllheli, Llandrindod ac Abergwaun.", cy_review: true }
   skills-college:

@@ -6,9 +6,9 @@
 
 **Decision.**
 
-- The title offers one game, the map. The four-year turns game shows on the title only as "Carry on" for a visitor who has a game of it saved in this browser (`src/ui/shell/homeWays.ts`), so nobody loses a game.
+- The title offers one game, the map. At first a saved four-year game still showed as "Carry on"; Luke read that as the old mode still being there, so it went too (same day). A saved game is kept in the browser and `#/yfory` carries it on.
 - The top bar and the map game's start screen no longer link to it.
 - `#/yfory` still opens and plays it, so old links work. Its engine, screens, tests and rule book pages stay, frozen.
 - The atlas (Heddiw) and the rule book are unchanged: they are not games.
 
-**Consequences.** One way in for a new player. The v1 code is now kept only for saved games and old links. Deleting it, with its rule book pages, its e2e specs and its i18n, is a later choice, once saved games have aged out; that change should also remove the "Carry on" way and its keys (`title.turnsResume`, `title.savedNote` where only it uses them).
+**Consequences.** One way in for a new player. The v1 code is now kept only for saved games and old links. Deleting it, with its rule book pages, its e2e specs and its i18n, is a later choice.

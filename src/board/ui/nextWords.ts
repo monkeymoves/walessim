@@ -8,7 +8,7 @@
  * Pure, so it is tested over whole games in nextLine.test.ts.
  */
 import type { BoardModel, BoardState, CouncilCode, Tier } from "../engine/api";
-import { stepsOf } from "../engine/api";
+import { passedOverByGroup, stepsOf } from "../engine/api";
 import { t, tn } from "./lang";
 import { gateLeft, strongestRoad } from "./branchPath";
 import { winLever } from "./backingHolds";
@@ -63,7 +63,7 @@ function electionMove(model: BoardModel, state: BoardState): { words: string; co
   const names = p.councils.map((c) => councilName(model, c));
   // one name and a count past two keeps the line short
   const list = names.length > 2 ? t("boardui.next.andMore", { list: names[0]!, n: names.length - 1 }) : listOf(names);
-  const stop = p.build ? t("boardui.next.passedBuild", { project: projectName(model, p.build.project), council: councilName(model, p.build.code) }) : t("boardui.next.passedNear");
+  const stop = p.build ? t("boardui.next.passedBuild", { project: projectName(model, p.build.project), council: councilName(model, p.build.code) }) : t(passedOverByGroup(model) ? "boardui.next.passedGroup" : "boardui.next.passedNear");
   return { words: `${t("boardui.next.passed", { list, year: p.year })} ${stop}`, council: p.build?.code ?? p.councils[0]! };
 }
 

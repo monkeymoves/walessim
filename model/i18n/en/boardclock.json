@@ -162,5 +162,7 @@
   "targets.keepOn": "{council}: {n} out of 10, right on the line. It holds {people} in every 100 people.",
   "guide.built": "Your first project is under way. Press Start time and watch its bars rise.",
   "start.win": "To win: at each election, from 2030, councils holding over half the people must back you.",
-  "lost.passedStarted": "{council}: passed over until {project} started in or next to it. It works from {when}."
+  "lost.passedStarted": "{council}: passed over until {project} started in or next to it. It works from {when}.",
+  "lost.passedGroup": "{council}: passed over, with nothing built in its part of Wales.",
+  "lost.passedStartedGroup": "{council}: passed over until {project} started in its part of Wales. It works from {when}."
 }

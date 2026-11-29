@@ -111,7 +111,7 @@ projects:
     name: { en: "Work comes up the line", cy: "Gwaith yn dod i fyny'r lein", cy_review: true }
     what: { en: "Public bodies and firms take offices in valley towns on fast lines. The morning trains fill both ways.", cy: "Mae cyrff cyhoeddus a chwmnïau'n agor swyddfeydd yn nhrefi'r cymoedd ar linellau cyflym. Mae trenau'r bore'n llenwi'r ddwy ffordd.", cy_review: true }
     example: { en: "Offices in Merthyr Tydfil, Aberdare, Ebbw Vale and Pontypool.", cy: "Swyddfeydd ym Merthyr Tudful, Aberdâr, Glynebwy a Phont-y-pŵl.", cy_review: true }
-    catch: { en: "It only works where frequent trains already run.", cy: "Dim ond lle mae trenau aml yn rhedeg yn barod y mae'n gweithio.", cy_review: true }
+    catch: { en: "It only works where frequent trains already run. Commuters push prices up, so Homes falls here.", cy: "Dim ond lle mae trenau aml eisoes yn rhedeg y mae'n gweithio. Mae cymudwyr yn codi prisiau, felly mae Cartrefi'n gostwng yma.", cy_review: true }
     needs:
       - { kind: area, area: edge }
       - { kind: link_quality, at_least: 2 }
@@ -121,11 +121,13 @@ projects:
       - { kind: measure, measure: welsh, points: 0.26, after_years: 2 }
       - { kind: special, special: reverse_commute }
       - { kind: special, special: branch_joined }
+      # Luke's note 11 (trade-offs): the catch now happens, and the main lift rose to carry it (ADR 0018). Sizes are game rules (tune).
+      - { kind: measure, measure: homes, points: -0.4 }
       # Work that comes up the line spreads a town's jobs over more employers (note 5 balance round).
       - { kind: risk, risk: employer, steps: -1 }
     level_factor: [1, 2.2, 3.5]
     tags: [jobs, offices]
-    sources: [transport-labour, inward-investment]
+    sources: [transport-labour, inward-investment, housing-elasticity]
 
   # ---------------------------------------------------------------------------
   # Branch 2: Made here (skills and firms that stay)
@@ -201,18 +203,20 @@ projects:
     name: { en: "Community-owned energy", cy: "Ynni dan berchnogaeth gymunedol", cy_review: true }
     what: { en: "Hill wind and small hydro, owned locally. The income stays in the valley.", cy: "Gwynt ar y bryniau a hydro bach, dan berchnogaeth leol. Mae'r incwm yn aros yn y cwm.", cy_review: true }
     example: { en: "Above the Cynon and Rhymney valleys.", cy: "Uwchben cymoedd Cynon a Rhymni.", cy_review: true }
-    catch: { en: "It pays back only once it has grown. Raise it a level to earn coins.", cy: "Dim ond ar ôl tyfu y mae'n talu'n ôl. Codwch ei lefel i ennill darnau arian.", cy_review: true }
+    catch: { en: "It pays back only once it has grown. Raise it a level to earn coins. Turbines and panels take some land, so Nature falls a little here.", cy: "Dim ond ar ôl tyfu y mae'n talu'n ôl. Codwch ei lefel i ennill darnau arian. Mae tyrbinau a phaneli'n cymryd peth tir, felly mae Natur yn gostwng ychydig yma.", cy_review: true }
     needs:
       - { kind: flag, flag: city, not: true }
     effects:
-      - { kind: measure, measure: climate, points: 1.17 }
-      - { kind: measure, measure: homes, points: 0.468 }
+      - { kind: measure, measure: climate, points: 1.4 }
+      - { kind: measure, measure: homes, points: 0.55 }
       - { kind: measure, measure: work, points: 0.234, jobs: true }
       - { kind: coins, coins_per_year: 0.25, only_if: [{ kind: project, project: community-energy, where: here, min_level: 2 }] }
+      # Luke's note 11 (trade-offs): the catch now happens, and the main lift rose to carry it (ADR 0018). Sizes are game rules (tune).
+      - { kind: measure, measure: nature, points: -0.3 }
     upgrade_costs: [3, 4]
     level_factor: [1, 2.2, 3.5]
     tags: [energy]
-    sources: [community-energy, energy-gen-wales]
+    sources: [community-energy, energy-gen-wales, sonarr-2025]
 
   - id: cluster-roots
     branch: made_here
@@ -293,13 +297,15 @@ projects:
     name: { en: "Wetlands on the coast", cy: "Gwlyptiroedd ar yr arfordir", cy_review: true }
     what: { en: "Let the low coast hold water and wildlife. High tides spread out before they reach homes.", cy: "Gadael i'r arfordir isel ddal dŵr a bywyd gwyllt. Mae llanw uchel yn lledu cyn cyrraedd cartrefi.", cy_review: true }
     example: { en: "The Gwent Levels between Newport and Cardiff.", cy: "Gwastadeddau Gwent rhwng Casnewydd a Chaerdydd.", cy_review: true }
-    catch: { en: "Land kept wet cannot hold new homes or works.", cy: "Ni all tir sy'n cael ei gadw'n wlyb ddal cartrefi na gweithfeydd newydd.", cy_review: true }
+    catch: { en: "Land kept wet cannot hold new homes or works, so Homes falls a little here.", cy: "Ni all tir gwlyb ddal cartrefi na gweithfeydd newydd. Mae Cartrefi'n gostwng ychydig yma.", cy_review: true }
     needs:
       - { kind: feature, feature: coast }
     effects:
-      - { kind: measure, measure: nature, points: 0.976 }
+      - { kind: measure, measure: nature, points: 1.0 }
       - { kind: risk, risk: flood, steps: -1 }
       - { kind: special, special: land_blocked }
+      # Luke's note 11 (trade-offs): the catch now happens, and the main lift rose to carry it (ADR 0018). Sizes are game rules (tune).
+      - { kind: measure, measure: homes, points: -0.15 }
     upgrade_costs: [3, 4]
     level_factor: [1, 2.2, 3.5]
     tags: [nature, flood, coast]
@@ -341,19 +347,21 @@ projects:
     name: { en: "Rivers given room", cy: "Rhoi lle i afonydd", cy_review: true }
     what: { en: "Give the river space to spill where it does no harm. Storms pass the towns by.", cy: "Rhoi lle i'r afon orlifo lle nad yw'n gwneud niwed. Mae stormydd yn pasio heibio'r trefi.", cy_review: true }
     example: { en: "The Taff from Merthyr Tydfil to Cardiff. The Usk at Newport.", cy: "Afon Taf o Ferthyr Tudful i Gaerdydd. Afon Wysg yng Nghasnewydd.", cy_review: true }
-    catch: { en: "Some fields and riverside land go back to the river.", cy: "Mae rhai caeau a thir glan yr afon yn mynd yn ôl i'r afon.", cy_review: true }
+    catch: { en: "Some fields and riverside land go back to the river, so farm work falls here.", cy: "Mae rhai caeau a thir glan yr afon yn mynd yn ôl i'r afon. Mae gwaith fferm yn gostwng yma.", cy_review: true }
     needs:
       - { kind: feature, feature: river }
     effects:
       - { kind: special, special: storm_step_down }
       - { kind: special, special: branch_joined }
-      - { kind: measure, measure: nature, points: 3.25 }
+      - { kind: measure, measure: nature, points: 3.5 }
       - { kind: measure, measure: health, points: 0.812 }
       - { kind: risk, risk: flood, steps: -1 }
       - { kind: risk, risk: flood, steps: -1, where: downstream, after_years: 2 }
+      # Luke's note 11 (trade-offs): the catch now happens, and the main lift rose to carry it (ADR 0018). Sizes are game rules (tune).
+      - { kind: measure, measure: work, points: -0.3 }
     level_factor: [1, 2.2, 3.5]
     tags: [nature, flood]
-    sources: [nfm-evidence, fcerm-appraisal, nrw-flood-risk]
+    sources: [nfm-evidence, fcerm-appraisal, nrw-flood-risk, wg-farm-incomes]
 
   # ---------------------------------------------------------------------------
   # Branch 4: Good homes, strong communities (homes, health and Welsh)
@@ -388,15 +396,17 @@ projects:
     name: { en: "Social homes", cy: "Cartrefi cymdeithasol", cy_review: true }
     what: { en: "Homes for rent at a fair price, built by the council or a housing association.", cy: "Cartrefi i'w rhentu am bris teg, wedi'u hadeiladu gan y cyngor neu gymdeithas dai.", cy_review: true }
     example: { en: "Cardiff, Newport, Barry or Cwmbran.", cy: "Caerdydd, Casnewydd, y Barri neu Gwmbrân.", cy_review: true }
-    catch: { en: "Building takes a while, and good sites are hard to find.", cy: "Mae adeiladu'n cymryd amser, ac mae'n anodd dod o hyd i safleoedd da.", cy_review: true }
+    catch: { en: "Building takes a while, and good sites are hard to find. Some are green fields, so Nature falls a little here.", cy: "Mae adeiladu'n cymryd amser, ac mae'n anodd dod o hyd i safleoedd da. Caeau gwyrdd yw rhai, felly mae Natur yn gostwng ychydig yma.", cy_review: true }
     needs: []
     effects:
-      - { kind: measure, measure: homes, points: 0.637 }
+      - { kind: measure, measure: homes, points: 0.8 }
       - { kind: block, spread: S2, share: 0.5 }
+      # Luke's note 11 (trade-offs): the catch now happens, and the main lift rose to carry it (ADR 0018). Sizes are game rules (tune).
+      - { kind: measure, measure: nature, points: -0.2 }
     upgrade_costs: [3, 4]
     level_factor: [1, 2.2, 3.5]
     tags: [homes, social_homes]
-    sources: [housing-elasticity, statswales_new_dwellings]
+    sources: [housing-elasticity, statswales_new_dwellings, sonarr-2025]
 
   - id: welsh-school
     branch: homes

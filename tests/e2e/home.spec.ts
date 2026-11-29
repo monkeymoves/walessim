@@ -41,6 +41,8 @@ for (const [w, h] of SIZES) {
       await fresh(page, { "etifeddiaeth.v1.lang": lang, "etifeddiaeth.v1.save": "x", [PICKED_KEY]: "wales", [runKey(boardPrefix("wales"))]: "b3.x" });
       expect(await clashes(page)).toEqual([]);
       await expect(page.locator(".title-ways .btn-stamp")).toHaveCount(1);
+      // a saved four-year game is never offered: that game is retired (ADR 0017)
+      await expect(page.getByTestId("way-yfory")).toHaveCount(0);
     });
   }
 }

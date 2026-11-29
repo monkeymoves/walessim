@@ -36,6 +36,8 @@ export interface Extras {
   chaptersTotal?: number;
   /** Laws cost (bots-probes.ts `lawCost`): over the games probed, the largest Backing change a law made four years on, and the weakest law's. */
   lawCost?: { most: number; least: number };
+  /** Laws pay (bots-probes.ts `lawPay`, Luke's note 10): each law's mean change to Skilled's 2050 result when passed at the first chance. */
+  lawPay?: Record<string, number>;
   /** Replay of a log is byte equal; ticking every step equals advancing. */
   clock?: { replay: boolean; tickAdvance: boolean };
   /** A lever exists (bots-levers.ts): councils under 5 at an election in Skilled runs, and how many one affordable build there lifted to 5 within four years. */
@@ -178,7 +180,14 @@ export function balanceTable(runs: RunResult[], x: Extras = {}): Row[] {
   const after = randomRuns.filter((r) => r.backersAt?.some((b) => b.year > NO_WIPE_AFTER));
   const kept = after.length ? after.filter((r) => r.backersAt!.filter((b) => b.year > NO_WIPE_AFTER).every((b) => b.backers >= NO_WIPE_MIN)).length / after.length : NaN;
   row("No wipe-out", `Random keeps ${NO_WIPE_MIN} or more councils backing at every election after ${NO_WIPE_AFTER}: share of runs`, fmt(kept), ">= 0.80", ok(kept, (v) => v >= 0.8));
-  if (x.lawCost) row("Laws cost", `largest change a law makes to one council's Backing ${LAW_COST_YEARS} years on (weakest law ${fmt(x.lawCost.least)})`, fmt(x.lawCost.most), ">= 0.5", ok(x.lawCost.most, (v) => v >= 0.5));
+  if (x.lawPay) {
+    const pays = Object.entries(x.lawPay).sort((a, b) => a[1] - b[1]);
+    const mean = pays.reduce((a, [, v]) => a + v, 0) / Math.max(1, pays.length);
+    const weakest = pays[0];
+    row("Laws pay", `Skilled passes one law at its first chance: mean change to the 2050 result over the laws; weakest law (${weakest?.[0] ?? "none"})`, `${fmt(mean, 2)}; ${fmt(weakest?.[1] ?? NaN, 2)}`, ">= 0.5; >= -0.5", both(ok(mean, (v) => v >= 0.5), ok(weakest?.[1] ?? NaN, (v) => v >= -0.5)));
+  }
+  // Luke's note 10 (ADR 0018): laws cost about half the backing they did, so they can also pay; 0.3 is still felt in a close count.
+  if (x.lawCost) row("Laws cost", `largest change a law makes to one council's Backing ${LAW_COST_YEARS} years on (weakest law ${fmt(x.lawCost.least)})`, fmt(x.lawCost.most), ">= 0.3", ok(x.lawCost.most, (v) => v >= 0.3));
 
   const pool = runs.filter((r) => branchBots.includes(r.bot) || r.bot === "skilled");
   const lost = pool.filter((r) => r.recovered !== null);

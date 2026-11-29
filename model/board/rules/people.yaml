@@ -58,6 +58,9 @@ rules:
       years: { default: 8, min: 4, max: 12, unit: { en: years, cy: blynyddoedd, cy_review: true }, adjustable: true, tune: true }
       loss_per_year: { default: 0.1, min: 0.05, max: 0.5, unit: { en: points a year, cy: pwyntiau y flwyddyn, cy_review: true }, adjustable: true, tune: true }
       max_loss: { default: 1, min: 0, max: 3, unit: { en: points in all, cy: pwyntiau i gyd, cy_review: true }, adjustable: true, tune: true }
+      # Luke's note 12: 1 counts a start anywhere in the council's part of Wales (its map group) as
+      # reaching it, on a board with map groups (src/board/engine/passed-reach.ts). All Wales sets it.
+      by_group: { default: 0, min: 0, max: 1, unit: { en: "1 for by part of Wales", cy: "1 am fesul rhan o Gymru", cy_review: true }, adjustable: false, tune: true }
     sources: []
     confidence: low
     evidence: placeholder

@@ -3,7 +3,7 @@
  * `blockers` is the single judge of whether an action may be taken now: `options` lists it for
  * the UI and bots, `act` refuses with the same list. Preview is in preview.ts.
  */
-import { countProjects, holds, neighbours, siteCouncils } from "./conditions";
+import { countProjects, holds, siteCouncils } from "./conditions";
 import { dealBlockers, dealDiscount } from "./deals";
 import { rebuildShare, respondBlockers, responseCost } from "./events";
 import { linkKindsOf, linkSites, onLinkSite } from "./link-sites";
@@ -198,12 +198,3 @@ export function options(model: BoardModel, state: BoardState, council?: CouncilC
   return out;
 }
 
-/** Councils that count as reached when something is built at a site: the site and one link away. */
-export function reachedBy(model: BoardModel, site: Site): CouncilCode[] {
-  const out = new Set<CouncilCode>();
-  for (const c of siteOf(model, site)) {
-    out.add(c);
-    neighbours(model, c).forEach((n) => out.add(n));
-  }
-  return [...out].sort();
-}

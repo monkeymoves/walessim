@@ -1,23 +1,9 @@
-// The first game's save (four-year turns), as the title sees it: the title only reads, so it loads
-// without the game's code. Its prefix is a copy, pinned in saves.test.ts. The board's saved game
-// reaches the title through App.tsx (src/board/ui/saveKeys.ts `savedBoard`).
+// The first game's save key (four-year turns). The game is retired from the title (ADR 0017), so
+// the title no longer reads it; the game at #/yfory still saves here (src/ui/game/save.ts). Its
+// prefix is a copy, pinned in saves.test.ts.
 
 /** The app's localStorage prefix (the same as the engine's SAVE_PREFIX). */
 export const STORAGE_PREFIX = "etifeddiaeth.v1.";
 
 /** localStorage key for the first game's one saved game in progress. */
 export const SAVE_KEY = `${STORAGE_PREFIX}save`;
-
-type Get = (key: string) => string | null;
-
-const local: Get = (key) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-
-export function hasSavedGame(get: Get = local): boolean {
-  return !!get(SAVE_KEY);
-}

@@ -40,6 +40,10 @@
 .bw-law { display: grid; gap: 5px; justify-items: start; padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .bw-law-cost { display: grid; gap: 2px; padding: 6px 8px; background: var(--paper-2); box-shadow: inset 3px 0 0 var(--ink); width: 100%; }
 .bw-law-cost p { margin: 0; }
+/* what a law does to the measures, gains first (lawDoes.ts, Luke's note 10): on the same ground as its cost */
+.bw-law-does { display: grid; gap: 2px; padding: 6px 8px; background: var(--paper-2); box-shadow: inset 3px 0 0 var(--ink); width: 100%; }
+.bw-law-does p, .bw-law-does ul { margin: 0; }
+.bw-law-does ul { padding-left: 18px; }
 .bw-law-fall { color: var(--warn); font-weight: var(--wght-grot-strong); }
 
 /* ---------- Why? ---------- */

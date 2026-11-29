@@ -2,11 +2,11 @@
 // the screen size and the games saved in this browser. Pure, tested in homeWays.test.ts.
 //
 // A newcomer on a big screen gets one stamp: the game on the map (the board). The first game, in
-// four-year turns, is retired from the title (ADR 0017): it shows only to carry on a game saved
-// in this browser, and #/yfory still opens it. A phone cannot play either game, so it gets the
-// atlas and the rule book, with a plain line that the games want a laptop or a tablet (`phone`).
+// four-year turns, is retired from the title (ADR 0017), saved game or not; #/yfory still opens
+// it. A phone cannot play the game, so it gets the atlas and the rule book, with a plain line that
+// the games want a laptop or a tablet (`phone`).
 
-export type WayId = "bwrdd" | "yfory" | "heddiw" | "llyfr";
+export type WayId = "bwrdd" | "heddiw" | "llyfr";
 
 export interface Way {
   id: WayId;
@@ -23,8 +23,6 @@ export interface Visitor {
   narrow: boolean;
   /** The board #/bwrdd would carry on, if it holds a saved game (src/board/ui/saveKeys.ts savedBoard, through App.tsx). */
   boardSaved: boolean;
-  /** The retired first game holds a saved game, so the title still offers to carry it on. */
-  turnsSaved: boolean;
 }
 
 const way = (id: WayId, label: string, note: string, main = false): Way => ({ id, href: `#/${id}`, label, note, main });
@@ -36,7 +34,6 @@ export function homeWays(v: Visitor): Way[] {
     v.boardSaved
       ? way("bwrdd", "shell.title.boardResume", "shell.title.boardResumeNote", true)
       : way("bwrdd", "shell.title.board", "shell.title.boardNote", true),
-    ...(v.turnsSaved ? [way("yfory", "shell.title.turnsResume", "shell.title.savedNote")] : []),
     ...look,
   ];
 }

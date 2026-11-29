@@ -6,11 +6,17 @@ Things Luke noticed while playing the live game. The next fix round reads this f
 
 From Luke's play of 29 November 2026, evening (after the regions went live).
 
-- **10. Laws are unfairly penalised.** "It also unfairly penalises the law to stop building on valley floor." Measured (bot games, law passed just after 2030, builds kept): the flood plain law adds about 0.2 to 0.3 to the 2050 result but costs 2.3 councils' backing on the South East. No law is worth more than 0.3; the local homes rule is slightly negative. The balance marks only check that a law costs ("Laws cost"), never that it pays.
-- **11. Not enough trade-offs.** "Game is cool, but seems like there are not enough trade offs." Only 2 of 25 builds have any downside, so a build's choice is where, never what to give up.
-- **12. All Wales is a treadmill.** "You are running around like an idiot trying to balance all councils, seems too hard like that." Rule P3 (passed over: nothing built in or near a council for six years and it backs you less) asks for a touch in each of 22 councils every term.
+- **13. Too few laws.** "We probably have too little laws and regulation as levers to pull." Three laws in all.
+- **14. All Wales should play regionally.** "All Wales should play regionally, ie effects can affect more than one LA, but regionally we treat each LA as we do, differently." On All Wales a build's effects should reach a part of Wales (its map group), not one council; the regional boards keep council by council.
+- **15. Building is easy to miss.** "The build menu, or take action, should be prominent and more obvious, as without this users miss what can be done."
 
 ## Done
+
+Fixed in the trade-offs round of 29 November 2026 (ADR 0018; the commit "Laws pay, builds cost, All Wales by part").
+
+- **10. Laws are unfairly penalised.** Each law now lifts measures (the laws sheet lists what it does, gains first) and costs about half the backing it did. A balance row, "Laws pay", fails a law that does not pay; the flood plain law now adds about +0.8 to +3 by 2050 on every board.
+- **11. Not enough trade-offs.** Five builds whose catch named a cost now pay it (community energy and social homes: Nature; coastal wetlands and work up the line: Homes; room for rivers: Work), each with a bigger main lift to carry it.
+- **12. All Wales is a treadmill.** Rule P3 (passed over) counts a start anywhere in a council's part of Wales on All Wales (`by_group`), so you look after five parts, not 22 councils. Skilled's "skill still wins" rose from 0.60 to 0.82.
 
 Fixed in the range round of 29 November 2026 (commit 0844ea6; ADR 0013 and 0014, docs/design/board-balance-log.md "Luke's note 5, the range round").
 

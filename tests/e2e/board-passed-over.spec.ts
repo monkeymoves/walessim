@@ -1,14 +1,21 @@
 // Check to 2034, blocker 1: rule P3 (passed over) tipped councils in the election year unseen. A
 // year ahead the Next line names the councils it will tip and a build that stops it; at the
 // count the election card says why each council was lost. All Wales, a game that builds the
-// cheapest project every other year. SHOT=<path prefix> also saves screenshots.
+// cheapest project every other year, always in the South East: since rule P3 counts a start
+// anywhere in a council's part of Wales (Luke's note 12), only the other parts are passed over.
+// SHOT=<path prefix> also saves screenshots.
 import { expect, test } from "@playwright/test";
 import { act, advance, encodeRun, newBoard, options, type BoardModel, type BoardState } from "../../src/board/engine/api";
 import { STOPS_OFF } from "./board-fresh";
 import { resumeBoard, walesModel } from "./board-saved";
 
-/** Game 28, building the cheapest project every other year, answering what waits, to `step`. */
+/** Game 28, building the cheapest project in the South East every other year, answering what waits, to `step`. */
 function playTo(model: BoardModel, step: number): BoardState {
+  const southEast = model.game.areas["south_east"] ?? [];
+  const inSouthEast = (a: { kind: string; site?: { council?: string; link?: string } }) => {
+    const link = model.links.find((l) => l.id === a.site?.link);
+    return southEast.includes(a.site?.council ?? "") || (!!link && southEast.includes(link.from) && southEast.includes(link.to));
+  };
   let s = newBoard(model, 28, model.starts[28 % model.starts.length]!.id);
   let built = -1;
   for (let guard = 0; guard < 400 && s.phase !== "ended" && s.step < step; guard++) {
@@ -16,7 +23,7 @@ function playTo(model: BoardModel, step: number): BoardState {
     if (waiting) { s = act(model, s, waiting.action); continue; }
     if (s.year !== built && (s.year - 2026) % 2 === 0) {
       built = s.year;
-      const b = options(model, s).filter((x) => x.allowed && x.action.kind === "build").sort((x, y) => x.cost - y.cost)[0];
+      const b = options(model, s).filter((x) => x.allowed && x.action.kind === "build" && inSouthEast(x.action as never)).sort((x, y) => x.cost - y.cost)[0];
       if (b) { s = act(model, s, b.action); continue; }
     }
     s = advance(model, s, { maxSteps: 1 }).state;

@@ -30,7 +30,7 @@ Import from `src/ui/parts` (the index also loads `parts.css`). Every string come
 - `model()`, `geo()`, `modelStatus()` in `shell/model.ts`: the loaded `CompiledModel` and decoded `WalesGeo`, ready before any route renders.
 - `TopBar` in `shell/TopBar.tsx`: `year`, `yearNote`, `middle` (strand row and Trust), `hideNav`. It carries the modified rule set badge and the language toggle.
 - `navigate(hash)` and `route()` in `shell/router.ts`.
-- `SAVE_KEY` in `shell/saves.ts` (`etifeddiaeth.v1.save`): store the `saveGame()` string here so the title screen offers "Carry on".
+- `SAVE_KEY` in `shell/saves.ts` (`etifeddiaeth.v1.save`): store the `saveGame()` string here. The title no longer offers it (ADR 0017).
 - `paramOverrides()` and `isModified()` in `book/overrides.ts`: pass `paramOverrides()` to `newGame(model, seed, { paramOverrides })`.
 - `useNarrow()` in `shell/viewport.ts`.
 

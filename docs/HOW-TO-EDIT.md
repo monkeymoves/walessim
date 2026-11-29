@@ -50,7 +50,9 @@ lines for the visit screen go in `model/i18n/{en,cy}/boardend.json` as `<id>.his
 Add an entry to `model/board/projects.yaml` (shared), to `model/board/optional.yaml` (some
 boards take it, by `uses` in their board.yaml) or to `projects:` in a board's `branch.yaml`: `id`, `branch`, `tier`, `site`, `cost` (pips), `build_years`, `name`, `what`,
 `example`, `needs`, `effects`, `level_factor` (three numbers, one per level), `tags`, `sources`,
-`keystone` (`false`, or `true` on a tier 3 keystone) and optionally `catch`. Tier gates are in
+`keystone` (`false`, or `true` on a tier 3 keystone) and optionally `catch`. A `catch` that names a
+cost to a measure should also be an effect with negative `points` (Luke's note 11: the catch
+happens), with a source for its direction. Tier gates are in
 `model/board/tree.yaml`. Optional: a pair in `model/board/pairs.yaml`, and the
 project in other entries' `prepared_by` (events) or `offered_by` (places). Check: the build,
 `npm test` (`src/board/content/`), the bot table on every board that has it.
@@ -91,6 +93,15 @@ A story chapter is the same shape in `model/board/story.yaml` (`chapters:`), wit
 Write the Welsh too, flagged for review, with the same `{slots}`. Delete a key when nothing says it
 any more: `src/board/content/words.test.ts` fails on a `board.json` key the game never says.
 Check: `npm test` (`src/board/ui/copy.test.ts`, `cymraeg.test.ts`, `words.test.ts`).
+
+## Add or change a law
+
+Add an entry to `model/board/laws.yaml`: `id`, `name`, `what`, `catch`, `effects` (what it does to
+the measures, read out on the laws sheet by `src/board/ui/lawDoes.ts`) and `backing` (where it
+costs support). A law must pay as well as cost (Luke's note 10, ADR 0018): the bot table's "Laws
+pay" row fails if the average law adds less than 0.5 to the result or one costs more than 0.5.
+Say the gain in `what` and the cost in `catch`. An effect kind the sheet has no words for fails
+`src/board/ui/lawDoes.test.ts`; add its words to `boardui.laws.does.*`.
 
 ## Change a rule's numbers
 

@@ -1,13 +1,14 @@
 /**
  * The election card never says "passed over, with nothing built in or near it" of a council with a
- * build in it or next to it under way at the count (final check after the clear round, item 1b).
- * Every council of All Wales, with a build placed in it, next to it, and far from it.
+ * build within rule P3's reach under way at the count (final check after the clear round, item 1b).
+ * Every council of All Wales, with a build placed in it, in its part of Wales (P3 by group, Luke's
+ * note 12), and far from it.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { BoardState, CouncilCode, ProjectState } from "../engine/api";
-import { newBoard } from "../engine/api";
+import { newBoard, passedOverByGroup, reachesForP3 } from "../engine/api";
 import { acceptBoardModel } from "../model";
 import { t } from "./lang";
 import { lostLine, underWayNear } from "./lostWords";
@@ -26,12 +27,15 @@ describe.skipIf(!wales)("a council passed over with a build under way near it", 
     return { ...s, projects: [p] };
   };
   const linked = (a: CouncilCode, b: CouncilCode) => m.links.some((l) => (l.from === a && l.to === b) || (l.from === b && l.to === a));
+  const groupOf = (c: CouncilCode) => m.game.map_groups.find((g) => m.game.areas[g.id]?.includes(c))?.id;
 
-  it("says the build is under way, in the council or next door, never nothing built", () => {
+  it("says the build is under way, within reach (in or next to it, or in its part of Wales), never nothing built", () => {
+    expect(passedOverByGroup(m)).toBe(true);
     for (const code of m.game.councils) {
-      const passed = t("boardclock.lost.passed", { council: councilName(m, code) });
+      const passed = t("boardclock.lost.passedGroup", { council: councilName(m, code) });
       for (const at of m.game.councils) {
-        const near = at === code || linked(code, at);
+        const near = at === code || linked(code, at) || groupOf(at) === groupOf(code);
+        expect(reachesForP3(m, { site: { council: at } }, code), `${at} reaches ${code}`).toBe(near);
         const s = withBuild(at, COUNT - 2, COUNT + 4);
         expect(!!underWayNear(m, s, code, COUNT), `${at} near ${code}`).toBe(near);
         expect(lostLine(m, s, code, "passed", COUNT) === passed, `${code}, a build in ${at}`).toBe(!near);

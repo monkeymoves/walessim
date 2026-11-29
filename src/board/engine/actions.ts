@@ -6,7 +6,8 @@
 import { answersOf } from "./asked";
 import { siteCouncils } from "./conditions";
 import type { StepCtx } from "./ctx";
-import { buildDiscounts, buildSteps, costOf, projectDef, projectStateId, reachedBy, readyStepOf, siteOf } from "./projects";
+import { buildDiscounts, buildSteps, costOf, projectDef, projectStateId, readyStepOf, siteOf } from "./projects";
+import { reachesForP3 } from "./passed-reach";
 import { offerVisits, type VisitOfferer } from "./places";
 import { settleStanding } from "./standing";
 import type { Action, BoardModel, BoardState, Grade, PlaceDef, ProjectState } from "./types";
@@ -45,9 +46,10 @@ export function applyBuild(ctx: StepCtx, a: Build): void {
     ...(free ? { free: true } : {}),
     ...(answers.length ? { answers } : {}),
   });
-  for (const code of reachedBy(model, a.site)) {
+  // rule P3: every council this start reaches (passed-reach.ts) was reached now
+  for (const code of model.game.councils) {
     const c = state.councils[code];
-    if (c) c.lastReachedStep = state.step;
+    if (c && reachesForP3(model, { site: a.site as ProjectState["site"] }, code)) c.lastReachedStep = state.step;
   }
   offerVisits(model, state, { project: def.id }, siteOf(model, a.site), state.step);
 }

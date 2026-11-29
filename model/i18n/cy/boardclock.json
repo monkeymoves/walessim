@@ -163,5 +163,7 @@
   "targets.keepOn": "{council}: {n} allan o 10, yn union ar y llinell. Mae'n dal {people} o bob 100 o bobl.",
   "guide.built": "Mae'ch prosiect cyntaf ar y gweill. Pwyswch Dechrau'r amser a gwyliwch ei fariau'n codi.",
   "start.win": "I ennill: ym mhob etholiad, o 2030, rhaid i gynghorau gyda dros hanner y bobl eich cefnogi.",
-  "lost.passedStarted": "{council}: wedi'i anwybyddu nes i {project} ddechrau ynddo neu gerllaw. Mae'n gweithio o {when}."
+  "lost.passedStarted": "{council}: wedi'i anwybyddu nes i {project} ddechrau ynddo neu gerllaw. Mae'n gweithio o {when}.",
+  "lost.passedGroup": "{council}: wedi'i anwybyddu, heb ddim wedi'i adeiladu yn ei ran o Gymru.",
+  "lost.passedStartedGroup": "{council}: wedi'i anwybyddu nes i {project} ddechrau yn ei ran o Gymru. Mae'n gweithio o {when}."
 }
