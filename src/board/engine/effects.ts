@@ -8,7 +8,7 @@ import { allHold, neighbours } from "./conditions";
 import type { StepCtx } from "./ctx";
 import { shiftMoods } from "./people-moods";
 import { boundYoung } from "./spread-young";
-import { groupMates } from "./map-groups";
+import { groupMates, partShare } from "./map-groups";
 import { optParam } from "./rules";
 import type {
   BoardModel, BoardState, Cause, CouncilCode, Effect, LinkId, NodeId, RuleId, WhyQuantity,
@@ -66,7 +66,7 @@ export function effectTargets(model: BoardModel, state: BoardState, effect: Effe
     origin.councils.forEach((c) => add({ council: c }));
     // rule S5: a build's own lift is felt, at `share`, across the rest of its part of Wales
     if (origin.project && (effect.kind === "measure" || effect.kind === "young_adults")) {
-      const share = optParam(model, RULE_IDS.regionShare, "share") ?? 0;
+      const share = partShare(model);
       if (share > 0) for (const c of groupMates(model, origin.councils)) add({ council: c, rule: RULE_IDS.regionShare, share });
     }
   }

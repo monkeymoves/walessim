@@ -39,7 +39,9 @@ describe.each(BOARDS)("the laws preview on %s", (board) => {
         expect(c.peopleAfter).toBeCloseTo(backersNow(model, after).peopleShare, 9);
         for (const [share, result] of [[c.peopleNow, c.resultNow], [c.peopleAfter, c.resultAfter]] as const) {
           const shown = peopleShown(model, share, result);
-          expect(result === "lost" ? shown <= line : shown > line, `${law.id} at ${s.step}: ${share} shown ${shown}, ${result}`).toBe(true);
+          // a loss on parts (ADR 0020) can hold more than half the people: it shows as it is
+          const under = result === "lost" && share * 100 <= line;
+          expect(under ? shown <= line : shown > line, `${law.id} at ${s.step}: ${share} shown ${shown}, ${result}`).toBe(true);
         }
         const vars = { now: c.backersNow, after: c.backersAfter, of: model.game.councils.length, peopleNow: num(peopleShown(model, c.peopleNow, c.resultNow)), peopleAfter: num(peopleShown(model, c.peopleAfter, c.resultAfter)) };
         const people = `${vars.peopleNow} in every 100 people now, ${vars.peopleAfter} after`;

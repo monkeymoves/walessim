@@ -68,6 +68,6 @@ export function groupsAtEnd(model: BoardModel, first: Frame, last: Frame, backer
 }
 
 /** How many councils of each group backed you (an election's backers, or the end's): one line per group, the engine's own count. */
-export function backingByGroup(model: BoardModel, backers: readonly CouncilCode[]): { id: string; name: Text; n: number; of: number; most: boolean }[] {
-  return groupCounts(model, backers).map((g) => ({ id: g.id, name: g.name, n: g.backers, of: g.councils, most: g.most }));
+export function backingByGroup(model: BoardModel, backers: readonly CouncilCode[]): { id: string; name: Text; n: number; of: number; backs: boolean }[] {
+  return groupCounts(model, backers).map((g) => ({ id: g.id, name: g.name, n: g.backers, of: g.councils, backs: g.backs }));
 }

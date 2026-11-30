@@ -86,14 +86,19 @@ stops:
 #   the 2030 election for players who built in one branch (v3-wales.md section 4). By part of
 #   Wales (`by_group: 1`, Luke's note 12): a start anywhere in a council's map group reaches it,
 #   so a player looks after five parts of Wales, not 22 councils.
-# - S5 a part of Wales shares (Luke's note 14, ADR 0019): a build's lift is felt at 0.1 in every
-#   other council of its part of Wales, so each build does more; B1 falls from 6 to 5 coins a year
-#   to keep good play near +15. Bigger shares rewarded piling into the South East (ADR 0019).
+# - Parts of Wales are scored and won (ADR 0020). S5: a build's lift is felt at 0.2 in every other
+#   council of its part of Wales. G1 `lowest_groups`: the fair two fifths of the result counts the
+#   two parts furthest behind, not the lowest 7 councils. P4 `win_groups`: a win needs 3 of the 5
+#   parts as well as more than half the people (a part backs you by its people). B1 opens at 8
+#   coins, not 12, since each build does more. Measured: "South East first" wins about 1 election
+#   in 5 against Skilled's 4 in 5; a share of 0.3 sent good play past +20 (ADR 0020).
 rules:
-  B1: { base_per_year: 5, opening: 12 }
-  S5: { share: 0.1 }
+  B1: { base_per_year: 5, opening: 8 }
+  S5: { share: 0.2 }
+  G1: { lowest_groups: 2 }
   E3: { economy_per_year: 0.22, prices_per_year: 0.13, age_per_year: 0.032 }
   P3: { years: 6, loss_per_year: 0.15, by_group: 1 }
+  P4: { win_groups: 3 }
 # Content this board takes from model/board/optional.yaml (ADR 0009): the trunk road buses and the
 # eight events that need a real feature of a council (second homes, the ferry trade and the rest).
 uses: [trunk-road-buses, second-homes, ferry-trade, farm-incomes, last-bank, bridge-closes, seaside-season, port-new-trade, young-come-home]

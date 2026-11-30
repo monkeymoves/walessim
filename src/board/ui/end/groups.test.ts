@@ -62,7 +62,13 @@ describe("the end by group", () => {
       for (const rec of s.election.records) {
         const lines = backingByGroup(model, rec.backers);
         expect(lines.reduce((a, l) => a + l.n, 0)).toBe(rec.backers.length);
-        for (const l of lines) expect(l.most, l.id).toBe(l.n > l.of / 2);
+        // a part backs you when its backers hold more than half its people (ADR 0020)
+        const pop = (c: string) => model.councils.find((d) => d.code === c)?.real.pop ?? 0;
+        for (const l of lines) {
+          const codes = model.game.areas[l.id]!;
+          const behind = codes.filter((c) => rec.backers.includes(c)).reduce((a, c) => a + pop(c), 0);
+          expect(l.backs, l.id).toBe(behind * 2 > codes.reduce((a, c) => a + pop(c), 0));
+        }
       }
     }
   });

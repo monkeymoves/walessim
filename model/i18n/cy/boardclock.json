@@ -151,6 +151,7 @@
   "lost.law": "{council}: cyfraith nad yw pobl yno yn ei hoffi.",
   "lost.slipping": "{council}: roedd yn llithro.",
   "vote.how": "Rydych chi'n ennill os yw cynghorau sy'n dal mwy na hanner y bobl yn eich cefnogi. Mae cynghorau mawr yn cyfrif mwy.",
+  "vote.howParts": "Rydych chi'n ennill gyda mwy na hanner y bobl, mewn {parts} o'r {of} rhan o Gymru. Mae rhan yn eich cefnogi pan fo mwy na hanner ei phobl yn gwneud hynny.",
   "vote.backsAt": "Mae cyngor yn eich cefnogi ar {n} allan o 10 neu fwy.",
   "vote.count": "o {of} cyngor yn eich cefnogi. Maen nhw'n dal {people} o bob 100 o bobl.",
   "vote.lostHead": "Fe golloch chi etholiad {year}",
@@ -163,6 +164,7 @@
   "targets.keepOn": "{council}: {n} allan o 10, yn union ar y llinell. Mae'n dal {people} o bob 100 o bobl.",
   "guide.built": "Mae'ch prosiect cyntaf ar y gweill. Pwyswch Dechrau'r amser a gwyliwch ei fariau'n codi.",
   "start.win": "I ennill: ym mhob etholiad, o 2030, rhaid i gynghorau gyda dros hanner y bobl eich cefnogi.",
+  "start.winParts": "I ennill: ym mhob etholiad, o 2030, rhaid i dros hanner y bobl eich cefnogi. Felly hefyd {parts} o'r {of} rhan o Gymru.",
   "lost.passedStarted": "{council}: wedi'i anwybyddu nes i {project} ddechrau ynddo neu gerllaw. Mae'n gweithio o {when}.",
   "lost.passedGroup": "{council}: wedi'i anwybyddu, heb ddim wedi'i adeiladu yn ei ran o Gymru.",
   "lost.passedStartedGroup": "{council}: wedi'i anwybyddu nes i {project} ddechrau yn ei ran o Gymru. Mae'n gweithio o {when}."

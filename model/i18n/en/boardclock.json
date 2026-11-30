@@ -150,6 +150,7 @@
   "lost.law": "{council}: a law people there dislike.",
   "lost.slipping": "{council}: it was slipping.",
   "vote.how": "You win if councils holding more than half the people back you. Big councils count for more.",
+  "vote.howParts": "You win with more than half the people behind you, in {parts} of the {of} parts of Wales. A part backs you when more than half its people do.",
   "vote.backsAt": "A council backs you at {n} out of 10 or more.",
   "vote.count": "of {of} councils back you. They hold {people} in every 100 people.",
   "vote.lostHead": "You lost the {year} election",
@@ -162,6 +163,7 @@
   "targets.keepOn": "{council}: {n} out of 10, right on the line. It holds {people} in every 100 people.",
   "guide.built": "Your first project is under way. Press Start time and watch its bars rise.",
   "start.win": "To win: at each election, from 2030, councils holding over half the people must back you.",
+  "start.winParts": "To win: at each election, from 2030, over half the people must back you. So must {parts} of the {of} parts of Wales.",
   "lost.passedStarted": "{council}: passed over until {project} started in or next to it. It works from {when}.",
   "lost.passedGroup": "{council}: passed over, with nothing built in its part of Wales.",
   "lost.passedStartedGroup": "{council}: passed over until {project} started in its part of Wales. It works from {when}."

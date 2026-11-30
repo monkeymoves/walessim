@@ -7,7 +7,8 @@ import { inArea } from "./areas";
 import { uniform } from "../../engine/rng";
 import { siteCouncils } from "./conditions";
 import { visitGrade } from "./places";
-import { popWeights, lowestCouncils, lowestCount } from "./score";
+import { fairWeights, popWeights } from "./score";
+import { groupMates, partShare } from "./map-groups";
 import { param } from "./rules";
 import { buildCountsForDeal, dealKeptBy, dealProgress } from "./deals";
 import { advance as realAdvance, type AdvanceOptions } from "./clock";
@@ -124,8 +125,9 @@ export function optionValue(model: BoardModel, state: BoardState, o: ActionOptio
   const weights = popWeights(model);
   const total = Object.values(weights).reduce((a, b) => a + b, 0) || 1;
   const share = fair ? param(model, RULE_IDS.score, "fairness_share") : 0;
-  const lowest = new Set(lowestCouncils(model, state.councils, lowestCount(model)));
+  const behind = fairWeights(model, state.councils);
   const sites = optionCouncils(model, o);
+  const n = model.game.councils.length;
   let value = 0;
   for (const e of def.effects) {
     if (e.kind !== "measure" || e.points <= 0) continue;
@@ -133,11 +135,15 @@ export function optionValue(model: BoardModel, state: BoardState, o: ActionOptio
       : e.where === "flagged" ? model.game.councils.filter((c) => model.councils.find((d) => d.code === c)?.flags.includes(e.flag!))
         : e.where === "area" ? (e.area !== undefined ? inArea(model, e.area) : [])
           : sites;
-    for (const c of at) {
-      const w = (1 - share) * ((weights[c] ?? 0) / total) * model.game.councils.length + (lowest.has(c) ? share * model.game.councils.length / Math.max(1, lowest.size) : 0);
+    // rule S5 (effects.ts): a build's own lift is also felt, at `share`, across the rest of its part
+    const shared = (e.where ?? "here") === "here" || e.where === "link_ends" ? groupMates(model, sites) : [];
+    for (const t of [...at.map((c) => ({ council: c, share: 1 })), ...shared.map((c) => ({ council: c, share: partShare(model) }))]) {
+      if (t.share <= 0) continue;
+      const c = t.council;
+      const w = (1 - share) * ((weights[c] ?? 0) / total) * n + share * (behind.get(c) ?? 0) * n;
       // A measure cannot rise past 10, so a lift is worth only the room it has left there.
       const room = Math.max(0, 10 - (state.councils[c]?.measures[e.measure] ?? 10));
-      value += Math.min(e.points, room) * (0.5 + need(state, c, e.measure)) * w;
+      value += Math.min(e.points * t.share, room) * (0.5 + need(state, c, e.measure)) * w;
     }
   }
   return value;

@@ -79,10 +79,11 @@ export function flipWords(model: BoardModel, c: Pick<LawCost, "lost" | "won">): 
 
 /**
  * A people share as "n in 100", on the same side of the win line as the result: a whole number,
- * or one decimal when rounding would put a win at or under half, or a loss over it.
+ * or one decimal when rounding would put a win at or under half, or a loss over it. A loss on
+ * parts (ADR 0020) with more than half the people behind you stays over the line, as it is.
  */
 export function peopleShown(model: BoardModel, share: number, result: ElectionResult): number {
-  const line = p4(model).winShare * 100, wins = result !== "lost";
+  const line = p4(model).winShare * 100, wins = result !== "lost" || share * 100 > line;
   const whole = Math.round(share * 100);
   if (wins ? whole > line : whole <= line) return whole;
   return wins ? Math.ceil(share * 1000 - 1e-9) / 10 : Math.floor(share * 1000 + 1e-9) / 10;

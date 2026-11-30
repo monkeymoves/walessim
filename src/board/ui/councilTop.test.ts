@@ -6,7 +6,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { BoardModel } from "../engine/api";
 import { councilView } from "../engine/api";
 import { acceptBoardModel } from "../model";
@@ -14,6 +14,9 @@ import { backingHolds, bestBuild, liftsHere } from "./backingHolds";
 import { councilTop } from "./councilTop";
 import { statesForTest } from "./testStates";
 import { nameIdsFrom, projectName } from "./words";
+
+// All Wales plays many states per test: a whole game's panels take longer than the default
+vi.setConfig({ testTimeout: 60_000 });
 import { BOARD_IDS } from "../boardIds";
 
 const root = join(__dirname, "..", "..", "..");

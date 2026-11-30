@@ -189,8 +189,10 @@ export interface GroupCount {
   name: Text;
   backers: number;
   councils: number;
-  /** Most of its councils (more than half) back you. */
-  most: boolean;
+  /** The share of its people whose councils back you, 0 to 1. */
+  people: number;
+  /** The part backs you: councils holding more than half its people do (ADR 0020). */
+  backs: boolean;
 }
 
 export interface ElectionView {
@@ -210,6 +212,8 @@ export interface ElectionView {
   /** Each map group's count, in map order ("North West: 2 of 3"); empty on a board without map groups (map-groups.ts). */
   groups: GroupCount[];
   /** Map groups where most councils must back you for a strong win; 0 without map groups. */
+  /** Parts that must back you for a win (0 without map groups or P4 `win_groups`). */
+  groupsForWin: number;
   groupsForStrongWin: number;
 }
 

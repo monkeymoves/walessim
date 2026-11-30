@@ -48,6 +48,7 @@ import { capFirst, councilList, incomeWords, listOf, projectName } from "./words
 import { NeedsChip, type Needs } from "./clock/NeedsYou";
 import { RulesMark } from "./ChangedRules";
 import { gameOverrides } from "./ruleChanges";
+import { howToWin } from "./winWords";
 
 const INCOME_RULES = { coins: RULE_IDS.coins, careBill: RULE_IDS.careBill, momentum: RULE_IDS.momentum, weak: "B3" };
 
@@ -278,7 +279,7 @@ export function TopStrip(props: { needs: Needs }): JSX.Element {
       </Show>
       <Tooltip heading={t("boardui.strip.backersTip")} content={[
         fall() ? `${capFirst(fallWords(fall()!))}.` : "",
-        t("boardclock.vote.how"),
+        howToWin(model),
         t("boardclock.backers.tip", { year: model.game.first_year + ruleParamOf(model, "P3", "years", 8) }),
       ].filter(Boolean).join(" ")}>
         {/* "fell" marks a count you would lose held now: the Next line says what wins it */}

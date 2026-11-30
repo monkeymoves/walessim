@@ -160,7 +160,7 @@ export function hardGame(state: BoardState, v: Verdict): boolean {
 
 export type Turn =
   /** An election lost, its people share, and the councils that would have carried it, biggest first. */
-  | { kind: "election"; year: number; share: number; needed: CouncilCode[] }
+  | { kind: "election"; year: number; share: number; needed: CouncilCode[]; parts?: { backed: number; of: number } }
   /** Trouble that landed unprepared, and a project that, working there, would have called it off. */
   | { kind: "event"; year: number; event: string; council: CouncilCode; councils: CouncilCode[]; river?: Text; project: string }
   /** The promise, broken. */
@@ -177,14 +177,20 @@ export function turnsNotTaken(model: BoardModel, state: BoardState, shares: Reco
   const lost = state.election.records.find((r) => r.result === "lost");
   if (lost) {
     const others = model.game.councils.filter((c) => !lost.backers.includes(c)).sort((a, b) => (shares[b] ?? 0) - (shares[a] ?? 0) || a.localeCompare(b));
-    const needed: CouncilCode[] = [];
-    let share = lost.peopleShare;
+    // the engine's count (people, and parts on a board with them), biggest councils first, then
+    // any council the set wins without is dropped, so none named is spare
+    const carries = (set: CouncilCode[]) => api.electionResult(model, state, set.reduce((a, c) => a + (shares[c] ?? 0), lost.peopleShare), [...lost.backers, ...set]) !== "lost";
+    let needed: CouncilCode[] = [];
     for (const c of others) {
-      if (share > winShare) break;
+      if (carries(needed)) break;
       needed.push(c);
-      share += shares[c] ?? 0;
     }
-    out.push({ kind: "election", year: lost.year, share: lost.peopleShare, needed: share > winShare ? needed : [] });
+    for (const c of [...needed].reverse()) if (carries(needed.filter((x) => x !== c))) needed = needed.filter((x) => x !== c);
+    // lost on parts with more than half the people behind you: say so (ADR 0020)
+    const parts = lost.peopleShare > winShare && model.game.map_groups.length > 0
+      ? { backed: api.groupCounts(model, lost.backers).filter((g) => g.backs).length, of: model.game.map_groups.length }
+      : undefined;
+    out.push({ kind: "election", year: lost.year, share: lost.peopleShare, needed: carries(needed) ? needed : [], ...(parts ? { parts } : {}) });
   }
   const yearOf = (step: number) => shownYearOf(model, step);
   const unready = state.events

@@ -4,9 +4,9 @@
  * is an area (`game.areas[id]`), named in `game.map_groups`. A board small enough to read whole
  * has none, and nothing here changes how it plays.
  *
- * Elections by group: a group "backs you" when most of its councils (more than half) do. A strong
- * win needs P4 `strong_share` of the people and, on a board with map groups, backing in every
- * group but P4 `strong_groups_missing` of them (so the most populous group alone never wins well).
+ * Elections by part (ADR 0020): a part "backs you" when councils holding more than half its people
+ * do. A win needs P4 `win_groups` parts as well as more than half the people, and a strong win
+ * needs every part but P4 `strong_groups_missing` (so the most populous part alone never wins).
  */
 import { optParam } from "./rules";
 import type { AreaId, BoardModel, CouncilCode, GroupCount } from "./types";
@@ -28,16 +28,32 @@ export function groupMates(model: BoardModel, councils: readonly CouncilCode[]):
   return [...out];
 }
 
+/** Rule S5's share felt across the rest of a part of Wales from a build in it (0 off). One home for the engine and the bots. */
+export const partShare = (model: BoardModel): number => optParam(model, RULE_IDS.regionShare, "share") ?? 0;
+
 /** Each map group's count for these backers, in map order. Empty on a board without map groups. */
 export function groupCounts(model: BoardModel, backers: readonly CouncilCode[]): GroupCount[] {
+  const pop = (c: CouncilCode) => model.councils.find((d) => d.code === c)?.real.pop ?? 0;
   return model.game.map_groups.map((g) => {
     const councils = model.game.areas[g.id] ?? [];
-    const n = councils.filter((c) => backers.includes(c)).length;
-    return { id: g.id, name: g.name, backers: n, councils: councils.length, most: n * 2 > councils.length };
+    const behind = councils.filter((c) => backers.includes(c));
+    const total = councils.reduce((a, c) => a + pop(c), 0);
+    const people = total > 0 ? behind.reduce((a, c) => a + pop(c), 0) / total : 0;
+    return { id: g.id, name: g.name, backers: behind.length, councils: councils.length, people, backs: people > 0.5 };
   });
 }
 
-/** Map groups that must back you (most of their councils) for a strong win: all but P4 `strong_groups_missing`. 0 without map groups. */
+/** How many parts back you, by people (`groupCounts`). */
+export const partsBacking = (model: BoardModel, backers: readonly CouncilCode[]): number =>
+  groupCounts(model, backers).filter((g) => g.backs).length;
+
+/** Parts that must back you for a win (P4 `win_groups`, at most every part). 0 without map groups. */
+export function groupsForWin(model: BoardModel): number {
+  const n = model.game.map_groups.length;
+  return n === 0 ? 0 : Math.min(n, Math.max(0, Math.round(optParam(model, RULE_IDS.election, "win_groups") ?? 0)));
+}
+
+/** Parts that must back you (by people) for a strong win: all but P4 `strong_groups_missing`. 0 without map groups. */
 export function groupsForStrongWin(model: BoardModel): number {
   const n = model.game.map_groups.length;
   if (n === 0) return 0;
@@ -45,8 +61,14 @@ export function groupsForStrongWin(model: BoardModel): number {
   return Math.max(0, n - Math.max(0, Math.round(missing)));
 }
 
-/** Do enough map groups back you for a strong win? Always true on a board without map groups. */
+/** Do enough parts back you for a strong win? Always true on a board without map groups. */
 export function groupsWinWell(model: BoardModel, backers: readonly CouncilCode[]): boolean {
   const need = groupsForStrongWin(model);
-  return need === 0 || groupCounts(model, backers).filter((g) => g.most).length >= need;
+  return need === 0 || partsBacking(model, backers) >= need;
+}
+
+/** Do enough parts back you for a win? Always true on a board without map groups or `win_groups`. */
+export function groupsWin(model: BoardModel, backers: readonly CouncilCode[]): boolean {
+  const need = groupsForWin(model);
+  return need === 0 || partsBacking(model, backers) >= need;
 }

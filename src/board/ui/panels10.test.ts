@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { setLang } from "../../i18n";
 import type { BoardModel, BoardState } from "../engine/api";
-import { act, advance, councilView, election, groupsWinWell, newBoard, options, stepOfYear, stepsOf, why } from "../engine/api";
+import { act, advance, councilView, election, groupsWin, groupsWinWell, newBoard, options, stepOfYear, stepsOf, why } from "../engine/api";
 import { acceptBoardModel } from "../model";
 import { backingHolds, bestBuild, winLever } from "./backingHolds";
 import { whyCauseWords } from "./causes";
@@ -84,8 +84,13 @@ describe.each(BOARDS)("board panels after playtest 10, on %s", (board) => {
         }
         const total = now.peopleShare + tg.win.reduce((a, c) => a + (shares[c.code] ?? 0), 0);
         expect(total).toBeGreaterThan(winShare);
-        // no council in it is spare: without any one, it does not win
-        for (const c of tg.win) expect(total - (shares[c.code] ?? 0)).toBeLessThanOrEqual(winShare + 1e-9);
+        const all = [...now.backers, ...tg.win.map((c) => c.code)];
+        expect(groupsWin(model, all)).toBe(true);
+        // no council in it is spare: without any one, it does not win (on people, or on parts)
+        for (const c of tg.win) {
+          const short = total - (shares[c.code] ?? 0) <= winShare + 1e-9 || !groupsWin(model, all.filter((x) => x !== c.code));
+          expect(short, c.code).toBe(true);
+        }
       } else {
         won++;
         expect(tg.win).toEqual([]);
@@ -95,7 +100,8 @@ describe.each(BOARDS)("board panels after playtest 10, on %s", (board) => {
           const without = now.peopleShare - (shares[c.code] ?? 0);
           // a strong win also needs enough map groups (All Wales), so a backer can hold it by its group alone
           const groupsHeld = groupsWinWell(model, now.backers.filter((b) => b !== c.code));
-          const drop = tg.result === "strong_win" ? without < strongShare - 1e-9 || !groupsHeld : without <= winShare + 1e-9;
+          // a win also needs enough parts (All Wales, ADR 0020)
+          const drop = tg.result === "strong_win" ? without < strongShare - 1e-9 || !groupsHeld : without <= winShare + 1e-9 || !groupsWin(model, now.backers.filter((b) => b !== c.code));
           expect(drop, c.code).toBe(true);
         }
       }

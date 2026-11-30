@@ -116,7 +116,7 @@ export function Verdict(props: { model: BoardModel; state: BoardState; ending: E
                 </Show>
               </ul>
               <p class="small">{groupsToWinWell
-                ? t("boardend.record.electionRuleGroups", { win: lines.win, strong: lines.strong, groups: groupsToWinWell, of: model.game.map_groups.length })
+                ? t("boardend.record.electionRuleGroups", { win: lines.win, strong: lines.strong, parts: endElection?.groupsForWin ?? 0, groups: groupsToWinWell, of: model.game.map_groups.length })
                 : t("boardend.record.electionRule", { win: lines.win, strong: lines.strong })}</p>
             </Show>
           </dd>
@@ -196,6 +196,7 @@ export function turnWords(model: BoardModel, x: Turn): string {
   switch (x.kind) {
     case "election": {
       const share = formatNum(shareShown(model, x.share, "lost"));
+      if (x.parts) return t("boardend.turns.electionParts", { year: x.year, share, parts: x.parts.backed, of: x.parts.of, councils: councilList(model, x.needed) });
       return x.needed.length
         ? t("boardend.turns.election", { year: x.year, share, councils: councilList(model, x.needed) })
         : t("boardend.turns.electionAlone", { year: x.year, share });

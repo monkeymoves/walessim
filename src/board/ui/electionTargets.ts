@@ -3,15 +3,16 @@
  * the games critic's one change: "tell me at each election exactly which council to win and
  * why"). Pure: model and state in, councils out. Rule P4 decides: a council backs you at
  * `backs_at`; you win when your councils hold more than `win_share` of the people, and win well at
- * `strong_share` or more, and on a board with map groups only with most councils in enough groups
- * (All Wales: four of five). Shares are the real 2026 population shares the engine counts with.
+ * `strong_share` or more; on a board with parts (All Wales) a part backs you by its people, a win
+ * needs three parts and a strong win four of five (ADR 0020). The engine's `electionResult` is the
+ * one home of that count. Shares are the real 2026 population shares the engine counts with.
  *
  * The one live count of who backs you (`backersNow`) is here too, so the election card, the laws
  * sheet and the top strip all count the same way from the same state (playtest 10, must-fix 2
  * and 6: "9 of 10 now, 9 after" on an election step; 7 on the card beside 8 in the strip).
  */
 import type { BoardModel, BoardState, CouncilCode, ElectionResult } from "../engine/api";
-import { groupsWinWell, stepOfYear } from "../engine/api";
+import { electionResult, stepOfYear } from "../engine/api";
 import { election } from "./engine";
 import { ruleParamOf } from "./rules";
 
@@ -53,18 +54,13 @@ function sharesOf(model: BoardModel, state: BoardState): Record<CouncilCode, num
   return Object.fromEntries(election(model, state).councils.map((c) => [c.code, c.peopleShare]));
 }
 
-const resultOf = (model: BoardModel, share: number, backers: readonly CouncilCode[]): ElectionResult => {
-  const r = p4(model);
-  return share >= r.strongShare && groupsWinWell(model, backers) ? "strong_win" : share > r.winShare ? "win" : "lost";
-};
-
 /** Who backs you now, from live backing, the way the election counts it (rule P4). */
 export function backersNow(model: BoardModel, state: BoardState): { backers: CouncilCode[]; peopleShare: number; result: ElectionResult } {
   const { backsAt } = p4(model);
   const shares = sharesOf(model, state);
   const backers = model.game.councils.filter((c) => (state.councils[c]?.backing ?? 0) >= backsAt);
   const peopleShare = backers.reduce((a, c) => a + (shares[c] ?? 0), 0);
-  return { backers, peopleShare, result: resultOf(model, peopleShare, backers) };
+  return { backers, peopleShare, result: electionResult(model, state, peopleShare, backers) };
 }
 
 /** The next election year after this step, or null after the last. */
@@ -128,12 +124,13 @@ export function electionTargets(model: BoardModel, state: BoardState): ElectionT
     return { code, backing, gap: Math.max(0, Math.abs(backing - r.backsAt)), share: shares[code] ?? 0 };
   };
   const out = model.game.councils.filter((c) => !now.backers.includes(c)).map(row);
-  const win = cheapest(out, now.peopleShare, r.winShare, true);
-  const groupsHold = (set: TargetCouncil[]) => groupsWinWell(model, [...now.backers, ...set.map((c) => c.code)]);
-  const well = cheapest(out, now.peopleShare, r.strongShare, false, groupsHold);
+  // the count with this set won as well (people and parts, the engine's rule)
+  const withSet = (set: TargetCouncil[]) => electionResult(model, state, now.peopleShare + set.reduce((a, c) => a + c.share, 0), [...now.backers, ...set.map((c) => c.code)]);
+  const win = cheapest(out, now.peopleShare, r.winShare, true, (set) => withSet(set) !== "lost");
+  const well = cheapest(out, now.peopleShare, r.strongShare, false, (set) => withSet(set) === "strong_win");
   // a backer whose loss alone would drop you a result
   const hold = now.result === "lost" ? [] : now.backers.map(row)
-    .filter((c) => resultOf(model, now.peopleShare - c.share, now.backers.filter((b) => b !== c.code)) !== now.result)
+    .filter((c) => electionResult(model, state, now.peopleShare - c.share, now.backers.filter((b) => b !== c.code)) !== now.result)
     .sort((a, b) => a.gap - b.gap || b.share - a.share);
   return { year, result: now.result, backers: now.backers.length, councilCount: model.game.councils.length, peopleShare: now.peopleShare, win, well, hold };
 }

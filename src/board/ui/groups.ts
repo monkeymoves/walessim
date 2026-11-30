@@ -7,7 +7,7 @@
  * Pure: model and state in, what each chip says out. Tested over whole games in groups.test.ts.
  */
 import type { AreaId, BoardModel, BoardState, CouncilCode, MeasureId, Text } from "../engine/api";
-import { MEASURE_IDS } from "../engine/api";
+import { groupCounts, MEASURE_IDS, partsBehind } from "../engine/api";
 import { backersNow } from "./electionTargets";
 import type { NeedsTarget } from "./clock/waiting";
 
@@ -60,6 +60,10 @@ export interface GroupChip {
   /** Councils in the group that back you now (live backing, rule P4), and how many it has. */
   backing: number;
   of: number;
+  /** The part backs you: councils holding more than half its people do (ADR 0020). */
+  backs: boolean;
+  /** The part is one of those furthest behind, which the fair share of the result counts (G1 `lowest_groups`). */
+  behind: boolean;
   /** The measure the group is lowest on (people weighted over its councils), and its value out of 10. */
   lowest: { measure: MeasureId; value: number };
   /** Builds under way in the group. */
@@ -85,6 +89,8 @@ export function groupChips(model: BoardModel, state: BoardState, target: NeedsTa
   const backers = new Set(backersNow(model, state).backers);
   const waiting = new Set(waitingCouncils(state, target, stopCouncil));
   const building = state.projects.filter((p) => p.status === "building").map((p) => siteCouncilOf(model, p.site));
+  const backs = new Set(groupCounts(model, [...backers]).filter((g) => g.backs).map((g) => g.id));
+  const behind = new Set(partsBehind(model, state));
   return groupsOf(model).map((group) => {
     const lowest = MEASURE_IDS.map((measure) => ({ measure, value: groupMean(state, group.councils, measure) }))
       .reduce((a, b) => (b.value < a.value - 1e-9 ? b : a));
@@ -92,6 +98,8 @@ export function groupChips(model: BoardModel, state: BoardState, target: NeedsTa
       group,
       backing: group.councils.filter((c) => backers.has(c)).length,
       of: group.councils.length,
+      backs: backs.has(group.id),
+      behind: behind.has(group.id),
       lowest,
       building: building.filter((c) => c !== null && group.councils.includes(c)).length,
       waiting: group.councils.some((c) => waiting.has(c)),

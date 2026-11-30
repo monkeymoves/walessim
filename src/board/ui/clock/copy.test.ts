@@ -59,7 +59,10 @@ describe("board clock copy", () => {
   // cold playtest 11: "67 in 100 of the people" confused, and a loss sat under a cheerful chapter name
   it("says how an election is won once, in plain words, and heads a lost term with the loss", () => {
     const src = (f: string) => readFileSync(join(__dirname, "..", f), "utf8");
-    expect(src("Election.tsx")).toContain('"boardclock.vote.how"');
+    expect(src("Election.tsx")).toContain("howToWin(model)");
+    // the plain words, or on a board with parts the words that name them (ADR 0020)
+    expect(src("winWords.ts")).toContain('"boardclock.vote.how"');
+    expect(src("winWords.ts")).toContain('"boardclock.vote.howParts"');
     expect(src("TargetsCard.tsx")).not.toContain("targets.why");
     expect(src("TermReport.tsx")).toContain('"boardclock.vote.lostHead"');
     for (const [k, v] of Object.entries(en)) if (typeof v === "string" && /\{people\}/.test(v)) expect(v, k).toMatch(/\{people\} in every 100 people/);

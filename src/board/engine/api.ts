@@ -45,7 +45,7 @@ import { councilView as buildCouncilView } from "./view";
 import { ruledModel } from "./rule-overrides";
 import { nothingSoFar as nothingSoFarOf } from "./endings-not-built";
 import type {
-  Action, ActionOption, BoardId, BoardModel, BoardState, CouncilCode, CouncilView, ElectionView, Ending, Forecast, Frame,
+  Action, ActionOption, AreaId, BoardId, BoardModel, BoardState, CouncilCode, CouncilView, ElectionResult, ElectionView, Ending, Forecast, Frame,
   Preview, RuleOverrides, Scores, StartId, Stop, StepReport, Story, TimelineView, WarningCover, Why, WhyTarget,
 } from "./types";
 import type { AdvanceOptions } from "./clock";
@@ -101,7 +101,7 @@ export { cleanRules, ruledModel } from "./rule-overrides";
  * groups a strong win needs, and whether these backers hold enough of them. One count for the
  * election card, the run-up targets and the end screen.
  */
-export { groupCounts, groupsForStrongWin, groupsWinWell, mapGroupOf } from "./map-groups";
+export { groupCounts, groupsForStrongWin, groupsForWin, groupsWin, groupsWinWell, mapGroupOf } from "./map-groups";
 export { passedOverByGroup, reachesForP3 } from "./passed-reach";
 
 /**
@@ -166,9 +166,23 @@ export function election(model: BoardModel, state: BoardState): ElectionView {
   return peopleMod.election(ruledModel(model, state), state);
 }
 
+/** The result these backers would give at an election (rule P4, by part on a board with parts). */
+export function electionResult(model: BoardModel, state: BoardState, peopleShare: number, backers: readonly CouncilCode[]): ElectionResult {
+  return peopleMod.resultFor(ruledModel(model, state), peopleShare, backers);
+}
+
 /** Both scores as they stand now, for the top strip (and the same call at the end). */
 export function scores(model: BoardModel, state: BoardState): Scores {
   return scoreMod.scores(ruledModel(model, state), state);
+}
+
+/**
+ * The parts of Wales the fair share of the scores counts now (G1 `lowest_groups`, ADR 0020),
+ * lowest first. Empty on a board that counts its lowest councils instead.
+ */
+export function partsBehind(model: BoardModel, state: BoardState): AreaId[] {
+  const m = ruledModel(model, state);
+  return scoreMod.lowestGroups(m, state.councils, scoreMod.lowestGroupCount(m));
 }
 
 /**

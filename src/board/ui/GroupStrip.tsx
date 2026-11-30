@@ -1,7 +1,8 @@
 /**
  * The group strip by the map (v3-wales.md section 2): on a board with map groups (All Wales), one
- * chip for each part of Wales, so the player watches five things, not 22. Each says who backs you
- * there ("2 of 3"), the measure it is lowest on, the builds under way, and a mark when the thing
+ * chip for each part of Wales, so the player watches five things, not 22. Each says whether the part
+ * backs you (by its people, ADR 0020) and how many councils do ("2 of 3"), marks the parts furthest
+ * behind that the result counts, the measure it is lowest on, the builds under way, and a mark when the thing
  * the clock waits on you for is there. A chip zooms the map to its part; the sea, Escape or the chip again comes
  * back. Nothing shows on a board without groups. Pure figures from ./groups.ts.
  */
@@ -45,9 +46,10 @@ export function GroupStrip(): JSX.Element {
               <span class="bw-group-head">
                 <b class="bw-group-name">{tx(c.group.name)}</b>
                 <Show when={c.waiting}><span class="bw-group-wait small" data-testid={`bw-group-wait-${c.group.id}`}>{t("boardui.groups.waiting")}</span></Show>
+                <Show when={!c.waiting && c.behind}><span class="bw-group-behind small" data-testid={`bw-group-behind-${c.group.id}`}>{t("boardui.groups.behind")}</span></Show>
               </span>
               <span class="bw-group-row small">
-                <span class="bw-group-backs" classList={{ most: c.backing * 2 > c.of }}>{t("boardui.groups.backing", { n: c.backing, of: c.of })}</span>
+                <span class="bw-group-backs" classList={{ backs: c.backs }} data-testid={`bw-group-backs-${c.group.id}`}>{t(c.backs ? "boardui.groups.backs" : "boardui.groups.notBacks", { n: c.backing, of: c.of })}</span>
                 <Show when={c.building}><span class="bw-group-build">{tn("boardui.groups.building", c.building)}</span></Show>
               </span>
               <span class="small bw-group-low" data-measure={c.lowest.measure}>

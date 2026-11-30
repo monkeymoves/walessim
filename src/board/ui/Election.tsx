@@ -23,6 +23,7 @@ import { byGroup } from "./groups";
 import { ruleParamOf } from "./rules";
 import { TargetsCard } from "./TargetsCard";
 import { councilName, num, tx } from "./words";
+import { howToWin } from "./winWords";
 
 const RESULTS: ElectionResult[] = ["strong_win", "win", "lost"];
 
@@ -82,7 +83,7 @@ export function Election(props: { view: ElectionView; latest?: boolean; onLeave?
       </p>
       {/* how an election is won, said once and near the top (cold playtest 11: "67 in 100 of the people" confused) */}
       <p class="small bw-election-how" data-testid="bw-election-how">
-        {t("boardclock.vote.how")}
+        {howToWin(model)}
       </p>
       <Show when={counts()?.differs}>
         <p class="small" data-testid="bw-election-now">{t("boardui.election.nowCount", { n: counts()!.now, of: v().councilCount })}</p>

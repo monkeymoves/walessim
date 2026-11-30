@@ -8,7 +8,7 @@
  * Pure, so it is tested over whole games in nextLine.test.ts.
  */
 import type { BoardModel, BoardState, CouncilCode, Tier } from "../engine/api";
-import { passedOverByGroup, stepsOf } from "../engine/api";
+import { partsBehind, passedOverByGroup, stepsOf } from "../engine/api";
 import { t, tn } from "./lang";
 import { gateLeft, strongestRoad } from "./branchPath";
 import { winLever } from "./backingHolds";
@@ -40,11 +40,23 @@ const builtLately = (model: BoardModel, state: BoardState, code: CouncilCode): b
 /**
  * The council furthest behind: the lowest mean of its measures, as the region list sorts it,
  * skipping councils with a build under way or just working (the hour recheck, blocker 5), unless
- * every council has one.
+ * every council has one. On a board with parts (ADR 0020) the councils of the parts furthest
+ * behind come first, since those are the parts the result counts.
  */
 export function behindCouncil(model: BoardModel, state: BoardState): CouncilCode | null {
-  const ranked = [...model.game.councils].sort((a, b) => councilMean(state, a) - councilMean(state, b));
+  const parts = partsBehind(model, state);
+  const rank = (c: CouncilCode) => { const i = parts.findIndex((g) => model.game.areas[g]?.includes(c)); return i < 0 ? parts.length : i; };
+  const ranked = [...model.game.councils].sort((a, b) => rank(a) - rank(b) || councilMean(state, a) - councilMean(state, b));
   return ranked.find((c) => !builtLately(model, state, c)) ?? ranked[0] ?? null;
+}
+
+/** The Next line's words for the council furthest behind, naming its part when the result counts that part. */
+function behindWords(model: BoardModel, state: BoardState, council: CouncilCode): string {
+  const part = partsBehind(model, state).find((g) => model.game.areas[g]?.includes(council));
+  const name = part ? model.game.map_groups.find((g) => g.id === part)?.name : undefined;
+  return name
+    ? t("boardui.next.behindPart", { council: councilName(model, council), part: tx(name) })
+    : t("boardui.next.behind", { council: councilName(model, council) });
 }
 
 /** What a gate opens: the one project of that tier when there is one, or the tier by name. */
@@ -76,7 +88,7 @@ export function nextMove(model: BoardModel, state: BoardState): { words: string;
     ({ words: move, council } = vote);
   } else if (!road) {
     council = behindCouncil(model, state);
-    move = t("boardui.next.behind", { council: councilName(model, council) });
+    move = council ? behindWords(model, state, council) : t("boardui.next.behind", { council: councilName(model, council) });
   } else if (!road.gate) {
     move = t("boardui.next.keystone", { keystone: tx(road.path.keystone!.name), when: whenWords(model, road.path.lastStart) });
   } else {

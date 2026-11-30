@@ -5,13 +5,13 @@
  * Left for 2050 alone (16.3.6): Life in your years is still worked out, picks the letter and
  * shapes the story, but is not the result. Also the Fairness gap of section 4.1.
  */
-import { boardCount } from "./areas";
+import { boardCount, inArea } from "./areas";
 import { lastArrival, onTheWay, type OnTheWay } from "./on-the-way";
 import { optParam, param } from "./rules";
 import { ruleParam } from "./rule-defaults";
 import { stepsOf, yearOfStep } from "./time";
 import type {
-  BoardModel, BoardState, CouncilCode, MeasureId, ResultBand, RiskKind, Scores,
+  AreaId, BoardModel, BoardState, CouncilCode, MeasureId, ResultBand, RiskKind, Scores,
 } from "./types";
 import { MEASURE_IDS, RULE_IDS } from "./types";
 
@@ -45,12 +45,62 @@ export function lowestCouncils(model: BoardModel, board: MeasureBoard, count: nu
 }
 
 /**
+ * How many parts of Wales furthest behind the fair share counts (G1 `lowest_groups`), or 0 when
+ * it counts the lowest councils. Only a board with map groups can count parts.
+ */
+export const lowestGroupCount = (model: BoardModel): number =>
+  model.game.map_groups.length > 0 ? Math.max(0, Math.round(optParam(model, RULE_IDS.score, "lowest_groups") ?? 0)) : 0;
+
+/** A part of Wales's level, 0 to 10: the people weighted mean of its councils' means. */
+export function groupLevel(model: BoardModel, board: MeasureBoard, group: AreaId): number {
+  const w = popWeights(model);
+  let total = 0;
+  let sum = 0;
+  for (const code of inArea(model, group)) {
+    const c = board[code];
+    if (!c) continue;
+    total += w[code] ?? 0;
+    sum += (w[code] ?? 0) * councilMean(c);
+  }
+  return total > 0 ? sum / total : 0;
+}
+
+/** The `count` parts of Wales lowest by `groupLevel`, lowest first (ties by id, so it is stable). */
+export function lowestGroups(model: BoardModel, board: MeasureBoard, count: number): AreaId[] {
+  const levels = new Map(model.game.map_groups.map((g) => [g.id, groupLevel(model, board, g.id)]));
+  return [...levels.keys()].sort((a, b) => levels.get(a)! - levels.get(b)! || a.localeCompare(b)).slice(0, count);
+}
+
+/**
+ * Each council's weight in the fair share of the scores, summing to 1: the `lowestCount` lowest
+ * councils equally, or, with G1 `lowest_groups`, the parts of Wales furthest behind equally, each
+ * part's councils by their people (ADR 0020). Councils not counted are left out. One home, so
+ * the score, the bots and the screens agree on who is behind.
+ */
+export function fairWeights(model: BoardModel, board: MeasureBoard): Map<CouncilCode, number> {
+  const out = new Map<CouncilCode, number>();
+  const groups = lowestGroupCount(model);
+  if (groups > 0) {
+    const w = popWeights(model);
+    const low = lowestGroups(model, board, groups);
+    for (const g of low) {
+      const codes = inArea(model, g).filter((c) => board[c]);
+      const total = codes.reduce((a, c) => a + (w[c] ?? 0), 0) || 1;
+      for (const c of codes) out.set(c, (out.get(c) ?? 0) + (w[c] ?? 0) / total / low.length);
+    }
+    return out;
+  }
+  const low = lowestCouncils(model, board, lowestCount(model));
+  for (const c of low) out.set(c, 1 / low.length);
+  return out;
+}
+
+/**
  * The board's level, 0 to 10: the people weighted mean of council means, with `fairness_share`
- * of it from the mean of the `lowestCount` lowest councils.
+ * of it from those furthest behind (`fairWeights`: the lowest councils, or the lowest parts).
  */
 export function boardLevel(model: BoardModel, board: MeasureBoard): number {
   const share = param(model, RULE_IDS.score, "fairness_share");
-  const k = lowestCount(model);
   const w = popWeights(model);
   let total = 0;
   let sum = 0;
@@ -61,7 +111,8 @@ export function boardLevel(model: BoardModel, board: MeasureBoard): number {
     sum += (w[code] ?? 0) * councilMean(c);
   }
   const avg = total > 0 ? sum / total : 0;
-  const low = mean(lowestCouncils(model, board, k).map((c) => councilMean(board[c]!)));
+  let low = 0;
+  for (const [code, f] of fairWeights(model, board)) low += f * councilMean(board[code]!);
   return (1 - share) * avg + share * low;
 }
 

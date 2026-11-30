@@ -25,6 +25,7 @@ import { ruleChanges, gameOverrides } from "./ruleChanges";
 import { freshNumber, startOffer } from "./startOffer";
 import { linksFor } from "./mapLinks";
 import { projectName, tx, whenWords } from "./words";
+import { startWin } from "./winWords";
 
 /** A fresh game number: chance belongs to the UI, the engine only ever sees the number. */
 export function StartScreen(props: { fixture: boolean }): JSX.Element {
@@ -69,7 +70,7 @@ export function StartScreen(props: { fixture: boolean }): JSX.Element {
         <p class="bw-start-pitch story">{t("boardui.start.pitch", { region: tx(model.game.region) })}</p>
         <HowToPlay />
         {/* how to win sits apart from the four how-to lines: the book's board page shows those, the run-up card teaches the rest */}
-        <p class="bw-start-win" data-testid="bw-start-win">{t("boardclock.start.win")}</p>
+        <p class="bw-start-win" data-testid="bw-start-win">{startWin(model)}</p>
         <Show when={props.fixture}>
           <p class="bw-fixture small" role="note">{t("boardui.fixture.note")}</p>
         </Show>

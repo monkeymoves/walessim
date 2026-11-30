@@ -105,10 +105,16 @@ Say the gain in `what` and the cost in `catch`. An effect kind the sheet has no 
 
 ## Make a board play by region
 
-A board with map groups (`map_groups` and `areas` in its board.yaml) can set rule S5 `share` in its
-`rules:` (All Wales: 0.1): a build's lift is then felt at that share across the rest of its part of
-Wales (ADR 0019). A bigger share means each build does more, so lower the board's B1 coins to match,
-and run the bot table.
+A board with map groups (`map_groups` and `areas` in its board.yaml) can set three rule params in
+its `rules:`, all 0 by default (ADR 0019, 0020; All Wales sets all three):
+
+- S5 `share` (All Wales 0.2): a build's lift is felt at that share across the rest of its part of
+  Wales. A bigger share means each build does more, so lower the board's B1 coins to match.
+- G1 `lowest_groups` (All Wales 2): the fair share of the scores counts that many parts furthest
+  behind instead of the lowest councils.
+- P4 `win_groups` (All Wales 3): a win needs that many parts backing you, each by its people.
+
+Change one, run the bot table: the three are tied.
 
 ## Change a rule's numbers
 
