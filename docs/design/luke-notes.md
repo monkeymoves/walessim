@@ -4,10 +4,14 @@ Things Luke noticed while playing the live game. The next fix round reads this f
 
 ## Open
 
-None open. Notes 10 to 18 are done below.
+None open. Notes 10 to 19 are done below.
 
 
 ## Done
+
+Fixed in the saves round of 30 November 2026 (the commit "Saved games list with delete").
+
+- **19. Manage old games.** Games are kept in this browser's local storage, one a board. A "Saved games in this browser" list under the board picker names each one (game number and how far it got, or played to the end), opens its board, and deletes it after asking once more. Only that board's game goes; its settings and tips stay.
 
 Fixed in the start round of 30 November 2026 (the commit "Ask where you play first").
 

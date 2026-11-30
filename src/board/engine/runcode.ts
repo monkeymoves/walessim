@@ -140,6 +140,16 @@ export function runBoard(code: string): BoardId {
   return readRun(code)[1] as BoardId;
 }
 
+/** What a run code says about itself without replaying it: its board, game number and the step reached (the saved games list). */
+export interface RunHeader { board: BoardId; gameNumber: number | string; step: number }
+
+/** Read a run code's header. Throws `BoardRunError` if it cannot be read. */
+export function runHeader(code: string): RunHeader {
+  const [, board, , gameNumber, , reached] = readRun(code);
+  if ((typeof gameNumber !== "number" && typeof gameNumber !== "string") || typeof reached !== "number" || !Number.isInteger(reached) || reached < 0) throw new BoardRunError("The run code could not be read");
+  return { board: board as BoardId, gameNumber, step: reached };
+}
+
 /** Replay a run code into a state. Throws `BoardRunError` if it cannot be read, is from an older version, or was made on another board or model. */
 export function decodeRun(model: BoardModel, code: string): BoardState {
   const [, board, hash, gameNumber, start, reached, dict, log, rules] = readRun(code);

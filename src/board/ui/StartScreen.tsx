@@ -17,6 +17,7 @@ import { geo } from "../../ui/shell/model";
 import type { PaperMap } from "../../map";
 import { pruneBoardOverrides } from "../../ui/book/board/overrides";
 import { BoardPicker } from "./BoardPicker";
+import { SavedGames } from "./SavedGames";
 import { useBoards } from "./boards";
 import { StartRulesNote } from "./ChangedRules";
 import { useGame } from "./game";
@@ -66,6 +67,7 @@ export function StartScreen(props: { fixture: boolean }): JSX.Element {
           <LangToggle />
         </div>
         <BoardPicker />
+        <SavedGames />
         <h1 class="t-1 bw-start-title" id="bw-start-title"><Pair single={lang() === "cy"} text={model.game.region} /></h1>
         <p class="bw-start-pitch story">{t("boardui.start.pitch", { region: tx(model.game.region) })}</p>
         <Show when={manyBoards() && model.game.about}>

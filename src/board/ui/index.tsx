@@ -15,7 +15,7 @@ import { isStaleBuild } from "../../ui/shell/staleBuild";
 import { boardFixture, type BoardModel } from "../engine/api";
 import { loadBoardIndex, loadBoardModel, type BoardIndex } from "../model";
 import { BoardScreen } from "./BoardScreen";
-import { BoardsContext, boardsWithSaves, offeredBoards, openingBoard, sharedPrefix, type Boards } from "./boards";
+import { BoardsContext, forgetGame, offeredBoards, savedGames, openingBoard, sharedPrefix, type Boards } from "./boards";
 import { createGame, GameContext, store } from "./game";
 import { PICKED_KEY } from "./saveKeys";
 import { StartScreen } from "./StartScreen";
@@ -67,7 +67,13 @@ export default function BoardRoute(): JSX.Element {
     saved: () => {
       savesSeen();
       const m = loaded.latest?.model;
-      return m && !loaded.latest?.fixture ? boardsWithSaves(offered(), sharedPrefix(m.game.save_key, m.game.board), store.get) : new Set();
+      return m && !loaded.latest?.fixture ? savedGames(offered(), sharedPrefix(m.game.save_key, m.game.board), store.get) : [];
+    },
+    forget: (id) => {
+      const m = loaded.latest?.model;
+      if (!m || loaded.latest?.fixture) return;
+      forgetGame(sharedPrefix(m.game.save_key, m.game.board), id, store.remove);
+      setSavesSeen((n) => n + 1);
     },
   };
   createEffect(() => { const l = loaded.latest; if (l) document.title = t("boardui.doc.title", { region: tx(l.model.game.region) }); });

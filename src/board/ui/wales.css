@@ -88,3 +88,13 @@
 .bw-starts:has(> :nth-child(4)) .bw-startcard-name .other { display: none; }
 .bw-starts:has(> :nth-child(4)) .bw-startcard-pitch { font-size: 14px; line-height: 1.35; }
 .bw-start-go { position: sticky; bottom: -20px; z-index: 1; padding: 8px 0; background: var(--paper) var(--grain); }
+
+/* ---------- the saved games list: folded under the board picker on the start ---------- */
+.bw-saves { border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+.bw-saves-summary { cursor: pointer; color: var(--ink); font-weight: var(--wght-grot-strong); }
+.bw-saves-summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.bw-saves-note { margin: 6px 0; color: var(--ink-2); }
+.bw-saves-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bw-saves-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: var(--perforation); }
+.bw-saves-what { display: grid; gap: 1px; }
+.bw-saves-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }

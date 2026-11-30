@@ -8,7 +8,8 @@
  */
 import { createContext, useContext, type Accessor } from "solid-js";
 import type { BoardIndex } from "../model";
-import { runKey } from "./saveKeys";
+import { runHeader } from "../engine/api";
+import { endedKey, runKey } from "./saveKeys";
 
 /** One board as the picker shows it. `about` is the board's two lines, when the build writes them. */
 export type BoardEntry = BoardIndex["boards"][number];
@@ -32,9 +33,33 @@ export function sharedPrefix(boardSaveKey: string, boardId: string): string {
   return boardSaveKey.endsWith(own) ? boardSaveKey.slice(0, -own.length) : boardSaveKey;
 }
 
-/** The boards with a game saved in this browser, by id. */
-export function boardsWithSaves(offered: readonly BoardEntry[], prefix: string, get: (key: string) => string | null): Set<string> {
-  return new Set(offered.filter((b) => !!get(runKey(`${prefix}${b.id}.`))).map((b) => b.id));
+/**
+ * A game saved in this browser: one a board at most, since a new game on a board replaces its save.
+ * `gameNumber` and `step` are null for a code this version cannot read (an older save).
+ */
+export interface SavedGame { board: BoardEntry; gameNumber: number | string | null; step: number | null; ended: boolean }
+
+/** The games saved in this browser, in picker order (Luke's note 19: the saved games list). */
+export function savedGames(offered: readonly BoardEntry[], prefix: string, get: (key: string) => string | null): SavedGame[] {
+  return offered.flatMap((board): SavedGame[] => {
+    const own = `${prefix}${board.id}.`;
+    const code = get(runKey(own));
+    if (!code) return [];
+    const ended = !!get(endedKey(own));
+    try {
+      const h = runHeader(code);
+      return [{ board, gameNumber: h.gameNumber, step: h.step, ended }];
+    } catch {
+      return [{ board, gameNumber: null, step: null, ended }];
+    }
+  });
+}
+
+/** Delete a board's saved game: its run and its ended mark, singly (other apps share this origin). */
+export function forgetGame(prefix: string, board: string, remove: (key: string) => void): void {
+  const own = `${prefix}${board}.`;
+  remove(runKey(own));
+  remove(endedKey(own));
 }
 
 /** What the picker needs from the route: the boards, the one chosen, and how to choose. */
@@ -42,8 +67,10 @@ export interface Boards {
   offered: Accessor<BoardEntry[]>;
   chosen: Accessor<string | null>;
   choose: (id: string) => void;
-  /** Boards with a saved game. */
-  saved: Accessor<Set<string>>;
+  /** The games saved in this browser. */
+  saved: Accessor<SavedGame[]>;
+  /** Delete one board's saved game. */
+  forget: (id: string) => void;
 }
 
 export const BoardsContext = createContext<Boards>();

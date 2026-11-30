@@ -37,3 +37,38 @@ test("the picker offers every board, loads the one picked and keeps each board's
   for (const id of BOARDS) await page.evaluate((k) => localStorage.removeItem(k + "run"), keyOf(id));
   expect(errors).toEqual([]);
 });
+
+// Luke's note 19: the saved games list under the picker names each saved game, opens its board and
+// deletes it after asking once more, the board on screen included (its Carry on goes too).
+test("the saved games list opens a board's game and deletes it after asking", async ({ page }) => {
+  const errors = await freshBoard(page, { board: BOARDS[1] });
+  for (const id of BOARDS) await page.evaluate((k) => { localStorage.removeItem(k + "run"); localStorage.removeItem(k + "ended"); }, keyOf(id));
+  await expect(page.getByTestId("bw-saves")).toHaveCount(0);
+  // a game on the second board, then one on the first
+  await page.getByTestId("bw-go").click();
+  await expect(page.getByTestId("bw-clock")).toBeVisible({ timeout: 30_000 });
+  await freshBoard(page, { board: BOARDS[0], go: "clock" });
+  await page.reload();
+  await expect(page.getByTestId("bw-resume").first()).toBeVisible({ timeout: 30_000 });
+  const saves = page.getByTestId("bw-saves");
+  await saves.locator("summary").click();
+  await expect(saves.locator("summary")).toContainText("(2)");
+  await expect(page.getByTestId(`bw-save-${BOARDS[0]}`)).toContainText(/Game \S+, reached/);
+  // Delete asks first; Keep it leaves the game
+  await page.getByTestId(`bw-save-delete-${BOARDS[1]}`).click();
+  await page.getByTestId(`bw-save-keep-${BOARDS[1]}`).click();
+  await expect(page.getByTestId(`bw-save-${BOARDS[1]}`)).toBeVisible();
+  // another board's game goes, and only its keys
+  await page.getByTestId(`bw-save-delete-${BOARDS[1]}`).click();
+  await page.getByTestId(`bw-save-yes-${BOARDS[1]}`).click();
+  await expect(page.getByTestId(`bw-save-${BOARDS[1]}`)).toHaveCount(0);
+  await expect(page.getByTestId(`bw-board-saved-${BOARDS[1]}`)).toHaveCount(0);
+  expect(await page.evaluate((k) => [localStorage.getItem(k + "run"), localStorage.getItem(k + "prefs") !== null], keyOf(BOARDS[1]!))).toEqual([null, true]);
+  // the board on screen: its Carry on goes, and the list with it
+  await page.getByTestId(`bw-save-delete-${BOARDS[0]}`).click();
+  await page.getByTestId(`bw-save-yes-${BOARDS[0]}`).click();
+  await expect(page.getByTestId("bw-saves")).toHaveCount(0);
+  await expect(page.getByTestId("bw-resume")).toHaveCount(0);
+  await expect(page.getByTestId("bw-go")).toBeVisible();
+  expect(errors).toEqual([]);
+});

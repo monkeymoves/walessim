@@ -31,7 +31,7 @@ export function BoardPicker(): JSX.Element {
                 data-testid={`bw-board-${b.id}`}
               >
                 <span class="bw-picker-name">{tx(b.name)}</span>
-                <Show when={boards!.saved().has(b.id)}>
+                <Show when={boards!.saved().some((g) => g.board.id === b.id)}>
                   <span class="small bw-picker-saved" data-testid={`bw-board-saved-${b.id}`}>{t("boardui.picker.saved")}</span>
                 </Show>
               </button>

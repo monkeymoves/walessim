@@ -29,6 +29,7 @@
  * | encodeRun   | runcode.ts   | 7       |
  * | decodeRun   | runcode.ts   | 7       |
  * | runBoard    | runcode.ts   | 14      |
+ * | runHeader   | runcode.ts   | 19 (luke-notes) |
  */
 import * as clockMod from "./clock";
 import * as projectsMod from "./projects";
@@ -226,6 +227,11 @@ export function encodeRun(state: BoardState): string {
 /** The board a run code was made on, to load that board's model before `decodeRun`. Throws `BoardRunError` if it cannot be read. */
 export function runBoard(code: string): BoardId {
   return runcodeMod.runBoard(code);
+}
+
+/** A run code's board, game number and step reached, without replaying it. Throws `BoardRunError` if it cannot be read. */
+export function runHeader(code: string): runcodeMod.RunHeader {
+  return runcodeMod.runHeader(code);
 }
 
 /** Replay a run code into a state. Throws `BoardRunError` if it cannot be read, is from an older version or another board. */
