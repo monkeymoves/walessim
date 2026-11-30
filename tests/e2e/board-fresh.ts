@@ -10,7 +10,10 @@ import { PICKED_KEY } from "../../src/board/ui/saveKeys";
 /** The built files the preview serves: E2E_DIST when set, else dist/ (npm run e2e builds it), else public/. */
 const BUILT = process.env["E2E_DIST"] ? `${process.env["E2E_DIST"].replace(/\/$/, "")}/` : existsSync(new URL("../../dist/boards.json", import.meta.url)) ? new URL("../../dist/", import.meta.url).pathname : new URL("../../public/", import.meta.url).pathname;
 const read = (file: string): unknown => JSON.parse(readFileSync(BUILT + file, "utf8"));
-const defaultModel = read("board-model.json") as { game: { save_key: string; board: string } };
+const defaultModel = read("board-model.json") as { game: { save_key: string; board: string; region: { en: string } } };
+
+/** The English name of the board a new player opens on (the first in game.yaml). */
+export const DEFAULT_BOARD_NAME: string = defaultModel.game.region.en;
 
 /** The boards the build wrote, in picker order (the first is the default). */
 export const BOARDS: string[] = existsSync(BUILT + "boards.json")

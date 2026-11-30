@@ -10,7 +10,7 @@ type Inputs = Omit<BoardInputs, "v1Places" | "forceFallback" | "strict">;
 let inputs: Inputs;
 let southEast: BoardModel;
 beforeAll(() => {
-  // The South East is pinned by name: the default board (first in game.yaml) is All Wales.
+  // The South East is pinned by name, so a change of default board (first in game.yaml) leaves these tests alone.
   inputs = { ...readBoardInputs(), board: "southeast" };
   southEast = assembleBoardModel(inputs).model;
 });
@@ -19,10 +19,11 @@ const folder = (id: string) => inputs.boards[id]!;
 const flagsOf = (code: string) => inputs.authorities.find((a) => a.code === code)!.flags;
 
 describe("assembleBoardModel", () => {
-  it("builds the South East, passing every check with a stable hash; All Wales is the default board", () => {
+  it("builds the South East, passing every check with a stable hash; a region opens first and All Wales comes last (Luke's note 18)", () => {
     const a = southEast;
     const b = assembleBoardModel(inputs).model;
-    expect(boardIds(inputs)[0]).toBe("wales");
+    expect(boardIds(inputs)[0]).not.toBe("wales");
+    expect(boardIds(inputs).at(-1)).toBe("wales");
     expect(boardIds(inputs)).toEqual(expect.arrayContaining(["wales", "southeast"]));
     expect(a.meta.hash).toMatch(/^[0-9a-f]{12}$/);
     expect(a.meta.hash).toBe(b.meta.hash);

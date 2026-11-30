@@ -4,10 +4,14 @@ Things Luke noticed while playing the live game. The next fix round reads this f
 
 ## Open
 
-None open. Notes 10 to 17 are done below.
+None open. Notes 10 to 18 are done below.
 
 
 ## Done
+
+Fixed in the start round of 30 November 2026 (the commit "Ask where you play first").
+
+- **18. Choosing a region is not obvious, and a region is the better first game.** "Where do you play?" is now the first question on the start sheet, a row of tabs with the four regions first and All Wales last, and a line saying a new player starts with one region. A new player opens on the South East.
 
 Fixed in the regions round of 30 November 2026 (ADR 0020; the commit "Parts of Wales are scored and won").
 

@@ -4,6 +4,7 @@
 // is told plainly the games want a bigger screen and can still open the atlas.
 import { test, expect, type Page } from "@playwright/test";
 import { boardPrefix, PICKED_KEY, runKey } from "../../src/board/ui/saveKeys";
+import { DEFAULT_BOARD_NAME } from "./board-fresh";
 
 const SIZES = [[1280, 800], [1440, 900], [1920, 1080], [1280, 720], [390, 844]] as const;
 
@@ -61,7 +62,7 @@ test("after starting a game on the map, the home page offers to carry it on and 
   await page.getByTestId("bw-go").click({ timeout: 30_000 });
   await page.goto("/#/");
   await expect(page.getByTestId("way-bwrdd")).toHaveText("Carry on your game on the map");
-  await expect(page.locator('[data-way="bwrdd"] .small')).toContainText("All Wales");
+  await expect(page.locator('[data-way="bwrdd"] .small')).toContainText(DEFAULT_BOARD_NAME);
   await page.getByTestId("way-bwrdd").click();
   await expect(page.getByTestId("bw-resume").first()).toBeVisible({ timeout: 30_000 });
 });

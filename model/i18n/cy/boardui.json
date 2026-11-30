@@ -624,7 +624,7 @@
   "cause.answeredFading": "Y diolch am {project} yn pylu.",
   "stop.purse_full.lever": "Gwariwch lle mae'n symud cefnogaeth: mae {council} eisiau gweld {measure} yn gwella. Adeiladwch {project} yno ({cost}) am gefnogaeth +{points} o {year}.",
   "picker.title": "Ble rydych chi'n chwarae?",
-  "picker.councils": "{n} cyngor",
+  "picker.hint": "Newydd i'r gêm? Dechreuwch gydag un rhanbarth. Cymru gyfan yw'r gêm hir.",
   "picker.saved": "Gêm wedi'i chadw",
   "start.resumeOn": "{board}: gêm rhif {n}, yn {when}.",
   "rules.startNote.one": "Mae gêm newydd yn dechrau ar reolau a newidiwyd gennych yn llyfr y rheolau: 1 newid.",

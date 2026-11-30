@@ -612,7 +612,7 @@
   "cause.answeredFading": "The thanks for {project} fading.",
   "stop.purse_full.lever": "Spend where it moves backing: {council} is asking for {measure}. Build {project} there ({cost}) for backing +{points} once it works, from {year}.",
   "picker.title": "Where do you play?",
-  "picker.councils": "{n} councils",
+  "picker.hint": "New here? Start with one region. All Wales is the long game.",
   "picker.saved": "Game saved",
   "start.resumeOn": "{board}: game number {n}, at {when}.",
   "rules.startNote.one": "A new game starts on rules you changed in the rule book: 1 change.",

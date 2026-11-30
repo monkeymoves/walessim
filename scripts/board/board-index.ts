@@ -8,6 +8,7 @@ export function boardIndex(models: BoardModel[]): BoardIndex {
     boards: models.map((m) => ({
       id: m.game.board, name: m.game.region, councils: [...m.game.councils], file: boardModelUrl(m.game.board), hash: m.meta.hash,
       ...(m.game.about ? { about: m.game.about } : {}),
+      ...(m.game.map_groups?.length ? { map_groups: m.game.map_groups.map((g) => ({ id: g.id, name: g.name, councils: [...(m.game.areas[g.id] ?? [])] })) } : {}),
       ...(m.game.offered !== undefined ? { offered: m.game.offered } : {}),
     })),
   };

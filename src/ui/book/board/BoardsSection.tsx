@@ -20,9 +20,9 @@ export function BoardsSection(props: { m: BModel }): JSX.Element {
               <tr data-board={b.id}>
                 <th scope="row">{pick(b.name)}<span class="small"> {t("boardend.book.boards.count", { n: b.councils.length })}</span></th>
                 <td>
-                  <Show when={groupsOf(props.m, b).length} fallback={<span class="small">{names(b.councils)}</span>}>
+                  <Show when={groupsOf(b).length} fallback={<span class="small">{names(b.councils)}</span>}>
                     <ul class="small" data-testid={`board-book-groups-${b.id}`}>
-                      <For each={groupsOf(props.m, b)}>
+                      <For each={groupsOf(b)}>
                         {(g) => <li><span class="strong">{pick(g.name)}</span>: {names(g.councils)}</li>}
                       </For>
                     </ul>
@@ -33,7 +33,7 @@ export function BoardsSection(props: { m: BModel }): JSX.Element {
           </For>
         </tbody>
       </table>
-      <Show when={boardList().some((b) => groupsOf(props.m, b).length)}><p class="small">{t("boardend.book.boards.groups")}</p></Show>
+      <Show when={boardList().some((b) => groupsOf(b).length)}><p class="small">{t("boardend.book.boards.groups")}</p></Show>
     </section>
   );
 }

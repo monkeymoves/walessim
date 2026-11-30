@@ -71,14 +71,9 @@ export function boardList(): BBoard[] {
   return boards.list() ?? [];
 }
 
-/**
- * The map groups of a board, each with its councils: from boards.json when it carries them, else
- * from the loaded model when it is that board.
- */
-export function groupsOf(m: BModel, b: BBoard): { id: string; name: Text; councils: string[] }[] {
-  if (b.map_groups?.length) return b.map_groups;
-  if (m.game.board !== b.id) return [];
-  return (m.game.map_groups ?? []).map((g) => ({ ...g, councils: m.game.areas?.[g.id] ?? [] }));
+/** The map groups of a board, each with its councils, as boards.json carries them. */
+export function groupsOf(b: BBoard): { id: string; name: Text; councils: string[] }[] {
+  return b.map_groups ?? [];
 }
 
 export function boardModel(): BModel | undefined {

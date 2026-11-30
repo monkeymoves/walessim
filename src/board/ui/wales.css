@@ -2,27 +2,23 @@
    the map, the one mark a council at Wales zoom, councils by group on the cards, and the changed
    rules note. Paper and ink as styles/; the thread red only for what waits for the player. */
 
-/* ---------- the board picker: paper tabs down the right of the map ---------- */
-.bw-picker {
-  position: absolute; right: 20px; top: 28px; z-index: 6; width: 232px;
-  display: grid; gap: 8px; animation: settle var(--dur-fold) var(--ease-paper) both;
-}
-.bw-picker-title { margin: 0; padding: 4px 10px; background: var(--paper); box-shadow: var(--shadow-flat); justify-self: start; }
-.bw-picker-tabs { display: grid; gap: 6px; }
+/* ---------- the board picker: the first question on the start sheet ---------- */
+.bw-picker { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+.bw-picker-title { margin: 0; }
+.bw-picker-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .bw-picker-tab {
-  display: grid; gap: 1px; text-align: left; min-height: 48px; padding: 7px 12px 7px 16px;
+  display: flex; align-items: center; gap: 8px; text-align: left; min-height: 40px; padding: 6px 12px;
   border: 0; cursor: pointer; color: var(--ink); background: var(--paper-2) var(--grain);
   box-shadow: var(--lit-edge), var(--shadow-sheet); border-radius: var(--radius-worn);
   transition: transform var(--dur-lift) var(--ease-paper), box-shadow var(--dur-lift) var(--ease-paper);
 }
 .bw-picker-tab:hover { transform: translate(var(--lift-x), var(--lift-y)); box-shadow: var(--lit-edge), var(--shadow-lifted); }
-.bw-picker-tab.chosen { background-color: var(--ticket-buff); box-shadow: var(--lit-edge), var(--shadow-lifted), inset 4px 0 0 var(--ink), inset 0 0 0 2px var(--ink); transform: translate(var(--lift-x), var(--lift-y)); }
+.bw-picker-tab.chosen { background-color: var(--ticket-buff); box-shadow: var(--lit-edge), var(--shadow-lifted), inset 0 0 0 2px var(--ink); transform: translate(var(--lift-x), var(--lift-y)); }
 .bw-picker-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.bw-picker-name { font-family: var(--font-serif); font-size: 18px; line-height: 1.15; }
-.bw-picker-name .other { font-size: 13px; }
-.bw-picker-count { color: var(--ink-2); }
-.bw-picker-saved { justify-self: start; padding: 0 6px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); font-weight: var(--wght-grot-strong); }
-.bw-picker-about { margin: 0; padding: 8px 10px; background: var(--paper); box-shadow: var(--shadow-flat); }
+.bw-picker-name { font-family: var(--font-serif); font-size: 16px; line-height: 1.15; }
+.bw-picker-saved { padding: 0 5px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); font-weight: var(--wght-grot-strong); }
+.bw-picker-hint { margin: 0; color: var(--ink-2); }
+.bw-start-about { margin: 0; color: var(--ink); }
 
 /* ---------- changed rules: on the start and in the top strip ---------- */
 .bw-rules-note { display: grid; gap: 4px; justify-items: start; padding: 8px 10px 8px 26px; position: relative; }

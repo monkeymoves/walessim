@@ -1,6 +1,7 @@
 /**
- * The start (v2-board.md section 11.4, v3-wales.md section 1): the map of Wales with the boards on
- * offer as tabs beside it (./BoardPicker.tsx), one line of pitch, how to play in four short lines
+ * The start (v2-board.md section 11.4, v3-wales.md section 1): the map of Wales beside a sheet that
+ * asks first where you play (./BoardPicker.tsx), then names the board with one line of pitch and its
+ * two lines about it, how to play in four short lines
  * (src/ui/book/board/HowToPlay.tsx: the aim, building, time, the two scores), what you were elected on as
  * paper cards, and Start. Under the four lines, one line on what wins: the election from 2030. A saved game still running offers Carry on first, with its board's name
  * when there is more than one board; one that has ended is a quiet link to its end. Each button's
@@ -46,8 +47,7 @@ export function StartScreen(props: { fixture: boolean }): JSX.Element {
   const saved = game.savedRun;
 
   const ready = (m: PaperMap) => {
-    // the board tabs sit down the right of the map (./BoardPicker.tsx), so Wales fits between them and the sheet
-    m.setPadding({ left: Math.min(640, window.innerWidth * 0.46), right: manyBoards() ? 268 : 32, top: 32, bottom: 32 });
+    m.setPadding({ left: Math.min(640, window.innerWidth * 0.46), right: 32, top: 32, bottom: 32 });
     m.setLayers({ peaks: false, sites: false });
     m.setHighlight(model.game.councils);
     m.focusLas(mapCouncils());
@@ -60,14 +60,17 @@ export function StartScreen(props: { fixture: boolean }): JSX.Element {
   return (
     <div class="bw-start">
       <MapView geo={geo()!} ariaLabel={t("boardui.start.mapAria", { region: tx(model.game.region) })} onReady={ready} class="bw-start-map" />
-      <BoardPicker />
       <main class="bw-start-sheet sheet" aria-labelledby="bw-start-title">
         <div class="bw-start-top">
           <a class="inklink small" href="#/">{t("boardui.start.home")}</a>
           <LangToggle />
         </div>
+        <BoardPicker />
         <h1 class="t-1 bw-start-title" id="bw-start-title"><Pair single={lang() === "cy"} text={model.game.region} /></h1>
         <p class="bw-start-pitch story">{t("boardui.start.pitch", { region: tx(model.game.region) })}</p>
+        <Show when={manyBoards() && model.game.about}>
+          {(about) => <p class="small bw-start-about" data-testid="bw-start-about">{tx(about())}</p>}
+        </Show>
         <HowToPlay />
         {/* how to win sits apart from the four how-to lines: the book's board page shows those, the run-up card teaches the rest */}
         <p class="bw-start-win" data-testid="bw-start-win">{startWin(model)}</p>

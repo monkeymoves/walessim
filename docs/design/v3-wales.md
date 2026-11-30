@@ -10,7 +10,7 @@
 
 | Board | Councils | Why |
 |---|---|---|
-| All Wales | 22 | The main game. First on the picker |
+| All Wales | 22 | The long game, last on the picker: best after one region (Luke's note 18) |
 | South East | 10 | As now |
 | North | 6 | NW and NE joined (see below) |
 | South West | 4 | Pembrokeshire, Carmarthenshire, Swansea, Neath Port Talbot. The smallest board that still works |
@@ -24,7 +24,7 @@
 
 **Luke's five names are still used:** on All Wales they are the five map groups the player reads at a glance (section 2). The three small boards could still ship as "short boards" (neighbours as stubs, a keystone gate of one council, their own marks). Not recommended.
 
-**The start screen.** `#/bwrdd` opens on a picker: a map of Wales, All Wales chosen, the four regions as paper tabs beside it. Picking one highlights its councils and says in two lines what the board is about. Then the promise cards and Start, as now. A saved game is offered first, with its board's name.
+**The start screen.** `#/bwrdd` opens on the start sheet beside a map of Wales. Its first question is "Where do you play?": the four regions, then All Wales, as a row of paper tabs, with one line saying a new player starts with a region (Luke's note 18: tabs out on the map went unseen). A new player opens on the South East; a returning one on the board last played. Picking one highlights its councils and says in two lines what the board is about. Then the promise cards and Start, as now. A saved game is offered first, with its board's name.
 
 **Same on every board:** the clock, six measures, the three shared branches (Made here, Living landscape, Good homes), the tree's shape, laws, elections, deals, the 12 ending ids and their conditions, the 24 chapter kinds, the scores.
 

@@ -25,4 +25,13 @@ describe("public/boards.json, the picker's list", () => {
     expect(held.boards[0]!.offered).toBe(false);
     expect(index.boards.every((b) => b.offered === undefined)).toBe(true);
   });
+
+  it("carries each board's parts of Wales with their councils, whichever board is the default (the rule book reads them)", () => {
+    for (const [i, b] of index.boards.entries()) {
+      const g = models[i]!.game;
+      expect(b.map_groups?.map((x) => x.id) ?? [], b.id).toEqual(g.map_groups.map((x) => x.id));
+      for (const x of b.map_groups ?? []) expect(x.councils, `${b.id} ${x.id}`).toEqual(g.areas[x.id]);
+    }
+    expect(index.boards.some((b) => (b.map_groups?.length ?? 0) > 0)).toBe(true);
+  });
 });

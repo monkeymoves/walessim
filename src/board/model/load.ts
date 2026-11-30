@@ -15,10 +15,11 @@ export const boardModelUrl = (board: BoardId): string => `board-model.${board}.j
 
 /**
  * public/boards.json: every board built, in picker order; the first is the default. `about` is the
- * board's two lines for the picker; `offered: false` keeps a built board off it (board.yaml).
+ * board's two lines for the picker; `offered: false` keeps a built board off it (board.yaml);
+ * `map_groups` are its parts of Wales with their councils, for the rule book.
  */
 export interface BoardIndex {
-  boards: { id: BoardId; name: Text; councils: string[]; file: string; hash: string; about?: Text; offered?: boolean }[];
+  boards: { id: BoardId; name: Text; councils: string[]; file: string; hash: string; about?: Text; offered?: boolean; map_groups?: { id: string; name: Text; councils: string[] }[] }[];
 }
 
 /** The board-model.json version this build understands. Matches `BoardModel.meta.version`. */
