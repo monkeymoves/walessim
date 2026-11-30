@@ -4,7 +4,7 @@ Things Luke noticed while playing the live game. The next fix round reads this f
 
 ## Open
 
-None open. Notes 10 to 16 are done below.
+None open. Notes 10 to 17 are done below.
 
 
 ## Done
@@ -12,6 +12,7 @@ None open. Notes 10 to 16 are done below.
 Fixed in the regions round of 30 November 2026 (ADR 0020; the commit "Parts of Wales are scored and won").
 
 - **16. Design how a part of Wales is scored and won.** On All Wales the result's fair share counts the two parts furthest behind, a part backs you by its people, a win needs 3 of the 5 parts, and a build's lift reaches the rest of its part at 0.2. Each part's chip says whether it backs you and marks the two furthest behind. "South East first" now wins about 1 election in 5.
+- **17. The valleys branch is too strong.** Buses that meet the trains and the station quarter were trimmed (shared, every board), so Joined-up Wales leads the next branch by 2.6 on All Wales, not 9, and by 6 or less on every board.
 
 Fixed in the round of 29 November 2026, late evening (ADR 0019; the commit "Seven laws, All Wales by region, an action bar").
 

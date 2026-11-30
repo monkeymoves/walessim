@@ -15,7 +15,7 @@
 
 - Elections by part do what the people count could not: "South East first" wins about 1 election in 5 (3 in 5 before), Skilled about 4 in 5.
 - A flat share of 0.3 sent Skilled to +21 and the valleys branch to +22. A share spread thinner in a big part (by people) fixed the valleys branch but let "South East first" get within 3 points of Skilled, so it was dropped. 0.2 is the middle.
-- The valleys branch (Joined-up Wales) still leads the other branches by about 8: its builds sit in the South East, the part furthest behind and the most populous, so they pay on both halves of the result. That is branch content, for its own round.
+- The valleys branch (Joined-up Wales) led the other branches by about 9. Its builds sat in the South East no more than other branches' did; two of its builds were simply rich. Buses that meet the trains gave 0.71 points a coin, about twice the other first tier builds, and the station quarter carried the rest. Both were trimmed in the shared projects.yaml (buses to the repairs team's size, the station quarter by about a tenth), since the branch led every board by 3 to 9. It now leads by 2.6 on All Wales and by 6 or less on every board.
 - The skilled bot plans for the result, not elections, so it loses more of them under "3 of 5 parts" than a player who follows the Next line would. Playtest with people before tuning further.
 
 **Consequences.** A part of Wales is now a thing you lose and win, in the score and at the count. The share, the coins and `lowest_groups` are tied: change one, rerun the bot table. A board with parts that leaves these params at 0 plays as the regional boards do.

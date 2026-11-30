@@ -60,9 +60,13 @@ projects:
     catch: { en: "Buses cost coins to keep running, for as long as they run.", cy: "Mae bysiau'n costio darnau arian i'w cadw i redeg, cyhyd ag y maen nhw'n rhedeg.", cy_review: true }
     needs:
       - { kind: feature, feature: rail }
+    # Trimmed from health 0.656 and work 0.55 on 30 November 2026: a two coin build working in half
+    # a year gave 0.71 points a coin, about twice the other first tier builds, and its branch led
+    # every board by 3 to 9 (docs/design/board-balance-log.md). Now in line with the repairs team,
+    # the other cheap quick build. Sizes are game rules (tune).
     effects:
-      - { kind: measure, measure: health, points: 0.656 }
-      - { kind: measure, measure: work, points: 0.55 }
+      - { kind: measure, measure: health, points: 0.438 }
+      - { kind: measure, measure: work, points: 0.365 }
       - { kind: measure, measure: climate, points: 0.219 }
     upgrade_costs: [2, 3]
     level_factor: [1, 2.2, 3.5]
@@ -88,10 +92,12 @@ projects:
     # "good play" on both boards. Offices and shops by the station mean a town leans less on one
     # big employer, so the employer risk falls a step here. Sizes are game rules (tune).
     # Trimmed from 1.25 and 1.0 on 29 November 2026: its bot rose to 15.5 on the South East, over
-    # the good play mark of 15 (docs/design/board-balance-log.md, after the coast fix).
+    # the good play mark of 15 (docs/design/board-balance-log.md, after the coast fix). Trimmed
+    # again from 1.18 and 0.94 on 30 November 2026, with the buses that meet the trains: its branch
+    # still ended near +19 on the North, the South West and All Wales.
     effects:
-      - { kind: measure, measure: homes, points: 1.18 }
-      - { kind: measure, measure: work, points: 0.94, jobs: true }
+      - { kind: measure, measure: homes, points: 1.06 }
+      - { kind: measure, measure: work, points: 0.85, jobs: true }
       - { kind: measure, measure: health, points: 0.195 }
       - { kind: block, spread: S2, share: 0.8 }
       - { kind: young_adults, points: 0.1 }
