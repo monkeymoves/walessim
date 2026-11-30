@@ -59,7 +59,10 @@
 /* ---------- the measures ---------- */
 .bw-measures { display: grid; gap: 7px; padding: 10px 0 4px; }
 .bw-measures li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name value" "bar bar" "change change"; gap: 2px 8px; }
-.bw-measures li.asked .bw-m-name::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; background: var(--ink); transform: rotate(45deg) translateY(-1px); }
+/* what people here ask for: a diamond on its bar, keyed by the same diamond before "Asking for" */
+.bw-asked-mark, .bw-measures li.asked .bw-m-name::after { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--ink); transform: rotate(45deg) translateY(-1px); }
+.bw-measures li.asked .bw-m-name::after { margin-left: 6px; }
+.bw-asked-mark { margin: 0 9px 0 2px; }
 .bw-m-name { grid-area: name; }
 .bw-m-value { grid-area: value; font-size: var(--size-label); }
 .bw-measures .bw-bar { grid-area: bar; }

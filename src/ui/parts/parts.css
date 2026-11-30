@@ -99,14 +99,16 @@
 .docket::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: var(--radius-round); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--thread); margin-left: 5px; }
 .docket:hover { background: #ecd2cd; }
 .docket:focus-visible { outline-offset: 2px; }
+/* fixed, placed on screen by ./popoverSpot.ts so a scrolling panel never cuts it off */
 .sourcecard {
-  position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 45;
-  width: 340px; padding: 14px 16px 14px;
+  position: fixed; left: 0; top: 0; z-index: 70; /* above the atlas-over-the-game overlay (60) */
+  width: min(340px, calc(100vw - 16px)); overflow: auto; padding: 14px 16px 14px;
   display: grid; gap: 8px;
   box-shadow: var(--lit-edge), var(--shadow-lifted);
 }
 .sourcecard-x { position: absolute; right: 4px; top: 4px; }
 .sourcecard-title { padding-right: 28px; }
+.sourcecard p { overflow-wrap: anywhere; }
 .sourcecard-notes { color: var(--ink-2); }
 .sourcecard-meta { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; }
 .sourcecard-meta dt { font-weight: var(--wght-grot-strong); color: var(--ink); }

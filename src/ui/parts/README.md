@@ -10,7 +10,7 @@ Import from `src/ui/parts` (the index also loads `parts.css`). Every string come
 | `TrustGauge` | `band: TrustBand, cards: number, now?, compact?` | Slate half-dial; never shows points. `compact` for the top bar. Collapsed adds the severe notice. |
 | `CurveballSlip` | `title: Text, ripple?, from?, arriving?, children?` | Pinned, torn, minus 1.3 degrees; slides in once when `arriving`. |
 | `SourceTag` | `source: id \| Source, year?, label?, onPull?(source)` | Red docket. Opens the source card, or calls `onPull` if given. |
-| `SourceCard` | `source, onClose?` | The full citation sheet. |
+| `SourceCard` | `source, anchor, onClose?` | The full citation sheet, kept wholly on screen by its opener (`popoverSpot.ts`). |
 | `ConfidenceMark` | `level: Confidence, bare?` | Words plus one to three offcuts. |
 | `PaperSheet` | `as?, height?: flat \| sheet \| lifted \| held, stock?: paper \| paper-2 \| yfory`, any HTML attributes | A sheet of cartridge paper. |
 | `StampButton`, `TabButton`, `StitchButton` | button attributes, `why?` (disables it and says why in Small beside it) | Stamp: the one commit on a surface. Tab: reversible. Stitch: placing the player's thread. |

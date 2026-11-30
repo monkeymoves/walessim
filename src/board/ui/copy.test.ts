@@ -63,6 +63,7 @@ describe("board screen copy", () => {
     "why.span": ["year", "term", "all"],
     "targets.holdHead": ["win", "strong_win"],
     "targets.here.hold": ["win", "strong_win"],
+    "targets.here.othersHold": ["win", "strong_win"],
     "map.key": KEY_ITEMS,
     "cause": ["group", "groupOne", "groupMood", "groupMoodOne", "groupExpect", "groupExpectOne", "groupSettle", "groupSettleOne"],
     // every stop kind but an answer (shown on its own card from the state) has a title and a line

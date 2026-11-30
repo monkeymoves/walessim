@@ -51,9 +51,21 @@ test("selecting Cardiff by keyboard shows its panel with sources", async ({ page
   const dockets = panel.locator("button.docket");
   expect(await dockets.count()).toBeGreaterThanOrEqual(5);
   await dockets.first().click();
-  await expect(panel.getByRole("dialog")).toContainText("Office for National Statistics");
-  await expect(panel.getByRole("link", { name: "Open the source" })).toBeVisible();
+  const card = page.getByRole("dialog");
+  await expect(card).toContainText("Office for National Statistics");
+  await expect(card.getByRole("link", { name: "Open the source" })).toBeVisible();
+  // the card sits wholly in the window and nothing covers it (Luke: it was cut off and hidden)
+  const box = (await card.boundingBox())!;
+  const view = page.viewportSize()!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(view.width);
+  expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+  expect(await card.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + 12, r.top + 12)); })).toBe(true);
+  expect(await panel.evaluate((el) => el.scrollLeft)).toBe(0);
   await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await expect(dockets.first()).toBeFocused();
 });
 
 test("the explorer table sorts by a column", async ({ page }) => {

@@ -1,12 +1,14 @@
 // The source docket (design-system 4.5): a luggage label in thread tint with a punched hole,
 // the red thread to where a number came from. Pressing it opens the source card (title,
 // publisher, licence, notes, link), or calls onPull if the caller wires "Pull the thread".
-import { createSignal, createUniqueId, onCleanup, Show, type JSX } from "solid-js";
+import { createSignal, createUniqueId, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { Portal } from "solid-js/web";
 import { lang, pick, t } from "../../i18n";
 import { periodIn } from "../../model/period";
 import type { Source } from "../../model/schema";
 import { sourceById } from "../shell/model";
 import { CloseButton } from "./Buttons";
+import { followAnchor } from "./popoverSpot";
 
 /** A short name for a source's publisher, in the active language. */
 export function sourceShort(s: Source | null): string {
@@ -40,14 +42,19 @@ export function SourceTag(props: SourceTagProps): JSX.Element {
   const [open, setOpen] = createSignal(false);
   const id = createUniqueId();
   let host!: HTMLSpanElement;
+  let docket!: HTMLButtonElement;
   const text = () => props.label ?? (props.year != null && props.year !== "" ? `${sourceShort(src())}, ${periodIn(lang(), String(props.year))}` : sourceShort(src()));
-  const onDoc = (e: Event) => { if (!host.contains(e.target as Node)) setOpen(false); };
+  // the card lives at the top of the page (a portal), so a click inside it is not inside host
+  const inside = (n: Node) => host.contains(n) || !!document.getElementById(id)?.contains(n);
+  const onDoc = (e: Event) => { if (!inside(e.target as Node)) setOpen(false); };
+  const close = () => { setOpen(false); docket.focus({ preventScroll: true }); };
   document.addEventListener("pointerdown", onDoc);
   onCleanup(() => document.removeEventListener("pointerdown", onDoc));
   return (
-    <span class={`docket-host${props.class ? " " + props.class : ""}`} ref={host} onKeyDown={(e) => { if (e.key === "Escape" && open()) { e.stopPropagation(); e.preventDefault(); setOpen(false); } }}>
+    <span class={`docket-host${props.class ? " " + props.class : ""}`} ref={host} onKeyDown={(e) => { if (e.key === "Escape" && open()) { e.stopPropagation(); e.preventDefault(); close(); } }}>
       <button
         type="button"
+        ref={docket}
         class="docket"
         aria-expanded={props.onPull ? undefined : open()}
         aria-controls={props.onPull ? undefined : id}
@@ -57,14 +64,22 @@ export function SourceTag(props: SourceTagProps): JSX.Element {
         {text()}
       </button>
       <Show when={open() && !props.onPull}>
-        <SourceCard id={id} source={src()} onClose={() => setOpen(false)} />
+        {/* at the top of the page, above every panel's layer; keys still bubble to host (Solid portals) */}
+        <Portal>
+          <SourceCard id={id} source={src()} anchor={docket} onClose={close} />
+        </Portal>
       </Show>
     </span>
   );
 }
 
-/** The source card: a sheet with the full citation. */
-export function SourceCard(props: { source: Source | null; id?: string; onClose?: () => void; class?: string }): JSX.Element {
+/** The source card: a sheet with the full citation, kept on screen by the docket that opened it. */
+export function SourceCard(props: { source: Source | null; anchor: HTMLElement; id?: string; onClose?: () => void; class?: string }): JSX.Element {
+  let card!: HTMLDivElement;
+  onMount(() => {
+    onCleanup(followAnchor(props.anchor, card));
+    card.focus({ preventScroll: true });
+  });
   const s = () => props.source;
   const title = () => (s() ? pick(s()!.title as never) : t("parts.source.unknown"));
   const notes = () => {
@@ -72,7 +87,7 @@ export function SourceCard(props: { source: Source | null; id?: string; onClose?
     return n ? pick(n as never) : "";
   };
   return (
-    <div class={`sourcecard sheet${props.class ? " " + props.class : ""}`} id={props.id} role="dialog" aria-label={title()}>
+    <div ref={card} class={`sourcecard sheet${props.class ? " " + props.class : ""}`} id={props.id} role="dialog" tabindex="-1" aria-label={title()}>
       <Show when={props.onClose}>
         <CloseButton label={t("parts.close")} onClick={() => props.onClose!()} class="sourcecard-x" />
       </Show>

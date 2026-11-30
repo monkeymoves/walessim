@@ -91,7 +91,6 @@
 .placeledger tr.lensrow th { box-shadow: inset 3px 0 0 var(--ink); padding-left: 8px; }
 .placenote { background: var(--paper-2); padding: 8px 10px 9px; display: grid; gap: 3px; }
 .placepanel-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; color: var(--ink-2); }
-.placepanel .sourcecard { left: auto; right: 0; }
 
 /* ---------- explorer drawer ---------- */
 .explorer {

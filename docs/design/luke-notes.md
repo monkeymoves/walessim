@@ -4,10 +4,16 @@ Things Luke noticed while playing the live game. The next fix round reads this f
 
 ## Open
 
-None open. Notes 10 to 19 are done below.
+None open. Notes 10 to 22 are done below.
 
 
 ## Done
+
+Fixed in the cards round of 30 November 2026 (the commit "Source cards stay on screen; council card says what it means").
+
+- **20. The source card is cut off.** In the atlas place panel the card hung off its tag and spilled past the panel, which cut it off or dragged the panel sideways, and near the top it slid under the "map is coloured by" box. Every source card now sits at the top of the page and places itself wholly in the window (`src/ui/parts/popoverSpot.ts`); Escape closes it and returns to its tag.
+- **21. The Vale of Glamorgan's card talks about other councils.** When the next election does not turn on the council open, its line now says so before naming the ones it does: "You would win in 2030 without this council. It turns on keeping Rhondda Cynon Taf behind you."
+- **22. The diamond on the bars means nothing.** It marks what people in that council ask for. The same diamond now starts the "Asking for" line, so the line is its key, and a screen reader hears "asked for here".
 
 Fixed in the saves round of 30 November 2026 (the commit "Saved games list with delete").
 

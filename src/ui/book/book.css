@@ -32,7 +32,6 @@
 .marginnote.threaded::before { content: ""; position: absolute; left: -26px; top: 12px; width: 20px; border-top: 2px solid var(--thread); }
 .marginnote.threaded::after { content: ""; position: absolute; left: -30px; top: 9px; width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--thread); }
 .marginnote-title { color: var(--ink-2); }
-.marginnote .docket-host .sourcecard { left: auto; right: 0; bottom: auto; top: calc(100% + 8px); }
 .bookpage-foot { display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--rule); padding-top: 10px; }
 .bookpage-short { font-style: italic; font-family: var(--font-print); font-stretch: normal; }
 .bookpage-turn { margin-left: auto; display: flex; gap: 10px; }

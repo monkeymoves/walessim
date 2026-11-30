@@ -97,8 +97,11 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
       return `${t(`boardui.targets.here.hold.${tg.result === "strong_win" ? "strong_win" : "win"}`, { year: tg.year })} ${g > 0 ? t("boardui.targets.here.above", { gap: num(g) }) : t("boardui.targets.here.onLine")}`;
     }
     if (well && !tg.win?.length) return t("boardui.targets.here.well", { year: tg.year, gap: num(gapShown(well.gap)) });
-    const names = (tg.win?.length ? tg.win : tg.hold.slice(0, 2)).map((c) => councilName(model, c.code));
-    return names.length ? t("boardui.targets.here.others", { year: tg.year, list: listOf(names) }) : "";
+    // not this council: say so, and name the ones it does turn on (Luke: the Vale's card read as if it were about Blaenau Gwent)
+    const listed = (cs: { code: string }[]) => listOf(cs.map((c) => councilName(model, c.code)));
+    if (tg.win?.length) return t("boardui.targets.here.othersWin", { year: tg.year, list: listed(tg.win) });
+    const keep = tg.hold.slice(0, 2);
+    return keep.length ? t(`boardui.targets.here.othersHold.${tg.result === "strong_win" ? "strong_win" : "win"}`, { year: tg.year, list: listed(keep) }) : "";
   };
   /** What holds backing under the line here, and the builds that would lift it most (must-fix 4). */
   const holds = createMemo(() => {
@@ -146,7 +149,8 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
                 </Show>
               </p>
             </Show>
-            <p class="bw-asking"><Tinted text={t("boardui.council.asking", { a: measureName(model, v().asking[0]!), b: measureName(model, v().asking[1]!) })} marks={v().asking.flatMap((m) => changeMarks(model, m))} /></p>
+            {/* the diamond here is the key to the same diamond on the bars below (Luke: nothing said what it meant) */}
+            <p class="bw-asking"><i class="bw-asked-mark" aria-hidden="true" /><Tinted text={t("boardui.council.asking", { a: measureName(model, v().asking[0]!), b: measureName(model, v().asking[1]!) })} marks={v().asking.flatMap((m) => changeMarks(model, m))} /></p>
           </div>
           <Show when={v().deal && v().deal!.kept === null}>
             <div class="warnstrip small" data-testid="bw-council-deal">
@@ -163,7 +167,7 @@ export function CouncilPanel(props: { code: string }): JSX.Element {
                 <For each={v().measures}>
                   {(m) => (
                     <li classList={{ asked: v().asking.includes(m.id) }} data-measure={m.id}>
-                      <span class="bw-m-name label m-ink">{measureName(model, m.id)}</span>
+                      <span class="bw-m-name label m-ink">{measureName(model, m.id)}<Show when={v().asking.includes(m.id)}><span class="sr-only">{t("boardui.council.askedHere")}</span></Show></span>
                       <span class="bw-m-value data m-ink">{outOf10(m.score, estimate())}</span>
                       <Bar measure={m.id} value={m.score} was={m.seed} ghost={ghost(m.id)} label={`${measureName(model, m.id)}: ${outOf10(m.score, estimate())}`} />
                       <span class="bw-m-change small data">
